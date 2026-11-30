@@ -65,6 +65,12 @@ class Customers extends Table {
   // them (never in any total), and whether every invoice was returned (the row shows the marker and does not open).
   IntColumn get returnedInvoiceCount => integer().withDefault(const Constant(0))();
   BoolColumn get onlyReturned => boolean().withDefault(const Constant(false))();
+  // v22 (contract 1.54.0, FR-PRM-007, FR-M-086): where the customer stands with promises. `promiseCycleJson` is the
+  // server's `CustomerPromiseCycle` as sent (null = an older server sent none: state none); `promiseState` is its
+  // `state` (none | open | broken | partial | resolved), a column of its own so the broken list and its counts read
+  // one indexed value. A promise or collection saved on this phone moves both until the server answers.
+  TextColumn get promiseCycleJson => text().nullable()();
+  TextColumn get promiseState => text().withDefault(const Constant('none'))();
 
   @override
   Set<Column> get primaryKey => {serverId};
@@ -488,10 +494,10 @@ class AttendanceDays extends Table {
   IntColumn get overtimeMin => integer().withDefault(const Constant(0))();
   IntColumn get overBreakMin => integer().withDefault(const Constant(0))();
   TextColumn get breaksJson => text().withDefault(const Constant('[]'))();
-  /// Schema 22 (contract 1.55.0, FR-ATT-015): the server's `none` | `small` | `big`; null when the server sent
+  /// Schema 23 (contract 1.55.0, FR-ATT-015, FR-M-087): the server's `none` | `small` | `big`; null when the server sent
   /// none (a day stored before 1.55.0), then the app works it out from [lateMin] and the late rules.
   TextColumn get lateKind => text().nullable()();
-  /// Schema 22: a big late day is a half duty day (`halfDay`, flag `half_day`).
+  /// Schema 23: a big late day is a half duty day (`halfDay`, flag `half_day`).
   BoolColumn get halfDay => boolean().withDefault(const Constant(false))();
 
   @override

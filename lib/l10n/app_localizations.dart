@@ -8167,6 +8167,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved count · {time}'**
   String monthSavedAt(String time);
+
+  /// No description provided for @marksPaidEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'paid earlier, not for the current promise'**
+  String get marksPaidEarlier;
+
+  /// No description provided for @marksPromiseBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest promise broken'**
+  String get marksPromiseBroken;
+
+  /// No description provided for @marksPromisePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest promise partly kept'**
+  String get marksPromisePartial;
+
+  /// No description provided for @promiseMarkBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise broken · {days}'**
+  String promiseMarkBroken(String days);
+
+  /// No description provided for @promiseMarkBrokenTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise broken ×{n} · {days}'**
+  String promiseMarkBrokenTimes(String n, String days);
+
+  /// No description provided for @promiseMarkPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly kept {paid} of {total} · {days}'**
+  String promiseMarkPartial(String paid, String total, String days);
+
+  /// No description provided for @promiseMarkPaidOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid · promise open {date}'**
+  String promiseMarkPaidOpen(String date);
+
+  /// No description provided for @promiseMarkPaidOpenNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid · promise open'**
+  String get promiseMarkPaidOpenNoDate;
+
+  /// No description provided for @promiseMarkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised again {date}'**
+  String promiseMarkAgain(String date);
+
+  /// No description provided for @promiseMarkAgainNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised again'**
+  String get promiseMarkAgainNoDate;
+
+  /// No description provided for @promiseMarkOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise open {date}'**
+  String promiseMarkOpen(String date);
+
+  /// No description provided for @promiseMarkOpenNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise open'**
+  String get promiseMarkOpenNoDate;
+
+  /// No description provided for @homeKpiBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken promise'**
+  String get homeKpiBroken;
+
+  /// No description provided for @quickPromises.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise'**
+  String get quickPromises;
+
+  /// No description provided for @promiseScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises'**
+  String get promiseScreenTitle;
+
+  /// No description provided for @promiseTabBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken'**
+  String get promiseTabBroken;
+
+  /// No description provided for @promiseTabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get promiseTabToday;
+
+  /// No description provided for @promiseTabUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get promiseTabUpcoming;
+
+  /// No description provided for @promiseTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get promiseTabAll;
+
+  /// No description provided for @promiseTabA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{tab}: {count}'**
+  String promiseTabA11y(String tab, String count);
+
+  /// No description provided for @promiseTabEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No promises here'**
+  String get promiseTabEmpty;
+
+  /// No description provided for @promiseBrokenEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No broken promises'**
+  String get promiseBrokenEmpty;
+
+  /// No description provided for @promiseBrokenEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone kept their promise or has paid since.'**
+  String get promiseBrokenEmptyBody;
+
+  /// No description provided for @promiseResolvedKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise kept'**
+  String get promiseResolvedKept;
+
+  /// No description provided for @promiseResolvedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid after the promise broke'**
+  String get promiseResolvedPaid;
+
+  /// No description provided for @promiseForDate.
+  ///
+  /// In en, this message translates to:
+  /// **'for {date}'**
+  String promiseForDate(String date);
+
+  /// No description provided for @promiseHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise history'**
+  String get promiseHistoryTitle;
+
+  /// No description provided for @promiseHistorySeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get promiseHistorySeeAll;
+
+  /// No description provided for @promiseHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No promises yet'**
+  String get promiseHistoryEmpty;
+
+  /// No description provided for @promiseHistoryRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for {date}'**
+  String promiseHistoryRow(String amount, String date);
+
+  /// No description provided for @promiseHistoryMadeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'made {date}'**
+  String promiseHistoryMadeOn(String date);
+
+  /// No description provided for @promiseHistoryPaidTowards.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid towards it {paid} of {total}'**
+  String promiseHistoryPaidTowards(String paid, String total);
+
+  /// No description provided for @promiseHistoryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet: these are the promises on this phone. Pull down to load the full history.'**
+  String get promiseHistoryOffline;
+
+  /// No description provided for @promiseHistoryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not have this customer in your list. These are the promises on this phone.'**
+  String get promiseHistoryNotFound;
+
+  /// No description provided for @promiseHistoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the full history. These are the promises on this phone.'**
+  String get promiseHistoryFailed;
+
+  /// No description provided for @promiseHistoryMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get promiseHistoryMore;
+
+  /// No description provided for @promiseMonthNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No promises this month'**
+  String get promiseMonthNone;
+
+  /// No description provided for @promiseMonthMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises this month: {n}'**
+  String promiseMonthMade(String n);
+
+  /// No description provided for @promiseMonthKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} kept'**
+  String promiseMonthKept(String n);
+
+  /// No description provided for @promiseMonthBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} broken'**
+  String promiseMonthBroken(String n);
+
+  /// No description provided for @promiseMonthPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} partly kept'**
+  String promiseMonthPartial(String n);
 }
 
 class _AppLocalizationsDelegate

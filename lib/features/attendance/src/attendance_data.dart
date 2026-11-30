@@ -36,7 +36,7 @@ class AttendanceDayPullHandler implements PullHandler {
           overtimeMin: Value((d['overtimeMin'] as num?)?.toInt() ?? 0),
           overBreakMin: Value((d['overBreakMin'] as num?)?.toInt() ?? 0),
           // 1.55.0 (FR-ATT-015): small / big late and the half day. An older server sends neither: the kind
-          // stays null and is worked out from lateMin (FR-M-086).
+          // stays null and is worked out from lateMin (FR-M-087).
           lateKind: Value(LateKindX.fromWire(d['lateKind'])?.wire),
           halfDay: Value(d['halfDay'] == true || ((d['flags'] as List?)?.contains('half_day') ?? false)),
         ));
@@ -247,7 +247,7 @@ final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
   final settings = ref.watch(serverSettingsProvider);
   final duty = DutySettings.of(settings);
   final rules = LateRules.fromSettings(settings);
-  // FR-M-086: once the server has today's work-in, its late minutes and kind win (it knows the user's own shift,
+  // FR-M-087: once the server has today's work-in, its late minutes and kind win (it knows the user's own shift,
   // holidays and leave); until then the phone's estimate from its own events is shown.
   // One stream of both tables (a second provider here made readers that only `read` this one wait forever).
   final db = ref.watch(databaseProvider);
@@ -289,7 +289,7 @@ final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
 /// The late rules of the settings snapshot (FR-ATT-015); a month's own `rules` win on the month screen.
 final lateRulesProvider = Provider<LateRules>((ref) => LateRules.fromSettings(ref.watch(serverSettingsProvider)));
 
-// ── my month (FR-M-086, contract 1.55.0 GET /attendance/me/month) ────────────
+// ── my month (FR-M-087, contract 1.55.0 GET /attendance/me/month) ────────────
 
 /// One day of the month screen.
 class MonthDay {

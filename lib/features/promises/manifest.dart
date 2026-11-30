@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart' show PromiseRow;
@@ -6,9 +7,13 @@ import '../../core/feature/feature_manifest.dart';
 import '../../core/permissions/permission_service.dart';
 import '../../core/providers.dart' show databaseProvider;
 import '../../core/settings/ui_prefs.dart';
+import '../../core/theme/tag_colors.dart' show ActionTone;
 import '../auth/auth.dart' show sessionProvider;
+import '../customers/customers.dart' show brokenPromiseCountProvider;
 import '../../l10n/app_localizations.dart';
+import 'src/promise_history.dart';
 import 'src/promises.dart';
+import 'src/promises_screen.dart';
 import 'src/work_log.dart';
 
 /// Promises to pay with a local 09:00 reminder (FR-PRM-001…004, ADR-M06).
@@ -16,6 +21,11 @@ final promisesManifest = FeatureManifest(
   name: 'promises',
   flag: 'module.promises',
   permissions: const [Perm.promiseCreate, Perm.promiseView],
+  routes: [
+    // FR-M-086: the Promise screen (broken · today · upcoming · all) and one customer's full promise history.
+    GoRoute(path: '/promises', builder: (_, _) => const PromisesScreen()),
+    GoRoute(path: '/promises/history/:customerId', builder: (_, s) => PromiseHistoryScreen(customerId: s.pathParameters['customerId']!)),
+  ],
   pullHandlers: [PromisePullHandler()],
   pushHandlers: [PromisePushHandler()],
   customerActions: [
@@ -27,6 +37,23 @@ final promisesManifest = FeatureManifest(
       label: (c) => AppLocalizations.of(c).actionPromise,
       onTap: (c, ref, x) => showPromiseSheet(c, x.customerId),
     ),
+  ],
+  // FR-M-086 (owner request 2026-11-30): placed high, first in the grid; the red badge is the broken list's count.
+  quickActions: [
+    QuickActionDef(
+      id: 'promises',
+      order: 5,
+      icon: Icons.handshake_rounded,
+      tone: ActionTone.amber,
+      label: (l) => l.quickPromises,
+      route: '/promises',
+      permission: Perm.promiseView,
+      badge: (ref) => ref.watch(brokenPromiseCountProvider),
+    ),
+  ],
+  // FR-M-086: "Promise history" on the customer page, under the month card.
+  customerSections: [
+    CustomerSectionDef(id: 'promise-history', order: 10, permission: Perm.promiseView, builder: (_, id) => PromiseHistorySection(customerId: id)),
   ],
   alertSources: [
     AlertSourceDef(

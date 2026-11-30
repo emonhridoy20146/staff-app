@@ -38,6 +38,7 @@ Devices (minimum set): **Xiaomi Redmi (MIUI/HyperOS, 2–3 GB)**, **Samsung Gala
 - [ ] Refused token (FR-M-077): revoke the device's tracking token in field-api (or wait past its expiry with the app closed) → the duty notification turns amber with "অ্যাপটি একবার খুলুন"; open the app → it renews, the line goes, buffered points upload
 - [ ] Background set-up (FR-M-078) on Xiaomi/Redmi, Oppo, Realme, Vivo and Samsung: the detected brand is right, "সেটিংস খুলুন" lands on the autostart / background screen (or the closest one), "অনুমতি দিন" shows Android's battery dialog and the pill turns "অনুমতি আছে"; on duty with the service killed from the brand's task manager, Today shows the red line within a minute; off duty nothing shows
 - [ ] Home (2026-11-26) on a 360 dp phone at font scale 1.3 in bn and en, light and dark: nothing cut or overlapping; KPI tiles scroll to their section
+- [ ] Promises (FR-M-086, against a 1.54.0 server): the Promise button's badge, Home's "ভাঙা promise" line, the filter chip and the ভাঙা tab show the same number; save a promise for a broken customer in airplane mode → they leave the list at once and stay out after sync; a customer broken last month is still listed this month; the customer's "সব দেখুন" history loads online and shows the phone's promises offline with the banner
 - [ ] Pull to refresh (FR-M-079) on each screen in the audit: works on an empty list too; forms have none
 - [ ] Bangla renders correctly everywhere (conjuncts ক্ষ ঙ্গ ন্ত্র, reph, ya-phala, hasanta), no clipped matras at font scale 1.3
 **Offline & sync**

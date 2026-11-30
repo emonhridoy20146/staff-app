@@ -4,7 +4,7 @@ library;
 
 export 'manifest.dart';
 export 'src/customer_providers.dart'
-    show customerRepositoryProvider, customerFilterProvider, customerKindFilterProvider, promiseMakersProvider, myCustomerUserIdProvider, homeScopeUserIdProvider, multiBranchProvider, allCustomersProvider, branchCustomersProvider, customerProvider, customerPlansProvider, plansPaidTodayProvider, todayPrioritiesProvider, todayProvider, currentFixProvider, selectedBranchIdProvider, branchListProvider;
+    show customerRepositoryProvider, customerFilterProvider, customerKindFilterProvider, promiseMakersProvider, myCustomerUserIdProvider, homeScopeUserIdProvider, multiBranchProvider, allCustomersProvider, branchCustomersProvider, customerProvider, customerPlansProvider, plansPaidTodayProvider, todayPrioritiesProvider, todayProvider, currentFixProvider, selectedBranchIdProvider, branchListProvider, promiseScopeCustomersProvider, brokenPromiseCustomersProvider, brokenPromiseCountProvider, workMarksFor;
 export 'src/data/customer_repository.dart' show CustomerRepository, PlanWithSchedule;
 export 'src/domain/bad_tag.dart' show BadTag, BadTagSource, tagKindOf, tagKindForChoice, tagKindForReason, badTagOf, runawayStands;
 export 'src/domain/customer.dart' show Customer, TodayPriorities, CustomerFilter, InvoiceKind, InvoiceKinds, prioritize, matchesFilter, matchesKind, inBranch, SearchQuery;
@@ -16,3 +16,6 @@ export 'src/presentation/invoice_kind_label.dart' show InvoiceKindLabel;
 export 'src/pin_correction.dart' show openPinCorrection, submitLocationProposal;
 export 'src/presentation/map_pin_screen.dart' show MapPinScreen;
 export 'src/domain/phones.dart' show normalizeMobile;
+export 'src/domain/promise_cycle.dart' show PromiseCycle, PromiseCycleLatest, PromiseMonth, PromiseState, PromiseMarker, promiseMarkerOf;
+export 'src/domain/work_marks.dart' show WorkMarks;
+export 'src/presentation/promise_cycle_mark.dart' show PromiseCycleMark, PromiseMarkerChip, promiseMarkerText, promiseMarkerStyle, promiseMarkerIcon;

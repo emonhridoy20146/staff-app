@@ -92,13 +92,13 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
         duty.overBreakMin([for (final b in day.breaks) (start: b.start, end: b.end)], businessDate: businessDate, dhakaMidnightUtc: businessDayStartUtc(businessDate), now: now) > 0;
 
     // Small and big late per day; the small late days that complete a group count as an absent day
-    // (FR-ATT-015, FR-M-086; the counts start again every month).
+    // (FR-ATT-015, FR-M-087; the counts start again every month).
     final rules = ref.watch(lateRulesProvider);
     final kinds = {for (final r in history) r.businessDate: lateKindOf(wire: r.lateKind, lateMin: r.lateMin, rules: rules)};
     final lateRows = [for (final r in history) (date: r.businessDate, lateMin: r.lateMin, kind: kinds[r.businessDate]!)];
     final months = {for (final r in history) r.businessDate.substring(0, 7)};
     final absenceDates = {for (final m in months) ...LateMonthSummary.fromDays(lateRows, month: m, rules: rules).absenceDates};
-    // FR-M-086: the month's summary is fetched while the hub is open (online); the card shows the cache or an
+    // FR-M-087: the month's summary is fetched while the hub is open (online); the card shows the cache or an
     // estimate from the synced days meanwhile.
     ref.watch(attendanceMonthRefreshProvider(businessDate.substring(0, 7)));
     final thisMonth = ref.watch(attendanceMonthProvider(businessDate.substring(0, 7)));
@@ -115,7 +115,7 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
           SliverAppBar(
             pinned: true,
             // Top inset, buttons and padding are fixed; the text rows grow with the font scale. A fixed 230 cut the
-            // buttons on duty (found by FR-M-086's tests).
+            // buttons on duty (found by FR-M-087's tests).
             expandedHeight: 72 + Space.s16 + Space.s12 + Sizes.minTarget + MediaQuery.textScalerOf(context).scale(onBreak ? 150 : 108),
             backgroundColor: bgColor,
             foregroundColor: fgColor,
@@ -139,7 +139,7 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(Space.screen, Space.s16, Space.screen, Space.s32),
             sliver: SliverList.list(children: [
-              // FR-M-086: "আজ ২ ঘণ্টা ১০ মিনিট late · অর্ধেক duty" with the small / big badge, first under the header.
+              // FR-M-087: "আজ ২ ঘণ্টা ১০ মিনিট late · অর্ধেক duty" with the small / big badge, first under the header.
               if (isLate && day != null) ...[
                 Container(
                   padding: const EdgeInsets.all(Space.s12),
@@ -150,7 +150,7 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
               ],
               Text(l.attHubHistory, style: t.titleSmall),
               const SizedBox(height: Space.s8),
-              // FR-M-086: this month's small / big late and the days deducted; opens my month.
+              // FR-M-087: this month's small / big late and the days deducted; opens my month.
               if (thisMonth != null && !thisMonth.exempt) ...[
                 LateSummaryCard(view: thisMonth, onTap: () => context.push('/attendance/month')),
                 const SizedBox(height: Space.s8),

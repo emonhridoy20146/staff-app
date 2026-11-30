@@ -12,6 +12,7 @@ import 'data/customer_repository.dart';
 import 'domain/returned_plan.dart';
 import 'domain/customer.dart';
 import 'domain/month_people.dart';
+import 'domain/promise_cycle.dart';
 import 'domain/work_marks.dart';
 
 final customerRepositoryProvider = Provider<CustomerRepository>((ref) => CustomerRepository(ref.watch(databaseProvider)));
@@ -123,6 +124,7 @@ WorkMarks workMarksFor(WidgetRef ref, Customer c) => workMarksOf(
       pendingFieldPoisha: c.row.pendingFieldPoisha,
       hasOpenPromise: c.row.openPromiseDate != null,
       hasPin: c.hasPin,
+      cycle: c.promiseCycle,
     );
 
 final customerSearchProvider = StateProvider<String>((ref) => '');
@@ -208,3 +210,20 @@ final todayPrioritiesProvider = Provider<AsyncValue<TodayPriorities>>((ref) {
   final me = ref.watch(homeScopeUserIdProvider);
   return ref.watch(branchCustomersProvider).whenData((l) => prioritize(l, today, myUserId: me));
 });
+
+/// The customers whose promises are the user's work (FR-M-086): those of the branch picked in the top bar, in
+/// Home's scope (a field staff member's own and unassigned customers; everyone in view for an office user). Home,
+/// the Promise screen and the quick-action badge read this one list, so their numbers never disagree.
+final promiseScopeCustomersProvider = Provider<AsyncValue<List<Customer>>>((ref) {
+  final scope = ref.watch(homeScopeUserIdProvider);
+  return ref.watch(branchCustomersProvider).whenData((l) => [for (final c in l) if (!c.isOthers(scope)) c]);
+});
+
+/// The broken list (FR-M-086, owner rule 2026-11-30): customers whose latest promise was broken (nothing paid) or
+/// partly kept and who have not paid since, any month, newest break first. From the phone's own database, offline.
+final brokenPromiseCustomersProvider = Provider<AsyncValue<List<Customer>>>(
+  (ref) => ref.watch(promiseScopeCustomersProvider).whenData((l) => brokenListOf(l, (c) => c.promiseCycle, nameOf: (c) => c.row.nameBn)),
+);
+
+/// How many customers are in the broken list (Promise button badge, Home summary).
+final brokenPromiseCountProvider = Provider<int>((ref) => ref.watch(brokenPromiseCustomersProvider).value?.length ?? 0);

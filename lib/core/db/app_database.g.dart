@@ -526,6 +526,29 @@ class $CustomersTable extends Customers
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _promiseCycleJsonMeta = const VerificationMeta(
+    'promiseCycleJson',
+  );
+  @override
+  late final GeneratedColumn<String> promiseCycleJson = GeneratedColumn<String>(
+    'promise_cycle_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _promiseStateMeta = const VerificationMeta(
+    'promiseState',
+  );
+  @override
+  late final GeneratedColumn<String> promiseState = GeneratedColumn<String>(
+    'promise_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('none'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     serverId,
@@ -574,6 +597,8 @@ class $CustomersTable extends Customers
     tagReasonCode,
     returnedInvoiceCount,
     onlyReturned,
+    promiseCycleJson,
+    promiseState,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -947,6 +972,24 @@ class $CustomersTable extends Customers
         ),
       );
     }
+    if (data.containsKey('promise_cycle_json')) {
+      context.handle(
+        _promiseCycleJsonMeta,
+        promiseCycleJson.isAcceptableOrUnknown(
+          data['promise_cycle_json']!,
+          _promiseCycleJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('promise_state')) {
+      context.handle(
+        _promiseStateMeta,
+        promiseState.isAcceptableOrUnknown(
+          data['promise_state']!,
+          _promiseStateMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1140,6 +1183,14 @@ class $CustomersTable extends Customers
         DriftSqlType.bool,
         data['${effectivePrefix}only_returned'],
       )!,
+      promiseCycleJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}promise_cycle_json'],
+      ),
+      promiseState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}promise_state'],
+      )!,
     );
   }
 
@@ -1196,6 +1247,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
   final String? tagReasonCode;
   final int returnedInvoiceCount;
   final bool onlyReturned;
+  final String? promiseCycleJson;
+  final String promiseState;
   const CustomerRow({
     required this.serverId,
     this.erpCustomerId,
@@ -1243,6 +1296,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     this.tagReasonCode,
     required this.returnedInvoiceCount,
     required this.onlyReturned,
+    this.promiseCycleJson,
+    required this.promiseState,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1351,6 +1406,10 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     }
     map['returned_invoice_count'] = Variable<int>(returnedInvoiceCount);
     map['only_returned'] = Variable<bool>(onlyReturned);
+    if (!nullToAbsent || promiseCycleJson != null) {
+      map['promise_cycle_json'] = Variable<String>(promiseCycleJson);
+    }
+    map['promise_state'] = Variable<String>(promiseState);
     return map;
   }
 
@@ -1456,6 +1515,10 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           : Value(tagReasonCode),
       returnedInvoiceCount: Value(returnedInvoiceCount),
       onlyReturned: Value(onlyReturned),
+      promiseCycleJson: promiseCycleJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(promiseCycleJson),
+      promiseState: Value(promiseState),
     );
   }
 
@@ -1515,6 +1578,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
         json['returnedInvoiceCount'],
       ),
       onlyReturned: serializer.fromJson<bool>(json['onlyReturned']),
+      promiseCycleJson: serializer.fromJson<String?>(json['promiseCycleJson']),
+      promiseState: serializer.fromJson<String>(json['promiseState']),
     );
   }
   @override
@@ -1567,6 +1632,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       'tagReasonCode': serializer.toJson<String?>(tagReasonCode),
       'returnedInvoiceCount': serializer.toJson<int>(returnedInvoiceCount),
       'onlyReturned': serializer.toJson<bool>(onlyReturned),
+      'promiseCycleJson': serializer.toJson<String?>(promiseCycleJson),
+      'promiseState': serializer.toJson<String>(promiseState),
     };
   }
 
@@ -1617,6 +1684,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     Value<String?> tagReasonCode = const Value.absent(),
     int? returnedInvoiceCount,
     bool? onlyReturned,
+    Value<String?> promiseCycleJson = const Value.absent(),
+    String? promiseState,
   }) => CustomerRow(
     serverId: serverId ?? this.serverId,
     erpCustomerId: erpCustomerId.present
@@ -1683,6 +1752,10 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
         : this.tagReasonCode,
     returnedInvoiceCount: returnedInvoiceCount ?? this.returnedInvoiceCount,
     onlyReturned: onlyReturned ?? this.onlyReturned,
+    promiseCycleJson: promiseCycleJson.present
+        ? promiseCycleJson.value
+        : this.promiseCycleJson,
+    promiseState: promiseState ?? this.promiseState,
   );
   CustomerRow copyWithCompanion(CustomersCompanion data) {
     return CustomerRow(
@@ -1794,6 +1867,12 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       onlyReturned: data.onlyReturned.present
           ? data.onlyReturned.value
           : this.onlyReturned,
+      promiseCycleJson: data.promiseCycleJson.present
+          ? data.promiseCycleJson.value
+          : this.promiseCycleJson,
+      promiseState: data.promiseState.present
+          ? data.promiseState.value
+          : this.promiseState,
     );
   }
 
@@ -1845,7 +1924,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           ..write('activityJson: $activityJson, ')
           ..write('tagReasonCode: $tagReasonCode, ')
           ..write('returnedInvoiceCount: $returnedInvoiceCount, ')
-          ..write('onlyReturned: $onlyReturned')
+          ..write('onlyReturned: $onlyReturned, ')
+          ..write('promiseCycleJson: $promiseCycleJson, ')
+          ..write('promiseState: $promiseState')
           ..write(')'))
         .toString();
   }
@@ -1898,6 +1979,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     tagReasonCode,
     returnedInvoiceCount,
     onlyReturned,
+    promiseCycleJson,
+    promiseState,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1948,7 +2031,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           other.activityJson == this.activityJson &&
           other.tagReasonCode == this.tagReasonCode &&
           other.returnedInvoiceCount == this.returnedInvoiceCount &&
-          other.onlyReturned == this.onlyReturned);
+          other.onlyReturned == this.onlyReturned &&
+          other.promiseCycleJson == this.promiseCycleJson &&
+          other.promiseState == this.promiseState);
 }
 
 class CustomersCompanion extends UpdateCompanion<CustomerRow> {
@@ -1998,6 +2083,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
   final Value<String?> tagReasonCode;
   final Value<int> returnedInvoiceCount;
   final Value<bool> onlyReturned;
+  final Value<String?> promiseCycleJson;
+  final Value<String> promiseState;
   final Value<int> rowid;
   const CustomersCompanion({
     this.serverId = const Value.absent(),
@@ -2046,6 +2133,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     this.tagReasonCode = const Value.absent(),
     this.returnedInvoiceCount = const Value.absent(),
     this.onlyReturned = const Value.absent(),
+    this.promiseCycleJson = const Value.absent(),
+    this.promiseState = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CustomersCompanion.insert({
@@ -2095,6 +2184,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     this.tagReasonCode = const Value.absent(),
     this.returnedInvoiceCount = const Value.absent(),
     this.onlyReturned = const Value.absent(),
+    this.promiseCycleJson = const Value.absent(),
+    this.promiseState = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : serverId = Value(serverId),
        code = Value(code),
@@ -2146,6 +2237,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Expression<String>? tagReasonCode,
     Expression<int>? returnedInvoiceCount,
     Expression<bool>? onlyReturned,
+    Expression<String>? promiseCycleJson,
+    Expression<String>? promiseState,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2198,6 +2291,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       if (returnedInvoiceCount != null)
         'returned_invoice_count': returnedInvoiceCount,
       if (onlyReturned != null) 'only_returned': onlyReturned,
+      if (promiseCycleJson != null) 'promise_cycle_json': promiseCycleJson,
+      if (promiseState != null) 'promise_state': promiseState,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2249,6 +2344,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Value<String?>? tagReasonCode,
     Value<int>? returnedInvoiceCount,
     Value<bool>? onlyReturned,
+    Value<String?>? promiseCycleJson,
+    Value<String>? promiseState,
     Value<int>? rowid,
   }) {
     return CustomersCompanion(
@@ -2299,6 +2396,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       tagReasonCode: tagReasonCode ?? this.tagReasonCode,
       returnedInvoiceCount: returnedInvoiceCount ?? this.returnedInvoiceCount,
       onlyReturned: onlyReturned ?? this.onlyReturned,
+      promiseCycleJson: promiseCycleJson ?? this.promiseCycleJson,
+      promiseState: promiseState ?? this.promiseState,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2446,6 +2545,12 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     if (onlyReturned.present) {
       map['only_returned'] = Variable<bool>(onlyReturned.value);
     }
+    if (promiseCycleJson.present) {
+      map['promise_cycle_json'] = Variable<String>(promiseCycleJson.value);
+    }
+    if (promiseState.present) {
+      map['promise_state'] = Variable<String>(promiseState.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2501,6 +2606,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
           ..write('tagReasonCode: $tagReasonCode, ')
           ..write('returnedInvoiceCount: $returnedInvoiceCount, ')
           ..write('onlyReturned: $onlyReturned, ')
+          ..write('promiseCycleJson: $promiseCycleJson, ')
+          ..write('promiseState: $promiseState, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15083,11 +15190,11 @@ class AttendanceDayRow extends DataClass
   final int overBreakMin;
   final String breaksJson;
 
-  /// Schema 22 (contract 1.55.0, FR-ATT-015): the server's `none` | `small` | `big`; null when the server sent
+  /// Schema 23 (contract 1.55.0, FR-ATT-015, FR-M-087): the server's `none` | `small` | `big`; null when the server sent
   /// none (a day stored before 1.55.0), then the app works it out from [lateMin] and the late rules.
   final String? lateKind;
 
-  /// Schema 22: a big late day is a half duty day (`halfDay`, flag `half_day`).
+  /// Schema 23: a big late day is a half duty day (`halfDay`, flag `half_day`).
   final bool halfDay;
   const AttendanceDayRow({
     required this.businessDate,
@@ -27378,6 +27485,8 @@ typedef $$CustomersTableCreateCompanionBuilder = CustomersCompanion Function({
   Value<String?> tagReasonCode,
   Value<int> returnedInvoiceCount,
   Value<bool> onlyReturned,
+  Value<String?> promiseCycleJson,
+  Value<String> promiseState,
   Value<int> rowid,
 });
 typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
@@ -27427,6 +27536,8 @@ typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
   Value<String?> tagReasonCode,
   Value<int> returnedInvoiceCount,
   Value<bool> onlyReturned,
+  Value<String?> promiseCycleJson,
+  Value<String> promiseState,
   Value<int> rowid,
 });
 
@@ -27666,6 +27777,16 @@ class $$CustomersTableFilterComposer
 
   ColumnFilters<bool> get onlyReturned => $composableBuilder(
     column: $table.onlyReturned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get promiseCycleJson => $composableBuilder(
+    column: $table.promiseCycleJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get promiseState => $composableBuilder(
+    column: $table.promiseState,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -27908,6 +28029,16 @@ class $$CustomersTableOrderingComposer
     column: $table.onlyReturned,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get promiseCycleJson => $composableBuilder(
+    column: $table.promiseCycleJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get promiseState => $composableBuilder(
+    column: $table.promiseState,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CustomersTableAnnotationComposer
@@ -28118,6 +28249,16 @@ class $$CustomersTableAnnotationComposer
     column: $table.onlyReturned,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get promiseCycleJson => $composableBuilder(
+    column: $table.promiseCycleJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get promiseState => $composableBuilder(
+    column: $table.promiseState,
+    builder: (column) => column,
+  );
 }
 
 class $$CustomersTableTableManager
@@ -28197,6 +28338,8 @@ class $$CustomersTableTableManager
                 Value<String?> tagReasonCode = const Value.absent(),
                 Value<int> returnedInvoiceCount = const Value.absent(),
                 Value<bool> onlyReturned = const Value.absent(),
+                Value<String?> promiseCycleJson = const Value.absent(),
+                Value<String> promiseState = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CustomersCompanion(
                 serverId: serverId,
@@ -28245,6 +28388,8 @@ class $$CustomersTableTableManager
                 tagReasonCode: tagReasonCode,
                 returnedInvoiceCount: returnedInvoiceCount,
                 onlyReturned: onlyReturned,
+                promiseCycleJson: promiseCycleJson,
+                promiseState: promiseState,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -28295,6 +28440,8 @@ class $$CustomersTableTableManager
                 Value<String?> tagReasonCode = const Value.absent(),
                 Value<int> returnedInvoiceCount = const Value.absent(),
                 Value<bool> onlyReturned = const Value.absent(),
+                Value<String?> promiseCycleJson = const Value.absent(),
+                Value<String> promiseState = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CustomersCompanion.insert(
                 serverId: serverId,
@@ -28343,6 +28490,8 @@ class $$CustomersTableTableManager
                 tagReasonCode: tagReasonCode,
                 returnedInvoiceCount: returnedInvoiceCount,
                 onlyReturned: onlyReturned,
+                promiseCycleJson: promiseCycleJson,
+                promiseState: promiseState,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

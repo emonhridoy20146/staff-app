@@ -310,7 +310,7 @@ class AttendanceCard extends ConsumerWidget {
               _Fact(icon: Icons.coffee_rounded, text: l.meBreakTotal(f.duration(day.breakTotal(now)))),
             ],
           ),
-          // FR-M-086: today's late with its small / big badge.
+          // FR-M-087: today's late with its small / big badge.
           if (day.lateKind != LateKind.none) ...[
             const SizedBox(height: Space.s8),
             LateTodayLine(day: day),
@@ -535,7 +535,7 @@ class _WorkInScreenState extends ConsumerState<WorkInScreen> {
                           final ok = await recordAttendance(context, ref, AttendanceEventType.workIn);
                           if (!context.mounted) return;
                           if (ok) {
-                            // FR-M-086: right after work-in, say how late it was and whether it is a half duty day.
+                            // FR-M-087: right after work-in, say how late it was and whether it is a half duty day.
                             final day = await ref.read(todayAttendanceProvider.future);
                             if (!context.mounted) return;
                             if (day.lateKind != LateKind.none) {

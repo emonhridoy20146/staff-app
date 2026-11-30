@@ -36,6 +36,16 @@ class CustomerActionDef {
   final bool primary;
 }
 
+/// A section on the customer page contributed by a feature (FR-M-086: the promises feature's "Promise history").
+/// Shown under the customer's month card in [order], when the feature is on and the user holds [permission].
+class CustomerSectionDef {
+  const CustomerSectionDef({required this.id, required this.order, required this.builder, this.permission});
+  final String id;
+  final int order;
+  final String? permission;
+  final Widget Function(BuildContext context, String customerId) builder;
+}
+
 /// A card on the Today screen contributed by a feature.
 class TodayCardDef {
   const TodayCardDef({required this.id, required this.order, required this.builder, this.permission, this.alert = false});
@@ -232,6 +242,7 @@ class FeatureManifest {
     this.pullHandlers = const [],
     this.pushHandlers = const [],
     this.customerActions = const [],
+    this.customerSections = const [],
     this.todayCards = const [],
     this.meEntries = const [],
     this.timelineSources = const [],
@@ -253,6 +264,7 @@ class FeatureManifest {
   final List<PullHandler> pullHandlers;
   final List<PushResultHandler> pushHandlers;
   final List<CustomerActionDef> customerActions;
+  final List<CustomerSectionDef> customerSections;
   final List<TodayCardDef> todayCards;
   final List<MeEntryDef> meEntries;
   final List<TimelineSourceDef> timelineSources;

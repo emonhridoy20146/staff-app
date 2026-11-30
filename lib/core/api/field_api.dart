@@ -210,12 +210,19 @@ class FieldApi {
   Future<Json> myAttendanceToday() => _call(() => _dio.get<dynamic>('/attendance/me/today'), (d) => d as Json);
 
   /// My days and my late summary of a Dhaka month `YYYY-MM` (contract 1.55.0, FR-ATT-015). Read-only; the app
-  /// caches the answer and works offline from the synced days (FR-M-086).
+  /// caches the answer and works offline from the synced days (FR-M-087).
   Future<Json> myAttendanceMonth(String month) =>
       _call(() => _dio.get<dynamic>('/attendance/me/month', queryParameters: {'month': month}), (d) => d as Json);
 
   /// My shift, or the branch default (`id: default`).
   Future<Json> myShift() => _call(() => _dio.get<dynamic>('/attendance/me/shift'), (d) => d as Json);
+
+  /// 1.54.0 (FR-PRM-007, FR-M-086): every promise of one customer, all statuses and months, newest first, paged
+  /// (`{ items, nextCursor }`). Online read (ADR-M08 exception); 404 when the customer is outside my scope.
+  Future<Json> promiseHistory(String customerId, {String? cursor, int limit = 20}) => _call(
+        () => _dio.get<dynamic>('/promises', queryParameters: {'customerId': customerId, 'limit': limit, 'cursor': ?cursor}),
+        (d) => d as Json,
+      );
 
   /// Online-only: on-demand balance refresh from ERP.
   Future<Json> refreshCustomer(String id) =>

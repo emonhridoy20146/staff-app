@@ -50,6 +50,9 @@ void main() {
       for (final (id, code) in [('c-1013', 'absconded'), ('c-1017', 'refused_to_pay')]) {
         await (db.update(db.customers)..where((c) => c.serverId.equals(id))).write(CustomersCompanion(tagState: const Value('tagged'), tagSeverity: const Value('bad'), tagReasonCode: Value(code)));
       }
+      // The demo's two broken promises are settled here, so one filter is empty (its calm card is checked below).
+      // The broken list itself: promise_cycles_flow_test.dart.
+      await db.update(db.customers).write(const CustomersCompanion(promiseState: Value('none'), promiseCycleJson: Value(null)));
     });
     expect(h.read(homeScopeUserIdProvider), 'u-fs-014'); // a field staff member: own and unassigned customers
     final w = h.read(homeWorkProvider).value!;
@@ -172,7 +175,8 @@ void main() {
     List<String> ids() => [for (final e in find.descendant(of: grid, matching: find.byType(InkWell)).evaluate()) (e.widget.key! as ValueKey<String>).value];
     Finder cell(String id) => find.byKey(ValueKey('quick-$id'));
 
-    expect(ids(), ['quick-attendance', 'quick-today-work', 'quick-cash', 'quick-tasks', 'quick-notices', 'quick-requests', 'quick-prospects', 'quick-performance', 'quick-leave']);
+    // FR-M-086 (owner request 2026-11-30): Promise leads the grid; Leave, the least used, moved to the bench.
+    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-cash', 'quick-tasks', 'quick-notices', 'quick-requests', 'quick-prospects', 'quick-performance']);
     final sizes = [for (final id in ids()) t.getSize(find.byKey(ValueKey(id)))];
     for (final s in sizes) {
       expect(s.width, moreOrLessEquals(sizes.first.width, epsilon: 0.5));
@@ -201,13 +205,13 @@ void main() {
     // Two features off: the others move up and the bench fills the grid.
     setFlags(h, {'module.tasks': false, 'module.prospects': false});
     await settle(t);
-    expect(ids(), ['quick-attendance', 'quick-today-work', 'quick-cash', 'quick-notices', 'quick-requests', 'quick-performance', 'quick-leave', 'quick-leaderboard', 'quick-cowork']);
-    // Six left: two full rows.
+    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-cash', 'quick-notices', 'quick-requests', 'quick-performance', 'quick-leave', 'quick-leaderboard']);
+    // Seven left: two full rows.
     setFlags(h, {'module.requests': false, 'module.cowork': false, 'module.reports': false, 'module.handovers': false});
     await settle(t);
-    expect(ids(), ['quick-attendance', 'quick-today-work', 'quick-cash', 'quick-notices', 'quick-leave', 'quick-sync']);
+    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-cash', 'quick-notices', 'quick-leave']);
     // Five left: one full row; the rest stays in Me.
-    setFlags(h, {'module.notifications': false});
+    setFlags(h, {'module.notifications': false, 'module.promises': false});
     await settle(t);
     expect(ids(), ['quick-attendance', 'quick-today-work', 'quick-cash']);
     expect(t.takeException(), isNull);

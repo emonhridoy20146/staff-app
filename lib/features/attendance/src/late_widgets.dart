@@ -10,7 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import 'attendance_data.dart';
 import 'attendance_domain.dart';
 
-/// Small and big late on screen (FR-M-086, contract 1.55.0, field-api FR-ATT-015).
+/// Small and big late on screen (FR-M-087, contract 1.55.0, field-api FR-ATT-015).
 
 /// "আজ ২ ঘণ্টা ১০ মিনিট late · অর্ধেক duty" / "১৮ মিনিট late". [today] adds "today".
 String lateText(AppLocalizations l, Fmt f, {required int lateMin, required LateKind kind, bool today = false}) {

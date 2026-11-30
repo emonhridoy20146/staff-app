@@ -11,7 +11,7 @@ import 'attendance_data.dart';
 import 'attendance_domain.dart';
 import 'late_widgets.dart';
 
-/// My month (FR-M-086, contract 1.55.0): the month's days with their late and half-day marks and the late
+/// My month (FR-M-087, contract 1.55.0): the month's days with their late and half-day marks and the late
 /// summary. The days come from this phone's database (synced days), so the screen works offline; the summary
 /// is fetched from GET /attendance/me/month when online and cached. A user who gives no attendance sees nothing.
 class AttendanceMonthScreen extends ConsumerStatefulWidget {

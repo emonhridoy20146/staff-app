@@ -46,7 +46,7 @@ String formatDateTimeDhaka(DateTime utc, String lang, DigitStyle digits) {
 }
 
 /// Duration in words like `২ ঘণ্টা ১০ মিনিট` / `2 h 10 min`; whole hours drop the minutes (`২ ঘণ্টা`).
-/// Used where a late is read out to staff (FR-M-086).
+/// Used where a late is read out to staff (FR-M-087).
 String formatDurationLong(Duration d, String lang, DigitStyle digits) {
   final h = d.inHours;
   final m = d.inMinutes % 60;

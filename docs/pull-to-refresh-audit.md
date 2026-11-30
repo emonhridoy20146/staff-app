@@ -17,6 +17,8 @@ Every route in `lib/app/router.dart` and `lib/features/*/manifest.dart`, plus fu
 | Sync centre | `/sync` | **added** | Sync, like the "Sync now" button. While an app update is required it does nothing, like the disabled button. |
 | Alerts | `/alerts` | **added** | Sync: promises, tasks, co-work, notices, handovers and team activity are all read from the local DB. Empty state is pullable. |
 | Today's work | `/today-work` | **added** | Sync: work log and team activity are read from the local DB. Covers both tabs and the `SliverFillRemaining` empty states. |
+| Promises (FR-M-086) | `/promises` | **added** | Sync: the four tabs read the customers' promise cycles from the local DB. Every tab and its empty state can be pulled. |
+| Promise history (FR-M-086) | `/promises/history/:customerId` | **added** | Online fetch: `GET /promises?customerId=` (first page again); what the phone knows stays on screen offline. |
 | Attendance hub | `/attendance` | **added** | Sync: today's status and history are local and update after the push and pull. |
 | Work in / Work out | `/attendance/work-in`, `/attendance/work-out` | not needed | Forms (selfie + GPS step). |
 | Leave | `/attendance/leave` | already had (improved) | Online fetch `GET /leave-requests`. The pull now awaits `ref.refresh(myLeaveProvider.future)` (before, it only invalidated and ended at once). Explicit always-scrollable physics added. |

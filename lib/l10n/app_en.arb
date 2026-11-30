@@ -2628,5 +2628,91 @@
   "monthNoDays": "No days of this month on this phone",
   "monthEstimate": "Offline: worked out from the days on this phone. The server's count comes when online.",
   "monthSavedAt": "Saved count · {time}",
-  "@monthSavedAt": {"placeholders": {"time": {"type": "String"}}}
+  "@monthSavedAt": {"placeholders": {"time": {"type": "String"}}},
+  "marksPaidEarlier": "paid earlier, not for the current promise",
+  "marksPromiseBroken": "Latest promise broken",
+  "marksPromisePartial": "Latest promise partly kept",
+  "promiseMarkBroken": "Promise broken · {days}",
+  "@promiseMarkBroken": {
+    "placeholders": { "days": { "type": "String" } }
+  },
+  "promiseMarkBrokenTimes": "Promise broken ×{n} · {days}",
+  "@promiseMarkBrokenTimes": {
+    "placeholders": { "n": { "type": "String" }, "days": { "type": "String" } }
+  },
+  "promiseMarkPartial": "Partly kept {paid} of {total} · {days}",
+  "@promiseMarkPartial": {
+    "placeholders": { "paid": { "type": "String" }, "total": { "type": "String" }, "days": { "type": "String" } }
+  },
+  "promiseMarkPaidOpen": "Paid · promise open {date}",
+  "@promiseMarkPaidOpen": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "promiseMarkPaidOpenNoDate": "Paid · promise open",
+  "promiseMarkAgain": "Promised again {date}",
+  "@promiseMarkAgain": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "promiseMarkAgainNoDate": "Promised again",
+  "promiseMarkOpen": "Promise open {date}",
+  "@promiseMarkOpen": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "promiseMarkOpenNoDate": "Promise open",
+  "homeKpiBroken": "Broken promise",
+  "quickPromises": "Promise",
+  "promiseScreenTitle": "Promises",
+  "promiseTabBroken": "Broken",
+  "promiseTabToday": "Today",
+  "promiseTabUpcoming": "Upcoming",
+  "promiseTabAll": "All",
+  "promiseTabA11y": "{tab}: {count}",
+  "@promiseTabA11y": {
+    "placeholders": { "tab": { "type": "String" }, "count": { "type": "String" } }
+  },
+  "promiseTabEmpty": "No promises here",
+  "promiseBrokenEmpty": "No broken promises",
+  "promiseBrokenEmptyBody": "Everyone kept their promise or has paid since.",
+  "promiseResolvedKept": "Promise kept",
+  "promiseResolvedPaid": "Paid after the promise broke",
+  "promiseForDate": "for {date}",
+  "@promiseForDate": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "promiseHistoryTitle": "Promise history",
+  "promiseHistorySeeAll": "See all",
+  "promiseHistoryEmpty": "No promises yet",
+  "promiseHistoryRow": "{amount} for {date}",
+  "@promiseHistoryRow": {
+    "placeholders": { "amount": { "type": "String" }, "date": { "type": "String" } }
+  },
+  "promiseHistoryMadeOn": "made {date}",
+  "@promiseHistoryMadeOn": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "promiseHistoryPaidTowards": "Paid towards it {paid} of {total}",
+  "@promiseHistoryPaidTowards": {
+    "placeholders": { "paid": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "promiseHistoryOffline": "No internet: these are the promises on this phone. Pull down to load the full history.",
+  "promiseHistoryNotFound": "The server does not have this customer in your list. These are the promises on this phone.",
+  "promiseHistoryFailed": "Could not load the full history. These are the promises on this phone.",
+  "promiseHistoryMore": "Show more",
+  "promiseMonthNone": "No promises this month",
+  "promiseMonthMade": "Promises this month: {n}",
+  "@promiseMonthMade": {
+    "placeholders": { "n": { "type": "String" } }
+  },
+  "promiseMonthKept": "{n} kept",
+  "@promiseMonthKept": {
+    "placeholders": { "n": { "type": "String" } }
+  },
+  "promiseMonthBroken": "{n} broken",
+  "@promiseMonthBroken": {
+    "placeholders": { "n": { "type": "String" } }
+  },
+  "promiseMonthPartial": "{n} partly kept",
+  "@promiseMonthPartial": {
+    "placeholders": { "n": { "type": "String" } }
+  }
 }

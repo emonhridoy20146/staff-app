@@ -4660,4 +4660,161 @@ class AppLocalizationsBn extends AppLocalizations {
   String monthSavedAt(String time) {
     return 'সংরক্ষিত হিসাব · $time';
   }
+
+  @override
+  String get marksPaidEarlier => 'আগে দেওয়া, এই promise-এর জন্য নয়';
+
+  @override
+  String get marksPromiseBroken => 'শেষ promise ভেঙেছে';
+
+  @override
+  String get marksPromisePartial => 'শেষ promise আংশিক রেখেছেন';
+
+  @override
+  String promiseMarkBroken(String days) {
+    return 'ভেঙেছে · $days';
+  }
+
+  @override
+  String promiseMarkBrokenTimes(String n, String days) {
+    return 'ভেঙেছে ×$n · $days';
+  }
+
+  @override
+  String promiseMarkPartial(String paid, String total, String days) {
+    return 'আংশিক $paid/$total · $days';
+  }
+
+  @override
+  String promiseMarkPaidOpen(String date) {
+    return 'পরিশোধ · promise খোলা $date';
+  }
+
+  @override
+  String get promiseMarkPaidOpenNoDate => 'পরিশোধ · promise খোলা';
+
+  @override
+  String promiseMarkAgain(String date) {
+    return 'আবার promise $date';
+  }
+
+  @override
+  String get promiseMarkAgainNoDate => 'আবার promise';
+
+  @override
+  String promiseMarkOpen(String date) {
+    return 'promise $date';
+  }
+
+  @override
+  String get promiseMarkOpenNoDate => 'promise খোলা';
+
+  @override
+  String get homeKpiBroken => 'ভাঙা promise';
+
+  @override
+  String get quickPromises => 'Promise';
+
+  @override
+  String get promiseScreenTitle => 'Promise';
+
+  @override
+  String get promiseTabBroken => 'ভাঙা';
+
+  @override
+  String get promiseTabToday => 'আজ';
+
+  @override
+  String get promiseTabUpcoming => 'আসছে';
+
+  @override
+  String get promiseTabAll => 'সব';
+
+  @override
+  String promiseTabA11y(String tab, String count) {
+    return '$tab: $countটি';
+  }
+
+  @override
+  String get promiseTabEmpty => 'এখানে কোনো promise নেই';
+
+  @override
+  String get promiseBrokenEmpty => 'কোনো ভাঙা promise নেই';
+
+  @override
+  String get promiseBrokenEmptyBody =>
+      'সবাই promise রেখেছেন, বা পরে টাকা দিয়েছেন।';
+
+  @override
+  String get promiseResolvedKept => 'promise রেখেছেন';
+
+  @override
+  String get promiseResolvedPaid => 'promise ভাঙার পরে টাকা দিয়েছেন';
+
+  @override
+  String promiseForDate(String date) {
+    return '$date তারিখের';
+  }
+
+  @override
+  String get promiseHistoryTitle => 'Promise-এর ইতিহাস';
+
+  @override
+  String get promiseHistorySeeAll => 'সব দেখুন';
+
+  @override
+  String get promiseHistoryEmpty => 'এখনো কোনো promise নেই';
+
+  @override
+  String promiseHistoryRow(String amount, String date) {
+    return '$date তারিখে $amount';
+  }
+
+  @override
+  String promiseHistoryMadeOn(String date) {
+    return 'নেওয়া $date';
+  }
+
+  @override
+  String promiseHistoryPaidTowards(String paid, String total) {
+    return 'দিয়েছেন $total-এর $paid';
+  }
+
+  @override
+  String get promiseHistoryOffline =>
+      'ইন্টারনেট নেই: এই ফোনে যা আছে তা দেখানো হচ্ছে। পুরো ইতিহাস আনতে নিচে টানুন।';
+
+  @override
+  String get promiseHistoryNotFound =>
+      'সার্ভারে এই customer আপনার তালিকায় নেই। এই ফোনে যা আছে তা দেখানো হচ্ছে।';
+
+  @override
+  String get promiseHistoryFailed =>
+      'পুরো ইতিহাস আনা যায়নি। এই ফোনে যা আছে তা দেখানো হচ্ছে।';
+
+  @override
+  String get promiseHistoryMore => 'আরও দেখুন';
+
+  @override
+  String get promiseMonthNone => 'এই মাসে কোনো promise নেই';
+
+  @override
+  String promiseMonthMade(String n) {
+    return 'এই মাসে $n promise';
+  }
+
+  @override
+  String promiseMonthKept(String n) {
+    return '$n রেখেছেন';
+  }
+
+  @override
+  String promiseMonthBroken(String n) {
+    return '$n ভাঙা';
+  }
+
+  @override
+  String promiseMonthPartial(String n) {
+    return '$n আংশিক';
+  }
 }

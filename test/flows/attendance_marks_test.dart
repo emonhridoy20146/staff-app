@@ -73,7 +73,7 @@ void main() {
     await settle(t);
     await t.dragUntilVisible(find.text('ছুটির দিনে কাজ: 3 ঘ 0 মি'), find.byType(FieldApp), const Offset(0, -200));
     await settle(t);
-    // 13 Nov: late, over-break and overtime, each in words with the minutes; the late is small (FR-M-086)
+    // 13 Nov: late, over-break and overtime, each in words with the minutes; the late is small (FR-M-087)
     expect(find.text('40 মিনিট late'), findsOneWidget);
     expect(find.byKey(const Key('late-badge-small')), findsOneWidget);
     expect(find.text('বিরতি 12 মি বেশি'), findsOneWidget);

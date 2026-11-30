@@ -6,6 +6,7 @@ import 'package:staff_app/app/app.dart';
 import 'package:staff_app/app/router.dart';
 import 'package:staff_app/core/db/app_database.dart';
 import 'package:staff_app/core/providers.dart';
+import 'package:staff_app/features/customers/customers.dart' show brokenPromiseCustomersProvider;
 import 'package:staff_app/features/promises/promises.dart';
 
 import 'helpers.dart';
@@ -133,11 +134,15 @@ void main() {
     await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
     await settle(t);
 
-    // Home
+    // Home: since 1.54.0 (FR-M-086) the card is the broken list, from the customers' promise cycles; the server sent
+    // this customer as broken with the promise. The demo's two broken customers are in it too.
     expect(find.byType(BrokenPromisesCard), findsOneWidget);
     expect(find.text('ভাঙা প্রতিশ্রুতি: ফলো-আপ করুন'), findsOneWidget);
+    final broken = [for (final c in h.read(brokenPromiseCustomersProvider).value!) c.id];
+    expect(broken, contains(customer));
     final homeButton = find.descendant(of: find.byType(BrokenPromisesCard), matching: find.byType(PromiseFollowUpButton));
-    expect(t.getSize(homeButton).height, greaterThanOrEqualTo(48));
+    expect(homeButton, findsNWidgets(broken.length));
+    expect(t.getSize(homeButton.first).height, greaterThanOrEqualTo(48));
 
     // Customer page
     h.read(routerProvider).go('/customers/$customer');

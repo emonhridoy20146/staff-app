@@ -3,7 +3,7 @@ import 'package:staff_app/core/format/dates.dart';
 import 'package:staff_app/core/format/digits.dart';
 import 'package:staff_app/features/attendance/src/attendance_domain.dart';
 
-/// FR-ATT-015 (owner 2026-11-30, contract 1.55.0), FR-M-086: within the grace not late; a late under
+/// FR-ATT-015 (owner 2026-11-30, contract 1.55.0), FR-M-087: within the grace not late; a late under
 /// `bigLateAfterMin` is small (every `smallLatesPerAbsent` = 1 absent day); `bigLateAfterMin` or more is big (half
 /// duty, 0.5 day); counting starts again every month. Replaces the "every 2 late days = 1 absent day" rule.
 void main() {

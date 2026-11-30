@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -88,6 +88,7 @@ class AppDatabase extends _$AppDatabase {
           );
           await customStatement('CREATE INDEX IF NOT EXISTS idx_staff_requests_created ON staff_requests (created_at DESC)');
           await customStatement('CREATE INDEX IF NOT EXISTS idx_returned_plans_customer ON returned_plans (customer_id)');
+          await customStatement('CREATE INDEX IF NOT EXISTS idx_customers_promise_state ON customers (promise_state)');
         },
         onUpgrade: (m, from, to) async {
           // v2 (0.2.0): contact attempts + location queue time index.
@@ -233,10 +234,19 @@ class AppDatabase extends _$AppDatabase {
             await _ensureColumn(m, customers, customers.onlyReturned);
             await _ensureColumn(m, erpPayments, erpPayments.returned);
           }
-          // v22 (contract 1.55.0, FR-ATT-015, FR-M-086): small and big late. Two columns of attendance_day: a
+          // v22 (contract 1.54.0, FR-PRM-007, FR-M-086, ADR-M47): promise cycles. Two columns on customers, a nullable
+          // JSON and a state with the default 'none', and an index on the state. No forced resync: every customer the
+          // server changes comes with its cycle, and the next customer pull fills the rest; until then a customer
+          // shows no promise marker. Nothing unsynced is touched.
+          if (from < 22) {
+            await _ensureColumn(m, customers, customers.promiseCycleJson);
+            await _ensureColumn(m, customers, customers.promiseState);
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_customers_promise_state ON customers (promise_state)');
+          }
+          // v23 (contract 1.55.0, FR-ATT-015, FR-M-087): small and big late. Two columns of attendance_day: a
           // nullable kind (the app works it out from late_min until the server re-sends the day) and the half day
           // flag (false). Only the server's day cache changes; events, the outbox and media are not touched.
-          if (from < 22) {
+          if (from < 23) {
             await _ensureColumn(m, attendanceDays, attendanceDays.lateKind);
             await _ensureColumn(m, attendanceDays, attendanceDays.halfDay);
           }

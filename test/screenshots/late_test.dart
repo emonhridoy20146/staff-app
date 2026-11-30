@@ -10,7 +10,7 @@ import '../flows/attendance_late_tiers_test.dart' show novemberAnswer;
 import '../flows/helpers.dart';
 import 'shot_helpers.dart';
 
-/// Small and big late (FR-M-086, contract 1.55.0): today's big late with its badge on the attendance hub, and my
+/// Small and big late (FR-M-087, contract 1.55.0): today's big late with its badge on the attendance hub, and my
 /// month with the day marks and the summary card (the owner's example: small 2/3, big 1/2, 1.5 days deducted).
 /// Regenerate: `flutter test --tags screenshots --update-goldens`.
 Future<void> seedLate(Harness h) async {
