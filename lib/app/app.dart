@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/location/location_gate.dart';
 import '../core/media/media.dart';
+import '../core/notifications/push_service.dart';
 import '../core/providers.dart';
 import '../core/settings/ui_prefs.dart';
 import '../core/sync/sync_engine.dart';
@@ -53,7 +54,11 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     // skips them. Before 2026-11-23 they waited for a fully successful sync.
     // App open (FR-M-089): once signed in, photos left from an earlier run are linked and uploaded at once.
     ref.listenManual(sessionProvider.select((s) => s.stage), (prev, stage) {
-      if (stage == SessionStage.ready && prev != SessionStage.ready) _recoverMedia();
+      if (stage == SessionStage.ready && prev != SessionStage.ready) {
+        _recoverMedia();
+        // FR-M-091: register this phone's push token and listen for pushes while signed in.
+        unawaited(ref.read(pushServiceProvider).start().catchError((Object _) {}));
+      }
     }, fireImmediately: true);
     _status = ref.read(syncEngineProvider).status.listen((s) {
       if (s.running || !s.online) return;
@@ -68,6 +73,7 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
   void _onNetwork(List<ConnectivityResult> r) {
     if (r.any((x) => x != ConnectivityResult.none)) {
       _kick('online');
+      unawaited(ref.read(pushServiceProvider).retry().catchError((Object _) {}));
       // Photos that failed only for want of a network go now, not after their backoff (FR-M-089).
       if (ref.read(sessionProvider).stage == SessionStage.ready) {
         unawaited(ref.read(mediaServiceProvider).onNetworkBack().catchError((Object _) {}));
@@ -114,6 +120,7 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
         unawaited(ref.read(locationTrackerProvider).onAppResumed());
         // Back in front: photos whose backoff is over go now, without waiting for a sync (FR-M-089).
         _recoverMedia();
+        unawaited(ref.read(pushServiceProvider).retry().catchError((Object _) {}));
       }
     }
   }

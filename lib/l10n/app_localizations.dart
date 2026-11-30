@@ -8641,6 +8641,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location alerts'**
   String get trackingAlertChannel;
+
+  /// No description provided for @pushChannelPromises.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise reminders'**
+  String get pushChannelPromises;
+
+  /// No description provided for @pushChannelGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and notices'**
+  String get pushChannelGeneral;
 }
 
 class _AppLocalizationsDelegate

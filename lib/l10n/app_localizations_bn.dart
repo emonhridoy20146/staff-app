@@ -4964,4 +4964,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get trackingAlertChannel => 'লোকেশন সতর্কতা';
+
+  @override
+  String get pushChannelPromises => 'প্রতিশ্রুতির রিমাইন্ডার';
+
+  @override
+  String get pushChannelGeneral => 'বার্তা ও নোটিশ';
 }

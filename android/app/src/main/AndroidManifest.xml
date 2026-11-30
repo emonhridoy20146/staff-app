@@ -69,6 +69,20 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <!-- FR-M-091 (ADR-M52): the watchdog's data-only tracking.wake push restarts tracking on duty, also
+             while the app is not running. Same broadcast as firebase_messaging's receiver; only FCM may send it. -->
+        <receiver
+            android:name=".TrackingWakeReceiver"
+            android:exported="true"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+        <!-- FR-M-091: a visible push without a channel goes to "general" (created by the app at sign-in). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="general" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
