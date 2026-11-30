@@ -1,10 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/app_database.dart' show PromiseRow;
 import '../../../core/permissions/permission_service.dart';
 import '../../auth/auth.dart';
 import '../../customers/customers.dart';
-import '../../promises/promises.dart';
 
 /// The filters of the Home work list (FR-M-082). The first four are the list itself: All and its three
 /// sections, in priority order, each customer in its first group only. The last two are lenses across the same
@@ -23,7 +21,9 @@ class HomeWork {
   /// Every customer with a bad mark (FR-M-081), nearest first.
   final List<Customer> badTag;
 
-  /// Every customer with a broken promise nobody has followed up (FR-M-072), nearest first.
+  /// Every customer in the broken list (FR-M-086, owner rule 2026-11-30): the latest promise broken or partly kept
+  /// and not paid since, any month; nearest first like the other lenses. The same customers as the Promise
+  /// screen's "ভাঙা" tab and the Promise button's badge.
   final List<Customer> brokenPromise;
 
   List<Customer> listOf(HomeFilter f) => switch (f) {
@@ -42,7 +42,7 @@ class HomeWork {
 /// Builds the work of [inView] (the customers of the branch picked in the top bar). [scopeUserId] is whose
 /// work it is: a field staff member's id (their own and unassigned customers, never a colleague's) or null for
 /// everyone in view (a branch or area user).
-HomeWork homeWorkOf(List<Customer> inView, String today, {required String? scopeUserId, Set<String> brokenPromiseCustomerIds = const {}}) {
+HomeWork homeWorkOf(List<Customer> inView, String today, {required String? scopeUserId}) {
   final scope = [for (final c in inView) if (!c.isOthers(scopeUserId)) c];
   int nearest(Customer a, Customer b) {
     final d = (a.distanceM ?? 1 << 30).compareTo(b.distanceM ?? 1 << 30);
@@ -54,7 +54,7 @@ HomeWork homeWorkOf(List<Customer> inView, String today, {required String? scope
   return HomeWork(
     priorities: prioritize(inView, today, myUserId: scopeUserId),
     badTag: [for (final c in scope) if (c.badTag != null) c]..sort(nearest),
-    brokenPromise: [for (final c in scope) if (brokenPromiseCustomerIds.contains(c.id)) c]..sort(nearest),
+    brokenPromise: [for (final c in scope) if (c.promiseBroken) c]..sort(nearest),
   );
 }
 
@@ -94,7 +94,5 @@ final homeFiltersProvider = Provider<List<HomeFilter>>((ref) {
 final homeWorkProvider = Provider<AsyncValue<HomeWork>>((ref) {
   final today = ref.watch(todayProvider);
   final scope = ref.watch(homeScopeUserIdProvider);
-  final broken = ref.watch(brokenWithoutFollowUpProvider).value ?? const <PromiseRow>[];
-  final ids = {for (final p in broken) p.customerId};
-  return ref.watch(branchCustomersProvider).whenData((l) => homeWorkOf(l, today, scopeUserId: scope, brokenPromiseCustomerIds: ids));
+  return ref.watch(branchCustomersProvider).whenData((l) => homeWorkOf(l, today, scopeUserId: scope));
 });

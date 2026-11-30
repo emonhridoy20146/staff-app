@@ -9,8 +9,10 @@ import '../../../../core/ui/money_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../customer_providers.dart';
 import '../domain/customer.dart';
+import '../domain/promise_cycle.dart';
 import 'bad_tag_frame.dart';
 import 'invoice_kind_label.dart';
+import 'promise_cycle_mark.dart';
 import 'returned_mark.dart';
 import 'work_marks_row.dart';
 
@@ -46,7 +48,12 @@ class CustomerWorkRow extends ConsumerWidget {
     final sc = context.statusColors;
     final where = [?customer.branchName(lang), ...customer.invoiceNos];
     final days = customer.row.daysOverdue;
-    final promisedBy = customer.row.openPromiseDate == null ? null : ref.watch(promiseMakersProvider.select((m) => m.value?[customer.id]));
+    final cycle = customer.promiseCycle;
+    final promisedBy = customer.row.openPromiseDate == null && cycle.latest == null
+        ? null
+        : (ref.watch(promiseMakersProvider.select((m) => m.value?[customer.id])) ?? cycle.latest?.createdByName);
+    // FR-M-086 (contract 1.54.0 §3.9p): the promise chip leads line 4; who took the promise follows it.
+    final marker = workMarksFor(ref, customer).marker;
 
     // FR-M-085: a customer whose every invoice was returned stays in the list with the marker, but the row does not
     // open and offers no action (no Collect).
@@ -110,7 +117,11 @@ class CustomerWorkRow extends ConsumerWidget {
                 style: t.bodyMedium!.copyWith(color: sc.of(AppStatus.overdue).fg, fontWeight: FontWeight.w600),
               ),
             ],
-            if (promisedBy != null) ...[
+            if (marker != PromiseMarker.none) ...[
+              const SizedBox(height: Space.s8),
+              Align(alignment: AlignmentDirectional.centerStart, child: PromiseCycleMark(customer: customer)),
+            ],
+            if (promisedBy != null && marker != PromiseMarker.none) ...[
               const SizedBox(height: Space.s4),
               Row(children: [
                 Icon(Icons.handshake_rounded, size: 18, color: sc.of(AppStatus.promised).fg),

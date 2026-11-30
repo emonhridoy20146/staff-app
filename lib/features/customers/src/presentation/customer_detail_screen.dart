@@ -113,6 +113,13 @@ class _DetailState extends ConsumerState<_Detail> {
             if (access.can(a.permission)) a,
     ]..sort((a, b) => a.order.compareTo(b.order));
     final ctx = CustomerActionContext(customerId: customer.id, customerName: customer.nameOf(lang));
+    // FR-M-086: sections other features add to the page (Promise history), in their order.
+    final sections = [
+      for (final m in manifests)
+        if (access.flag(m.flag))
+          for (final x in m.customerSections)
+            if (x.permission == null || access.can(x.permission!)) x,
+    ]..sort((a, b) => a.order.compareTo(b.order));
     final primary = actions.where((a) => a.primary).toList();
     final secondary = actions.where((a) => !a.primary).toList();
     if (!_actionRun && widget.initialAction != null) {
@@ -161,6 +168,7 @@ class _DetailState extends ConsumerState<_Detail> {
               if (customer.badTag?.source == BadTagSource.visit) ...[const SizedBox(height: Space.cardGap), _RunawayVisitCard(customer: customer)],
               if (customer.tagged || customer.row.badSuggested) ...[const SizedBox(height: Space.cardGap), _TagCard(customer: customer)],
               if (customer.row.openPromiseDate != null) ...[const SizedBox(height: Space.cardGap), _PromiseCard(customer: customer)],
+              for (final x in sections) ...[const SizedBox(height: Space.cardGap), x.builder(context, customer.id)],
               const SizedBox(height: Space.cardGap),
               _Plans(customerId: customer.id),
               const SizedBox(height: Space.cardGap),

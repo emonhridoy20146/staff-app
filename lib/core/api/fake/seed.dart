@@ -81,6 +81,38 @@ class DemoSeed {
   }
 
   /// Returns customer detail payloads (contract `CustomerDetail`).
+  /// The demo's promise cycles (contract 1.54.0 `CustomerPromiseCycle`).
+  Json _promiseCycle(int i, {required int inst, required String assigneeId, required String assigneeName}) {
+    final month = today.substring(0, 7);
+    int inMonth(String d) => d.startsWith(month) ? 1 : 0;
+    if (i < 5) {
+      final made = _date(-3);
+      return {
+        'state': 'open', 'resolvedBy': null, 'brokenDate': null, 'daysSinceBroken': null, 'breakCount': 0, 'paidAfterLatestPromise': false,
+        'latest': {
+          'id': 'pr-$i', 'status': 'open', 'createdDate': made, 'promisedDate': today,
+          'promisedAmountPoisha': (inst ~/ 2) ~/ 10000 * 10000 + 50000, 'paidTowardsPoisha': 0, 'createdBy': assigneeId, 'createdByName': assigneeName,
+        },
+        'month': {'month': month, 'made': inMonth(made), 'kept': 0, 'partial': 0, 'broken': 0},
+      };
+    }
+    if (i == 12 || i == 16) {
+      final broken = i == 12;
+      final due = _date(broken ? -9 : -4);
+      final made = _date(broken ? -12 : -6);
+      return {
+        'state': broken ? 'broken' : 'partial', 'resolvedBy': null, 'brokenDate': due, 'daysSinceBroken': broken ? 9 : 4,
+        'breakCount': broken ? 2 : 1, 'paidAfterLatestPromise': false,
+        'latest': {
+          'id': 'pr-$i', 'status': broken ? 'broken' : 'partially_kept', 'createdDate': made, 'promisedDate': due,
+          'promisedAmountPoisha': 150000, 'paidTowardsPoisha': broken ? 0 : 50000, 'createdBy': assigneeId, 'createdByName': assigneeName,
+        },
+        'month': {'month': month, 'made': inMonth(made), 'kept': 0, 'partial': broken ? 0 : inMonth(due), 'broken': broken ? inMonth(due) : 0},
+      };
+    }
+    return {'state': 'none', 'resolvedBy': null, 'brokenDate': null, 'daysSinceBroken': null, 'breakCount': 0, 'paidAfterLatestPromise': false, 'latest': null, 'month': {'month': month, 'made': 0, 'kept': 0, 'partial': 0, 'broken': 0}};
+  }
+
   List<Json> customers({String assigneeId = 'u-fs-014', String assigneeName = 'রাকিব হাসান'}) {
     final out = <Json>[];
     for (var i = 0; i < _people.length; i++) {
@@ -232,6 +264,9 @@ class DemoSeed {
                 'createdAt': '${_date(-3)}T06:30:00Z',
               }
             : null,
+        // 1.54.0 (FR-PRM-007): where the customer stands with promises. 0-4 have today's open promise; 12 broke
+        // two promises (the latest nine days ago), 16 kept part of the latest one. The rest made none.
+        'promiseCycle': _promiseCycle(i, inst: inst, assigneeId: assigneeId, assigneeName: assigneeName),
         'lastVisitAt': i % 4 == 0 ? '${_date(-(i % 9) - 1)}T07:15:00Z' : null,
         'pendingFieldPoisha': 0,
         'assignee': {'id': assigneeId, 'name': assigneeName},

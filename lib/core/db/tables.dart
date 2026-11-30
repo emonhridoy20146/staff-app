@@ -65,6 +65,12 @@ class Customers extends Table {
   // them (never in any total), and whether every invoice was returned (the row shows the marker and does not open).
   IntColumn get returnedInvoiceCount => integer().withDefault(const Constant(0))();
   BoolColumn get onlyReturned => boolean().withDefault(const Constant(false))();
+  // v22 (contract 1.54.0, FR-PRM-007, FR-M-086): where the customer stands with promises. `promiseCycleJson` is the
+  // server's `CustomerPromiseCycle` as sent (null = an older server sent none: state none); `promiseState` is its
+  // `state` (none | open | broken | partial | resolved), a column of its own so the broken list and its counts read
+  // one indexed value. A promise or collection saved on this phone moves both until the server answers.
+  TextColumn get promiseCycleJson => text().nullable()();
+  TextColumn get promiseState => text().withDefault(const Constant('none'))();
 
   @override
   Set<Column> get primaryKey => {serverId};

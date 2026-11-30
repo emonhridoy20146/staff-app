@@ -674,6 +674,9 @@ class FakeFieldApi implements HttpClientAdapter {
   /// Tests / demo: the server marks a promise broken (FR-PRM-003) and sends it on the change feed with the
   /// follow-up fields of contract 1.45.0.
   /// [followUpId]: somebody (e.g. a colleague) already followed it up on the server.
+  ///
+  /// 1.54.0 (FR-PRM-007): like the real server, the customer comes again on the change feed with its promise cycle:
+  /// `broken` (in the broken list), or `open` when somebody already followed it up.
   void breakPromise(String mutationId, {String? followUpId}) {
     final p = appliedPayloads[mutationId]!;
     serverChange('promise', 'promise-$mutationId', {
@@ -685,6 +688,59 @@ class FakeFieldApi implements HttpClientAdapter {
       'chainRootId': 'promise-$mutationId',
       'createdAt': clock.nowUtc().toIso8601String(),
     });
+    final row = _srvPromises.where((x) => x['clientId'] == mutationId).firstOrNull;
+    if (row != null) row['status'] = 'broken';
+    final customerId = p['customerId'] as String;
+    final before = (_customer(customerId)?['promiseCycle'] as Json?) ?? const {};
+    final due = p['promisedDate'] as String;
+    final today = clock.businessDate();
+    final breaks = ((before['breakCount'] as num?)?.toInt() ?? 0) + 1;
+    setPromiseCycle(customerId, {
+      'state': followUpId == null ? 'broken' : 'open',
+      'resolvedBy': null,
+      'brokenDate': followUpId == null ? due : null,
+      'daysSinceBroken': followUpId == null ? (daysBetween(due, today) < 0 ? 0 : daysBetween(due, today)) : null,
+      'breakCount': breaks,
+      'paidAfterLatestPromise': false,
+      'latest': {
+        'id': followUpId ?? 'promise-$mutationId',
+        'status': followUpId == null ? 'broken' : 'open',
+        'createdDate': row?['createdDate'] ?? today,
+        'promisedDate': due,
+        'promisedAmountPoisha': p['promisedAmountPoisha'],
+        'paidTowardsPoisha': 0,
+        'createdBy': user['id'],
+        'createdByName': (user['name'] as Map)['bn'],
+      },
+      'month': {'month': today.substring(0, 7), 'made': 1, 'kept': 0, 'partial': 0, 'broken': due.startsWith(today.substring(0, 7)) ? 1 : 0},
+    }, clearOpenPromise: followUpId == null);
+  }
+
+  /// Tests / demo (1.54.0): the server's promise cycle of a customer changes (a promise judged, a payment arrived);
+  /// the customer comes again on the change feed with it. [clearOpenPromise]: the customer has no open promise now.
+  void setPromiseCycle(String customerId, Json cycle, {bool clearOpenPromise = false}) {
+    final c = _customer(customerId);
+    if (c == null) return;
+    serverChange('customer', customerId, {...c, 'promiseCycle': cycle, if (clearOpenPromise) 'openPromise': null});
+  }
+
+  /// The server's promises (1.54.0 `GET /promises?customerId=`): every promise pushed from the phone plus
+  /// [addServerPromise] rows (a colleague's, older months), newest first by creation.
+  final _srvPromises = <Json>[];
+
+  /// Tests / demo: a promise the server has that this phone never saw (a colleague's, an older one).
+  void addServerPromise(Json promise) => _srvPromises.add(promise);
+
+  Object _promiseHistory(Map<String, dynamic> q) {
+    final customerId = q['customerId'] as String?;
+    if (customerId == null || _customer(customerId) == null) return (404, _problem(404, 'NOT_FOUND', 'No such customer'));
+    final all = [for (final p in _srvPromises) if (p['customerId'] == customerId) p]
+      ..sort((a, b) => (b['createdAt'] as String).compareTo(a['createdAt'] as String));
+    final limit = (q['limit'] as num?)?.toInt() ?? int.tryParse('${q['limit']}') ?? 20;
+    final from = int.tryParse('${q['cursor'] ?? 0}') ?? 0;
+    final page = all.skip(from).take(limit).toList();
+    final next = from + page.length;
+    return {'items': page, 'nextCursor': next < all.length ? '$next' : null};
   }
 
   /// 1.45.0: a follow-up is one attempt after the promise it names; a promise without `followUpOf` is attempt 1.
@@ -1101,6 +1157,11 @@ class FakeFieldApi implements HttpClientAdapter {
           final r = _changeCollection(cw.group(1)!, withdraw: cw.group(2) != null, body: (body as Json?) ?? const {});
           return _json(r.$1, r.$2);
         }
+        if (o.method == 'GET' && path == '/promises') {
+          final r = _promiseHistory(o.queryParameters);
+          if (r is (int, Json)) return _json(r.$1, r.$2);
+          return _json(200, r);
+        }
         if (o.method == 'GET' && path == '/cash/me/collections') {
           return _json(200, _cashInHand());
         }
@@ -1493,6 +1554,29 @@ class FakeFieldApi implements HttpClientAdapter {
         // 1.35.0: recording sends nothing to the ERP; it stays in my hand until a deposit.
         if (entity == 'collection') _srvCollections.add({...payload, 'collectionId': '$entity-$id', 'status': 'received', 'depositId': null, 'depositedAt': null});
         if (entity == 'collection') _collectedToday += payload['amountPoisha'] as int;
+        if (entity == 'promise_cancel') {
+          for (final o in _srvPromises) {
+            if (o['id'] == payload['promiseId'] || o['clientId'] == payload['promiseId']) o['status'] = 'cancelled';
+          }
+        }
+        if (entity == 'promise') {
+          for (final o in _srvPromises) {
+            if (o['customerId'] == payload['customerId'] && o['status'] == 'open') o['status'] = 'superseded';
+          }
+          final at = clock.nowUtc();
+          _srvPromises.add({
+            ...payload,
+            'id': '$entity-$id',
+            'status': 'open',
+            'paidTowardsPoisha': 0,
+            'createdBy': user['id'],
+            'createdByName': (user['name'] as Map)['bn'],
+            'createdDate': businessDateOf(at),
+            'createdAt': at.toIso8601String(),
+            'attempt': _promiseAttempt(payload),
+            'closedAt': null,
+          });
+        }
         if (entity == 'attendance_event' && payload['type'] == 'work_out') _leaveCoworkOnWorkOut();
         if (entity == 'broadcast_ack') {
           final bid = payload['broadcastId'] as String;

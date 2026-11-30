@@ -9,6 +9,7 @@ library;
 
 import '../../../../core/time/clock.dart';
 import 'customer.dart';
+import 'promise_cycle.dart';
 
 enum VisitMark { none, month, today }
 
@@ -16,14 +17,29 @@ enum VisitMark { none, month, today }
 /// collected in the field that is not in the ERP yet. Never one number.
 enum MoneyMark { none, paid, pending }
 
-enum PromiseMark { none, open }
+/// FR-M-086 (1.54.0): `broken` and `partial` from the customer's promise cycle, so the promise mark is never a
+/// calm "open" while the latest promise was broken.
+enum PromiseMark { none, open, broken, partial }
 
 class WorkMarks {
-  const WorkMarks({this.visit = VisitMark.none, this.money = MoneyMark.none, this.promise = PromiseMark.none, this.pin = false});
+  const WorkMarks({
+    this.visit = VisitMark.none,
+    this.money = MoneyMark.none,
+    this.promise = PromiseMark.none,
+    this.pin = false,
+    this.marker = PromiseMarker.none,
+  });
   final VisitMark visit;
   final MoneyMark money;
   final PromiseMark promise;
   final bool pin;
+
+  /// The promise marker of the row (contract 1.54.0 §3.9p).
+  final PromiseMarker marker;
+
+  /// The money mark is drawn muted, not green: this month's money was not for the current promise
+  /// (FR-M-086, owner rule 2026-11-30: no misleading green).
+  bool get moneyMuted => money != MoneyMark.none && moneyMarkMuted(marker);
 
   /// Nothing done with the customer this month.
   bool get untouched => visit == VisitMark.none && money == MoneyMark.none && promise == PromiseMark.none;
@@ -39,16 +55,25 @@ WorkMarks workMarksOf({
   required int pendingFieldPoisha,
   required bool hasOpenPromise,
   required bool hasPin,
+  PromiseCycle cycle = PromiseCycle.none,
 }) {
   final visitDate = lastVisitAt == null ? null : businessDateOf(lastVisitAt);
   final month = today.substring(0, 7);
+  final money = erpPaidThisMonthPoisha > 0 ? MoneyMark.paid : (pendingFieldPoisha > 0 ? MoneyMark.pending : MoneyMark.none);
+  final marker = promiseMarkerOf(cycle, paidThisMonth: money != MoneyMark.none, hasOpenPromise: hasOpenPromise);
   return WorkMarks(
     visit: visitDate == today
         ? VisitMark.today
         : (visitDate != null && visitDate.startsWith(month) ? VisitMark.month : VisitMark.none),
-    money: erpPaidThisMonthPoisha > 0 ? MoneyMark.paid : (pendingFieldPoisha > 0 ? MoneyMark.pending : MoneyMark.none),
-    promise: hasOpenPromise ? PromiseMark.open : PromiseMark.none,
+    money: money,
+    promise: switch (marker) {
+      PromiseMarker.broken => PromiseMark.broken,
+      PromiseMarker.partial => PromiseMark.partial,
+      PromiseMarker.none => hasOpenPromise ? PromiseMark.open : PromiseMark.none,
+      _ => PromiseMark.open,
+    },
     pin: hasPin,
+    marker: marker,
   );
 }
 

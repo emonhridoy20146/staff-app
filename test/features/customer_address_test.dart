@@ -13,6 +13,7 @@ void main() {
         phonesJson: '[]',
         returnedInvoiceCount: 0,
         onlyReturned: false,
+        promiseState: 'none',
         address: address,
         detailedAddress: detailed,
         areaName: area,
