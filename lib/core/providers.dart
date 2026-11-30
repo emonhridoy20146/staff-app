@@ -16,6 +16,7 @@ import 'device/device_identity.dart';
 import 'location/location_engine.dart';
 import 'network/dio_client.dart';
 import 'permissions/permission_service.dart';
+import 'sync/device_state.dart';
 import 'sync/outbox.dart';
 import 'sync/sync_engine.dart';
 import 'sync/sync_handlers.dart';
@@ -149,6 +150,9 @@ final serverCashProvider = StateProvider<CashPositionDto?>((ref) => null);
 /// Only valid for its own business date (see `todayTargetProvider`).
 final myTargetProvider = StateProvider<MyTarget?>((ref) => null);
 
+/// What the phone says about itself with every sync (contract 1.57.0, FR-M-089).
+final deviceStateReaderProvider = Provider<DeviceStateReader>((ref) => DeviceStateReader(ref.watch(databaseProvider)));
+
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final db = ref.watch(databaseProvider);
   final engine = SyncEngine(
@@ -157,6 +161,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     clock: ref.watch(clockProvider),
     handlers: ref.watch(syncHandlerRegistryProvider),
     deviceId: ref.watch(deviceIdentityProvider).deviceId,
+    deviceState: ref.watch(deviceStateReaderProvider).read,
     onSnapshot: (s) {
       if (s.permissions != null || s.flags != null) {
         ref.read(accessProvider.notifier).set(permissions: s.permissions, flags: s.flags);

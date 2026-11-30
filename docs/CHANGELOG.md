@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-11-30: why attendance has no location or photo; FR-M-089, ADR-M50, contract 1.57.0)
+- **Contract 1.57.0** pinned (field-api `feat/attendance-diagnostics-1.57.0` @ `27e6f0a`, FR-ATT-016, ADR-075; includes 1.56.0). No schema change.
+- **`selfiePending: true`** on an `attendance_event` whose selfie was taken and queued (the event goes before its photo, ADR-M19), so the office sees "photo taken, still on the phone" instead of "no photo". The selfie is now processed before the save and its queue row written in the event's transaction. Events without a fix keep sending `geo: null` + `geoUnavailableReason`.
+- **Device state with every sync:** POST /sync/push sends `deviceState` {outboxPending, mediaPending, mediaFailed, locationPermission, gpsOn, batteryOptimized}; GET /sync/pull sends the same as query parameters. Read from the outbox and photo queue, Geolocator and the battery-optimisation check (`core/sync/device_state.dart`); unknown values are left out; a failing probe never fails a sync. `X-Client` unchanged on every call.
+- **Photo queue recovery:** photos that failed only for want of a network go at once when the network is back (other failures keep their backoff); on app open and resume the queue is uploaded and a selfie already on the server whose link never went (app closed in between) is linked again (last 3 days, idempotent; the link hook also skips an event that already carries `selfieMediaId`).
+- **Stuck photos under Problems:** a photo that failed 3 times in a row moves from Waiting to Problems with its reason and Retry, and counts in the Today problems banner. It is still retried on its own and never deleted. New string `mediaStuckHint` (bn/en).
+- Fake API records each push's `deviceState`, each pull's query and the sync calls' X-Client.
+- Tests: `test/flows/attendance_diagnostics_flow_test.dart` (selfiePending with / without photo and geo kept, deviceState on push and pull with a fake probe, the real Geolocator probe, a throwing probe, network back vs server failure backoff, relink once on app open, never deleted + stuck after 3, Problems card with Retry ≥ 48 dp and banner).
+
 ### Added (owner request 2026-11-30: ERP changes reach the phone at once; FR-M-088, ADR-M49, contract 1.56.0)
 - **Contract 1.56.0** pinned (field-api main @ `dbd8e32`, PR #55, FR-ERP-010..012, ADR-074): `GET /sync/pull?fresh=true` with `erpSync`, `GET /customers/{id}?fresh=true` with `freshness`, the data-only `sync` push.
 - **Pull-to-refresh brings the ERP:** pulling Home or the customer list (and the list's reload button) asks the server to read the ERP first (`fresh=true` on the first pull page only) and ends with one line: "ERP থেকে আপডেট হয়েছে · এইমাত্র", "ERP সাড়া দেয়নি, শেষ আপডেট ১০ মিনিট আগে", "ERP আপডেট চলছে …", "ERP-র তথ্য হালনাগাদ আছে …", or "ইন্টারনেট নেই …" offline. The phone's data stays usable the whole time; a slow or down ERP never fails the pull. Periodic syncs, "Sync now" and other screens never send `fresh`.
@@ -11,6 +20,7 @@
 - Fake API: `erpSync` on `GET /sync/pull?fresh=true` (`erpSyncAnswer`, `freshPullCalls`), `GET /customers/{id}` with `fresh` and `freshness` (`customerFreshnessAnswer`, `customerFreshCalls`).
 - Strings in bn and en. No new token, permission key, schema or table.
 - Tests: `test/core/fresh_pull_test.dart` (parsing, result table, ages, the push gate with a burst), `test/flows/erp_fresh_pull_test.dart` (Home and list pull, header line ageing, ERP down / recent / busy, offline, English, no `fresh` on "Sync now" or a push). Updated: `test/flows/customer_detail_refresh_test.dart` (fresh GET, ERP and cache lines), `test/flows/pull_to_refresh_test.dart` (customer page request).
+
 ### Changed (follow-up 2026-11-30: one late rule everywhere; FR-M-087, contract 1.55.0)
 - **My performance** shows the month's late with the same card and rules as the attendance screen (`MonthLateCard`, exported by the attendance barrel): "ছোট late n/3 · বড় late n/2 · কাটা যাবে x দিন" in 0.5 steps, the rule line from `rules` / settings, tap → My month on that month. The old banner (every 2 late days = 1 absent day from `attendance.lateDaysPerAbsent`) is gone; nothing shows without a late or for a user exempt from attendance.
 - Removed `lateDaysPerAbsentOf` / `lateAbsencesOf` (`core/settings/duty_settings.dart`) and the string `attHubLateMonth`; the app no longer reads the deprecated setting.

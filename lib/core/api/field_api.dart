@@ -80,17 +80,20 @@ class FieldApi {
       );
 
   /// [fresh] (1.56.0, FR-ERP-012): only on the user's pull gesture; the server first runs a short ERP sync and
-  /// answers `erpSync`. Never on the periodic pull.
-  Future<SyncPullResponse> syncPull(String cursor, {int limit = 500, bool fresh = false}) => _call(
-        () => _dio.get<dynamic>('/sync/pull', queryParameters: {'cursor': cursor, 'limit': limit, if (fresh) 'fresh': 'true'}),
+  /// answers `erpSync`. Never on the periodic pull. [deviceState]: the phone's state as query parameters
+  /// (1.57.0, `DeviceState.toQuery`).
+  Future<SyncPullResponse> syncPull(String cursor, {int limit = 500, bool fresh = false, Map<String, String> deviceState = const {}}) => _call(
+        () => _dio.get<dynamic>('/sync/pull', queryParameters: {'cursor': cursor, 'limit': limit, if (fresh) 'fresh': 'true', ...deviceState}),
         (d) => SyncPullResponse.fromJson(d as Json),
       );
 
-  Future<SyncPushResponse> syncPush({required String deviceId, required List<SyncMutation> mutations, String? lastPullCursor}) =>
+  /// [deviceState]: the phone's state (1.57.0 `deviceState`, `DeviceState.toJson`); left out when empty.
+  Future<SyncPushResponse> syncPush({required String deviceId, required List<SyncMutation> mutations, String? lastPullCursor, Map<String, Object>? deviceState}) =>
       _call(
         () => _dio.post<dynamic>('/sync/push', data: {
           'deviceId': deviceId,
           'lastPullCursor': ?lastPullCursor,
+          if (deviceState != null && deviceState.isNotEmpty) 'deviceState': deviceState,
           'mutations': mutations.map((m) => m.toJson()).toList(),
         }),
         (d) => SyncPushResponse.fromJson(d as Json),

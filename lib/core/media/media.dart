@@ -359,6 +359,43 @@ class MediaService {
     await uploadPending(force: clientId == null);
   }
 
+  /// Network is back (FR-M-089): photos that failed only because the phone was offline or the line timed out
+  /// are tried again now instead of after their backoff. Other failures keep their backoff.
+  Future<void> onNetworkBack() async {
+    final rows = await (_db.select(_db.mediaQueue)..where((t) => t.state.equals('failed') & t.nextAttemptAt.isNotNull())).get();
+    final ids = [
+      for (final r in rows)
+        if (const {'NETWORK', 'TIMEOUT'}.contains(MediaFailure.parse(r.lastError).code)) r.clientId,
+    ];
+    if (ids.isNotEmpty) {
+      await (_db.update(_db.mediaQueue)..where((t) => t.clientId.isIn(ids))).write(const MediaQueueCompanion(nextAttemptAt: Value(null)));
+    }
+    await uploadPending();
+  }
+
+  /// App open / back in front (FR-M-089): a photo on the server whose link never went (the app was closed between
+  /// the upload and the link) is linked now, then every photo whose backoff is over is uploaded.
+  /// Only selfies of the last [relinkWindow]; their link hook is idempotent ([linkAttendanceSelfie]).
+  Future<void> recover() async {
+    final hook = _ref.read(mediaOwnerHooksProvider)['attendance_event'];
+    if (hook != null) {
+      final since = _ref.read(clockProvider).nowUtc().subtract(relinkWindow);
+      final rows = await (_db.select(_db.mediaQueue)
+            ..where((t) =>
+                t.state.equals('confirmed') & t.kind.equals('selfie') & t.ownerEntity.equals('attendance_event') & t.capturedAt.isBiggerOrEqualValue(since)))
+          .get();
+      for (final r in rows) {
+        if (r.serverMediaId == null) continue;
+        try {
+          await hook(_db, r.ownerClientId, [r.serverMediaId!]);
+        } catch (_) {}
+      }
+    }
+    await uploadPending();
+  }
+
+  static const relinkWindow = Duration(days: 3);
+
   /// Purges confirmed media files older than 7 days.
   Future<void> purgeOld() async {
     final cutoff = _ref.read(clockProvider).nowUtc().subtract(const Duration(days: 7));
@@ -383,6 +420,13 @@ final waitingMediaProvider = StreamProvider<List<MediaQueueRow>>((ref) {
         ..orderBy([(t) => OrderingTerm.asc(t.capturedAt)]))
       .watch();
 });
+
+/// A photo is a problem (shown under Problems, FR-M-089) once its upload failed this many times in a row.
+/// It is still retried on its own; a single offline failure is only "waiting".
+const stuckPhotoAttempts = 3;
+
+/// Pure rule (unit-tested): a failed photo that keeps failing.
+bool isStuckPhoto(MediaQueueRow m) => m.state == 'failed' && m.attempts >= stuckPhotoAttempts;
 
 /// 30 s · attempts², at least 30 s, at most 15 minutes.
 Duration mediaBackoff(int attempts) => Duration(seconds: (30 * attempts * attempts).clamp(30, 900));

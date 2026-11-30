@@ -149,6 +149,7 @@ RecordCollection(input):
   - `rejected` (validation/permission) → state `failed`, shown in Problems with message; user can edit-and-resubmit for non-money, or "contact manager" for money (never silently deleted).
   - network/5xx → state stays `pending`, `attempts++`, `nextAttemptAt = backoff(attempts)`.
 - `Idempotency` guaranteed: mutationId = entity clientId = server idempotency key.
+- **Device state (contract 1.57.0, FR-M-089, ADR-M50):** every push carries `deviceState` {outboxPending, mediaPending, mediaFailed, locationPermission, gpsOn, batteryOptimized} and every pull the same as query parameters (`DeviceStateReader`, `core/sync/device_state.dart`). Unknown values are left out; reading it never fails a sync. `X-Client` is on every call (dio interceptor).
 
 ### 5.3 Pull
 - After every push, and on schedule: `GET /sync/pull?cursor` loop until `hasMore=false`; handlers per entity upsert/delete in one transaction per page; cursor saved after commit.
@@ -161,6 +162,7 @@ RecordCollection(input):
 
 ### 5.4 Media
 `media_queue` row per captured file: `{ localPath, kind, sha256, size, ownerClientId, state }` → `POST /media/upload-url` → PUT to presigned URL (chunk-free, ≤ 250 KB) → `confirm` → enqueue `update` mutation linking `mediaId` to visit/deposit. Retries independently of data sync; Wi-Fi not required.
+Retry triggers (FR-M-069, FR-M-089): backoff 30 s · attempts² (≤ 15 min); after each sync that reached the server; network back (failures that were `NETWORK` / `TIMEOUT` go at once); app open and resume (`MediaService.recover()`, which also re-links confirmed selfies whose `attendance_selfie` never went); Retry in the sync centre. A photo failing 3 times in a row is listed under Problems. Rows are never deleted while unconfirmed. An attendance event with a queued selfie says `selfiePending: true`; the selfie's row is written in the event's transaction.
 
 ### 5.5 Location (phase 2)
 `LocationEngine` emits fixes → `filters.dart` (accuracy ≤ 50 m, speed ≤ 120 km/h, dedupe) → `duty_guard` (only if on duty and within shift + 3 h) → `location_queue` → batch upload every 2 min when online (or 100 points) gzip; cap 20,000 points (drop oldest **stationary** points first). Sampling profile from settings, chosen by activity: `in_vehicle/on_bicycle` 15 s/25 m · `walking` 45 s · `still` 180 s · stationary near customer pin 180 s and raise "visit suggestion" after dwell ≥ 5 min within 60 m.
