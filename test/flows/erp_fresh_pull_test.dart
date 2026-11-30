@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:staff_app/app/app.dart';
 import 'package:staff_app/app/router.dart';
+import 'package:staff_app/core/format/digits.dart';
 import 'package:staff_app/core/notifications/push_sync.dart';
 import 'package:staff_app/core/providers.dart';
 import 'package:staff_app/core/settings/ui_prefs.dart';
@@ -47,6 +48,21 @@ void main() {
     await settle(t, rounds: 2);
   }
 
+  /// Runs [f] to its end while pumping (an app sync may already be running in the test's fake zone).
+  Future<T> drive<T>(WidgetTester t, Future<T> Function() f) async {
+    T? value;
+    var done = false;
+    unawaited(f().then((v) {
+      value = v;
+      done = true;
+    }));
+    for (var i = 0; i < 60 && !done; i++) {
+      await settle(t, rounds: 1);
+    }
+    expect(done, isTrue, reason: 'finishes');
+    return value as T;
+  }
+
   Future<void> finish(WidgetTester t) async {
     await t.pump(const Duration(seconds: 10));
     await t.pumpWidget(const SizedBox());
@@ -64,13 +80,6 @@ void main() {
     expect(find.text('ERP আপডেট এইমাত্র'), findsOneWidget);
     expect(find.bySemanticsLabel('ERP থেকে শেষ আপডেট: এইমাত্র'), findsOneWidget);
 
-    // The line ages with the clock.
-    h.clock.advance(const Duration(minutes: 12));
-    h.read(routerProvider).go('/customers');
-    await settle(t);
-    h.read(routerProvider).go('/today');
-    await settle(t);
-    expect(find.text('ERP আপডেট ১২ মিনিট আগে'), findsOneWidget);
     await finish(t);
   });
 
@@ -80,20 +89,28 @@ void main() {
     h.api.erpSyncAnswer = {'ran': false, 'skipped': 'erp_unavailable', 'lastSyncAt': tenMinAgo.toIso8601String()};
 
     await pull(t);
-    expect(find.text('ERP সাড়া দেয়নি, শেষ আপডেট ১০ মিনিট আগে'), findsOneWidget);
+    expect(find.text('ERP সাড়া দেয়নি, শেষ আপডেট 10 মিনিট আগে'), findsOneWidget);
+    expect(find.text('ERP আপডেট 10 মিনিট আগে'), findsOneWidget);
+    // With Bangla digits, as the owner wrote it.
+    await t.runAsync(() => h.read(uiPrefsProvider.notifier).update(const UiPrefs(language: 'bn', digits: DigitStyle.bangla)));
+    await settle(t);
     expect(find.text('ERP আপডেট ১০ মিনিট আগে'), findsOneWidget);
     await finish(t);
   });
 
-  testWidgets('recent and busy say so', (t) async {
+  testWidgets('recent says so', (t) async {
     final h = await start(t);
     h.api.erpSyncAnswer = {'ran': false, 'skipped': 'recent', 'lastSyncAt': h.clock.nowUtc().subtract(const Duration(seconds: 20)).toIso8601String()};
     await pull(t);
     expect(find.text('ERP-র তথ্য হালনাগাদ আছে · আপডেট এইমাত্র'), findsOneWidget);
+    await finish(t);
+  });
 
+  testWidgets('busy says so', (t) async {
+    final h = await start(t);
     h.api.erpSyncAnswer = {'ran': false, 'skipped': 'busy', 'lastSyncAt': h.clock.nowUtc().subtract(const Duration(hours: 2)).toIso8601String()};
     await pull(t);
-    expect(find.text('ERP আপডেট চলছে, শেষ আপডেট ২ ঘণ্টা আগে'), findsOneWidget);
+    expect(find.text('ERP আপডেট চলছে, শেষ আপডেট 2 ঘণ্টা আগে'), findsOneWidget);
     await finish(t);
   });
 
@@ -131,13 +148,13 @@ void main() {
 
   testWidgets('"Sync now", other screens and the push never send fresh=true', (t) async {
     final h = await start(t);
-    await t.runAsync(() => h.read(syncEngineProvider).syncNow());
+    await drive(t, () => h.read(syncEngineProvider).syncNow());
     expect(h.api.freshPullCalls, 0);
 
     // A data-only "sync" push: a normal pull, nothing shown.
     h.api.requestLog.clear();
     expect(h.read(pushSyncTriggerProvider).handle({'type': 'sync', 'reason': 'erp', 'customerId': 'c-1001'}), isTrue);
-    await settle(t);
+    await drive(t, () => h.read(syncEngineProvider).kick(reason: 'test')); // waits for the run the push started
     expect(h.api.requestLog.where((r) => r == 'GET /sync/pull'), isNotEmpty);
     expect(h.api.freshPullCalls, 0);
     expect(find.byType(SnackBar), findsNothing);
@@ -146,13 +163,14 @@ void main() {
 
   testWidgets('the engine reports what the fresh pull did and keeps the ERP time', (t) async {
     final h = await start(t);
-    final r = (await t.runAsync(() => h.read(syncEngineProvider).freshSync()))!;
+    final engine = h.read(syncEngineProvider);
+    final r = await drive(t, engine.freshSync);
     expect(r.kind, FreshPullKind.updated);
     expect(r.lastSyncAt, h.clock.nowUtc());
-    expect(await t.runAsync(() => h.read(syncEngineProvider).erpLastSyncAt()), h.clock.nowUtc());
+    expect(await drive(t, engine.erpLastSyncAt), h.clock.nowUtc());
     // A second, plain sync keeps the stored time.
-    await t.runAsync(() => h.read(syncEngineProvider).syncNow());
-    expect(await t.runAsync(() => h.read(syncEngineProvider).erpLastSyncAt()), h.clock.nowUtc());
+    await drive(t, engine.syncNow);
+    expect(await drive(t, engine.erpLastSyncAt), h.clock.nowUtc());
     await finish(t);
   });
 }

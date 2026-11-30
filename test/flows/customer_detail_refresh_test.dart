@@ -86,7 +86,7 @@ void main() {
     await t.tap(find.byTooltip(tooltip));
     await settle(t);
     expect(h.api.customerFreshCalls, 1);
-    expect(find.text('ERP সাড়া দেয়নি, শেষ আপডেট ১০ মিনিট আগে'), findsOneWidget);
+    expect(find.text('ERP সাড়া দেয়নি, শেষ আপডেট 10 মিনিট আগে'), findsOneWidget);
     expect((await row(t, h)).totalOutstandingPoisha, server, reason: "the server's copy is still newer than the phone's");
   });
 
