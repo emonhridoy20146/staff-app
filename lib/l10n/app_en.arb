@@ -2758,5 +2758,7 @@
   "trackingAlertGpsOffBody": "You are on duty: location is needed. Tap to turn it on.",
   "trackingAlertLostTitle": "Your location is not arriving — open the app",
   "trackingAlertLostBody": "Open the app once so your location is sent again.",
-  "trackingAlertChannel": "Location alerts"
+  "trackingAlertChannel": "Location alerts",
+  "pushChannelPromises": "Promise reminders",
+  "pushChannelGeneral": "Messages and notices"
 }

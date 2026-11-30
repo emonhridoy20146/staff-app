@@ -125,6 +125,10 @@ class FakeFieldApi implements HttpClientAdapter {
   /// Contract 1.58.0 (FR-LOC-014): every state event the phone reported, on POST /location/state or as `states`
   /// on POST /location/points (tests).
   final locationStates = <Json>[];
+
+  /// FR-M-091: bodies of POST /devices/push-token (`deviceId`, `fcmToken`); [pushTokenFails] answers 503.
+  final pushTokens = <Json>[];
+  bool pushTokenFails = false;
   /// `tracking.requireLocationForActions` (1.58.0, FR-LOC-018); null = not sent (an older server).
   bool? requireLocationForActions = true;
 
@@ -1107,6 +1111,8 @@ class FakeFieldApi implements HttpClientAdapter {
         _receiptSeq += (b['size'] as int?) ?? 200;
         return _json(201, {'prefix': 'BRL01-FS014', 'businessDate': b['businessDate'], 'from': from, 'to': _receiptSeq});
       case ('POST', '/devices/push-token'):
+        if (pushTokenFails) return _json(503, _problem(503, 'UNAVAILABLE', 'Unavailable'));
+        pushTokens.add(Map<String, dynamic>.from(body as Json));
         return _json(204, null);
       case ('POST', '/location/points'):
         final pts = ((body as Json)['points'] as List).cast<Json>();

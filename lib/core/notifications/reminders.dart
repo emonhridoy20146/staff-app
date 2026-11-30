@@ -11,7 +11,21 @@ abstract class ReminderScheduler {
   Future<void> cancel(int id);
 
   /// A visible notification now (FR-M-090: `tracking.alert` while the app is open), on a high-importance channel.
-  Future<void> showNow({required int id, required String title, required String body, required String channelName});
+  /// [channelId] (FR-M-091): one of [NotificationChannels]; a push shown while the app is open uses the channel
+  /// Android would have used for it in the background.
+  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts});
+
+  /// Creates (or renames) the channels, id → user-visible name (FR-M-091).
+  Future<void> createChannels(Map<String, String> names);
+}
+
+/// Android notification channels (FR-M-091). A push that arrives while the app is closed is shown by Android on the
+/// channel the server names (`android.notification.channel_id`), else on [general] (manifest
+/// `default_notification_channel_id`), so all of them are created at sign-in with names in the app's language.
+abstract final class NotificationChannels {
+  static const promises = 'promises';
+  static const trackingAlerts = 'tracking_alerts';
+  static const general = 'general';
 }
 
 class LocalReminderScheduler implements ReminderScheduler {
@@ -49,16 +63,34 @@ class LocalReminderScheduler implements ReminderScheduler {
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 
   @override
-  Future<void> showNow({required int id, required String title, required String body, required String channelName}) async {
+  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts}) async {
     await init();
+    final alarm = channelId == NotificationChannels.trackingAlerts;
     await _plugin.show(
       id: id,
       title: title,
       body: body,
       notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails('tracking_alerts', channelName, importance: Importance.max, priority: Priority.max, category: AndroidNotificationCategory.alarm),
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          importance: alarm ? Importance.max : Importance.high,
+          priority: alarm ? Priority.max : Priority.high,
+          category: alarm ? AndroidNotificationCategory.alarm : null,
+        ),
       ),
     );
+  }
+
+  @override
+  Future<void> createChannels(Map<String, String> names) async {
+    await init();
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (android == null) return;
+    for (final e in names.entries) {
+      final alarm = e.key == NotificationChannels.trackingAlerts;
+      await android.createNotificationChannel(AndroidNotificationChannel(e.key, e.value, importance: alarm ? Importance.max : Importance.high));
+    }
   }
 }
 
@@ -75,7 +107,18 @@ class MemoryReminderScheduler implements ReminderScheduler {
   /// Shown now (tests read them): id → title.
   final shown = <int, String>{};
   @override
-  Future<void> showNow({required int id, required String title, required String body, required String channelName}) async => shown[id] = title;
+  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts}) async {
+    shown[id] = title;
+    shownChannels[id] = channelId;
+  }
+
+  /// Channel of each shown notification (tests): id → channel id.
+  final shownChannels = <int, String>{};
+
+  /// Channels created (tests): id → name.
+  final channels = <String, String>{};
+  @override
+  Future<void> createChannels(Map<String, String> names) async => channels.addAll(names);
 }
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) => LocalReminderScheduler());

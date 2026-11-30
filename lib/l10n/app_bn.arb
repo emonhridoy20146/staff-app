@@ -1466,5 +1466,7 @@
   "trackingAlertGpsOffBody": "আপনি ডিউটিতে আছেন: লোকেশন দরকার। চাপ দিয়ে চালু করুন।",
   "trackingAlertLostTitle": "আপনার লোকেশন যাচ্ছে না — অ্যাপ খুলুন",
   "trackingAlertLostBody": "অ্যাপটি একবার খুলুন, লোকেশন আবার যাবে।",
-  "trackingAlertChannel": "লোকেশন সতর্কতা"
+  "trackingAlertChannel": "লোকেশন সতর্কতা",
+  "pushChannelPromises": "প্রতিশ্রুতির রিমাইন্ডার",
+  "pushChannelGeneral": "বার্তা ও নোটিশ"
 }

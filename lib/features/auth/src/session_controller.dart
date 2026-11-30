@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/tracking/native_tracking_service.dart';
+import '../../../core/notifications/push_service.dart';
 import '../../../core/location/tracking/tracking_token.dart';
 import '../../../core/api/api_models.dart';
 import '../../../core/api/field_api.dart';
@@ -285,6 +286,8 @@ class SessionController extends Notifier<SessionState> {
   Future<void> logout() async {
     final unsynced = await unsyncedCount();
     if (unsynced > 0) throw StateError('Unsynced items present');
+    // FR-M-091: no pushes for a signed-out phone; the deleted token is dropped by field-api at its next send.
+    await ref.read(pushServiceProvider).stop();
     try {
       await ref.read(fieldApiProvider).logout();
     } catch (_) {}

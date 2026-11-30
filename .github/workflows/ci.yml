@@ -80,6 +80,20 @@ jobs:
           else
             echo "::warning title=Debug-signed APK::No STAFF_KEYSTORE_B64 secret: this APK is debug-signed and installs on a phone only after uninstalling the previous build."
           fi
+      # FR-M-091 (ADR-M52): Firebase config for push. Never committed (.gitignore); the release APK must have it.
+      - name: Write google-services.json (push)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error title=No Firebase config::The GOOGLE_SERVICES_JSON secret is not set, so this release APK would have no push notifications (sync nudges, tracking wake, alerts). Add the whole google-services.json of the Firebase Android app bd.howlader.staff_app as that repository secret (README, Push notifications)."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          if ! jq -e '.client[].client_info.android_client_info.package_name | select(. == "bd.howlader.staff_app")' android/app/google-services.json > /dev/null; then
+            echo "::error title=Wrong Firebase config::GOOGLE_SERVICES_JSON is not valid JSON or has no Android client for package bd.howlader.staff_app."
+            exit 1
+          fi
       - name: Build live APK
         env:
           STAFF_KEYSTORE_PASSWORD: ${{ secrets.STAFF_KEYSTORE_PASSWORD }}
