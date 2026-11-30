@@ -7,6 +7,7 @@ import 'src/location_tracker.dart' show trackingStatusProvider;
 import 'src/location_widgets.dart';
 import 'src/oem_battery_guide_screen.dart';
 import 'src/tracking_health.dart' show trackingIssueProvider;
+import 'src/tracking_push.dart' show trackingPushHandlerProvider;
 import 'src/tracking_setup_screen.dart';
 
 /// Duty location tracking (FR-M-011, FR-LOC-001…006). Runs only while on
@@ -25,6 +26,8 @@ final locationManifest = FeatureManifest(
     TodayCardDef(id: 'tracking-health', order: -1, alert: true, builder: (_) => const TrackingHealthBanner()),
     TodayCardDef(id: 'visit-suggestion', order: 2, builder: (_) => const VisitSuggestionCard()),
   ],
+  // FR-M-090: the watchdog's `tracking.wake` (restart + report) and `tracking.alert` (visible) pushes.
+  pushMessages: [PushMessageDef(id: 'tracking', handle: (ref, data) => ref.read(trackingPushHandlerProvider).handle(data))],
   meEntries: [MeEntryDef(id: 'tracking', order: 5, builder: (_) => const TrackingStatusCard())],
   settingsRows: [
     // Whether tracking runs now, and the way to the background set-up (FR-M-078). Never on off duty (§2.6).

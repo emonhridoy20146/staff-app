@@ -13,6 +13,7 @@ import '../../../core/ui/far_confirm.dart';
 import '../../../core/api/api_models.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/colleague_activity.dart';
+import '../../../core/location/action_location.dart';
 import '../../../core/location/location_engine.dart';
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
@@ -267,7 +268,7 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
   String? _outcome;
   Uint8List? _photo;
   final _note = TextEditingController();
-  late final Future<GeoFix?> _fix = ref.read(locationEngineProvider).currentFix();
+  late Future<GeoFix?> _fix = ref.read(locationEngineProvider).currentFix();
   bool _busy = false;
   bool _joint = true; // joint visit when I have an accepted partner today
 
@@ -369,6 +370,18 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                 : () async {
                     setState(() => _busy = true);
                     final fix = await _fix;
+                    // FR-M-090: tracking.requireLocationForActions — no visit without a location; a new fix is
+                    // looked for after the staff member fixed the cause.
+                    if (!context.mounted) return;
+                    if (!await allowActionWithFix(context, ref, fix)) {
+                      if (mounted) {
+                        setState(() {
+                          _busy = false;
+                          _fix = ref.read(locationEngineProvider).currentFix();
+                        });
+                      }
+                      return;
+                    }
                     // FR-M-043: far from the customer's pin → ask once, never block.
                     final far = farFromPinM(fix: fix, pinLat: c.hasPin ? c.row.lat : null, pinLng: c.hasPin ? c.row.lng : null, radiusM: geofenceRadiusM(ref.read(serverSettingsProvider)));
                     if (far != null) {

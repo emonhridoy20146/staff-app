@@ -67,4 +67,8 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // FR-M-090: the one-tap "turn on location" dialog (geolocator already brings this library in).
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    // FR-M-090: JVM unit tests of the tracking state rules (TrackingStates.kt).
+    testImplementation("junit:junit:4.13.2")
 }

@@ -4926,4 +4926,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String customerFreshNotInErp(String age) {
     return 'Not found in the ERP, last update $age';
   }
+
+  @override
+  String get locationGateDutyTitle => 'Location is needed for duty';
+
+  @override
+  String get locationGateDutyBody =>
+      'Your work is recorded with your location, also while the app is closed. Do the steps below; the app opens again by itself.';
+
+  @override
+  String get locationGateStepPermission => '1. Allow location';
+
+  @override
+  String get locationGateStepPermissionHint =>
+      'Press the button and choose \"While using the app\".';
+
+  @override
+  String get locationGateStepAlways => '2. Choose \"Allow all the time\"';
+
+  @override
+  String get locationGateStepAlwaysHint =>
+      'On the screen that opens: Permissions → Location → \"Allow all the time\". Then come back to the app.';
+
+  @override
+  String get locationGateStepGps => '3. Turn on GPS';
+
+  @override
+  String get locationGateStepGpsHint =>
+      'Press the button, then \"OK\" in the box that appears.';
+
+  @override
+  String get locationGateAllowAlways => 'Allow all the time';
+
+  @override
+  String get locationGateStepDone => 'Done';
+
+  @override
+  String get locationGateStepTodo => 'Still to do';
+
+  @override
+  String get actionLocationTitle => 'Location needed';
+
+  @override
+  String get actionLocationOff => 'GPS is off. Turn it on, then save again.';
+
+  @override
+  String get actionLocationPermission =>
+      'The app may not use your location. Allow it, then save again.';
+
+  @override
+  String get actionLocationNoFix =>
+      'Your location is not found yet. Stand in the open for a moment and save again.';
+
+  @override
+  String get prospectLocationRequired =>
+      'Your location is saved with it (office rule).';
+
+  @override
+  String get trackingAlertGpsOffTitle => 'GPS is off — turn it on now';
+
+  @override
+  String get trackingAlertGpsOffBody =>
+      'You are on duty: location is needed. Tap to turn it on.';
+
+  @override
+  String get trackingAlertLostTitle =>
+      'Your location is not arriving — open the app';
+
+  @override
+  String get trackingAlertLostBody =>
+      'Open the app once so your location is sent again.';
+
+  @override
+  String get trackingAlertChannel => 'Location alerts';
 }

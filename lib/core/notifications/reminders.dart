@@ -9,6 +9,9 @@ abstract class ReminderScheduler {
   Future<void> init();
   Future<void> schedulePromise({required int id, required String businessDate, required String title, required String body});
   Future<void> cancel(int id);
+
+  /// A visible notification now (FR-M-090: `tracking.alert` while the app is open), on a high-importance channel.
+  Future<void> showNow({required int id, required String title, required String body, required String channelName});
 }
 
 class LocalReminderScheduler implements ReminderScheduler {
@@ -44,6 +47,19 @@ class LocalReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel(int id) => _plugin.cancel(id: id);
+
+  @override
+  Future<void> showNow({required int id, required String title, required String body, required String channelName}) async {
+    await init();
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails('tracking_alerts', channelName, importance: Importance.max, priority: Priority.max, category: AndroidNotificationCategory.alarm),
+      ),
+    );
+  }
 }
 
 /// Records what would be scheduled (tests, demo).
@@ -55,6 +71,11 @@ class MemoryReminderScheduler implements ReminderScheduler {
   Future<void> schedulePromise({required int id, required String businessDate, required String title, required String body}) async => scheduled[id] = businessDate;
   @override
   Future<void> cancel(int id) async => scheduled.remove(id);
+
+  /// Shown now (tests read them): id → title.
+  final shown = <int, String>{};
+  @override
+  Future<void> showNow({required int id, required String title, required String body, required String channelName}) async => shown[id] = title;
 }
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) => LocalReminderScheduler());

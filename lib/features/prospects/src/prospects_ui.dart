@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/location/action_location.dart';
 import '../../../core/location/location_engine.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
@@ -200,10 +201,20 @@ class _ProspectFormState extends ConsumerState<ProspectFormScreen> {
       final svc = ref.read(prospectServiceProvider);
       if (widget.clientId == null) {
         GeoFix? fix;
-        if (_withLocation && ref.read(prospectLocationAllowedProvider)) {
+        String? reason;
+        final onDuty = ref.read(prospectLocationAllowedProvider);
+        // FR-M-090: tracking.requireLocationForActions — on duty a new prospect always carries a location.
+        final required = onDuty && requiresLocationForActions(ref.read(serverSettingsProvider));
+        if (onDuty && (_withLocation || required)) {
           fix = await ref.read(locationEngineProvider).currentFix(timeout: const Duration(seconds: 15));
+          reason = fix == null ? ref.read(locationEngineProvider).lastFailureReason : null;
+          if (!mounted) return;
+          if (required && !await allowActionWithFix(context, ref, fix, reason: reason)) {
+            if (mounted) setState(() => _busy = false);
+            return;
+          }
         }
-        await svc.create(_draft, fix: fix);
+        await svc.create(_draft, fix: fix, noFixReason: reason);
       } else {
         await svc.update(widget.clientId!, _draft);
       }
@@ -229,6 +240,7 @@ class _ProspectFormState extends ConsumerState<ProspectFormScreen> {
       if (p != null) _load(p);
     }
     final canLocate = ref.watch(prospectLocationAllowedProvider);
+    final locationRequired = canLocate && requiresLocationForActions(ref.watch(serverSettingsProvider));
     return Scaffold(
       appBar: AppBar(title: Text(editing ? l.prospectEditTitle : l.prospectNewTitle)),
       body: ListView(
@@ -263,10 +275,10 @@ class _ProspectFormState extends ConsumerState<ProspectFormScreen> {
             SwitchListTile(
               key: const Key('prospect-location'),
               contentPadding: EdgeInsets.zero,
-              value: canLocate && _withLocation,
-              onChanged: canLocate ? (v) => setState(() => _withLocation = v) : null,
+              value: locationRequired || (canLocate && _withLocation),
+              onChanged: canLocate && !locationRequired ? (v) => setState(() => _withLocation = v) : null,
               title: Text(l.prospectLocation),
-              subtitle: Text(canLocate ? l.prospectLocationHint : l.prospectLocationOffDuty),
+              subtitle: Text(locationRequired ? l.prospectLocationRequired : (canLocate ? l.prospectLocationHint : l.prospectLocationOffDuty)),
             ),
           ],
           if (_error != null) ...[

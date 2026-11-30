@@ -127,6 +127,14 @@ class FieldApi {
         (d) => (token: (d as Json)['token'] as String, expiresAt: DateTime.parse(d['expiresAt'] as String).toUtc()),
       );
 
+  /// Contract 1.58.0 (FR-LOC-014, field-api ADR-076): location state events (GPS on/off, permission, service,
+  /// battery saver, mock). Only events taken on duty are stored; the rest come back per index (OFF_DUTY,
+  /// FUTURE_TIME, DUPLICATE) and are not sent again.
+  Future<({int accepted, int rejected})> reportLocationState({required String deviceId, required List<Json> events}) => _call(
+        () => _dio.post<dynamic>('/location/state', data: {'deviceId': deviceId, 'events': events}),
+        (d) => (accepted: ((d as Json)['accepted'] as num?)?.toInt() ?? 0, rejected: (d['rejected'] as List?)?.length ?? 0),
+      );
+
   Future<void> heartbeat(Json body) => _call(() => _dio.post<dynamic>('/location/heartbeat', data: body), (_) {});
 
   // ── co-work (1.9.0) — online-only (ADR-M08): partners must see answers at once.

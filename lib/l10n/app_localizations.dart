@@ -8515,6 +8515,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not found in the ERP, last update {age}'**
   String customerFreshNotInErp(String age);
+
+  /// No description provided for @locationGateDutyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is needed for duty'**
+  String get locationGateDutyTitle;
+
+  /// No description provided for @locationGateDutyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your work is recorded with your location, also while the app is closed. Do the steps below; the app opens again by itself.'**
+  String get locationGateDutyBody;
+
+  /// No description provided for @locationGateStepPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Allow location'**
+  String get locationGateStepPermission;
+
+  /// No description provided for @locationGateStepPermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the button and choose \"While using the app\".'**
+  String get locationGateStepPermissionHint;
+
+  /// No description provided for @locationGateStepAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Choose \"Allow all the time\"'**
+  String get locationGateStepAlways;
+
+  /// No description provided for @locationGateStepAlwaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the screen that opens: Permissions → Location → \"Allow all the time\". Then come back to the app.'**
+  String get locationGateStepAlwaysHint;
+
+  /// No description provided for @locationGateStepGps.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Turn on GPS'**
+  String get locationGateStepGps;
+
+  /// No description provided for @locationGateStepGpsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the button, then \"OK\" in the box that appears.'**
+  String get locationGateStepGpsHint;
+
+  /// No description provided for @locationGateAllowAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow all the time'**
+  String get locationGateAllowAlways;
+
+  /// No description provided for @locationGateStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get locationGateStepDone;
+
+  /// No description provided for @locationGateStepTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to do'**
+  String get locationGateStepTodo;
+
+  /// No description provided for @actionLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location needed'**
+  String get actionLocationTitle;
+
+  /// No description provided for @actionLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS is off. Turn it on, then save again.'**
+  String get actionLocationOff;
+
+  /// No description provided for @actionLocationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not use your location. Allow it, then save again.'**
+  String get actionLocationPermission;
+
+  /// No description provided for @actionLocationNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is not found yet. Stand in the open for a moment and save again.'**
+  String get actionLocationNoFix;
+
+  /// No description provided for @prospectLocationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is saved with it (office rule).'**
+  String get prospectLocationRequired;
+
+  /// No description provided for @trackingAlertGpsOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS is off — turn it on now'**
+  String get trackingAlertGpsOffTitle;
+
+  /// No description provided for @trackingAlertGpsOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on duty: location is needed. Tap to turn it on.'**
+  String get trackingAlertGpsOffBody;
+
+  /// No description provided for @trackingAlertLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is not arriving — open the app'**
+  String get trackingAlertLostTitle;
+
+  /// No description provided for @trackingAlertLostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app once so your location is sent again.'**
+  String get trackingAlertLostBody;
+
+  /// No description provided for @trackingAlertChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location alerts'**
+  String get trackingAlertChannel;
 }
 
 class _AppLocalizationsDelegate

@@ -123,7 +123,8 @@ void main() {
       h = Harness();
       await h.signIn();
       final s = await h.read(deviceStateReaderProvider).read();
-      expect(s.locationPermission, 'while_in_use');
+      // The test phone grants "Allow all the time" (helpers.dart), as duty needs it (FR-M-090).
+      expect(s.locationPermission, 'always');
       expect(s.gpsOn, isTrue);
       expect(s.toJson().containsKey('batteryOptimized'), isFalse, reason: 'no native channel in tests');
       expect(s.outboxPending, isNotNull);
