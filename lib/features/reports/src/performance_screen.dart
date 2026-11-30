@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
-import '../../../core/settings/duty_settings.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -12,6 +11,7 @@ import '../../../core/time/clock.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/money_text.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../attendance/attendance.dart' show MonthLateCard;
 import 'reports_data.dart';
 
 String reportErrorText(AppLocalizations l, ReportError e) => switch (e) {
@@ -100,11 +100,10 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen> {
               _VisitsCard(d: d),
               const SizedBox(height: Space.cardGap),
               _StatsRow(d: d),
-              // FR-M-040: every two late days in a month count as one absent day.
-              if (d.lateDays > 0) ...[
-                const SizedBox(height: Space.cardGap),
-                InfoBanner(icon: Icons.warning_amber_rounded, tone: BannerTone.warning, text: l.attHubLateMonth(f.num(d.lateDays), f.num(lateAbsencesOf(d.lateDays, lateDaysPerAbsentOf(ref.watch(serverSettingsProvider)))))),
-              ],
+              // FR-M-087: the month's small / big late and the days deducted, the same card and rule as attendance
+              // (contract 1.55.0); nothing when there was no late or the user gives no attendance.
+              const SizedBox(height: Space.cardGap),
+              MonthLateCard(key: ValueKey(_month), month: _month),
               const SizedBox(height: Space.cardGap),
               // FR-M-041: the work of each day of this month.
               OutlinedButton.icon(
@@ -328,11 +327,10 @@ class _DailyChart extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l.perfDaily, style: t.titleSmall),
         const SizedBox(height: Space.s4),
-        Row(children: [
+        // Wraps on a narrow phone or a large text size (the Row overflowed by 14 dp at 412 dp, FR-M-087's test).
+        Wrap(spacing: Space.s12, runSpacing: Space.s4, children: [
           _Legend(color: cs.primary, label: l.perfLegendCollected),
-          const SizedBox(width: Space.s12),
           _Legend(color: met, label: l.perfLegendMet),
-          const SizedBox(width: Space.s12),
           _Legend(color: cs.onSurface, label: l.perfLegendTarget, line: true),
         ]),
         const SizedBox(height: Space.s12),

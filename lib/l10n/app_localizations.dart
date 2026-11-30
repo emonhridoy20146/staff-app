@@ -2486,12 +2486,6 @@ abstract class AppLocalizations {
   /// **'Worked on a day off: {minutes}'**
   String attHubOffDayWork(String minutes);
 
-  /// No description provided for @attHubLateMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Late on {late} days this month · counted as {absent} absent'**
-  String attHubLateMonth(String late, String absent);
-
   /// No description provided for @attHubNoHistory.
   ///
   /// In en, this message translates to:

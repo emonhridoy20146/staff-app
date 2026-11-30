@@ -1204,7 +1204,13 @@ class FakeFieldApi implements HttpClientAdapter {
         if (o.method == 'GET' && path == '/attendance/me/month') {
           meMonthCalls++;
           final m = o.queryParameters['month'] as String;
-          return _json(200, myMonths[m] ?? {'month': m, 'days': const <Json>[], 'summary': null, 'rules': {'bigLateAfterMin': 120, 'smallLatesPerAbsent': 3, 'bigLateIsHalfDay': true}});
+          // A month not set here: no days and a zero summary (summary null would mean a user exempt from attendance).
+          return _json(200, myMonths[m] ?? {
+            'month': m,
+            'days': const <Json>[],
+            'summary': {'smallLateCount': 0, 'bigLateCount': 0, 'bigLateHalfDays': 0, 'smallLateAbsences': 0, 'bigLateAbsentDays': 0, 'lateDeductionDays': 0},
+            'rules': {'bigLateAfterMin': 120, 'smallLatesPerAbsent': 3, 'bigLateIsHalfDay': true},
+          });
         }
         if (o.method == 'GET' && path == '/attendance/me/today') {
           meTodayCalls++;

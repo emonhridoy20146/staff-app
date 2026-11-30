@@ -91,10 +91,5 @@ void main() {
     expect(cashBlocksOverLimit(const {'cash.limitMode': 'block'}), isTrue);
     expect(cashBlocksOverLimit(const {'cash.limitMode': 'warn'}), isFalse);
     expect(cashBlocksOverLimit(const {}), isFalse);
-
-    expect(lateDaysPerAbsentOf(const {}), 2);
-    expect(lateDaysPerAbsentOf(const {'attendance.lateDaysPerAbsent': 3}), 3);
-    expect([for (final n in [0, 1, 2, 3, 4, 5]) lateAbsencesOf(n, 2)], [0, 0, 1, 1, 2, 2]);
-    expect(lateAbsencesOf(9, 0), 0);
   });
 }
