@@ -2486,12 +2486,6 @@ abstract class AppLocalizations {
   /// **'Worked on a day off: {minutes}'**
   String attHubOffDayWork(String minutes);
 
-  /// No description provided for @attHubAbsenceStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Counts as an absent day (every 2 late days = 1)'**
-  String get attHubAbsenceStreak;
-
   /// No description provided for @attHubLateMonth.
   ///
   /// In en, this message translates to:
@@ -7999,6 +7993,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment to a returned invoice · not counted'**
   String get returnedPaymentMark;
+
+  /// No description provided for @lateSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small late'**
+  String get lateSmall;
+
+  /// No description provided for @lateBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Big late'**
+  String get lateBig;
+
+  /// No description provided for @lateHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half duty'**
+  String get lateHalfDay;
+
+  /// No description provided for @lateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} late today'**
+  String lateToday(String time);
+
+  /// No description provided for @lateTodayHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} late today · half duty'**
+  String lateTodayHalf(String time);
+
+  /// No description provided for @lateDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} late'**
+  String lateDay(String time);
+
+  /// No description provided for @lateDayHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} late · half duty'**
+  String lateDayHalf(String time);
+
+  /// No description provided for @lateMakesAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'This late made 1 absent day'**
+  String get lateMakesAbsent;
+
+  /// No description provided for @lateSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Late this month'**
+  String get lateSummaryTitle;
+
+  /// No description provided for @lateSmallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Small late {n}/{per}'**
+  String lateSmallProgress(String n, String per);
+
+  /// No description provided for @lateSmallCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Small late {n}'**
+  String lateSmallCount(String n);
+
+  /// No description provided for @lateBigProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Big late {n}/{per}'**
+  String lateBigProgress(String n, String per);
+
+  /// No description provided for @lateDeduct.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days deducted'**
+  String lateDeduct(String days);
+
+  /// No description provided for @lateNoneThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No late days this month'**
+  String get lateNoneThisMonth;
+
+  /// No description provided for @lateTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'In all: small late {small} · big late {big}'**
+  String lateTotals(String small, String big);
+
+  /// No description provided for @lateRuleGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {grace} is not late'**
+  String lateRuleGrace(String grace);
+
+  /// No description provided for @lateRuleSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Late under {big}: every {n} = 1 absent day'**
+  String lateRuleSmall(String big, String n);
+
+  /// No description provided for @lateRuleSmallOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Late under {big}: no day deducted'**
+  String lateRuleSmallOff(String big);
+
+  /// No description provided for @lateRuleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Late: every {n} = 1 absent day'**
+  String lateRuleAll(String n);
+
+  /// No description provided for @lateRuleAllOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Late days are not deducted'**
+  String get lateRuleAllOff;
+
+  /// No description provided for @lateRuleBig.
+  ///
+  /// In en, this message translates to:
+  /// **'{big} or more late: half duty that day (½ day deducted)'**
+  String lateRuleBig(String big);
+
+  /// No description provided for @lateRuleReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting starts again every month'**
+  String get lateRuleReset;
+
+  /// No description provided for @attMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My month'**
+  String get attMonthTitle;
+
+  /// No description provided for @monthOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'My month'**
+  String get monthOpen;
+
+  /// No description provided for @monthPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get monthPrev;
+
+  /// No description provided for @monthNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get monthNext;
+
+  /// No description provided for @monthNoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No days of this month on this phone'**
+  String get monthNoDays;
+
+  /// No description provided for @monthEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: worked out from the days on this phone. The server\'s count comes when online.'**
+  String get monthEstimate;
+
+  /// No description provided for @monthSavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved count · {time}'**
+  String monthSavedAt(String time);
 }
 
 class _AppLocalizationsDelegate

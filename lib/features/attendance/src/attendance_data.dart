@@ -35,6 +35,10 @@ class AttendanceDayPullHandler implements PullHandler {
           lateMin: Value((d['lateMin'] as num?)?.toInt() ?? 0),
           overtimeMin: Value((d['overtimeMin'] as num?)?.toInt() ?? 0),
           overBreakMin: Value((d['overBreakMin'] as num?)?.toInt() ?? 0),
+          // 1.55.0 (FR-ATT-015): small / big late and the half day. An older server sends neither: the kind
+          // stays null and is worked out from lateMin (FR-M-086).
+          lateKind: Value(LateKindX.fromWire(d['lateKind'])?.wire),
+          halfDay: Value(d['halfDay'] == true || ((d['flags'] as List?)?.contains('half_day') ?? false)),
         ));
   }
 
@@ -240,13 +244,162 @@ final attendanceShownProvider = Provider<bool>((ref) {
 final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
   final s = ref.watch(attendanceServiceProvider);
   // The branch's duty hours as the office set them (FR-M-047).
-  final duty = DutySettings.of(ref.watch(serverSettingsProvider));
-  return s.watchToday().map((ev) => computeDay(
-        ev,
-        dhakaMidnightUtc: s.dhakaMidnightUtc(),
-        dutyStart: duty.start,
-        graceMin: duty.lateGraceMin,
-      ));
+  final settings = ref.watch(serverSettingsProvider);
+  final duty = DutySettings.of(settings);
+  final rules = LateRules.fromSettings(settings);
+  // FR-M-086: once the server has today's work-in, its late minutes and kind win (it knows the user's own shift,
+  // holidays and leave); until then the phone's estimate from its own events is shown.
+  // One stream of both tables (a second provider here made readers that only `read` this one wait forever).
+  final db = ref.watch(databaseProvider);
+  final serverDay = (db.select(db.attendanceDays)..where((t) => t.businessDate.equals(ref.read(clockProvider).businessDate()))).watchSingleOrNull();
+  final out = StreamController<AttendanceDay>();
+  List<AttendanceEventIn>? events;
+  AttendanceDayRow? server;
+  var serverRead = false;
+  void emit() {
+    final ev = events;
+    if (ev == null || !serverRead || out.isClosed) return;
+    final day = computeDay(ev, dhakaMidnightUtc: s.dhakaMidnightUtc(), dutyStart: duty.start, graceMin: duty.lateGraceMin, rules: rules);
+    final sv = server;
+    out.add(sv == null || sv.firstIn == null || sv.lateKind == null || day.firstIn == null
+        ? day
+        : day.withLate(sv.lateMin, lateKindOf(wire: sv.lateKind, lateMin: sv.lateMin, rules: rules)));
+  }
+
+  final subs = [
+    s.watchToday().listen((e) {
+      events = e;
+      emit();
+    }, onError: out.addError),
+    serverDay.listen((r) {
+      server = r;
+      serverRead = true;
+      emit();
+    }, onError: out.addError),
+  ];
+  ref.onDispose(() {
+    for (final x in subs) {
+      unawaited(x.cancel());
+    }
+    unawaited(out.close());
+  });
+  return out.stream;
+});
+
+/// The late rules of the settings snapshot (FR-ATT-015); a month's own `rules` win on the month screen.
+final lateRulesProvider = Provider<LateRules>((ref) => LateRules.fromSettings(ref.watch(serverSettingsProvider)));
+
+// ── my month (FR-M-086, contract 1.55.0 GET /attendance/me/month) ────────────
+
+/// One day of the month screen.
+class MonthDay {
+  const MonthDay({required this.row, required this.kind});
+  final AttendanceDayRow row;
+  final LateKind kind;
+  String get date => row.businessDate;
+  bool get halfDay => kind == LateKind.big;
+}
+
+/// What the month screen shows: the synced days of the month (from this phone's database, so it works offline)
+/// and the month's late summary: the server's answer when one was fetched (cached), otherwise worked out from
+/// the days on the phone ([fromServer] false).
+class MonthView {
+  const MonthView({required this.month, required this.days, required this.summary, required this.rules, required this.fromServer, this.fetchedAt, this.exempt = false});
+  final String month;
+  final List<MonthDay> days;
+  final LateMonthSummary summary;
+  final LateRules rules;
+  final bool fromServer;
+  final DateTime? fetchedAt;
+
+  /// The server says this user gives no attendance (summary null): nothing is shown.
+  final bool exempt;
+}
+
+String _monthKey(String month) => 'attendance.month.$month';
+
+extension AttendanceMonthService on AttendanceService {
+  /// Fetches the month from the server (online only), stores its days like the sync does and caches the summary
+  /// and rules. Returns false when offline or the server failed; the screen then shows what the phone has.
+  Future<bool> refreshMonth(String month) async {
+    if (!_ref.read(attendanceRequiredProvider)) return false;
+    final Json j;
+    try {
+      j = await _ref.read(fieldApiProvider).myAttendanceMonth(month);
+    } catch (_) {
+      return false;
+    }
+    final handler = AttendanceDayPullHandler();
+    await _db.transaction(() async {
+      for (final d in (j['days'] as List? ?? const []).whereType<Json>()) {
+        if (d['businessDate'] is String) await handler.upsert(_db, d['businessDate'] as String, d);
+      }
+      await _db.kvSet(_monthKey(month), jsonEncode({
+        'summary': j['summary'],
+        'rules': j['rules'],
+        'fetchedAt': _clock.nowUtc().toIso8601String(),
+      }));
+    });
+    return true;
+  }
+}
+
+/// Fetch of one month; the screen watches it and a pull runs it again. Never throws.
+final attendanceMonthRefreshProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, month) => ref.read(attendanceServiceProvider).refreshMonth(month),
+);
+
+final _monthRowsProvider = StreamProvider.autoDispose.family<List<AttendanceDayRow>, String>((ref, month) {
+  final db = ref.watch(databaseProvider);
+  final today = ref.watch(clockProvider).businessDate();
+  return (db.select(db.attendanceDays)
+        ..where((t) => t.businessDate.like('$month-%') & t.businessDate.isSmallerOrEqualValue(today))
+        ..orderBy([(t) => OrderingTerm.desc(t.businessDate)]))
+      .watch();
+});
+
+final _monthCacheProvider = StreamProvider.autoDispose.family<String?, String>(
+  (ref, month) => ref.watch(databaseProvider).kvWatch(_monthKey(month)),
+);
+
+/// The month screen's data; null while the phone's database is still loading.
+final attendanceMonthProvider = Provider.autoDispose.family<MonthView?, String>((ref, month) {
+  final rows = ref.watch(_monthRowsProvider(month)).value;
+  final cache = ref.watch(_monthCacheProvider(month));
+  if (rows == null || cache.isLoading) return null;
+  Map<String, dynamic>? cached;
+  try {
+    final raw = cache.value;
+    final v = raw == null ? null : jsonDecode(raw);
+    cached = v is Map<String, dynamic> ? v : null;
+  } on FormatException {
+    cached = null;
+  }
+  final settingsRules = ref.watch(lateRulesProvider);
+  final rules = cached?['rules'] is Map ? LateRules.fromJson((cached!['rules'] as Map).cast<String, dynamic>(), fallback: settingsRules) : settingsRules;
+  final days = [for (final r in rows) MonthDay(row: r, kind: lateKindOf(wire: r.lateKind, lateMin: r.lateMin, rules: rules))];
+  final local = LateMonthSummary.fromDays([for (final d in days) (date: d.date, lateMin: d.row.lateMin, kind: d.kind)], month: month, rules: rules);
+  final server = cached == null ? null : LateMonthSummary.fromJson(cached['summary']);
+  return MonthView(
+    month: month,
+    days: days,
+    // The server's counters, with the phone's marks of which small late day completes a group.
+    summary: server == null
+        ? local
+        : LateMonthSummary(
+            smallLateCount: server.smallLateCount,
+            bigLateCount: server.bigLateCount,
+            bigLateHalfDays: server.bigLateHalfDays,
+            smallLateAbsences: server.smallLateAbsences,
+            bigLateAbsentDays: server.bigLateAbsentDays,
+            lateDeductionDays: server.lateDeductionDays,
+            absenceDates: local.absenceDates,
+          ),
+    rules: rules,
+    fromServer: server != null,
+    fetchedAt: DateTime.tryParse((cached?['fetchedAt'] as String?) ?? '')?.toUtc(),
+    exempt: cached != null && cached.containsKey('summary') && cached['summary'] == null,
+  );
 });
 
 /// Recent attendance days from the server snapshot (most recent first, up to 60).

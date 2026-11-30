@@ -488,6 +488,11 @@ class AttendanceDays extends Table {
   IntColumn get overtimeMin => integer().withDefault(const Constant(0))();
   IntColumn get overBreakMin => integer().withDefault(const Constant(0))();
   TextColumn get breaksJson => text().withDefault(const Constant('[]'))();
+  /// Schema 22 (contract 1.55.0, FR-ATT-015): the server's `none` | `small` | `big`; null when the server sent
+  /// none (a day stored before 1.55.0), then the app works it out from [lateMin] and the late rules.
+  TextColumn get lateKind => text().nullable()();
+  /// Schema 22: a big late day is a half duty day (`halfDay`, flag `half_day`).
+  BoolColumn get halfDay => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {businessDate};

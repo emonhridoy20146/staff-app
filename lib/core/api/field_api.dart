@@ -209,6 +209,11 @@ class FieldApi {
   /// Today's day with its events (contract 1.36.0): restores attendance after a reinstall.
   Future<Json> myAttendanceToday() => _call(() => _dio.get<dynamic>('/attendance/me/today'), (d) => d as Json);
 
+  /// My days and my late summary of a Dhaka month `YYYY-MM` (contract 1.55.0, FR-ATT-015). Read-only; the app
+  /// caches the answer and works offline from the synced days (FR-M-086).
+  Future<Json> myAttendanceMonth(String month) =>
+      _call(() => _dio.get<dynamic>('/attendance/me/month', queryParameters: {'month': month}), (d) => d as Json);
+
   /// My shift, or the branch default (`id: default`).
   Future<Json> myShift() => _call(() => _dio.get<dynamic>('/attendance/me/shift'), (d) => d as Json);
 

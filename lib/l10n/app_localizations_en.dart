@@ -1348,10 +1348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get attHubAbsenceStreak =>
-      'Counts as an absent day (every 2 late days = 1)';
-
-  @override
   String attHubLateMonth(String late, String absent) {
     return 'Late on $late days this month · counted as $absent absent';
   }
@@ -4578,4 +4574,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get returnedPaymentMark =>
       'Payment to a returned invoice · not counted';
+
+  @override
+  String get lateSmall => 'Small late';
+
+  @override
+  String get lateBig => 'Big late';
+
+  @override
+  String get lateHalfDay => 'Half duty';
+
+  @override
+  String lateToday(String time) {
+    return '$time late today';
+  }
+
+  @override
+  String lateTodayHalf(String time) {
+    return '$time late today · half duty';
+  }
+
+  @override
+  String lateDay(String time) {
+    return '$time late';
+  }
+
+  @override
+  String lateDayHalf(String time) {
+    return '$time late · half duty';
+  }
+
+  @override
+  String get lateMakesAbsent => 'This late made 1 absent day';
+
+  @override
+  String get lateSummaryTitle => 'Late this month';
+
+  @override
+  String lateSmallProgress(String n, String per) {
+    return 'Small late $n/$per';
+  }
+
+  @override
+  String lateSmallCount(String n) {
+    return 'Small late $n';
+  }
+
+  @override
+  String lateBigProgress(String n, String per) {
+    return 'Big late $n/$per';
+  }
+
+  @override
+  String lateDeduct(String days) {
+    return '$days days deducted';
+  }
+
+  @override
+  String get lateNoneThisMonth => 'No late days this month';
+
+  @override
+  String lateTotals(String small, String big) {
+    return 'In all: small late $small · big late $big';
+  }
+
+  @override
+  String lateRuleGrace(String grace) {
+    return 'Up to $grace is not late';
+  }
+
+  @override
+  String lateRuleSmall(String big, String n) {
+    return 'Late under $big: every $n = 1 absent day';
+  }
+
+  @override
+  String lateRuleSmallOff(String big) {
+    return 'Late under $big: no day deducted';
+  }
+
+  @override
+  String lateRuleAll(String n) {
+    return 'Late: every $n = 1 absent day';
+  }
+
+  @override
+  String get lateRuleAllOff => 'Late days are not deducted';
+
+  @override
+  String lateRuleBig(String big) {
+    return '$big or more late: half duty that day (½ day deducted)';
+  }
+
+  @override
+  String get lateRuleReset => 'Counting starts again every month';
+
+  @override
+  String get attMonthTitle => 'My month';
+
+  @override
+  String get monthOpen => 'My month';
+
+  @override
+  String get monthPrev => 'Previous month';
+
+  @override
+  String get monthNext => 'Next month';
+
+  @override
+  String get monthNoDays => 'No days of this month on this phone';
+
+  @override
+  String get monthEstimate =>
+      'Offline: worked out from the days on this phone. The server\'s count comes when online.';
+
+  @override
+  String monthSavedAt(String time) {
+    return 'Saved count · $time';
+  }
 }

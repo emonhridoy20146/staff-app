@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -232,6 +232,13 @@ class AppDatabase extends _$AppDatabase {
             await _ensureColumn(m, customers, customers.returnedInvoiceCount);
             await _ensureColumn(m, customers, customers.onlyReturned);
             await _ensureColumn(m, erpPayments, erpPayments.returned);
+          }
+          // v22 (contract 1.55.0, FR-ATT-015, FR-M-086): small and big late. Two columns of attendance_day: a
+          // nullable kind (the app works it out from late_min until the server re-sends the day) and the half day
+          // flag (false). Only the server's day cache changes; events, the outbox and media are not touched.
+          if (from < 22) {
+            await _ensureColumn(m, attendanceDays, attendanceDays.lateKind);
+            await _ensureColumn(m, attendanceDays, attendanceDays.halfDay);
           }
         },
         beforeOpen: (details) async {

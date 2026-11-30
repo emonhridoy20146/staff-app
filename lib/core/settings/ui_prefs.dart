@@ -92,6 +92,9 @@ class Fmt {
   /// Minutes as hours and minutes (`১ ঘ ২০ মি`).
   String minutes(int min) => formatDurationShort(Duration(minutes: min < 0 ? 0 : min), lang, digits);
 
+  /// Minutes in words: `২ ঘণ্টা ১০ মিনিট` / `2 h 10 min`.
+  String minutesLong(int min) => formatDurationLong(Duration(minutes: min < 0 ? 0 : min), lang, digits);
+
   /// A count of days as years, months and days (`১ বছর ৭ মাস`).
   String daySpan(int days) => formatDaySpan(days, lang, digits);
   String distance(int m) => formatDistance(m, lang, digits);

@@ -45,6 +45,18 @@ String formatDateTimeDhaka(DateTime utc, String lang, DigitStyle digits) {
   return '$day, ${formatTimeDhaka(utc, digits)}';
 }
 
+/// Duration in words like `২ ঘণ্টা ১০ মিনিট` / `2 h 10 min`; whole hours drop the minutes (`২ ঘণ্টা`).
+/// Used where a late is read out to staff (FR-M-086).
+String formatDurationLong(Duration d, String lang, DigitStyle digits) {
+  final h = d.inHours;
+  final m = d.inMinutes % 60;
+  final bn = lang == 'bn';
+  final hs = bn ? '$h ঘণ্টা' : '$h h';
+  final ms = bn ? '$m মিনিট' : '$m min';
+  final s = h == 0 ? ms : (m == 0 ? hs : '$hs $ms');
+  return localizeDigits(s, digits);
+}
+
 /// Duration like `১ ঘ ২০ মি` / `1h 20m`.
 String formatDurationShort(Duration d, String lang, DigitStyle digits) {
   final h = d.inHours;

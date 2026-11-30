@@ -1346,10 +1346,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get attHubAbsenceStreak =>
-      'অনুপস্থিতি হিসেবে গণ্য (প্রতি ২ দিন দেরিতে ১ দিন)';
-
-  @override
   String attHubLateMonth(String late, String absent) {
     return 'এ মাসে দেরি $late দিন · অনুপস্থিতি ধরা হবে $absent দিন';
   }
@@ -4546,4 +4542,122 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get returnedPaymentMark => 'ফেরত চালানের জমা · হিসাবে ধরা হয় না';
+
+  @override
+  String get lateSmall => 'ছোট late';
+
+  @override
+  String get lateBig => 'বড় late';
+
+  @override
+  String get lateHalfDay => 'অর্ধেক duty';
+
+  @override
+  String lateToday(String time) {
+    return 'আজ $time late';
+  }
+
+  @override
+  String lateTodayHalf(String time) {
+    return 'আজ $time late · অর্ধেক duty';
+  }
+
+  @override
+  String lateDay(String time) {
+    return '$time late';
+  }
+
+  @override
+  String lateDayHalf(String time) {
+    return '$time late · অর্ধেক duty';
+  }
+
+  @override
+  String get lateMakesAbsent => 'এই late-এ ১ দিন অনুপস্থিত ধরা হলো';
+
+  @override
+  String get lateSummaryTitle => 'এ মাসের late';
+
+  @override
+  String lateSmallProgress(String n, String per) {
+    return 'ছোট late $n/$per';
+  }
+
+  @override
+  String lateSmallCount(String n) {
+    return 'ছোট late $n';
+  }
+
+  @override
+  String lateBigProgress(String n, String per) {
+    return 'বড় late $n/$per';
+  }
+
+  @override
+  String lateDeduct(String days) {
+    return 'কাটা যাবে $days দিন';
+  }
+
+  @override
+  String get lateNoneThisMonth => 'এ মাসে কোনো late নেই';
+
+  @override
+  String lateTotals(String small, String big) {
+    return 'ছোট late মোট $small দিন · বড় late মোট $big দিন';
+  }
+
+  @override
+  String lateRuleGrace(String grace) {
+    return '$grace পর্যন্ত late নয়';
+  }
+
+  @override
+  String lateRuleSmall(String big, String n) {
+    return '$big-এর কম late: প্রতি $nটিতে ১ দিন অনুপস্থিত';
+  }
+
+  @override
+  String lateRuleSmallOff(String big) {
+    return '$big-এর কম late: দিন কাটা যায় না';
+  }
+
+  @override
+  String lateRuleAll(String n) {
+    return 'late: প্রতি $nটিতে ১ দিন অনুপস্থিত';
+  }
+
+  @override
+  String get lateRuleAllOff => 'late-এ দিন কাটা যায় না';
+
+  @override
+  String lateRuleBig(String big) {
+    return '$big বা বেশি late: সেদিন অর্ধেক duty (½ দিন কাটা)';
+  }
+
+  @override
+  String get lateRuleReset => 'প্রতি মাসে নতুন করে গোনা';
+
+  @override
+  String get attMonthTitle => 'মাসের হাজিরা';
+
+  @override
+  String get monthOpen => 'মাসের হিসাব';
+
+  @override
+  String get monthPrev => 'আগের মাস';
+
+  @override
+  String get monthNext => 'পরের মাস';
+
+  @override
+  String get monthNoDays => 'এ মাসের কোনো দিন এই ফোনে নেই';
+
+  @override
+  String get monthEstimate =>
+      'অফলাইন: এই ফোনের দিনগুলো থেকে হিসাব। নেট এলে সার্ভারের হিসাব আসবে।';
+
+  @override
+  String monthSavedAt(String time) {
+    return 'সংরক্ষিত হিসাব · $time';
+  }
 }

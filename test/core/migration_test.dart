@@ -5,7 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/db/app_database.dart';
 
-/// Every released schema upgrades to the current one (v21) and
+/// Every released schema upgrades to the current one (v22) and
 /// existing rows survive.
 void main() {
   test('migrates a 0.1.0 database to the current schema without losing outbox rows', () async {
@@ -39,7 +39,7 @@ void main() {
     await v1.close();
 
     final v2 = AppDatabase(NativeDatabase(file));
-    expect(v2.schemaVersion, 21);
+    expect(v2.schemaVersion, 22);
     expect(await v2.select(v2.coworkSessions).get(), isEmpty);
     final props = await v2.select(v2.locationProposals).get();
     expect(props.single.decisionReason, isNull);
@@ -283,7 +283,7 @@ void main() {
     await v8.close();
 
     final v9 = AppDatabase(NativeDatabase(file));
-    expect(v9.schemaVersion, 21);
+    expect(v9.schemaVersion, 22);
     expect(await v9.select(v9.tasks).get(), isEmpty);
     // The new table works, with its defaults.
     await v9.into(v9.tasks).insert(TasksCompanion.insert(serverId: 't-1', title: 'কাজ', createdAt: DateTime.utc(2026, 11, 18)));
@@ -316,7 +316,7 @@ void main() {
     await v9.close();
 
     final v10 = AppDatabase(NativeDatabase(file));
-    expect(v10.schemaVersion, 21);
+    expect(v10.schemaVersion, 22);
     final day = (await v10.select(v10.attendanceDays).get()).single;
     expect(day.businessDate, '2026-11-20');
     expect(day.lateMin, 25);
@@ -351,7 +351,7 @@ void main() {
     await v10.close();
 
     final v11 = AppDatabase(NativeDatabase(file));
-    expect(v11.schemaVersion, 21);
+    expect(v11.schemaVersion, 22);
     final line = (await v11.select(v11.scheduleLines).get()).single;
     expect([line.seq, line.amountPoisha, line.paidPoisha], [1, 500000, 500000]);
     expect(line.paidOn, isNull);
@@ -376,7 +376,7 @@ void main() {
     await v11.close();
 
     final v12 = AppDatabase(NativeDatabase(file));
-    expect(v12.schemaVersion, 21);
+    expect(v12.schemaVersion, 22);
     expect(await v12.select(v12.colleagueActivities).get(), isEmpty);
     expect((await v12.select(v12.outbox).get()).single.mutationId, 'col-11');
     expect((await v12.select(v12.promises).get()).single.clientId, 'pr-1');
@@ -402,7 +402,7 @@ void main() {
     await v12.close();
 
     final v13 = AppDatabase(NativeDatabase(file));
-    expect(v13.schemaVersion, 21);
+    expect(v13.schemaVersion, 22);
     expect((await v13.select(v13.promises).get()).single.createdByName, isNull);
     expect(await v13.select(v13.collections).get(), isEmpty);
     expect(await v13.select(v13.colleagueActivities).get(), isEmpty);
@@ -426,7 +426,7 @@ void main() {
     await v13.close();
 
     final v14 = AppDatabase(NativeDatabase(file));
-    expect(v14.schemaVersion, 21);
+    expect(v14.schemaVersion, 22);
     final c = (await v14.select(v14.collections).get()).single;
     expect([c.clientId, c.amountPoisha, c.depositId, c.depositedAt], ['col-13', 150000, null, null]);
     final d = (await v14.select(v14.deposits).get()).single;
@@ -449,7 +449,7 @@ void main() {
     await v14.close();
 
     final v15 = AppDatabase(NativeDatabase(file));
-    expect(v15.schemaVersion, 21);
+    expect(v15.schemaVersion, 22);
     expect(await v15.select(v15.mapPlaces).get(), isEmpty);
     // the new table works: a place made offline is stored with its queued create
     await v15.into(v15.mapPlaces).insert(MapPlacesCompanion.insert(localId: 'c-1', clientId: const Value('c-1'), name: 'করিম স্টোর', icon: 'shop', lat: 22.7, lng: 90.37, createState: const Value('queued')));
@@ -473,7 +473,7 @@ void main() {
     await v15.close();
 
     final v16 = AppDatabase(NativeDatabase(file));
-    expect(v16.schemaVersion, 21);
+    expect(v16.schemaVersion, 22);
     final c = (await v16.select(v16.customers).get()).single;
     expect([c.serverId, c.activityJson], ['c-15', null]);
     final p = (await v16.select(v16.erpPayments).get()).single;
@@ -500,7 +500,7 @@ void main() {
     await v16.close();
 
     final v17 = AppDatabase(NativeDatabase(file));
-    expect(v17.schemaVersion, 21);
+    expect(v17.schemaVersion, 22);
     final m = (await v17.select(v17.mediaQueue).get()).single;
     expect([m.clientId, m.state, m.attempts, m.lastError, m.lastAttemptAt], ['md-16', 'failed', 7, null, null]);
     expect((await v17.select(v17.outbox).get()).single.mutationId, 'a-16');
@@ -529,7 +529,7 @@ void main() {
     await v17.close();
 
     final v18 = AppDatabase(NativeDatabase(file));
-    expect(v18.schemaVersion, 21);
+    expect(v18.schemaVersion, 22);
     expect((await v18.select(v18.prospects).get()).single.syncState, 'queued');
     expect((await v18.select(v18.outbox).get()).single.mutationId, 'pr-17');
     expect((await v18.select(v18.mediaQueue).get()).single.state, 'pending');
@@ -569,7 +569,7 @@ void main() {
     await v18.close();
 
     final v19 = AppDatabase(NativeDatabase(file));
-    expect(v19.schemaVersion, 21);
+    expect(v19.schemaVersion, 22);
     final c = (await v19.select(v19.customers).get()).single;
     expect(c.searchText, 'রহিম মিয়া rahim mia c18 01712345678 01811000000 kazi para s24052 cr1001\n'
         'রহিমমিয়াrahimmiac180171234567801811000000kaziparas24052cr1001');
@@ -615,7 +615,7 @@ void main() {
     await v19.close();
 
     final v20 = AppDatabase(NativeDatabase(file));
-    expect(v20.schemaVersion, 21);
+    expect(v20.schemaVersion, 22);
     final rows = {for (final c in await v20.select(v20.customers).get()) c.serverId: c};
     expect(rows['c-mine']!.tagReasonCode, 'absconded');
     expect(rows['c-approved']!.tagReasonCode, 'refused_to_pay');
@@ -654,7 +654,7 @@ void main() {
     await v20.close();
 
     final v21 = AppDatabase(NativeDatabase(file));
-    expect(v21.schemaVersion, 21);
+    expect(v21.schemaVersion, 22);
     final c = (await v21.select(v21.customers).get()).single;
     expect([c.returnedInvoiceCount, c.onlyReturned], [0, false]);
     expect([c.totalOutstandingPoisha, c.pendingFieldPoisha, c.searchText], [120000, 5000, 'রহিম মিয়া c20 s24052']);
@@ -674,11 +674,36 @@ void main() {
     await v21.close();
     await dir.delete(recursive: true);
   });
+
+  test('migrates a schema 21 database: late kind (null) and half day (false) are added, events and the outbox stay', () async {
+    final dir = await Directory.systemTemp.createTemp('mig21');
+    final file = File('${dir.path}/app.db');
+    final v21 = AppDatabase(NativeDatabase(file));
+    await v21.customStatement('SELECT 1');
+    await _dropV22(v21);
+    await v21.customStatement("INSERT INTO attendance_day (business_date, status, late_min) VALUES ('2026-11-29', 'off_duty', 130)");
+    await v21.customStatement("INSERT INTO attendance_events (client_id, type, at, device_time, business_date) VALUES ('ev-21', 'work_in', 0, 0, '2026-11-30')");
+    await v21.customStatement("INSERT INTO outbox (mutation_id, entity, op, payload_json, created_at, state) VALUES ('ev-21', 'attendance_event', 'create', '{}', 0, 'failed')");
+    await v21.customStatement('PRAGMA user_version = 21');
+    await v21.close();
+
+    final v22 = AppDatabase(NativeDatabase(file));
+    expect(v22.schemaVersion, 22);
+    final day = (await v22.select(v22.attendanceDays).get()).single;
+    expect([day.businessDate, day.lateMin, day.lateKind, day.halfDay], ['2026-11-29', 130, null, false]);
+    final ev = (await v22.select(v22.attendanceEvents).get()).single;
+    expect([ev.clientId, ev.syncState], ['ev-21', 'queued']);
+    final ob = (await v22.select(v22.outbox).get()).single;
+    expect([ob.mutationId, ob.state], ['ev-21', 'failed']);
+    await v22.close();
+    await dir.delete(recursive: true);
+  });
 }
 
 /// What schema 21 (contract 1.53.0, FR-M-085) added: the returned invoices table, the customer's returned counts
 /// and the returned mark of a payment. Every older file lacks them.
 Future<void> _dropV21(AppDatabase db) async {
+  await _dropV22(db);
   await db.customStatement('DROP INDEX IF EXISTS idx_returned_plans_customer');
   await db.customStatement('DROP TABLE returned_plans');
   await db.customStatement('ALTER TABLE customers DROP COLUMN returned_invoice_count');
@@ -780,4 +805,10 @@ Future<void> _dropV8(AppDatabase db) async {
   for (final c in ['branch_id', 'branch_code', 'branch_name_bn', 'branch_name_en', 'assignee_name']) {
     await db.customStatement('ALTER TABLE customers DROP COLUMN $c');
   }
+}
+
+/// What schema 22 (contract 1.55.0, FR-ATT-015, FR-M-086) added: the late kind and the half day of a day.
+Future<void> _dropV22(AppDatabase db) async {
+  await db.customStatement('ALTER TABLE attendance_day DROP COLUMN late_kind');
+  await db.customStatement('ALTER TABLE attendance_day DROP COLUMN half_day');
 }
