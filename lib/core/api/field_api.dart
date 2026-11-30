@@ -79,9 +79,11 @@ class FieldApi {
         (d) => SyncPullResponse.fromBootstrapJson(d as Json),
       );
 
-  /// [deviceState]: the phone's state as query parameters (1.57.0, `DeviceState.toQuery`).
-  Future<SyncPullResponse> syncPull(String cursor, {int limit = 500, Map<String, String> deviceState = const {}}) => _call(
-        () => _dio.get<dynamic>('/sync/pull', queryParameters: {'cursor': cursor, 'limit': limit, ...deviceState}),
+  /// [fresh] (1.56.0, FR-ERP-012): only on the user's pull gesture; the server first runs a short ERP sync and
+  /// answers `erpSync`. Never on the periodic pull. [deviceState]: the phone's state as query parameters
+  /// (1.57.0, `DeviceState.toQuery`).
+  Future<SyncPullResponse> syncPull(String cursor, {int limit = 500, bool fresh = false, Map<String, String> deviceState = const {}}) => _call(
+        () => _dio.get<dynamic>('/sync/pull', queryParameters: {'cursor': cursor, 'limit': limit, if (fresh) 'fresh': 'true', ...deviceState}),
         (d) => SyncPullResponse.fromJson(d as Json),
       );
 
@@ -227,7 +229,13 @@ class FieldApi {
         (d) => d as Json,
       );
 
-  /// Online-only: on-demand balance refresh from ERP.
+  /// 1.56.0 (FR-ERP-012): one customer's `CustomerDetail`, fetched live from the ERP first when [fresh] (the customer
+  /// page's pull). When the ERP is slow the server answers its cached copy; `freshness` says which. Online read
+  /// (ADR-M27, an ADR-M08 exception); the answer is stored through the `customer` pull handler.
+  Future<Json> customer(String id, {bool fresh = false}) =>
+      _call(() => _dio.get<dynamic>('/customers/$id', queryParameters: {if (fresh) 'fresh': 'true'}), (d) => d as Json);
+
+  /// Online-only: on-demand balance refresh from ERP (FR-M-063; the page uses [customer] with `fresh` since 1.56.0).
   Future<Json> refreshCustomer(String id) =>
       _call(() => _dio.post<dynamic>('/customers/$id/refresh'), (d) => d as Json);
 }

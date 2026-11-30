@@ -9,6 +9,7 @@ import '../db/app_database.dart';
 import '../time/clock.dart';
 import 'backoff.dart';
 import 'device_state.dart';
+import 'fresh_pull.dart';
 import 'sync_handlers.dart';
 
 /// Snapshot of what the server sends alongside pull pages.
@@ -107,6 +108,10 @@ class SyncEngine {
   SyncStatus _current = const SyncStatus();
   Future<void>? _running;
   bool _again = false;
+
+  /// FR-M-088: the next pull asks the server for a short ERP sync first (`fresh=true`); set only by [freshSync].
+  bool _freshWanted = false;
+  ErpSyncOutcome? _freshOutcome;
 
   Stream<SyncStatus> get status => _status.stream;
   SyncStatus get current => _current;
@@ -315,6 +320,33 @@ class SyncEngine {
     await kick(reason: 'manual');
   }
 
+  /// Pull-to-refresh on Home and the customer list (FR-M-088, contract 1.56.0): "Sync now", but the first pull
+  /// page carries `fresh=true`, so the server syncs from the ERP before answering. Only for the user's pull
+  /// gesture; the periodic and push-started syncs never send it. Never blocks: the phone's data stays usable,
+  /// offline answers [FreshPullKind.offline], and the ERP being down still brings the normal pull.
+  Future<FreshPullResult> freshSync() async {
+    _freshWanted = true;
+    _freshOutcome = null;
+    try {
+      await syncNow();
+    } finally {
+      _freshWanted = false;
+    }
+    return classifyFreshPull(erp: _freshOutcome, online: _current.online, errorCode: _current.lastErrorCode);
+  }
+
+  /// When the server last finished an ERP sync, as the last fresh pull said (FR-M-088; Home header).
+  Stream<DateTime?> watchErpLastSyncAt() => _db.kvWatch(erpLastSyncKey).map(_decodeTime);
+
+  Future<DateTime?> erpLastSyncAt() async => _decodeTime(await _db.kvGet(erpLastSyncKey));
+
+  static const erpLastSyncKey = 'sync.erpLastSyncAt';
+
+  static DateTime? _decodeTime(String? json) {
+    final v = json == null ? null : jsonDecode(json);
+    return v is String ? DateTime.tryParse(v)?.toUtc() : null;
+  }
+
   // ── pull ────────────────────────────────────────────────────────────────
 
   Future<void> pullAll() async {
@@ -324,11 +356,14 @@ class SyncEngine {
       await bootstrap();
       return;
     }
+    // Only the first page of the pull asks for the ERP sync; the rest is the normal change feed.
+    var fresh = _freshWanted;
+    _freshWanted = false;
     final state = (await _readDeviceState())?.toQuery() ?? const <String, String>{};
     while (true) {
       SyncPullResponse page;
       try {
-        page = await _api.syncPull(cursor!, deviceState: state);
+        page = await _api.syncPull(cursor!, fresh: fresh, deviceState: state);
       } on ApiException catch (e) {
         if (e.statusCode == 410) {
           await bootstrap();
@@ -337,6 +372,12 @@ class SyncEngine {
         rethrow;
       }
       await _applyPage(page);
+      if (fresh) {
+        fresh = false;
+        final erp = page.erpSync;
+        _freshOutcome = erp;
+        if (erp?.lastSyncAt case final at?) await _db.kvSet(erpLastSyncKey, jsonEncode(at.toIso8601String()));
+      }
       cursor = page.nextCursor;
       if (!page.hasMore) break;
     }

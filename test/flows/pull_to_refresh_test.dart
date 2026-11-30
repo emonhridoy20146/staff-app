@@ -75,7 +75,8 @@ void main() {
   final screens = <(String, Future<String> Function(WidgetTester, Harness), String)>[
     ('Today', (_, _) async => '/today', pull),
     ('Customers', (_, _) async => '/customers', pull),
-    ('Customer detail', (_, _) async => '/customers/c-1001', 'POST /customers/c-1001/refresh'),
+    // FR-M-088 (1.56.0): GET /customers/{id}?fresh=true (the log keeps the path only).
+    ('Customer detail', (_, _) async => '/customers/c-1001', 'GET /customers/c-1001'),
     ('Me', (_, _) async => '/me', pull),
     ('Attendance hub', (_, _) async => '/attendance', pull),
     ('Leave', (_, _) async => '/attendance/leave', 'GET /leave-requests'),

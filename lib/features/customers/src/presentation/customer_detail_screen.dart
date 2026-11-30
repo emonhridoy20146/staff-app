@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/api/api_models.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/feature/feature_manifest.dart';
 import '../../../../core/permissions/permission_service.dart';
+import '../../../../core/providers.dart';
 import '../../../../core/settings/ui_prefs.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/status_colors.dart';
@@ -17,6 +19,7 @@ import '../../../../core/time/clock.dart';
 import '../../../../core/ui/dashed_border.dart';
 import '../../../../core/ui/back_button.dart';
 import '../../../../core/ui/common.dart';
+import '../../../../core/ui/erp_freshness.dart';
 import '../../../../core/ui/money_text.dart';
 import '../../../../core/ui/status_badge.dart';
 import '../../../../core/ui/tag_mark.dart';
@@ -89,7 +92,7 @@ class _DetailState extends ConsumerState<_Detail> {
     setState(() => _refreshing = false);
     final l = AppLocalizations.of(context);
     final (text, icon) = switch (r.outcome) {
-      CustomerRefreshOutcome.ok => (l.customerRefreshDone, Icons.check_circle_rounded),
+      CustomerRefreshOutcome.ok => _freshText(l, r.freshness),
       CustomerRefreshOutcome.offline => (l.customerRefreshOffline, Icons.cloud_off_rounded),
       CustomerRefreshOutcome.busy => (l.customerRefreshBusy, Icons.hourglass_top_rounded),
       CustomerRefreshOutcome.notFound => (l.customerRefreshNotFound, Icons.error_outline_rounded),
@@ -97,6 +100,20 @@ class _DetailState extends ConsumerState<_Detail> {
       CustomerRefreshOutcome.failed => (l.customerRefreshFailed(r.code ?? '—'), Icons.error_outline_rounded),
     };
     showAppSnack(context, text, icon: icon);
+  }
+
+  /// FR-M-088: "ERP থেকে · এইমাত্র", or how old the server's copy is when the ERP did not answer.
+  (String, IconData) _freshText(AppLocalizations l, CustomerFreshness? fr) {
+    if (fr == null) return (l.customerRefreshDone, Icons.check_circle_rounded);
+    final f = ref.read(fmtProvider);
+    final now = ref.read(clockProvider).nowUtc();
+    final at = fr.erpFetchedAt;
+    if (fr.fromErp) return (l.customerFreshErp(at == null ? l.erpAgeJustNow : erpAgeText(l, f, at, now)), Icons.check_circle_rounded);
+    if (at == null) return (l.freshPullErpDownNoTime, Icons.cloud_off_rounded);
+    final age = erpAgeText(l, f, at, now);
+    return fr.reason == 'not_in_erp'
+        ? (l.customerFreshNotInErp(age), Icons.error_outline_rounded)
+        : (l.freshPullErpDown(age), Icons.cloud_off_rounded);
   }
 
   @override
