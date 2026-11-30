@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/providers.dart' show serverSettingsProvider;
@@ -171,5 +172,25 @@ class LateSummaryCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// One month's late summary for screens of other features (My performance): the same card, numbers and rule as
+/// the attendance screen, so staff never see two late rules (FR-M-087). Fetches the month when online (cached),
+/// estimates from the synced days offline; nothing for a user exempt from attendance or a month without a late.
+/// Tap opens My month on that month.
+class MonthLateCard extends ConsumerWidget {
+  const MonthLateCard({super.key, required this.month});
+
+  /// `YYYY-MM`.
+  final String month;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(attendanceShownProvider)) return const SizedBox.shrink();
+    ref.watch(attendanceMonthRefreshProvider(month));
+    final view = ref.watch(attendanceMonthProvider(month));
+    if (view == null || view.exempt || !view.summary.anyLate) return const SizedBox.shrink();
+    return LateSummaryCard(view: view, onTap: () => GoRouter.of(context).push('/attendance/month?month=$month'));
   }
 }

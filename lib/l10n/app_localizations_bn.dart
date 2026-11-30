@@ -1346,11 +1346,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String attHubLateMonth(String late, String absent) {
-    return 'এ মাসে দেরি $late দিন · অনুপস্থিতি ধরা হবে $absent দিন';
-  }
-
-  @override
   String get attHubNoHistory => 'এখনো কোনো ইতিহাস নেই';
 
   @override

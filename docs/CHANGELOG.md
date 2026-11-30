@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed (follow-up 2026-11-30: one late rule everywhere; FR-M-087, contract 1.55.0)
+- **My performance** shows the month's late with the same card and rules as the attendance screen (`MonthLateCard`, exported by the attendance barrel): "ছোট late n/3 · বড় late n/2 · কাটা যাবে x দিন" in 0.5 steps, the rule line from `rules` / settings, tap → My month on that month. The old banner (every 2 late days = 1 absent day from `attendance.lateDaysPerAbsent`) is gone; nothing shows without a late or for a user exempt from attendance.
+- Removed `lateDaysPerAbsentOf` / `lateAbsencesOf` (`core/settings/duty_settings.dart`) and the string `attHubLateMonth`; the app no longer reads the deprecated setting.
+- Demo / fake server: a month it has no answer for now sends a zero summary, not `summary: null` (which the app reads as "exempt from attendance", hiding the late card in the demo build).
+- The daily chart's legend on My performance wraps instead of overflowing by 14 dp on a 412 dp phone (found by the new test).
+- Tests: `test/flows/performance_late_test.dart` (card from the month summary and rules, server rules 4 per absent day, no card without late or when exempt, tap opens My month); the old helper lines left `test/core/duty_settings_test.dart` with the helpers.
+
 ### Added (owner request 2026-11-30: small and big late, my month; FR-M-087, ADR-M48, contract 1.55.0, schema 23)
 - **Contract 1.55.0** pinned (field-api `feat/attendance-late-tiers` c6e5fde, FR-ATT-015, ADR-073; builds on 1.54.0).
 - **Rule (owner):** within the grace (15 min) not late; a late under `attendance.bigLateAfterMin` (2 h) is **small**, every `attendance.smallLatesPerAbsent` (3) small lates of a month = 1 absent day; a late of 2 h or more is **big**: half duty that day (0.5 day; 2 = 1 absent day). Counting starts again every month. Replaces the "every 2 late days = 1 absent day" rule (FR-M-040). The numbers come from the settings snapshot or the month's `rules`; none are hard-coded on screen.
