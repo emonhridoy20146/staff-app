@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import 'attendance_data.dart';
 import 'attendance_domain.dart';
 import 'attendance_widgets.dart' show recordAttendance;
+import 'late_widgets.dart';
 
 /// Attendance hub: today's duty header with action buttons, plus full history
 /// of past days. Navigates to WorkInScreen / WorkOutScreen for the actual
@@ -84,19 +85,23 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
     final onBreak = day?.status == DayStatus.onBreak;
     final notStarted = day == null || day.status == DayStatus.notStarted;
     final ended = day?.status == DayStatus.offDuty;
-    final isLate = (day?.lateMin ?? 0) > 0;
+    final isLate = (day?.lateMin ?? 0) > 0 && day?.lateKind != LateKind.none;
     // Break time inside the day's window (the Friday break) is not held against the limit.
     final overBreak = onBreak &&
         day != null &&
         duty.overBreakMin([for (final b in day.breaks) (start: b.start, end: b.end)], businessDate: businessDate, dhakaMidnightUtc: businessDayStartUtc(businessDate), now: now) > 0;
 
-    // Late days per month and the absent days they count as (two late days = one absent day).
-    final lateRows = [for (final r in history) (date: r.businessDate, lateMin: r.lateMin)];
+    // Small and big late per day; the small late days that complete a group count as an absent day
+    // (FR-ATT-015, FR-M-087; the counts start again every month).
+    final rules = ref.watch(lateRulesProvider);
+    final kinds = {for (final r in history) r.businessDate: lateKindOf(wire: r.lateKind, lateMin: r.lateMin, rules: rules)};
+    final lateRows = [for (final r in history) (date: r.businessDate, lateMin: r.lateMin, kind: kinds[r.businessDate]!)];
     final months = {for (final r in history) r.businessDate.substring(0, 7)};
-    final perAbsence = lateDaysPerAbsentOf(settings);
-    final absenceDates = {for (final m in months) ...lateTally(lateRows, month: m, latePerAbsence: perAbsence).absenceDates};
-    final thisMonth = lateTally(lateRows, month: businessDate.substring(0, 7), latePerAbsence: perAbsence);
-    final f = ref.watch(fmtProvider);
+    final absenceDates = {for (final m in months) ...LateMonthSummary.fromDays(lateRows, month: m, rules: rules).absenceDates};
+    // FR-M-087: the month's summary is fetched while the hub is open (online); the card shows the cache or an
+    // estimate from the synced days meanwhile.
+    ref.watch(attendanceMonthRefreshProvider(businessDate.substring(0, 7)));
+    final thisMonth = ref.watch(attendanceMonthProvider(businessDate.substring(0, 7)));
 
     final bgColor = onDuty ? sem.success.bg : (onBreak ? sem.warning.bg : cs.surfaceContainer);
     final fgColor = onDuty ? sem.success.fg : (onBreak ? sem.warning.fg : cs.onSurface);
@@ -109,7 +114,9 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
         slivers: [
           SliverAppBar(
             pinned: true,
-            expandedHeight: onBreak ? 270 : 230,
+            // Top inset, buttons and padding are fixed; the text rows grow with the font scale. A fixed 230 cut the
+            // buttons on duty (found by FR-M-087's tests).
+            expandedHeight: 72 + Space.s16 + Space.s12 + Sizes.minTarget + MediaQuery.textScalerOf(context).scale(onBreak ? 150 : 108),
             backgroundColor: bgColor,
             foregroundColor: fgColor,
             title: Text(l.attHubTitle, style: t.titleMedium),
@@ -125,7 +132,6 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
                 notStarted: notStarted,
                 ended: ended,
                 overBreak: overBreak,
-                isLate: isLate,
                 onDoBreak: _doBreak,
               ),
             ),
@@ -133,23 +139,20 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(Space.screen, Space.s16, Space.screen, Space.s32),
             sliver: SliverList.list(children: [
+              // FR-M-087: "আজ ২ ঘণ্টা ১০ মিনিট late · অর্ধেক duty" with the small / big badge, first under the header.
+              if (isLate && day != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(Space.s12),
+                  decoration: BoxDecoration(color: lateTone(context, day.lateKind).bg, borderRadius: Radii.brMd),
+                  child: LateTodayLine(day: day),
+                ),
+                const SizedBox(height: Space.s16),
+              ],
               Text(l.attHubHistory, style: t.titleSmall),
               const SizedBox(height: Space.s8),
-              if (thisMonth.lateDays > 0) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
-                  decoration: BoxDecoration(color: thisMonth.absences > 0 ? sem.danger.bg : sem.warning.bg, borderRadius: Radii.brMd),
-                  child: Row(children: [
-                    Icon(Icons.warning_amber_rounded, size: 20, color: thisMonth.absences > 0 ? sem.danger.fg : sem.warning.fg),
-                    const SizedBox(width: Space.s8),
-                    Expanded(
-                      child: Text(
-                        l.attHubLateMonth(f.num(thisMonth.lateDays), f.num(thisMonth.absences)),
-                        style: t.bodyMedium!.copyWith(color: thisMonth.absences > 0 ? sem.danger.fg : sem.warning.fg, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ]),
-                ),
+              // FR-M-087: this month's small / big late and the days deducted; opens my month.
+              if (thisMonth != null && !thisMonth.exempt) ...[
+                LateSummaryCard(view: thisMonth, onTap: () => context.push('/attendance/month')),
                 const SizedBox(height: Space.s8),
               ],
               if (history.isEmpty)
@@ -162,7 +165,8 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
                       if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
                       _AttendanceDayTile(
                         row: history[i],
-                        // Every second late day of a month counts as one absent day (owner rule).
+                        kind: kinds[history[i].businessDate]!,
+                        // This small late completes a group of the month that counts as one absent day.
                         absenceStreak: absenceDates.contains(history[i].businessDate),
                       ),
                     ],
@@ -188,12 +192,11 @@ class _HubHeader extends ConsumerWidget {
     required this.notStarted,
     required this.ended,
     required this.overBreak,
-    required this.isLate,
     required this.onDoBreak,
   });
   final AttendanceDay? day;
   final DateTime now;
-  final bool gpsOn, busy, onBreak, onDuty, notStarted, ended, overBreak, isLate;
+  final bool gpsOn, busy, onBreak, onDuty, notStarted, ended, overBreak;
   final Future<void> Function(AttendanceEventType) onDoBreak;
 
   @override
@@ -251,14 +254,6 @@ class _HubHeader extends ConsumerWidget {
                 const SizedBox(width: Space.s4),
                 Text(l.meBreakTotal(f.duration(day!.breakTotal(now))), style: t.bodyMedium!.copyWith(color: fgColor)),
               ],
-            ]),
-          ],
-          if (isLate) ...[
-            const SizedBox(height: Space.s4),
-            Row(children: [
-              Icon(Icons.schedule_rounded, size: 18, color: sem.warning.fg),
-              const SizedBox(width: Space.s4),
-              Text(l.attHubLateWarning(f.minutes(day!.lateMin)), style: t.bodySmall!.copyWith(color: sem.warning.fg, fontWeight: FontWeight.w600)),
             ]),
           ],
           if (overBreak) ...[
@@ -332,8 +327,9 @@ class _HubHeader extends ConsumerWidget {
 }
 
 class _AttendanceDayTile extends ConsumerWidget {
-  const _AttendanceDayTile({required this.row, this.absenceStreak = false});
+  const _AttendanceDayTile({required this.row, required this.kind, this.absenceStreak = false});
   final AttendanceDayRow row;
+  final LateKind kind;
   final bool absenceStreak;
 
   @override
@@ -345,7 +341,7 @@ class _AttendanceDayTile extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final notStarted = row.status == 'not_started';
     final ended = row.status == 'off_duty';
-    final late = row.lateMin > 0;
+    final late = row.lateMin > 0 && kind != LateKind.none;
     // FR-M-051: the server's marks of the day (contract 1.25.0). On a weekly off day or holiday every
     // worked minute is overtime, so that day says "worked on a day off" instead.
     final offDay = row.status == 'weekly_off' || row.status == 'holiday';
@@ -355,9 +351,8 @@ class _AttendanceDayTile extends ConsumerWidget {
         ? row.lastOut!.difference(row.firstIn!) - Duration(minutes: row.breakMin)
         : null;
 
-    // A late day that completes a pair in its month counts as an absent day (red); other late days are amber.
-    final badgeBg = absenceStreak ? sem.danger.bg : sem.warning.bg;
-    final badgeFg = absenceStreak ? sem.danger.fg : sem.warning.fg;
+    // A big late (half duty) or a small late that completes a group of the month is red; other late days amber.
+    final tone = absenceStreak ? sem.danger : lateTone(context, kind);
 
     return ListTile(
       minTileHeight: Sizes.minTarget + 8,
@@ -399,7 +394,7 @@ class _AttendanceDayTile extends ConsumerWidget {
                     style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant),
                   ),
                 if (absenceStreak)
-                  Text(l.attHubAbsenceStreak, style: t.labelSmall!.copyWith(color: sem.danger.fg, fontWeight: FontWeight.w600)),
+                  Text(l.lateMakesAbsent, style: t.bodySmall!.copyWith(color: sem.danger.fg, fontWeight: FontWeight.w600)),
                 if (late || overtime || overBreak)
                   Padding(
                     padding: const EdgeInsets.only(top: Space.s4),
@@ -407,7 +402,8 @@ class _AttendanceDayTile extends ConsumerWidget {
                       spacing: Space.s4,
                       runSpacing: Space.s4,
                       children: [
-                        if (late) _DayMark(text: l.attHubLateWarning(f.minutes(row.lateMin)), bg: badgeBg, fg: badgeFg, semantics: 'late'),
+                        if (late) LateBadge(kind: kind),
+                        if (late) _DayMark(text: lateText(l, f, lateMin: row.lateMin, kind: kind), bg: tone.bg, fg: tone.fg, semantics: 'late'),
                         if (overBreak)
                           _DayMark(text: l.attHubOverBreak(f.minutes(row.overBreakMin)), bg: sem.warning.bg, fg: sem.warning.fg, semantics: 'over_break'),
                         if (overtime)

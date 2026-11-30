@@ -21,6 +21,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../collections/collections.dart';
 import 'attendance_data.dart';
 import 'attendance_domain.dart';
+import 'late_widgets.dart';
 
 DutyState dutyStateOf(AttendanceDay d) => switch (d.status) {
   DayStatus.onDuty => DutyState.on,
@@ -194,8 +195,8 @@ class _DutyCardState extends ConsumerState<DutyCard> {
                         l.dutyRowIn,
                         day.firstIn == null
                             ? l.dutyNotYet
-                            : '${f.time(day.firstIn!)} · ${day.lateMin > 0 ? l.attHubLateWarning(f.minutes(day.lateMin)) : l.dutyOnTime}',
-                        color: day.lateMin > 0 ? sem.warning.fg : null,
+                            : '${f.time(day.firstIn!)} · ${day.lateKind != LateKind.none ? lateText(l, f, lateMin: day.lateMin, kind: day.lateKind) : l.dutyOnTime}',
+                        color: day.lateKind != LateKind.none ? lateTone(context, day.lateKind).fg : null,
                       ),
                       row(
                         Icons.coffee_rounded,
@@ -307,9 +308,13 @@ class AttendanceCard extends ConsumerWidget {
             children: [
               if (day.firstIn != null) _Fact(icon: Icons.login_rounded, text: l.meInToday(f.time(day.firstIn!))),
               _Fact(icon: Icons.coffee_rounded, text: l.meBreakTotal(f.duration(day.breakTotal(now)))),
-              if (day.lateMin > 0) _Fact(icon: Icons.schedule_rounded, text: l.meLate(f.minutes(day.lateMin)), color: context.semanticColors.warning.fg),
             ],
           ),
+          // FR-M-087: today's late with its small / big badge.
+          if (day.lateKind != LateKind.none) ...[
+            const SizedBox(height: Space.s8),
+            LateTodayLine(day: day),
+          ],
           const SizedBox(height: Space.s12),
           _Timeline(day: day),
         ],
@@ -319,13 +324,12 @@ class AttendanceCard extends ConsumerWidget {
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.text, this.color});
+  const _Fact({required this.icon, required this.text});
   final IconData icon;
   final String text;
-  final Color? color;
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
+    final c = Theme.of(context).colorScheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -531,6 +535,16 @@ class _WorkInScreenState extends ConsumerState<WorkInScreen> {
                           final ok = await recordAttendance(context, ref, AttendanceEventType.workIn);
                           if (!context.mounted) return;
                           if (ok) {
+                            // FR-M-087: right after work-in, say how late it was and whether it is a half duty day.
+                            final day = await ref.read(todayAttendanceProvider.future);
+                            if (!context.mounted) return;
+                            if (day.lateKind != LateKind.none) {
+                              showAppSnack(
+                                context,
+                                lateText(l, ref.read(fmtProvider), lateMin: day.lateMin, kind: day.lateKind, today: true),
+                                icon: day.lateKind == LateKind.big ? Icons.timelapse_rounded : Icons.schedule_rounded,
+                              );
+                            }
                             context.pop();
                           } else {
                             setState(() => _busy = false);

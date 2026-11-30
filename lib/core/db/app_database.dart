@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -242,6 +242,13 @@ class AppDatabase extends _$AppDatabase {
             await _ensureColumn(m, customers, customers.promiseCycleJson);
             await _ensureColumn(m, customers, customers.promiseState);
             await customStatement('CREATE INDEX IF NOT EXISTS idx_customers_promise_state ON customers (promise_state)');
+          }
+          // v23 (contract 1.55.0, FR-ATT-015, FR-M-087): small and big late. Two columns of attendance_day: a
+          // nullable kind (the app works it out from late_min until the server re-sends the day) and the half day
+          // flag (false). Only the server's day cache changes; events, the outbox and media are not touched.
+          if (from < 23) {
+            await _ensureColumn(m, attendanceDays, attendanceDays.lateKind);
+            await _ensureColumn(m, attendanceDays, attendanceDays.halfDay);
           }
         },
         beforeOpen: (details) async {
