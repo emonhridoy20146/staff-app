@@ -779,13 +779,6 @@
   "@attHubOffDayWork": {
     "placeholders": { "minutes": { "type": "String" } }
   },
-  "attHubLateMonth": "Late on {late} days this month · counted as {absent} absent",
-  "@attHubLateMonth": {
-    "placeholders": {
-      "late": { "type": "String" },
-      "absent": { "type": "String" }
-    }
-  },
   "attHubNoHistory": "No attendance history yet",
   "attHubStatusOnDuty": "On duty",
   "attHubStatusOnBreak": "On break",

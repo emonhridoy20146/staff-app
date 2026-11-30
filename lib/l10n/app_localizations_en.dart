@@ -1348,11 +1348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String attHubLateMonth(String late, String absent) {
-    return 'Late on $late days this month · counted as $absent absent';
-  }
-
-  @override
   String get attHubNoHistory => 'No attendance history yet';
 
   @override

@@ -138,12 +138,3 @@ int geofenceRadiusOf(Map<String, dynamic> settings) {
 /// `block`) or only warns (`warn`, the default).
 bool cashBlocksOverLimit(Map<String, dynamic> settings) => settings['cash.limitMode'] == 'block' || settings['cashBlockOverLimit'] == true;
 
-/// From how many late days of a month one absent day is counted
-/// (`attendance.lateDaysPerAbsent`, 0 = the rule is off).
-int lateDaysPerAbsentOf(Map<String, dynamic> settings) {
-  final v = settings['attendance.lateDaysPerAbsent'];
-  return v is num && v >= 0 ? v.toInt() : 2;
-}
-
-/// Absent days that [lateDays] of one month count as (field-api FR-ATT-012).
-int lateAbsencesOf(int lateDays, int perAbsent) => perAbsent > 0 && lateDays > 0 ? lateDays ~/ perAbsent : 0;
