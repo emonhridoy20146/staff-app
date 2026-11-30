@@ -39,6 +39,14 @@ class FakeFieldApi implements HttpClientAdapter {
 
   /// `POST /customers/{id}/refresh` calls (FR-M-063 tests).
   int customerRefreshCalls = 0;
+
+  /// 1.56.0 (FR-M-088): `GET /sync/pull?fresh=true` calls, and the `erpSync` they answer (default: ran just now).
+  int freshPullCalls = 0;
+  Json? erpSyncAnswer;
+
+  /// 1.56.0: `GET /customers/{id}?fresh=true` calls, and the `freshness` they answer (default: from the ERP now).
+  int customerFreshCalls = 0;
+  Json? customerFreshnessAnswer;
   /// Every answered request as `METHOD /path` (pull-to-refresh tests count `GET /sync/pull`).
   final requestLog = <String>[];
   bool upgradeRequired = false;
@@ -1059,7 +1067,12 @@ class FakeFieldApi implements HttpClientAdapter {
         final cursor = int.tryParse(o.queryParameters['cursor'].toString());
         // Like the server: a snapshot cursor (or anything else) is not a pull cursor.
         if (cursor == null) return _json(400, _problem(400, 'VALIDATION_FAILED', 'Bad cursor'));
-        return _json(200, _page(cursor));
+        final pulled = _page(cursor);
+        if ('${o.queryParameters['fresh']}' == 'true') {
+          freshPullCalls++;
+          pulled['erpSync'] = erpSyncAnswer ?? {'ran': true, 'partial': false, 'lastSyncAt': clock.nowUtc().toIso8601String()};
+        }
+        return _json(200, pulled);
       case ('POST', '/sync/push'):
         pushCalls++;
         return _json(200, _push(body as Json));
@@ -1200,6 +1213,16 @@ class FakeFieldApi implements HttpClientAdapter {
           final r = _coworkRoute(o.method, path, body);
           if (r is (int, Json)) return _json(r.$1, r.$2);
           return _json(200, r);
+        }
+        final cg = RegExp(r'^/customers/([^/]+)$').firstMatch(path);
+        if (o.method == 'GET' && cg != null) {
+          final last = _log.lastWhere((c) => c.entity == 'customer' && c.id == cg.group(1), orElse: () => _Change('customer', '', 'delete', null));
+          if (last.data == null) return _json(404, _problem(404, 'NOT_FOUND', 'Customer not found'));
+          if ('${o.queryParameters['fresh']}' != 'true') return _json(200, last.data);
+          customerFreshCalls++;
+          final now = clock.nowUtc().toIso8601String();
+          final fr = customerFreshnessAnswer ?? {'source': 'erp', 'erpFetchedAt': now};
+          return _json(200, {...last.data!, if (fr['source'] == 'erp') 'erpFetchedAt': now, 'freshness': fr});
         }
         final cr = RegExp(r'^/customers/([^/]+)/refresh$').firstMatch(path);
         if (cr != null) {

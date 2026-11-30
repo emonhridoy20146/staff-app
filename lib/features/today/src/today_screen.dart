@@ -13,6 +13,7 @@ import '../../../core/theme/tag_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/chips.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/erp_freshness.dart';
 import '../../../core/ui/expand_hint.dart';
 import '../../../core/ui/money_text.dart';
 import '../../../l10n/app_localizations.dart';
@@ -79,7 +80,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       backgroundColor: cs.surfaceContainerLowest,
       // Owner request 2026-11-23: no floating Collect button; each row has its own Collect.
       body: RefreshIndicator(
-        onRefresh: () => ref.read(syncEngineProvider).syncNow(),
+        // FR-M-088: the pull asks the server to read the ERP first and ends with a short result line.
+        onRefresh: () => freshPullFromGesture(context, ref),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -375,6 +377,7 @@ class _HomeHeader extends ConsumerWidget {
     final f = ref.watch(fmtProvider);
     final lang = Localizations.localeOf(context).languageCode;
     final user = ref.watch(sessionProvider).user;
+    ref.watch(minuteTickerProvider); // the ERP line's age moves on by itself
     final now = ref.watch(clockProvider).nowDhaka();
     final name = user?.name.of(lang).split(' ').first ?? '';
     return Padding(
@@ -394,6 +397,8 @@ class _HomeHeader extends ConsumerWidget {
                 child: Text(f.date(ref.watch(todayProvider), withYear: true), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ]),
+            // FR-M-088: when the office last read the ERP, quietly under the date.
+            ErpUpdatedLine(now: ref.watch(clockProvider).nowUtc()),
           ]),
         ),
         const SizedBox(width: Space.s8),

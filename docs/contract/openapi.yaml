@@ -1,11 +1,21 @@
 openapi: 3.1.0
 info:
   title: Howlader Field Operations API
-  version: 1.54.0
+  version: 1.56.0
   description: |
     Contract owned by field-api. Consumers (admin-web, staff-app) generate types from this file.
     Conventions (auth, pagination, idempotency, errors) are described in docs/05-api-contract.md.
     Money is integer poisha. Times are UTC ISO-8601; business dates are YYYY-MM-DD in Asia/Dhaka.
+    1.55.0 (additive; FR-ATT-015 amends FR-ATT-012, ADR-073, owner request 2026-11-30): small and big late.
+    `AttendanceDay.lateKind` (`none` | `small` | `big`) and `AttendanceDay.halfDay` (a big late day is a half duty
+    day; flag `half_day`), so also GET /attendance/days, GET /attendance/me/today and the sync `attendance_day`.
+    `lateMin` keeps its meaning (minutes from the shift start, 0 when within the grace) and is 0 on a holiday,
+    weekly off day or leave day. New GET /attendance/me/month (own days and own summary of a month, for the staff
+    app). `AttendanceSummaryRow` adds `smallLateCount`, `bigLateCount`, `bigLateHalfDays`, `smallLateAbsences`,
+    `bigLateAbsentDays`, `lateDeductionDays`; `lateAbsences` is kept and now = floor(`lateDeductionDays`).
+    Dashboard `attendanceToday.halfDay`, staff performance `halfDays`. New settings `attendance.bigLateAfterMin`
+    (120), `attendance.smallLatesPerAbsent` (3, 0 = off), `attendance.bigLateIsHalfDay` (true);
+    `attendance.lateDaysPerAbsent` is deprecated (still listed and sent to apps, no longer used).
     1.54.0 (additive; FR-PRM-007, ADR-072, owner request 2026-11-30): promise cycles per customer. New
     `CustomerListItem.promiseCycle` (`CustomerPromiseCycle`; so also `CustomerDetail` and the sync `customer` item):
     the state from the customer's latest promise that is not cancelled or superseded (`none` | `open` | `broken` |
@@ -238,7 +248,7 @@ paths:
       security: []
       operationId: health
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { status: { type: string, enum: [ok, degraded] }, version: { type: string }, contract: { type: string, description: 'API contract version this build implements; use it to check a deploy (added in 1.20.1)' }, mongo: { type: string }, erp: { type: string }, storage: { type: string, enum: [s3, db, memory, cloudinary], description: 'Added in 1.21.0. Where photos and exports are kept (ADR-039); memory = this instance only, phone uploads fail. cloudinary (1.40.0, ADR-053) = the phone''s upload goes through the API straight to Cloudinary, MongoDB when Cloudinary fails; exports and voice notes in MongoDB.' }, cloudStorage: { type: string, enum: [cloudinary, none], description: 'Added in 1.37.0 (ADR-050). cloudinary = CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are set and photos are copied there.' } } } } } }
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { status: { type: string, enum: [ok, degraded] }, version: { type: string }, contract: { type: string, description: 'API contract version this build implements; use it to check a deploy (added in 1.20.1)' }, mongo: { type: string }, erp: { type: string }, storage: { type: string, enum: [s3, db, memory, cloudinary], description: 'Added in 1.21.0. Where photos and exports are kept (ADR-039); memory = this instance only, phone uploads fail. cloudinary (1.40.0, ADR-053) = the phone''s upload goes through the API straight to Cloudinary, MongoDB when Cloudinary fails; exports and voice notes in MongoDB.' }, cloudStorage: { type: string, enum: [cloudinary, none], description: 'Added in 1.37.0 (ADR-050). cloudinary = CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are set and photos are copied there.' }, erpWebhook: { $ref: '#/components/schemas/ErpWebhookInfo' } } } } } }
   /system/erp-status:
     get:
       tags: [system]
@@ -263,11 +273,60 @@ paths:
         pull before 1.44.0). After a change, and on the first run after upgrading to 1.44.0, the pull starts over for
         every branch, so press until `partial` is false. An ERP without the `invoices` parameter is detected (422) and
         pulled without cash invoices, then with the old query.
+        1.56.0 (FR-ERP-010, ADR-074): an optional body narrows the run. No body (or `{}`) = every branch, as before.
+        `branchId` = only that FOS branch (out of the caller's scope → 404); `customerId` = only that FOS customer,
+        fetched live from the ERP (out of scope → 404); both at once is 400. `wait` (default true) runs the sync in
+        this call, up to the ~40 s budget, and answers the counts and the new `lastSyncAt`; `wait: false` queues it
+        (the next cron call or worker pass runs it) and answers `202` at once. The same lock as before: a run in
+        progress answers 429 `SYNC_RUNNING`.
+      requestBody: { required: false, content: { application/json: { schema: { $ref: '#/components/schemas/ErpSyncRequest' } } } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ErpSyncResult' } } } }
+        '202': { description: 'Added in 1.56.0. `wait: false`: the run is queued', content: { application/json: { schema: { $ref: '#/components/schemas/ErpSyncQueued' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Problem' }
+  /system/erp-sync/status:
+    get:
+      tags: [system]
+      operationId: erpSyncStatus
+      description: |
+        Added in 1.56.0 (FR-ERP-011). How fresh the ERP data is, for the admin header and the sync page: when the last
+        full pull finished, when the ERP last pushed a change (webhook), what is still waiting, and recent errors.
+        Permission `erp.sync`.
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ErpSyncStatus' } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /erp/webhook:
+    post:
+      tags: [system]
+      security: []
+      operationId: erpWebhook
+      description: |
+        Added in 1.56.0 (FR-ERP-010, ADR-074). Called by the ERP, never by admin-web or the staff app. The ERP tells
+        FOS that something changed; FOS fetches the affected customer from the ERP at once (the ERP stays the truth:
+        the body is only a hint and carries no money), updates its cache, puts the customer in the change feed
+        (`GET /sync/pull`) and sends a data-only push (`type: sync`) to the phones that hold the customer
+        (assignee and the branch's field staff), so they pull now.
+        Authentication: `X-Field-Signature: sha256=<hex HMAC-SHA256(ERP_WEBHOOK_SECRET, X-Field-Timestamp + "." + raw body)>`,
+        compared in constant time; a timestamp more than 300 s from the server time is refused (401). Each event id
+        is handled once (kept 7 days); a repeat answers 200 `duplicate`. Unknown or irrelevant types answer 200
+        `ignored`. When the ERP cannot be read in time the refresh is queued (`queued`) and still answers 200
+        quickly. 404 while `ERP_WEBHOOK_SECRET` is not set (the webhook is off). Rate limited (600 per minute).
+      parameters:
+        - { name: X-Field-Timestamp, in: header, required: true, schema: { type: string, example: '1796035200' }, description: Unix seconds }
+        - { name: X-Field-Signature, in: header, required: true, schema: { type: string, example: 'sha256=4f0c…' } }
+        - { name: X-Field-Event-Id, in: header, required: true, schema: { type: string, maxLength: 100 } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ErpWebhookEvent' } } } }
+      responses:
+        '200': { description: Accepted (also for duplicates and ignored types), content: { application/json: { schema: { $ref: '#/components/schemas/ErpWebhookAck' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
   /system/erp-employees:
     get:
       tags: [system]
@@ -668,7 +727,13 @@ paths:
     get:
       tags: [customers]
       operationId: getCustomer
-      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      description: |
+        1.56.0 (FR-ERP-012): `fresh=true` (pull-to-refresh on the customer page) first fetches this customer from the
+        ERP live (at most `erp.freshFetchTimeoutSec`, default 8 s). When the ERP does not answer in time, the cached
+        copy is returned with its `erpFetchedAt`; `freshness` says which one it is. Out of scope is still 404.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - { name: fresh, in: query, schema: { type: boolean, default: false }, description: 'Added in 1.56.0. Fetch from the ERP before answering' }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CustomerDetail' } } } }
         '404': { $ref: '#/components/responses/Problem' }
@@ -2153,6 +2218,39 @@ paths:
                             type: { type: string, enum: [work_in, break_start, break_end, work_out] }
                             at: { type: string, format: date-time }
                             source: { type: string, enum: [app, correction, system] }
+  /attendance/me/month:
+    get:
+      tags: [attendance]
+      operationId: myAttendanceMonth
+      description: |
+        Added in 1.55.0 (FR-ATT-015). attendance.record. The caller's own days of a Dhaka calendar month (oldest first, up
+        to today; a future month has no days) and their month summary with the late counters, so the staff app shows
+        "2 small lates, 1 more makes an absent day" and the half days. A user exempt from attendance (FR-ATT-014) gets
+        no days and `summary` null. Bad `month` → 400.
+      parameters: [ { name: month, in: query, required: true, schema: { type: string, example: 2026-11 } } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [month, days, summary, rules]
+                properties:
+                  month: { type: string }
+                  days: { type: array, items: { $ref: '#/components/schemas/AttendanceDay' } }
+                  summary: { oneOf: [ { $ref: '#/components/schemas/AttendanceSummaryRow' }, { type: 'null' } ] }
+                  rules:
+                    type: object
+                    description: The late rules in force (settings), so the app can say how many more small lates make an absent day
+                    required: [bigLateAfterMin, smallLatesPerAbsent, bigLateIsHalfDay]
+                    properties:
+                      bigLateAfterMin: { type: integer }
+                      smallLatesPerAbsent: { type: integer }
+                      bigLateIsHalfDay: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
   /attendance/me/shift:
     get:
       tags: [attendance]
@@ -2337,7 +2435,14 @@ paths:
     get:
       tags: [sync]
       operationId: syncPull
-      parameters: [ { name: cursor, in: query, required: true, schema: { type: string } }, { name: limit, in: query, schema: { type: integer, default: 500, maximum: 500 } } ]
+      description: |
+        1.56.0 (FR-ERP-012): `fresh=true` (the app's pull-to-refresh) first runs a short ERP sync (at most about 8 s)
+        when the last one is older than `erp.freshPullMaxAgeSec` (default 60 s); concurrent requests share one run.
+        The pull never fails because of the ERP: `erpSync` says what happened.
+      parameters:
+        - { name: cursor, in: query, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 500, maximum: 500 } }
+        - { name: fresh, in: query, schema: { type: boolean, default: false }, description: 'Added in 1.56.0. Pull-to-refresh: sync from the ERP first when the last sync is older than erp.freshPullMaxAgeSec' }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SyncPullResponse' } } } }
         '410': { description: 'CURSOR_EXPIRED: the cursor cannot be continued (ahead of the feed, older than 30 days, or taken before the server widened what the device may hold, e.g. ADR-038 in 1.20.1). Call GET /sync/bootstrap; keep the outbox.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
@@ -3201,6 +3306,7 @@ components:
         - $ref: '#/components/schemas/CustomerListItem'
         - type: object
           properties:
+            freshness: { $ref: '#/components/schemas/CustomerFreshness' }
             phones: { type: array, items: { type: string }, description: 'ERP numbers first (ERP order), then the numbers added in FOS (1.23.0). Indexes of ERP numbers do not change' }
             phoneDetails: { type: array, items: { $ref: '#/components/schemas/PhoneDetail' }, description: 'Added in 1.23.0. The same numbers in the same order, with where each came from' }
             guarantor: { type: object, properties: { name: { type: string }, phone: { type: string } } }
@@ -3803,6 +3909,101 @@ components:
         failedBranches: { type: integer, description: 'Added in 1.44.0. ERP branches whose pull failed in this call (the next call tries them again); 0 normally' }
         durationMs: { type: integer }
         finishedAt: { type: string, format: date-time }
+        scope: { type: string, enum: [all, branch, customer], description: 'Added in 1.56.0. What this call synced' }
+        lastSyncAt: { type: [string, 'null'], format: date-time, description: 'Added in 1.56.0. Oldest last-success time over all ERP branches after this call (as `GET /system/erp-sync/status`)' }
+        changes: { type: integer, description: 'Added in 1.56.0. Customers refreshed from the ERP change list (`GET /changes`) by this call; 0 when the ERP has no change list' }
+    ErpSyncRequest:
+      type: object
+      description: Added in 1.56.0. Every field optional; nothing = every branch, inline
+      additionalProperties: false
+      properties:
+        branchId: { type: string, description: 'Only this FOS branch' }
+        customerId: { type: string, description: 'Only this FOS customer (fetched live)' }
+        wait: { type: boolean, default: true, description: 'false = queue and answer 202 at once' }
+    ErpSyncQueued:
+      type: object
+      description: Added in 1.56.0
+      required: [queued, scope]
+      properties:
+        queued: { type: boolean, enum: [true] }
+        scope: { type: string, enum: [all, branch, customer] }
+        lastSyncAt: { type: [string, 'null'], format: date-time }
+    ErpSyncStatus:
+      type: object
+      description: Added in 1.56.0 (FR-ERP-011)
+      required: [lastSyncAt, lagSec, lastWebhookAt, webhookEnabled, changesFeed, pending, errors]
+      properties:
+        lastSyncAt: { type: [string, 'null'], format: date-time, description: 'Oldest last-success time over all ERP branches (every branch is at least this fresh)' }
+        lagSec: { type: integer, description: 'Seconds since lastSyncAt; -1 when never' }
+        lastRunAt: { type: [string, 'null'], format: date-time, description: 'When any delta sync run last ended (also a partial one)' }
+        lastWebhookAt: { type: [string, 'null'], format: date-time, description: 'When the ERP last pushed a verified event' }
+        webhookEnabled: { type: boolean, description: 'ERP_WEBHOOK_SECRET is set on the server' }
+        changesFeed: { type: string, enum: [available, unavailable, unknown], description: 'Whether the ERP answers GET /changes (catch-up list)' }
+        pending:
+          type: object
+          properties:
+            refreshes: { type: integer, description: 'Customer refreshes queued after the ERP did not answer in time' }
+            syncRequests: { type: integer, description: 'Queued runs (wait: false)' }
+            resumingBranches: { type: integer, description: 'Branches whose last pull stopped for time and continues on the next run' }
+        errors:
+          type: array
+          description: Recent problems, newest first (at most 20); messages carry no customer data
+          items:
+            type: object
+            properties:
+              scope: { type: string, example: 'branch:3' }
+              message: { type: string }
+              at: { type: [string, 'null'], format: date-time }
+              consecutiveFailures: { type: integer }
+    ErpWebhookInfo:
+      type: object
+      description: Added in 1.56.0. Is the ERP webhook on, and when did it last deliver
+      properties:
+        enabled: { type: boolean }
+        lastReceivedAt: { type: [string, 'null'], format: date-time }
+    ErpWebhookEvent:
+      type: object
+      description: |
+        Added in 1.56.0. What the ERP posts (ADR-074; the ERP side is built separately). Only ids, never money. Types:
+        customer.created|customer.updated|invoice.posted|invoice.updated|invoice.cancelled|invoice.returned|
+        payment.created|payment.deleted|payment.reallocated|schedule.changed|employee.created|employee.updated;
+        any other type is accepted and ignored.
+      required: [id, type]
+      properties:
+        id: { type: [string, integer], description: 'Event id; equals X-Field-Event-Id' }
+        type: { type: string, maxLength: 60 }
+        occurredAt: { type: string, format: date-time }
+        customerId: { type: [string, integer, 'null'], description: ERP customer id }
+        salesInvoiceId: { type: [string, integer, 'null'] }
+        paymentId: { type: [string, integer, 'null'] }
+        employeeId: { type: [string, integer, 'null'] }
+        branchId: { type: [string, integer, 'null'], description: ERP branch id }
+    ErpWebhookAck:
+      type: object
+      description: Added in 1.56.0
+      required: [received, status, eventId]
+      properties:
+        received: { type: boolean, enum: [true] }
+        eventId: { type: string }
+        status: { type: string, enum: [applied, queued, duplicate, ignored], description: 'applied = customer fetched and updated now; queued = refresh queued (ERP slow, or no customer id: the next sync picks it up); duplicate = this event id was handled before; ignored = type not relevant to FOS' }
+    CustomerFreshness:
+      type: object
+      description: 'Added in 1.56.0. Only with `GET /customers/{id}?fresh=true`'
+      required: [source, erpFetchedAt]
+      properties:
+        source: { type: string, enum: [erp, cache], description: 'erp = fetched from the ERP in this call; cache = the cached copy (see reason)' }
+        reason: { type: string, enum: [timeout, erp_unavailable, not_in_erp], description: 'Why the cache was used' }
+        erpFetchedAt: { type: [string, 'null'], format: date-time }
+    FreshSyncOutcome:
+      type: object
+      description: 'Added in 1.56.0. Only with `GET /sync/pull?fresh=true`'
+      required: [ran, lastSyncAt]
+      properties:
+        ran: { type: boolean, description: 'true = this request ran (or joined) an ERP sync before pulling' }
+        coalesced: { type: boolean, description: 'true = joined a run another request had started' }
+        skipped: { type: string, enum: [recent, busy, erp_unavailable], description: 'Why no run happened: recent = the last run is younger than erp.freshPullMaxAgeSec; busy = a run on another server is in progress' }
+        partial: { type: boolean, description: 'The run stopped for time; the rest arrives with the next sync' }
+        lastSyncAt: { type: [string, 'null'], format: date-time, description: 'When a delta sync last ended' }
     SetLocationResult:
       type: object
       description: Added in 1.11.0
@@ -3813,7 +4014,31 @@ components:
         location: { $ref: '#/components/schemas/CustomerLocation' }
     AttendanceSummaryRow:
       type: object
-      properties: { userId: { type: string }, userName: { type: string }, present: { type: integer }, late: { type: integer }, absent: { type: integer }, leave: { type: integer }, holiday: { type: integer }, weeklyOff: { type: integer }, lateMin: { type: integer }, breakMin: { type: integer }, dutyMin: { type: integer }, overBreakDays: { type: integer }, overBreakMin: { type: integer, description: '1.25.0: break minutes over the limit in the month' }, overtimeMin: { type: integer, description: '1.25.0 (FR-ATT-011)' }, overtimeDays: { type: integer, description: '1.25.0: days with overtime' }, offDaysWorked: { type: integer, description: '1.25.0: weekly off days and holidays on which the person worked (all of that work is overtime)' }, lateAbsences: { type: integer, description: '1.25.0 (FR-ATT-012): absent days that the late days of the month count as for pay: floor(late / `attendance.lateDaysPerAbsent`); not included in `absent`' } }
+      description: 'One staff member in one Dhaka calendar month. 1.55.0 (FR-ATT-015, ADR-073): late days split into small and big; counters start again every month (nothing carries over). `late` = smallLateCount + bigLateCount.'
+      properties:
+        userId: { type: string }
+        userName: { type: string }
+        present: { type: integer }
+        late: { type: integer }
+        absent: { type: integer }
+        leave: { type: integer }
+        holiday: { type: integer }
+        weeklyOff: { type: integer }
+        lateMin: { type: integer }
+        breakMin: { type: integer }
+        dutyMin: { type: integer }
+        overBreakDays: { type: integer }
+        overBreakMin: { type: integer, description: '1.25.0: break minutes over the limit in the month' }
+        overtimeMin: { type: integer, description: '1.25.0 (FR-ATT-011)' }
+        overtimeDays: { type: integer, description: '1.25.0: days with overtime' }
+        offDaysWorked: { type: integer, description: '1.25.0: weekly off days and holidays on which the person worked (all of that work is overtime)' }
+        smallLateCount: { type: integer, description: 'Added in 1.55.0. Days with lateKind small' }
+        bigLateCount: { type: integer, description: 'Added in 1.55.0. Days with lateKind big' }
+        bigLateHalfDays: { type: integer, description: 'Added in 1.55.0. Half duty days (halfDay true); equals bigLateCount while `attendance.bigLateIsHalfDay` is on' }
+        smallLateAbsences: { type: integer, description: 'Added in 1.55.0. floor(smallLateCount / `attendance.smallLatesPerAbsent`); 0 when that setting is 0. Leftover small lates do not carry over to the next month' }
+        bigLateAbsentDays: { type: number, multipleOf: 0.5, description: 'Added in 1.55.0. bigLateHalfDays × 0.5 (1 → 0.5, 2 → 1, 3 → 1.5)' }
+        lateDeductionDays: { type: number, multipleOf: 0.5, description: 'Added in 1.55.0. smallLateAbsences + bigLateAbsentDays: the days the late rule deducts for pay; not included in `absent`' }
+        lateAbsences: { type: integer, description: '1.25.0 (FR-ATT-012). Since 1.55.0 (ADR-073) = floor(lateDeductionDays), kept for older clients that show whole days; read `lateDeductionDays` for the exact value. Not included in `absent`' }
     LeaveRequest:
       type: object
       description: '1.12.0 adds `branchId`, `days`, `decisionReason`, `cancelledAt` and status `cancelled`.'
@@ -3845,7 +4070,9 @@ components:
         status: { type: string, enum: [not_started, on_duty, on_break, off_duty, present, late, absent, leave, holiday, weekly_off] }
         firstIn: { type: [string, 'null'] }
         lastOut: { type: [string, 'null'] }
-        lateMin: { type: integer }
+        lateMin: { type: integer, description: 'Late minutes counted from the shift start of that day (ADR-043); 0 when the work-in is within `lateGraceMin`. 1.55.0: always 0 on a holiday, weekly off day or approved leave day (they never count late).' }
+        lateKind: { type: string, enum: [none, small, big], description: 'Added in 1.55.0 (FR-ATT-015). none = not late (within the grace, no work-in, or not a working day); small = late and less than `attendance.bigLateAfterMin` (default 120) minutes from the shift start; big = that many minutes or more. With `attendance.bigLateIsHalfDay` false every late is small.' }
+        halfDay: { type: boolean, description: 'Added in 1.55.0 (FR-ATT-015). True on a big late day: the day counts as a half duty day (0.5 day deducted in the month). Goes with the flag `half_day`. The day keeps `status` late (closed) or its live state (open).' }
         breakMin: { type: integer }
         dutyMin: { type: integer }
         overBreakMin: { type: integer, description: '1.25.0: break minutes over the limit; break time inside a break window of the day is not counted (FR-ATT-010). > 0 goes with the flag `over_break`.' }
@@ -3853,7 +4080,7 @@ components:
         breaks: { type: array, items: { type: object, properties: { start: { type: string }, end: { type: [string, 'null'] } } } }
         autoClosed: { type: boolean }
         corrected: { type: boolean }
-        flags: { type: array, items: { type: string }, description: 'e.g. over_break, overtime (1.25.0), worked_on_off_day, invalid_sequence, auto_closed' }
+        flags: { type: array, items: { type: string }, description: 'e.g. over_break, overtime (1.25.0), worked_on_off_day, invalid_sequence, auto_closed, half_day (1.55.0)' }
     AttendanceEvent:
       type: object
       description: A stored attendance event as managers see it (1.8.0)
@@ -4050,6 +4277,7 @@ components:
         cash: { $ref: '#/components/schemas/CashPosition' }
         target: { $ref: '#/components/schemas/MyTarget' }
         attendanceRequired: { $ref: '#/components/schemas/AttendanceRequired' }
+        erpSync: { $ref: '#/components/schemas/FreshSyncOutcome' }
         serverTime: { type: string, format: date-time }
     ActivityItem:
       type: object
@@ -4155,6 +4383,7 @@ components:
             absent: { $ref: '#/components/schemas/DashboardCount' }
             onLeave: { $ref: '#/components/schemas/DashboardCount' }
             onDutyNow: { $ref: '#/components/schemas/DashboardCount' }
+            halfDay: { allOf: [ { $ref: '#/components/schemas/DashboardCount' }, { description: 'Added in 1.55.0. Staff whose day today is a half duty day (big late, FR-ATT-015)' } ] }
         pinApprovals: { allOf: [ { $ref: '#/components/schemas/DashboardCount' }, { description: 'Added in 1.45.0. Customer pin proposals waiting for a decision' } ] }
         cashInHand: { allOf: [ { $ref: '#/components/schemas/DashboardAmount' }, { description: 'Added in 1.45.0. Cash staff hold now; count = staff holding cash' } ] }
         coworkStats: { type: object, description: 'Added in 1.45.0. Co-work sessions in range', properties: { sessions: { $ref: '#/components/schemas/DashboardCount' } } }
@@ -4378,6 +4607,7 @@ components:
         promiseFulfilmentRate: { type: number }
         presentDays: { type: integer }
         lateDays: { type: integer }
+        halfDays: { type: integer, description: 'Added in 1.55.0. Big late days counted as half duty days (FR-ATT-015)' }
         lateMin: { type: integer }
         breakMin: { type: integer }
         fieldMin: { type: integer }

@@ -4703,4 +4703,81 @@ class AppLocalizationsBn extends AppLocalizations {
   String promiseMonthPartial(String n) {
     return '$n আংশিক';
   }
+
+  @override
+  String get erpAgeJustNow => 'এইমাত্র';
+
+  @override
+  String erpAgeMinutes(String n) {
+    return '$n মিনিট আগে';
+  }
+
+  @override
+  String erpAgeHours(String n) {
+    return '$n ঘণ্টা আগে';
+  }
+
+  @override
+  String erpAgeDays(String n) {
+    return '$n দিন আগে';
+  }
+
+  @override
+  String freshPullUpdated(String age) {
+    return 'ERP থেকে আপডেট হয়েছে · $age';
+  }
+
+  @override
+  String get freshPullPartial =>
+      'ERP থেকে কিছু আপডেট হয়েছে, বাকিটা পরের সিঙ্কে আসবে';
+
+  @override
+  String freshPullRecent(String age) {
+    return 'ERP-র তথ্য হালনাগাদ আছে · আপডেট $age';
+  }
+
+  @override
+  String freshPullBusy(String age) {
+    return 'ERP আপডেট চলছে, শেষ আপডেট $age';
+  }
+
+  @override
+  String freshPullErpDown(String age) {
+    return 'ERP সাড়া দেয়নি, শেষ আপডেট $age';
+  }
+
+  @override
+  String get freshPullErpDownNoTime =>
+      'ERP সাড়া দেয়নি। অফিসের সর্বশেষ তথ্য দেখানো হচ্ছে।';
+
+  @override
+  String get freshPullSynced => 'সার্ভারের সাথে সিঙ্ক হয়েছে';
+
+  @override
+  String get freshPullOffline => 'ইন্টারনেট নেই। ফোনে রাখা তথ্য দেখানো হচ্ছে।';
+
+  @override
+  String freshPullFailed(String code) {
+    return 'সিঙ্ক হয়নি। ফোনে রাখা তথ্য দেখানো হচ্ছে। কোড: $code';
+  }
+
+  @override
+  String homeErpUpdated(String age) {
+    return 'ERP আপডেট $age';
+  }
+
+  @override
+  String homeErpUpdatedLabel(String age) {
+    return 'ERP থেকে শেষ আপডেট: $age';
+  }
+
+  @override
+  String customerFreshErp(String age) {
+    return 'ERP থেকে · $age';
+  }
+
+  @override
+  String customerFreshNotInErp(String age) {
+    return 'ERP-তে পাওয়া যায়নি, শেষ আপডেট $age';
+  }
 }

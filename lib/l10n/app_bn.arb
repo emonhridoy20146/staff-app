@@ -1385,5 +1385,22 @@
   "promiseMonthMade": "এই মাসে {n} promise",
   "promiseMonthKept": "{n} রেখেছেন",
   "promiseMonthBroken": "{n} ভাঙা",
-  "promiseMonthPartial": "{n} আংশিক"
+  "promiseMonthPartial": "{n} আংশিক",
+  "erpAgeJustNow": "এইমাত্র",
+  "erpAgeMinutes": "{n} মিনিট আগে",
+  "erpAgeHours": "{n} ঘণ্টা আগে",
+  "erpAgeDays": "{n} দিন আগে",
+  "freshPullUpdated": "ERP থেকে আপডেট হয়েছে · {age}",
+  "freshPullPartial": "ERP থেকে কিছু আপডেট হয়েছে, বাকিটা পরের সিঙ্কে আসবে",
+  "freshPullRecent": "ERP-র তথ্য হালনাগাদ আছে · আপডেট {age}",
+  "freshPullBusy": "ERP আপডেট চলছে, শেষ আপডেট {age}",
+  "freshPullErpDown": "ERP সাড়া দেয়নি, শেষ আপডেট {age}",
+  "freshPullErpDownNoTime": "ERP সাড়া দেয়নি। অফিসের সর্বশেষ তথ্য দেখানো হচ্ছে।",
+  "freshPullSynced": "সার্ভারের সাথে সিঙ্ক হয়েছে",
+  "freshPullOffline": "ইন্টারনেট নেই। ফোনে রাখা তথ্য দেখানো হচ্ছে।",
+  "freshPullFailed": "সিঙ্ক হয়নি। ফোনে রাখা তথ্য দেখানো হচ্ছে। কোড: {code}",
+  "homeErpUpdated": "ERP আপডেট {age}",
+  "homeErpUpdatedLabel": "ERP থেকে শেষ আপডেট: {age}",
+  "customerFreshErp": "ERP থেকে · {age}",
+  "customerFreshNotInErp": "ERP-তে পাওয়া যায়নি, শেষ আপডেট {age}"
 }
