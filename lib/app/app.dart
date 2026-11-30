@@ -153,10 +153,12 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
       builder: (context, child) {
         Widget inner = child ?? const SizedBox.shrink();
         // Location gate: block the app when location permission or GPS is off
-        // (only once the user is fully signed in and past onboarding).
+        // (only once the user is fully signed in and past onboarding, and only while on duty: owner 2026-11-30).
         final stage = ref.watch(sessionProvider.select((s) => s.stage));
         if (stage == SessionStage.ready) {
-          inner = LocationGateScreen(child: inner);
+          // Only the on-duty bool: the root must not rebuild on every attendance change.
+          final onDuty = ref.watch(todayAttendanceProvider.select((a) => a.value?.status == DayStatus.onDuty || a.value?.status == DayStatus.onBreak));
+          inner = LocationGateScreen(onDuty: onDuty, child: inner);
         }
         return DemoRibbon(
           child: MediaQuery(

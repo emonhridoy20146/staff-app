@@ -28,7 +28,7 @@ void main() {
   });
 
   group('LocationGateScreen', () {
-    Future<void> pump(WidgetTester t, LocationGateProbe Function() probe, {String lang = 'en', ThemeMode mode = ThemeMode.light}) async {
+    Future<void> pump(WidgetTester t, LocationGateProbe Function() probe, {String lang = 'en', ThemeMode mode = ThemeMode.light, bool onDuty = true}) async {
       await t.pumpWidget(ProviderScope(
         overrides: [
           locationGateProbeProvider.overrideWithValue(() async => probe()),
@@ -41,11 +41,41 @@ void main() {
           darkTheme: ThemeData.dark(),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-          home: const LocationGateScreen(child: Text('app')),
+          home: LocationGateScreen(onDuty: onDuty, child: const Text('app')),
         ),
       ));
       await t.pumpAndSettle();
     }
+
+    testWidgets('off duty: never blocks, even with no permission and GPS off (owner 2026-11-30)', (t) async {
+      await pump(t, () => (permission: LocationPermission.denied, gpsOn: false), onDuty: false);
+      expect(find.text('app'), findsOneWidget);
+      expect(find.byKey(const Key('location-gate')), findsNothing);
+    });
+
+    testWidgets('work-in with a step missing: the gate appears at once', (t) async {
+      final duty = ValueNotifier(false);
+      addTearDown(duty.dispose);
+      await t.pumpWidget(ProviderScope(
+        overrides: [
+          locationGateProbeProvider.overrideWithValue(() async => (permission: LocationPermission.whileInUse, gpsOn: true)),
+          gpsStatusStreamProvider.overrideWithValue(const Stream<bool>.empty()),
+        ],
+        child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+          home: ValueListenableBuilder<bool>(valueListenable: duty, builder: (_, d, _) => LocationGateScreen(onDuty: d, child: const Text('app'))),
+        ),
+      ));
+      await t.pumpAndSettle();
+      expect(find.text('app'), findsOneWidget);
+      duty.value = true;
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('location-gate')), findsOneWidget);
+      duty.value = false; // work-out
+      await t.pumpAndSettle();
+      expect(find.text('app'), findsOneWidget);
+    });
 
     testWidgets('all set: the app shows', (t) async {
       await pump(t, () => (permission: LocationPermission.always, gpsOn: true));

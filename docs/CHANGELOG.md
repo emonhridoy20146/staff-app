@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (owner decision 2026-11-30: the location gate blocks only on duty; amends FR-M-090, ADR-M51 (4))
+- The location gate ("Allow all the time" + GPS on) now blocks the app **only while on duty** (on duty or on a break). Off duty the app opens whatever the location settings are (CLAUDE.md §2.6). At work-in the gate checks again at once and shows its steps if one is missing; at work-out it lifts. `LocationGateScreen` takes `onDuty` (from today's attendance in `app.dart`). Tests: `test/core/location_gate_test.dart` (off duty never blocks; work-in shows the gate, work-out lifts it).
+
 ### Added (owner decision D-1 done 2026-11-30: push notifications over FCM; FR-M-091, ADR-M52)
 - **FCM transport:** `firebase_core` + `firebase_messaging`. `google-services.json` is never committed (already in `.gitignore`); CI writes it from the `GOOGLE_SERVICES_JSON` secret before the APK build and fails with a clear message when the secret is missing or has no Android client for `bd.howlader.staff_app`. The Gradle plugin `com.google.gms.google-services` 4.4.4 is applied only when the file is there, so local/debug builds and all tests run without Firebase (`initFirebasePush()` answers false → `NoPushTransport`). Demo mode never uses push.
 - **Token registration:** at sign-in (and app open signed in) `POST /devices/push-token {deviceId, fcmToken}` (the contract's body; the old unused client method sent `{token}`), again whenever FCM rotates the token; a failed registration is retried on app resume and network back. Sign-out deletes the token (field-api drops it at its next send).
