@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-11-30: ERP changes reach the phone at once; FR-M-088, ADR-M49, contract 1.56.0)
+- **Contract 1.56.0** pinned (field-api main @ `dbd8e32`, PR #55, FR-ERP-010..012, ADR-074): `GET /sync/pull?fresh=true` with `erpSync`, `GET /customers/{id}?fresh=true` with `freshness`, the data-only `sync` push.
+- **Pull-to-refresh brings the ERP:** pulling Home or the customer list (and the list's reload button) asks the server to read the ERP first (`fresh=true` on the first pull page only) and ends with one line: "ERP থেকে আপডেট হয়েছে · এইমাত্র", "ERP সাড়া দেয়নি, শেষ আপডেট ১০ মিনিট আগে", "ERP আপডেট চলছে …", "ERP-র তথ্য হালনাগাদ আছে …", or "ইন্টারনেট নেই …" offline. The phone's data stays usable the whole time; a slow or down ERP never fails the pull. Periodic syncs, "Sync now" and other screens never send `fresh`.
+- **Home header:** "ERP আপডেট {এইমাত্র / N মিনিট আগে}" under the date, from the last fresh pull's `erpSync.lastSyncAt` (kept in `kv`, no schema change; hidden until known; TalkBack reads "ERP থেকে শেষ আপডেট: …").
+- **Customer page:** pull and the reload button use `GET /customers/{id}?fresh=true` (was `POST /customers/{id}/refresh`), stored through the same `customer` handler as sync; the line says "ERP থেকে · এইমাত্র", or the age of the server's copy when the ERP did not answer.
+- **Data-only push "sync":** `PushSyncTrigger` runs a normal pull (no `fresh`) for `{type: sync}` messages, at most one start per 15 s with one trailing run for a burst, and shows nothing. The FCM transport itself is not in the app yet (Firebase project, D-1); it only has to hand data messages to the trigger.
+- Fake API: `erpSync` on `GET /sync/pull?fresh=true` (`erpSyncAnswer`, `freshPullCalls`), `GET /customers/{id}` with `fresh` and `freshness` (`customerFreshnessAnswer`, `customerFreshCalls`).
+- Strings in bn and en. No new token, permission key, schema or table.
+- Tests: `test/core/fresh_pull_test.dart` (parsing, result table, ages, the push gate with a burst), `test/flows/erp_fresh_pull_test.dart` (Home and list pull, header line ageing, ERP down / recent / busy, offline, English, no `fresh` on "Sync now" or a push). Updated: `test/flows/customer_detail_refresh_test.dart` (fresh GET, ERP and cache lines), `test/flows/pull_to_refresh_test.dart` (customer page request).
 ### Changed (follow-up 2026-11-30: one late rule everywhere; FR-M-087, contract 1.55.0)
 - **My performance** shows the month's late with the same card and rules as the attendance screen (`MonthLateCard`, exported by the attendance barrel): "ছোট late n/3 · বড় late n/2 · কাটা যাবে x দিন" in 0.5 steps, the rule line from `rules` / settings, tap → My month on that month. The old banner (every 2 late days = 1 absent day from `attendance.lateDaysPerAbsent`) is gone; nothing shows without a late or for a user exempt from attendance.
 - Removed `lateDaysPerAbsentOf` / `lateAbsencesOf` (`core/settings/duty_settings.dart`) and the string `attHubLateMonth`; the app no longer reads the deprecated setting.

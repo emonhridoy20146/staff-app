@@ -8,9 +8,9 @@ Every route in `lib/app/router.dart` and `lib/features/*/manifest.dart`, plus fu
 
 | Screen | Route | Result | Why / what refresh it triggers |
 |---|---|---|---|
-| Today (Home) | `/today` | already had | Sync; the redesigned Home sets `AlwaysScrollableScrollPhysics` explicitly. |
-| Customers | `/customers` | already had | Sync (`reload`). Its empty, error and list states were already always-scrollable. No change. |
-| Customer detail | `/customers/:id` | already had | `POST /customers/{id}/refresh` (FR-M-063), then sync. Already always-scrollable. No change. |
+| Today (Home) | `/today` | already had | Sync; the redesigned Home sets `AlwaysScrollableScrollPhysics` explicitly. Since FR-M-088 the pull sends `fresh=true` (ERP first) and ends with a result line. |
+| Customers | `/customers` | already had | Sync (`reload`), with `fresh=true` since FR-M-088. Its empty, error and list states were already always-scrollable. |
+| Customer detail | `/customers/:id` | already had | `GET /customers/{id}?fresh=true` (FR-M-088; was `POST /customers/{id}/refresh`, FR-M-063), then sync. Already always-scrollable. |
 | Map | `/map` | not needed | Map pan and zoom take the drag gesture. Customers sync from the Customers tab or Today. |
 | Me | `/me` | **added** | Sync: refreshes what the Me entries show (cash, attendance, tasks, notices, requests, target). |
 | Settings | `/settings` | not needed | Language, digits, theme, contrast and privacy are local. Version and device id do not change. |

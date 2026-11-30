@@ -8407,6 +8407,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} partly kept'**
   String promiseMonthPartial(String n);
+
+  /// No description provided for @erpAgeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get erpAgeJustNow;
+
+  /// No description provided for @erpAgeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min ago'**
+  String erpAgeMinutes(String n);
+
+  /// No description provided for @erpAgeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h ago'**
+  String erpAgeHours(String n);
+
+  /// No description provided for @erpAgeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days ago'**
+  String erpAgeDays(String n);
+
+  /// No description provided for @freshPullUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated from the ERP · {age}'**
+  String freshPullUpdated(String age);
+
+  /// No description provided for @freshPullPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly updated from the ERP; the rest comes with the next sync'**
+  String get freshPullPartial;
+
+  /// No description provided for @freshPullRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP data is up to date · updated {age}'**
+  String freshPullRecent(String age);
+
+  /// No description provided for @freshPullBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP update is running, last update {age}'**
+  String freshPullBusy(String age);
+
+  /// No description provided for @freshPullErpDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP didn\'t answer, last update {age}'**
+  String freshPullErpDown(String age);
+
+  /// No description provided for @freshPullErpDownNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP didn\'t answer. Showing the office\'s latest data.'**
+  String get freshPullErpDownNoTime;
+
+  /// No description provided for @freshPullSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced with the server'**
+  String get freshPullSynced;
+
+  /// No description provided for @freshPullOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Showing the data saved on this phone.'**
+  String get freshPullOffline;
+
+  /// No description provided for @freshPullFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Showing the saved data. Code: {code}'**
+  String freshPullFailed(String code);
+
+  /// No description provided for @homeErpUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP update {age}'**
+  String homeErpUpdated(String age);
+
+  /// No description provided for @homeErpUpdatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update from the ERP: {age}'**
+  String homeErpUpdatedLabel(String age);
+
+  /// No description provided for @customerFreshErp.
+  ///
+  /// In en, this message translates to:
+  /// **'From the ERP · {age}'**
+  String customerFreshErp(String age);
+
+  /// No description provided for @customerFreshNotInErp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in the ERP, last update {age}'**
+  String customerFreshNotInErp(String age);
 }
 
 class _AppLocalizationsDelegate

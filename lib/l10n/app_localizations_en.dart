@@ -4844,4 +4844,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String promiseMonthPartial(String n) {
     return '$n partly kept';
   }
+
+  @override
+  String get erpAgeJustNow => 'just now';
+
+  @override
+  String erpAgeMinutes(String n) {
+    return '$n min ago';
+  }
+
+  @override
+  String erpAgeHours(String n) {
+    return '$n h ago';
+  }
+
+  @override
+  String erpAgeDays(String n) {
+    return '$n days ago';
+  }
+
+  @override
+  String freshPullUpdated(String age) {
+    return 'Updated from the ERP · $age';
+  }
+
+  @override
+  String get freshPullPartial =>
+      'Partly updated from the ERP; the rest comes with the next sync';
+
+  @override
+  String freshPullRecent(String age) {
+    return 'ERP data is up to date · updated $age';
+  }
+
+  @override
+  String freshPullBusy(String age) {
+    return 'The ERP update is running, last update $age';
+  }
+
+  @override
+  String freshPullErpDown(String age) {
+    return 'The ERP didn\'t answer, last update $age';
+  }
+
+  @override
+  String get freshPullErpDownNoTime =>
+      'The ERP didn\'t answer. Showing the office\'s latest data.';
+
+  @override
+  String get freshPullSynced => 'Synced with the server';
+
+  @override
+  String get freshPullOffline =>
+      'No internet. Showing the data saved on this phone.';
+
+  @override
+  String freshPullFailed(String code) {
+    return 'Couldn\'t sync. Showing the saved data. Code: $code';
+  }
+
+  @override
+  String homeErpUpdated(String age) {
+    return 'ERP update $age';
+  }
+
+  @override
+  String homeErpUpdatedLabel(String age) {
+    return 'Last update from the ERP: $age';
+  }
+
+  @override
+  String customerFreshErp(String age) {
+    return 'From the ERP · $age';
+  }
+
+  @override
+  String customerFreshNotInErp(String age) {
+    return 'Not found in the ERP, last update $age';
+  }
 }

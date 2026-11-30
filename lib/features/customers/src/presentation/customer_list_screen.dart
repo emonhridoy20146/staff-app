@@ -8,6 +8,7 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/chips.dart';
 import '../../../../core/ui/common.dart';
+import '../../../../core/ui/erp_freshness.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../customer_providers.dart';
 import '../domain/customer.dart';
@@ -92,7 +93,8 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
     final showMine = all.any((c) => c.isOthers(me));
     final sync = ref.watch(syncStatusProvider).value ?? ref.read(syncEngineProvider).current;
     // FR-M-032: the list is filled by sync; pull down or the reload button asks for it now (2026-11-19 owner request).
-    Future<void> reload() => ref.read(syncEngineProvider).syncNow();
+    // FR-M-088: and the server reads the ERP first, then a short line says how fresh the data is.
+    Future<void> reload() => freshPullFromGesture(context, ref);
 
     return Scaffold(
       appBar: AppBar(

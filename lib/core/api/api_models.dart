@@ -305,6 +305,7 @@ class SyncPullResponse {
     this.target,
     this.serverTime,
     this.attendanceRequired,
+    this.erpSync,
   });
   factory SyncPullResponse.fromJson(Json j) => SyncPullResponse._from(
         j,
@@ -341,6 +342,7 @@ class SyncPullResponse {
       cash: j['cash'] == null ? null : CashPositionDto.fromJson(j['cash'] as Json),
       target: j['target'] == null ? null : MyTarget.fromJson(j['target'] as Json),
       serverTime: _date(j['serverTime']),
+      erpSync: j['erpSync'] is Json ? ErpSyncOutcome.fromJson(j['erpSync'] as Json) : null,
     );
   }
   final List<SyncChange> changes;
@@ -360,6 +362,53 @@ class SyncPullResponse {
   /// My daily target (1.10.0; only while flag module.targets is on).
   final MyTarget? target;
   final DateTime? serverTime;
+
+  /// 1.56.0 (FR-ERP-012): only on `GET /sync/pull?fresh=true`, what the server's short ERP sync did.
+  final ErpSyncOutcome? erpSync;
+}
+
+/// Contract 1.56.0 `FreshSyncOutcome`: the ERP sync a pull-to-refresh asked for (`GET /sync/pull?fresh=true`).
+class ErpSyncOutcome {
+  const ErpSyncOutcome({required this.ran, this.coalesced = false, this.skipped, this.partial = false, this.lastSyncAt});
+  factory ErpSyncOutcome.fromJson(Json j) => ErpSyncOutcome(
+        ran: (j['ran'] as bool?) ?? false,
+        coalesced: (j['coalesced'] as bool?) ?? false,
+        skipped: j['skipped'] as String?,
+        partial: (j['partial'] as bool?) ?? false,
+        lastSyncAt: _date(j['lastSyncAt']),
+      );
+
+  /// This request ran (or joined) an ERP sync before pulling.
+  final bool ran;
+  final bool coalesced;
+
+  /// Why no run happened: `recent`, `busy` or `erp_unavailable`.
+  final String? skipped;
+
+  /// The run stopped for time; the rest comes with the next sync.
+  final bool partial;
+
+  /// When an ERP sync last ended on the server.
+  final DateTime? lastSyncAt;
+}
+
+/// Contract 1.56.0 `CustomerFreshness`: only on `GET /customers/{id}?fresh=true`.
+class CustomerFreshness {
+  const CustomerFreshness({required this.source, this.reason, this.erpFetchedAt});
+  factory CustomerFreshness.fromJson(Json j) => CustomerFreshness(
+        source: (j['source'] as String?) ?? 'cache',
+        reason: j['reason'] as String?,
+        erpFetchedAt: _date(j['erpFetchedAt']),
+      );
+
+  /// `erp` = fetched from the ERP in this call; `cache` = the server's cached copy ([reason] says why).
+  final String source;
+
+  /// `timeout`, `erp_unavailable` or `not_in_erp`.
+  final String? reason;
+  final DateTime? erpFetchedAt;
+
+  bool get fromErp => source == 'erp';
 }
 
 /// The caller's effective target for one business day (contract 1.10.0).
