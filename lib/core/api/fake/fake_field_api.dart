@@ -59,6 +59,12 @@ class FakeFieldApi implements HttpClientAdapter {
   Json? lateRules;
   List<String>? selfieEvents = const ['work_in', 'work_out']; // attendance.selfieEvents (server default since 1.36.0); null = not sent
   int pushCalls = 0;
+
+  /// Contract 1.57.0: the `deviceState` of each POST /sync/push (null when the app sent none) and the query of each
+  /// GET /sync/pull, and the X-Client header of each sync call.
+  final pushDeviceStates = <Json?>[];
+  final pullQueries = <Map<String, dynamic>>[];
+  final syncClientHeaders = <String?>[];
   int coworkMaxMembers = 5; // cowork.maxMembers, counts the requester
   String staffPinApproval = 'when_missing'; // customers.staffPinApproval (1.11.0)
   /// Signed-in user holds `customer.location.approve` (office user, 1.39.0).
@@ -1061,6 +1067,8 @@ class FakeFieldApi implements HttpClientAdapter {
         if (!more) page['pullCursor'] = '$end';
         return _json(200, page);
       case ('GET', '/sync/pull'):
+        pullQueries.add(Map.of(o.queryParameters));
+        syncClientHeaders.add(o.headers['X-Client'] as String?);
         if (expireCursor) {
           expireCursor = false;
           return _json(410, _problem(410, 'CURSOR_EXPIRED', 'Cursor expired'));
@@ -1071,7 +1079,9 @@ class FakeFieldApi implements HttpClientAdapter {
         return _json(200, _page(cursor));
       case ('POST', '/sync/push'):
         pushCalls++;
-        return _json(200, _push(body as Json));
+        pushDeviceStates.add((body as Json)['deviceState'] as Json?);
+        syncClientHeaders.add(o.headers['X-Client'] as String?);
+        return _json(200, _push(body));
       case ('POST', '/receipts/blocks'):
         final b = body as Json;
         final from = _receiptSeq + 1;

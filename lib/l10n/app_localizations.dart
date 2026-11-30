@@ -6668,6 +6668,12 @@ abstract class AppLocalizations {
   /// **'Photos go to the server on their own, separately from the other work. Nothing is deleted from this phone until the server has the photo.'**
   String get mediaQueueHint;
 
+  /// No description provided for @mediaStuckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These photos keep failing. The phone still tries them on its own; tap Retry to try now. Nothing is deleted from this phone until the server has the photo.'**
+  String get mediaStuckHint;
+
   /// No description provided for @mediaKindSelfie.
   ///
   /// In en, this message translates to:

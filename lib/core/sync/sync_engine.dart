@@ -8,6 +8,7 @@ import '../api/field_api.dart';
 import '../db/app_database.dart';
 import '../time/clock.dart';
 import 'backoff.dart';
+import 'device_state.dart';
 import 'sync_handlers.dart';
 
 /// Snapshot of what the server sends alongside pull pages.
@@ -69,8 +70,10 @@ class SyncEngine {
     required String deviceId,
     required void Function(ServerSnapshot) onSnapshot,
     Backoff? backoff,
+    Future<DeviceState> Function()? deviceState,
     this.batchSize = 50,
   })  : _db = db,
+        _deviceState = deviceState,
         _api = api,
         _clock = clock,
         _handlers = handlers,
@@ -86,6 +89,19 @@ class SyncEngine {
   final void Function(ServerSnapshot) _onSnapshot;
   final Backoff _backoff;
   final int batchSize;
+
+  /// The phone's state, reported with every push and pull (contract 1.57.0, FR-M-089). Never fails a sync.
+  final Future<DeviceState> Function()? _deviceState;
+
+  Future<DeviceState?> _readDeviceState() async {
+    final f = _deviceState;
+    if (f == null) return null;
+    try {
+      return await f();
+    } catch (_) {
+      return null;
+    }
+  }
 
   final _status = StreamController<SyncStatus>.broadcast();
   SyncStatus _current = const SyncStatus();
@@ -195,11 +211,13 @@ class SyncEngine {
     final ids = batch.map((b) => b.mutationId).toList();
     await (_db.update(_db.outbox)..where((t) => t.mutationId.isIn(ids))).write(const OutboxCompanion(state: Value('sending')));
     final meta = await _meta();
+    final state = await _readDeviceState();
     SyncPushResponse res;
     try {
       res = await _api.syncPush(
         deviceId: _deviceId,
         lastPullCursor: meta.pullCursor,
+        deviceState: state?.toJson(),
         mutations: [
           for (final m in batch)
             SyncMutation(
@@ -306,10 +324,11 @@ class SyncEngine {
       await bootstrap();
       return;
     }
+    final state = (await _readDeviceState())?.toQuery() ?? const <String, String>{};
     while (true) {
       SyncPullResponse page;
       try {
-        page = await _api.syncPull(cursor!);
+        page = await _api.syncPull(cursor!, deviceState: state);
       } on ApiException catch (e) {
         if (e.statusCode == 410) {
           await bootstrap();

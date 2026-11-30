@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-11-30: why attendance has no location or photo; FR-M-089, ADR-M50, contract 1.57.0)
+- **Contract 1.57.0** pinned (field-api `feat/attendance-diagnostics-1.57.0` @ `27e6f0a`, FR-ATT-016, ADR-075; includes 1.56.0). No schema change.
+- **`selfiePending: true`** on an `attendance_event` whose selfie was taken and queued (the event goes before its photo, ADR-M19), so the office sees "photo taken, still on the phone" instead of "no photo". The selfie is now processed before the save and its queue row written in the event's transaction. Events without a fix keep sending `geo: null` + `geoUnavailableReason`.
+- **Device state with every sync:** POST /sync/push sends `deviceState` {outboxPending, mediaPending, mediaFailed, locationPermission, gpsOn, batteryOptimized}; GET /sync/pull sends the same as query parameters. Read from the outbox and photo queue, Geolocator and the battery-optimisation check (`core/sync/device_state.dart`); unknown values are left out; a failing probe never fails a sync. `X-Client` unchanged on every call.
+- **Photo queue recovery:** photos that failed only for want of a network go at once when the network is back (other failures keep their backoff); on app open and resume the queue is uploaded and a selfie already on the server whose link never went (app closed in between) is linked again (last 3 days, idempotent; the link hook also skips an event that already carries `selfieMediaId`).
+- **Stuck photos under Problems:** a photo that failed 3 times in a row moves from Waiting to Problems with its reason and Retry, and counts in the Today problems banner. It is still retried on its own and never deleted. New string `mediaStuckHint` (bn/en).
+- Fake API records each push's `deviceState`, each pull's query and the sync calls' X-Client.
+- Tests: `test/flows/attendance_diagnostics_flow_test.dart` (selfiePending with / without photo and geo kept, deviceState on push and pull with a fake probe, the real Geolocator probe, a throwing probe, network back vs server failure backoff, relink once on app open, never deleted + stuck after 3, Problems card with Retry ≥ 48 dp and banner).
+
 ### Changed (follow-up 2026-11-30: one late rule everywhere; FR-M-087, contract 1.55.0)
 - **My performance** shows the month's late with the same card and rules as the attendance screen (`MonthLateCard`, exported by the attendance barrel): "ছোট late n/3 · বড় late n/2 · কাটা যাবে x দিন" in 0.5 steps, the rule line from `rules` / settings, tap → My month on that month. The old banner (every 2 late days = 1 absent day from `attendance.lateDaysPerAbsent`) is gone; nothing shows without a late or for a user exempt from attendance.
 - Removed `lateDaysPerAbsentOf` / `lateAbsencesOf` (`core/settings/duty_settings.dart`) and the string `attHubLateMonth`; the app no longer reads the deprecated setting.

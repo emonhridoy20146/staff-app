@@ -163,6 +163,16 @@ class AttendanceService {
     final at = _clock.nowUtc();
     final device = _clock.deviceNowUtc();
     final previous = events.isEmpty ? null : events.last.clientId;
+    // The photo is made ready first, so the event can say that it follows (`selfiePending`, contract 1.57.0,
+    // FR-M-089): the office then sees "photo taken, still on the phone" instead of "no photo".
+    ProcessedPhoto? processed;
+    if (selfie != null) {
+      final user = await _ref.read(secureStoreProvider).read('session_user');
+      final code = user == null ? '' : ((jsonDecode(user) as Map)['employeeCode'] ?? '').toString();
+      final f = _ref.read(fmtProvider);
+      final wm = '${f.dateTime(at).replaceAll(RegExp('[^\\x00-\\x7F]'), '')} ${type.wire} $code${fix == null ? '' : ' ${fix.lat.toStringAsFixed(5)},${fix.lng.toStringAsFixed(5)}'}';
+      processed = await processPhoto(selfie, watermark: wm.trim());
+    }
     await _db.transaction(() async {
       await _db.into(_db.attendanceEvents).insert(AttendanceEventsCompanion.insert(
             clientId: id,
@@ -184,21 +194,20 @@ class AttendanceService {
           'type': type.wire,
           'at': at.toIso8601String(),
           'deviceTime': device.toIso8601String(),
+          // Never an app event without `geo`: null + the reason when there is no fix (1.2.0).
           ...geoFields(fix, _ref.read(locationEngineProvider).lastFailureReason),
+          if (processed != null) 'selfiePending': true,
         },
       );
+      // In the same transaction: an event that says its photo follows always has that photo queued.
+      if (processed != null) {
+        final mediaId = await _ref
+            .read(mediaServiceProvider)
+            .enqueue(photo: processed, kind: 'selfie', ownerEntity: 'attendance_event', ownerClientId: id, fix: fix);
+        await (_db.update(_db.attendanceEvents)..where((t) => t.clientId.equals(id))).write(AttendanceEventsCompanion(selfieMediaClientId: Value(mediaId)));
+      }
     });
-    if (selfie != null) {
-      final user = await _ref.read(secureStoreProvider).read('session_user');
-      final code = user == null ? '' : ((jsonDecode(user) as Map)['employeeCode'] ?? '').toString();
-      final f = _ref.read(fmtProvider);
-      final wm = '${f.dateTime(at).replaceAll(RegExp('[^\\x00-\\x7F]'), '')} ${type.wire} $code${fix == null ? '' : ' ${fix.lat.toStringAsFixed(5)},${fix.lng.toStringAsFixed(5)}'}';
-      final processed = await processPhoto(selfie, watermark: wm.trim());
-      final media = _ref.read(mediaServiceProvider);
-      final mediaId = await media.enqueue(photo: processed, kind: 'selfie', ownerEntity: 'attendance_event', ownerClientId: id, fix: fix);
-      await (_db.update(_db.attendanceEvents)..where((t) => t.clientId.equals(id))).write(AttendanceEventsCompanion(selfieMediaClientId: Value(mediaId)));
-      unawaited(media.uploadPending().catchError((Object _) {}));
-    }
+    if (processed != null) unawaited(_ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
     unawaited(_ref.read(syncEngineProvider).kick(reason: 'attendance'));
   }
 }
@@ -215,6 +224,9 @@ class SelfieRequired implements Exception {}
 Future<void> linkAttendanceSelfie(OutboxWriter outbox, AppDatabase db, String eventClientId, List<String> mediaIds) async {
   if (mediaIds.isEmpty) return;
   if (await outbox.release(eventClientId, {'selfieMediaId': mediaIds.first})) return;
+  // The event itself already carries the photo (released by an older app): nothing to link.
+  final event = await (db.select(db.outbox)..where((t) => t.mutationId.equals(eventClientId))).getSingleOrNull();
+  if (event != null && event.payloadJson.contains('"selfieMediaId"')) return;
   final already = await (db.select(db.outbox)
         ..where((t) => t.entity.equals('attendance_selfie') & t.payloadJson.like('%"eventClientId":"$eventClientId"%')))
       .get();

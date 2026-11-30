@@ -76,8 +76,11 @@ class SyncCentreScreen extends ConsumerWidget {
     final oldest = ref.watch(_oldestProvider).value;
     final failed = ref.watch(_failedProvider).value ?? const <OutboxRow>[];
     final conflicts = ref.watch(_conflictsProvider).value ?? const <CollectionRow>[];
-    final photos = ref.watch(waitingMediaProvider).value ?? const <MediaQueueRow>[];
-    final media = photos.length;
+    final allPhotos = ref.watch(waitingMediaProvider).value ?? const <MediaQueueRow>[];
+    // A photo that keeps failing is a problem (FR-M-089); the others are only waiting. Both retry on their own.
+    final stuck = [for (final m in allPhotos) if (isStuckPhoto(m)) m];
+    final photos = [for (final m in allPhotos) if (!isStuckPhoto(m)) m];
+    final media = allPhotos.length;
     final upgrade = ref.watch(upgradeRequiredProvider);
     final last = meta?.lastSuccessAt ?? status.lastSuccessAt;
     final waiting = byEntity.values.fold(0, (a, b) => a + b);
@@ -126,11 +129,16 @@ class SyncCentreScreen extends ConsumerWidget {
                       ListTile(leading: const Icon(Icons.photo_camera_rounded), title: Text(l.syncMediaTitle), trailing: Text(l.syncMediaCount(f.num(media)), style: t.titleSmall)),
                   ]),
           ),
-          if (media > 0) ...[const SizedBox(height: Space.cardGap), MediaQueueCard(photos: photos)],
-          SectionHeader(l.syncProblemsTitle, count: failed.length + conflicts.length > 0 ? f.num(failed.length + conflicts.length) : null, color: failed.isEmpty && conflicts.isEmpty ? null : cs.error),
-          if (failed.isEmpty && conflicts.isEmpty)
+          if (photos.isNotEmpty) ...[const SizedBox(height: Space.cardGap), MediaQueueCard(photos: photos)],
+          SectionHeader(
+            l.syncProblemsTitle,
+            count: failed.length + conflicts.length + stuck.length > 0 ? f.num(failed.length + conflicts.length + stuck.length) : null,
+            color: failed.isEmpty && conflicts.isEmpty && stuck.isEmpty ? null : cs.error,
+          ),
+          if (failed.isEmpty && conflicts.isEmpty && stuck.isEmpty)
             AppCard(child: Row(children: [Icon(Icons.verified_rounded, color: context.semanticColors.success.fg), const SizedBox(width: Space.s12), Text(l.syncNoProblems, style: t.bodyLarge)]))
           else ...[
+            if (stuck.isNotEmpty) ...[MediaQueueCard(key: const ValueKey('stuck-photos'), photos: stuck, hint: l.mediaStuckHint), const SizedBox(height: Space.cardGap)],
             for (final c in conflicts) ...[_ConflictCard(row: c), const SizedBox(height: Space.cardGap)],
             for (final m in failed) ...[m.entity == 'deposit' ? _FailedDepositCard(row: m) : _FailedCard(row: m), const SizedBox(height: Space.cardGap)],
             if (failed.any((m) => moneyEntities.contains(m.entity)) || conflicts.isNotEmpty)
@@ -276,7 +284,8 @@ class SyncProblemsBanner extends ConsumerWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final n = (ref.watch(failedCountProvider).value ?? 0) + (ref.watch(openConflictCountProvider).value ?? 0);
+    final stuck = (ref.watch(waitingMediaProvider).value ?? const <MediaQueueRow>[]).where(isStuckPhoto).length;
+    final n = (ref.watch(failedCountProvider).value ?? 0) + (ref.watch(openConflictCountProvider).value ?? 0) + stuck;
     if (n == 0) return const SizedBox.shrink();
     return InfoBanner(icon: Icons.error_rounded, tone: BannerTone.danger, text: AppLocalizations.of(context).todayProblemsBanner(ref.watch(fmtProvider).num(n)), onTap: onTap);
   }
@@ -325,8 +334,11 @@ String mediaFailureText(AppLocalizations l, String? wire) {
 /// Every photo not yet on the server: what it is, when it was taken, its state and the last error in words,
 /// with a Retry button each and one for all (FR-M-069). Nothing here deletes a photo.
 class MediaQueueCard extends ConsumerWidget {
-  const MediaQueueCard({super.key, required this.photos});
+  const MediaQueueCard({super.key, required this.photos, this.hint});
   final List<MediaQueueRow> photos;
+
+  /// The line above the list; the general "photos go on their own" hint when null.
+  final String? hint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -336,7 +348,7 @@ class MediaQueueCard extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l.mediaQueueHint, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+        Text(hint ?? l.mediaQueueHint, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
         for (final m in photos) ...[
           const Divider(height: Space.s24),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

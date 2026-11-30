@@ -2281,6 +2281,7 @@
     "placeholders": { "n": { "type": "String" } }
   },
   "mediaQueueHint": "Photos go to the server on their own, separately from the other work. Nothing is deleted from this phone until the server has the photo.",
+  "mediaStuckHint": "These photos keep failing. The phone still tries them on its own; tap Retry to try now. Nothing is deleted from this phone until the server has the photo.",
   "mediaKindSelfie": "Attendance photo",
   "mediaKindVisit": "Visit photo",
   "mediaKindSlip": "Deposit slip",

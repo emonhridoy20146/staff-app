@@ -51,6 +51,10 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     // After each sync that reached the server: upload photos. Photos are independent of data sync (FR-M-069):
     // a sync that ended with a server error (one bad pull, a 5xx) must not hold them back, so only "offline"
     // skips them. Before 2026-11-23 they waited for a fully successful sync.
+    // App open (FR-M-089): once signed in, photos left from an earlier run are linked and uploaded at once.
+    ref.listenManual(sessionProvider.select((s) => s.stage), (prev, stage) {
+      if (stage == SessionStage.ready && prev != SessionStage.ready) _recoverMedia();
+    }, fireImmediately: true);
     _status = ref.read(syncEngineProvider).status.listen((s) {
       if (s.running || !s.online) return;
       unawaited(ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
@@ -64,6 +68,10 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
   void _onNetwork(List<ConnectivityResult> r) {
     if (r.any((x) => x != ConnectivityResult.none)) {
       _kick('online');
+      // Photos that failed only for want of a network go now, not after their backoff (FR-M-089).
+      if (ref.read(sessionProvider).stage == SessionStage.ready) {
+        unawaited(ref.read(mediaServiceProvider).onNetworkBack().catchError((Object _) {}));
+      }
     } else {
       ref.read(syncEngineProvider).markOffline();
     }
@@ -79,6 +87,8 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     }
     if (mounted) _kick('timer');
   }
+
+  void _recoverMedia() => unawaited(ref.read(mediaServiceProvider).recover().catchError((Object _) {}));
 
   void _kick(String reason) {
     if (ref.read(sessionProvider).stage != SessionStage.ready) return;
@@ -100,7 +110,11 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
       final last = s.lastSuccessAt;
       if (last == null || s.lastErrorCode != null || clock.nowUtc().difference(last) >= foregroundSyncEvery) _kick('resume');
       // FR-M-077: renew the native service's tracking token when it runs out within 12 h (or was refused).
-      if (ref.read(sessionProvider).stage == SessionStage.ready) unawaited(ref.read(locationTrackerProvider).onAppResumed());
+      if (ref.read(sessionProvider).stage == SessionStage.ready) {
+        unawaited(ref.read(locationTrackerProvider).onAppResumed());
+        // Back in front: photos whose backoff is over go now, without waiting for a sync (FR-M-089).
+        _recoverMedia();
+      }
     }
   }
 

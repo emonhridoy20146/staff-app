@@ -3828,6 +3828,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Photos go to the server on their own, separately from the other work. Nothing is deleted from this phone until the server has the photo.';
 
   @override
+  String get mediaStuckHint =>
+      'These photos keep failing. The phone still tries them on its own; tap Retry to try now. Nothing is deleted from this phone until the server has the photo.';
+
+  @override
   String get mediaKindSelfie => 'Attendance photo';
 
   @override
