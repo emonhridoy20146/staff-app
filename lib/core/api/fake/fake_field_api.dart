@@ -50,6 +50,13 @@ class FakeFieldApi implements HttpClientAdapter {
   /// Events the server already has for today (`GET /attendance/me/today`, 1.36.0).
   List<Json> todayAttendanceEvents = [];
   int meTodayCalls = 0;
+
+  /// GET /attendance/me/month (1.55.0): month → answer; a month not here answers no days and an empty summary.
+  final myMonths = <String, Json>{};
+  int meMonthCalls = 0;
+
+  /// Late rules in the settings snapshot (1.55.0); null leaves them out (an older server).
+  Json? lateRules;
   List<String>? selfieEvents = const ['work_in', 'work_out']; // attendance.selfieEvents (server default since 1.36.0); null = not sent
   int pushCalls = 0;
   int coworkMaxMembers = 5; // cowork.maxMembers, counts the requester
@@ -162,6 +169,8 @@ class FakeFieldApi implements HttpClientAdapter {
         'location.trackingProvider': trackingProvider,
         'attendance.selfieRequired': selfieRequired,
         if (selfieEvents != null) 'attendance.selfieEvents': selfieEvents,
+        if (lateRules != null)
+          for (final e in lateRules!.entries) 'attendance.${e.key}': e.value,
         'cowork.maxMembers': coworkMaxMembers,
         'customers.staffPinApproval': staffPinApproval,
         'cowork.visitCredit': 1.0,
@@ -1192,6 +1201,11 @@ class FakeFieldApi implements HttpClientAdapter {
           ]..sort((a, b) => (a['date'] as String).compareTo(b['date'] as String)));
         }
         if (o.method == 'GET' && path == '/attendance/me/shift') return _json(200, myShift);
+        if (o.method == 'GET' && path == '/attendance/me/month') {
+          meMonthCalls++;
+          final m = o.queryParameters['month'] as String;
+          return _json(200, myMonths[m] ?? {'month': m, 'days': const <Json>[], 'summary': null, 'rules': {'bigLateAfterMin': 120, 'smallLatesPerAbsent': 3, 'bigLateIsHalfDay': true}});
+        }
         if (o.method == 'GET' && path == '/attendance/me/today') {
           meTodayCalls++;
           return _json(200, {'status': todayAttendanceEvents.isEmpty ? 'not_started' : 'on_duty', 'events': todayAttendanceEvents});

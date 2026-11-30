@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-11-30: small and big late, my month; FR-M-087, ADR-M48, contract 1.55.0, schema 23)
+- **Contract 1.55.0** pinned (field-api `feat/attendance-late-tiers` c6e5fde, FR-ATT-015, ADR-073; builds on 1.54.0).
+- **Rule (owner):** within the grace (15 min) not late; a late under `attendance.bigLateAfterMin` (2 h) is **small**, every `attendance.smallLatesPerAbsent` (3) small lates of a month = 1 absent day; a late of 2 h or more is **big**: half duty that day (0.5 day; 2 = 1 absent day). Counting starts again every month. Replaces the "every 2 late days = 1 absent day" rule (FR-M-040). The numbers come from the settings snapshot or the month's `rules`; none are hard-coded on screen.
+- **Today:** after work-in a message says "আজ ২ ঘণ্টা ১০ মিনিট late · অর্ধেক duty" / "১৮ মিনিট late"; the attendance screen shows the same line with a "ছোট late" (amber) / "বড় late" (red) badge first under the header; Me's attendance card and the duty card show it too. Worked out on the phone right after work-in, offline; once the server has the day, its `lateMin` / `lateKind` win.
+- **My month** (`/attendance/month`, from the summary card on the attendance screen): the month's days, newest first, with late badges, the late in words, "অর্ধেক duty" and "এই late-এ ১ দিন অনুপস্থিত ধরা হলো" on the small late that completes a group; previous / next month. The summary card says "ছোট late ২/৩ · বড় late ১/২ · কাটা যাবে ১.৫ দিন", the totals and the rule in one line from `rules`.
+- **Offline:** the days come from the phone's synced `attendance_day` rows. GET /attendance/me/month (online) stores the month's days like the sync and caches summary and rules (`kv_settings` `attendance.month.YYYY-MM`); without a cache the card is an estimate from the synced days and says so. A user exempt from attendance sees nothing and the app does not ask.
+- **Schema 23:** `attendance_day.late_kind` (nullable: a day from an older server is classified from `late_min`) and `attendance_day.half_day` (false). Nothing unsynced is touched.
+- `Fmt.minutesLong` / `formatDurationLong` ("২ ঘণ্টা ১০ মিনিট", "2 h 10 min").
+- `tool/check_l10n.dart` now also fails on a key written twice in one arb file (a duplicate `monthTitle` silently replaced the customer page's "এ মাসে" during this work).
+- Tests: `test/features/late_tiers_test.dart` (rules, kinds, month tally, the owner's example, Dhaka midnight), `test/flows/attendance_late_tiers_test.dart` (pull handler, today's estimate then the server's day, rules from settings, month online / cached / offline estimate, exempt user, hub and month screens, TalkBack label, 48 dp), `test/core/migration_test.dart` (21 → 22). Screenshots: `test/screenshots/goldens/late/` (hub and month in bn/en, light/dark, text 1.3); `09-me.png` re-rendered.
+
+### Changed (same request)
+- The attendance hub header grows with the text size: at 230 dp it cut 10 px off the buttons on duty (found by the new tests).
+- The old monthly late banner and the "every 2 late days" day mark are replaced by the summary card and the small / big marks. `lateTally` is replaced by `LateMonthSummary.fromDays`; `test/features/late_tally_test.dart` by `late_tiers_test.dart`; `attendance_marks_test` expects "40 মিনিট late" and the small badge.
+- **Not changed (follow-up):** the late banner on My performance (reports feature) still counts by the deprecated `attendance.lateDaysPerAbsent`; it should show `lateDeductionDays` once the performance report carries it (another feature's code, left out of this change).
+
 ### Added (owner request 2026-11-30: promise cycles, the broken list and promise history; FR-M-086, ADR-M47, contract 1.54.0, schema 22)
 - **Contract 1.54.0** pinned (field-api `claude/promise-cycles-1.54.0` @ `85725ac`, FR-PRM-007, ADR-072): `promiseCycle` on customer items, detail and the sync `customer`; `GET /promises?customerId=` full history; `Promise.createdDate`; `promises.graceDays` default 0.
 - **The broken list (owner rule):** a customer is in it when their latest promise was broken (nothing paid) or partly kept ("আংশিক") and they have not paid since, from any month, until they pay or make a new promise. A new promise makes them open (out of the list at once, also offline); breaking it again brings them back. Read from the phone's database (`customers.promise_state` / `promise_cycle_json`), offline. One provider feeds every count, so they always agree.
