@@ -122,6 +122,11 @@ class FakeFieldApi implements HttpClientAdapter {
   final storagePuts = <({String? contentType, String? contentLength, bool hadAuth, int bodyLength})>[];
   final locationPoints = <Json>[]; // tests
   final heartbeats = <Json>[]; // tests
+  /// Contract 1.58.0 (FR-LOC-014): every state event the phone reported, on POST /location/state or as `states`
+  /// on POST /location/points (tests).
+  final locationStates = <Json>[];
+  /// `tracking.requireLocationForActions` (1.58.0, FR-LOC-018); null = not sent (an older server).
+  bool? requireLocationForActions = true;
 
   /// Tokens issued by `POST /location/tracking-token` (1.49.0), oldest first; only the last one is live (each call
   /// rotates). Tests read them.
@@ -189,6 +194,7 @@ class FakeFieldApi implements HttpClientAdapter {
         'customers.staffPinApproval': staffPinApproval,
         'cowork.visitCredit': 1.0,
         'location.sampling': {'fastSec': 15, 'slowSec': 45, 'stillSec': 180, 'distanceFilterM': 25, 'maxAccuracyM': 50},
+        if (requireLocationForActions != null) 'tracking.requireLocationForActions': requireLocationForActions,
       };
 
   // ── notices, leave, holidays, my shift (contract 1.12.0) ────────────────
@@ -1105,7 +1111,23 @@ class FakeFieldApi implements HttpClientAdapter {
       case ('POST', '/location/points'):
         final pts = ((body as Json)['points'] as List).cast<Json>();
         locationPoints.addAll(pts);
-        return _json(200, {'accepted': pts.length, 'rejected': const <Json>[]});
+        final st = (body['states'] as List?)?.cast<Json>();
+        if (st != null) locationStates.addAll(st);
+        return _json(200, {
+          'accepted': pts.length,
+          'rejected': const <Json>[],
+          if (st != null) 'states': {'accepted': st.length, 'rejected': const <Json>[]},
+        });
+      case ('POST', '/location/state'):
+        // 1.58.0: unknown fields → 400, like field-api.
+        final b = body as Json;
+        final events = (b['events'] as List).cast<Json>();
+        const fields = {'at', 'kind', 'permission', 'gpsOn', 'batteryOptimized', 'reason'};
+        if (b.keys.any((k) => k != 'deviceId' && k != 'events') || events.any((e) => e.keys.any((k) => !fields.contains(k)))) {
+          return _json(400, _problem(400, 'VALIDATION_FAILED', 'Unknown field'));
+        }
+        locationStates.addAll(events);
+        return _json(200, {'accepted': events.length, 'rejected': const <Json>[]});
       case ('POST', '/location/tracking-token'):
         // 1.49.0: no body; a points-only token bound to the session's device, valid about 24 h; rotates.
         final token = 'trk_fake${trackingTokenRequests.length + 1}';

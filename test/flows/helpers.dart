@@ -32,7 +32,8 @@ void _installGeolocatorMock() {
         _geolocatorChannel,
         (call) async => switch (call.method) {
           'isLocationServiceEnabled' => true,
-          'checkPermission' || 'requestPermission' => 2,
+          // 3 = "Allow all the time": duty needs it (FR-M-090, location gate).
+          'checkPermission' || 'requestPermission' => 3,
           _ => throw UnsupportedError(
             'Unexpected Geolocator method in tests: ${call.method}',
           ),

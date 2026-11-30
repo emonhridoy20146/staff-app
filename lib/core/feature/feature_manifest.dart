@@ -251,6 +251,7 @@ class FeatureManifest {
     this.mapLayers = const [],
     this.quickActions = const [],
     this.settingsRows = const [],
+    this.pushMessages = const [],
   });
 
   final String name;
@@ -273,6 +274,18 @@ class FeatureManifest {
   final List<MapLayerDef> mapLayers;
   final List<QuickActionDef> quickActions;
   final List<SettingsRowDef> settingsRows;
+
+  /// Push messages this feature owns, by their data `type` (FR-M-090).
+  final List<PushMessageDef> pushMessages;
+}
+
+/// Extension point (FR-M-090): a feature handles the push messages of its own data `type` (e.g. location's
+/// `tracking.wake` / `tracking.alert`). The push transport (FCM, owner decision D-1, not added yet) hands every
+/// message's data to `pushRouterProvider`; the first handler that answers true owns it.
+class PushMessageDef {
+  const PushMessageDef({required this.id, required this.handle});
+  final String id;
+  final bool Function(Ref ref, Map<String, dynamic> data) handle;
 }
 
 /// The registered manifests (overridden at bootstrap from

@@ -4893,4 +4893,75 @@ class AppLocalizationsBn extends AppLocalizations {
   String customerFreshNotInErp(String age) {
     return 'ERP-তে পাওয়া যায়নি, শেষ আপডেট $age';
   }
+
+  @override
+  String get locationGateDutyTitle => 'ডিউটির জন্য লোকেশন দরকার';
+
+  @override
+  String get locationGateDutyBody =>
+      'আপনার কাজ লোকেশনসহ রেকর্ড হয়, অ্যাপ বন্ধ থাকলেও। নিচের ধাপগুলো করুন; অ্যাপ নিজেই আবার খুলবে।';
+
+  @override
+  String get locationGateStepPermission => '১. লোকেশনের অনুমতি দিন';
+
+  @override
+  String get locationGateStepPermissionHint =>
+      'বোতাম চাপুন এবং \"অ্যাপ ব্যবহারের সময়\" বেছে নিন।';
+
+  @override
+  String get locationGateStepAlways => '২. \"সবসময় অনুমতি দিন\" বেছে নিন';
+
+  @override
+  String get locationGateStepAlwaysHint =>
+      'যে স্ক্রিন খুলবে সেখানে: অনুমতি → লোকেশন → \"সবসময় অনুমতি দিন\"। তারপর অ্যাপে ফিরে আসুন।';
+
+  @override
+  String get locationGateStepGps => '৩. GPS চালু করুন';
+
+  @override
+  String get locationGateStepGpsHint =>
+      'বোতাম চাপুন, তারপর যে বক্স আসবে সেখানে \"OK\" চাপুন।';
+
+  @override
+  String get locationGateAllowAlways => 'সবসময় অনুমতি দিন';
+
+  @override
+  String get locationGateStepDone => 'হয়ে গেছে';
+
+  @override
+  String get locationGateStepTodo => 'এখনও বাকি';
+
+  @override
+  String get actionLocationTitle => 'লোকেশন দরকার';
+
+  @override
+  String get actionLocationOff => 'GPS বন্ধ। চালু করে আবার সেভ করুন।';
+
+  @override
+  String get actionLocationPermission =>
+      'অ্যাপের লোকেশন ব্যবহারের অনুমতি নেই। অনুমতি দিয়ে আবার সেভ করুন।';
+
+  @override
+  String get actionLocationNoFix =>
+      'আপনার লোকেশন এখনও পাওয়া যায়নি। খোলা জায়গায় একটু দাঁড়িয়ে আবার সেভ করুন।';
+
+  @override
+  String get prospectLocationRequired =>
+      'এর সাথে আপনার লোকেশন সেভ হবে (অফিসের নিয়ম)।';
+
+  @override
+  String get trackingAlertGpsOffTitle => 'GPS বন্ধ — এখনই চালু করুন';
+
+  @override
+  String get trackingAlertGpsOffBody =>
+      'আপনি ডিউটিতে আছেন: লোকেশন দরকার। চাপ দিয়ে চালু করুন।';
+
+  @override
+  String get trackingAlertLostTitle => 'আপনার লোকেশন যাচ্ছে না — অ্যাপ খুলুন';
+
+  @override
+  String get trackingAlertLostBody => 'অ্যাপটি একবার খুলুন, লোকেশন আবার যাবে।';
+
+  @override
+  String get trackingAlertChannel => 'লোকেশন সতর্কতা';
 }

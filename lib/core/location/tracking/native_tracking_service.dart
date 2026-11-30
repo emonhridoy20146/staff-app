@@ -36,9 +36,10 @@ class NativeTrackingService {
     } catch (_) {}
   }
 
-  static Future<void> start({required String title, required String text}) async {
+  /// [reason] becomes `service_started.reason` on the native side (FR-M-090): duty_start, app_open, wake, …
+  static Future<void> start({required String title, required String text, String? reason}) async {
     try {
-      await _channel.invokeMethod('startNativeTracking', {'title': title, 'text': text});
+      await _channel.invokeMethod('startNativeTracking', {'title': title, 'text': text, 'reason': ?reason});
     } catch (_) {}
   }
 
@@ -74,6 +75,33 @@ class NativeTrackingService {
       return await _channel.invokeMethod<T>(method);
     } catch (_) {
       return null;
+    }
+  }
+
+  /// FR-M-090: the phone's location state now (`permission` always | while_in_use | denied, `gpsOn`,
+  /// `batteryOptimized`); null when unknown (no channel).
+  static Future<Map<String, dynamic>?> locationState() async {
+    try {
+      final m = await _channel.invokeMethod<Map<Object?, Object?>>('locationState');
+      return m?.map((k, v) => MapEntry(k.toString(), v));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// FR-M-090: shows Google Play services' one-tap "turn on location" dialog (the location settings screen when the
+  /// phone has no Play services). True when location is on afterwards; null when unknown (no channel).
+  static Future<bool?> requestGpsEnable() => _probe<bool>('requestGpsEnable');
+
+  /// FR-M-090: location state events the native service queued and has not sent yet (contract 1.58.0
+  /// `LocationStateEvent`); they are removed from the native queue.
+  static Future<List<Map<String, dynamic>>> readBufferedStates() async {
+    try {
+      final json = await _channel.invokeMethod<String>('readBufferedStates');
+      if (json == null || json == '[]') return [];
+      return (jsonDecode(json) as List).cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
     }
   }
 

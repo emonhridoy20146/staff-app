@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/location/geofence.dart';
+import '../../../../core/location/action_location.dart';
 import '../../../../core/location/location_engine.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/settings/duty_settings.dart';
@@ -66,6 +67,18 @@ class _CollectFlowScreenState extends ConsumerState<CollectFlowScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     final fix = await (_fix ?? Future.value(null));
+    // FR-M-090: tracking.requireLocationForActions — no collection without a location (the server would keep it
+    // flagged `no_location`, ADR-018; the office asked the app to hold it back). A new fix is looked for next time.
+    if (!mounted) return;
+    if (!await allowActionWithFix(context, ref, fix)) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _fix = ref.read(locationEngineProvider).currentFix();
+        });
+      }
+      return;
+    }
     // FR-M-043: far from the customer's pin → ask once, never block (money taken at the shop must still be recorded).
     final far = farFromPinM(fix: fix, pinLat: c.hasPin ? c.row.lat : null, pinLng: c.hasPin ? c.row.lng : null, radiusM: geofenceRadiusM(ref.read(serverSettingsProvider)));
     if (far != null) {

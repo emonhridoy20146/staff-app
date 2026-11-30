@@ -158,13 +158,15 @@ final prospectLocationAllowedProvider = Provider<bool>((ref) {
 });
 
 /// The `prospect` mutation's payload (contract 1.45.0 `ProspectCreate`): numbers as `{number}` objects.
-Json prospectPayload(String clientId, ProspectDraft d, GeoFix? place) => {
+/// [noLocationReason] (contract 1.58.0, FR-LOC-018): why there is no `location`, sent only without one.
+Json prospectPayload(String clientId, ProspectDraft d, GeoFix? place, {String? noLocationReason}) => {
       'clientId': clientId,
       'name': d.name,
       'phones': [for (final n in d.phones) {'number': n}],
       if (d.address.isNotEmpty) 'address': d.address,
       if (d.note.isNotEmpty) 'note': d.note,
       if (place != null) 'location': {'lat': place.lat, 'lng': place.lng, 'accuracyM': place.accuracyM},
+      if (place == null && noLocationReason != null) 'geoUnavailableReason': noLocationReason,
     };
 
 class ProspectService {
@@ -178,8 +180,9 @@ class ProspectService {
   }
 
   /// Saves a new prospect offline-first and queues it. Returns its clientId (generated once, here).
-  /// [fix] is used only while on duty; off duty it is dropped (CLAUDE.md §2.6).
-  Future<String> create(ProspectDraft input, {GeoFix? fix}) async {
+  /// [fix] is used only while on duty; off duty it is dropped (CLAUDE.md §2.6). [noFixReason] says why an on-duty
+  /// prospect has no location (contract 1.58.0 `geoUnavailableReason`); off duty none is sent.
+  Future<String> create(ProspectDraft input, {GeoFix? fix, String? noFixReason}) async {
     final v = validateProspect(input);
     if (v.error != null) throw ProspectInvalid(v.error!);
     final d = v.draft!;
@@ -198,7 +201,9 @@ class ProspectService {
             accuracyM: Value(place?.accuracyM),
             createdAt: now,
           ));
-      await _ref.read(outboxWriterProvider).enqueue(mutationId: id, entity: 'prospect', payload: prospectPayload(id, d, place));
+      await _ref
+          .read(outboxWriterProvider)
+          .enqueue(mutationId: id, entity: 'prospect', payload: prospectPayload(id, d, place, noLocationReason: _onDuty() && place == null ? (noFixReason ?? 'no_fix') : null));
     });
     _kick();
     return id;
@@ -227,7 +232,7 @@ class ProspectService {
           ));
       // Only a create that was never tried is rewritten: one that may have reached the server stays as sent.
       final n = await (_db.update(_db.outbox)..where((t) => t.mutationId.equals(clientId) & t.state.equals('pending') & t.attempts.equals(0)))
-          .write(OutboxCompanion(payloadJson: Value(jsonEncode(prospectPayload(clientId, d, place)))));
+          .write(OutboxCompanion(payloadJson: Value(jsonEncode(prospectPayload(clientId, d, place, noLocationReason: (jsonDecode(ob.payloadJson) as Json)['geoUnavailableReason'] as String?)))));
       if (n != 1) throw const ProspectInvalid(ProspectError.notEditable);
     });
     _kick();

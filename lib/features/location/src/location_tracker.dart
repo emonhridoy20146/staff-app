@@ -140,7 +140,7 @@ class LocationTracker {
     _sub = provider.points.listen((p) => unawaited(handle(p)));
     // FR-M-056: the native service first, so it owns the one "on duty" notification and the
     // position stream below does not open a second one.
-    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText);
+    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText, reason: 'app');
     try {
       await provider.start(_profile!, notificationTitle: l.trackingNotificationTitle, notificationText: l.trackingNotificationText);
     } catch (_) {
@@ -157,6 +157,7 @@ class LocationTracker {
     unawaited(ensureTrackingToken());
     // Import any points buffered by the native service while Flutter was dead.
     unawaited(_importBufferedPoints());
+    unawaited(sendBufferedStates());
     unawaited(sendHeartbeat());
     // First position right away, so the office sees the staff member within seconds of the work-in.
     unawaited(_everyFewMinutes());
@@ -221,6 +222,73 @@ class LocationTracker {
       await ensureRecentPoint();
     } catch (_) {}
     await uploadPending();
+    await sendBufferedStates();
+  }
+
+  /// State events taken from the native queue but not yet accepted by the server (kept for the next try).
+  final _pendingStates = <Json>[];
+  bool _sendingStates = false;
+
+  /// FR-M-090 (contract 1.58.0 `POST /location/state`): sends the location state events the native service queued
+  /// (GPS on/off, permission, service start/stop, killed, boot, battery saver, mock) with the access token, so they
+  /// reach the office even while the tracking token is refused. Like points, they wait while the work-in is unsent
+  /// (the server would refuse them as OFF_DUTY). Events the server refuses per index are not sent again.
+  Future<void> sendBufferedStates() async {
+    if (_sendingStates) return;
+    _sendingStates = true;
+    try {
+      _pendingStates.addAll(await NativeTrackingService.readBufferedStates());
+      if (_pendingStates.isEmpty) return;
+      if (await _ref.read(outboxReaderProvider).hasUnsentOf('attendance_event')) return;
+      final api = _ref.read(fieldApiProvider);
+      final deviceId = _ref.read(deviceIdentityProvider).deviceId;
+      while (_pendingStates.isNotEmpty) {
+        final batch = _pendingStates.take(100).toList();
+        await api.reportLocationState(deviceId: deviceId, events: batch);
+        _pendingStates.removeRange(0, batch.length);
+      }
+    } catch (_) {
+      // Offline or server error: the events stay for the next try.
+    } finally {
+      _sendingStates = false;
+    }
+  }
+
+  /// FR-M-090: one event with the phone's location state now (`gps_on` / `gps_off` with permission and battery
+  /// optimisation), queued with the native events and sent at once. Only on duty.
+  Future<void> reportCurrentState({String? reason}) async {
+    if (!_wantRunning) return;
+    final s = await NativeTrackingService.locationState();
+    if (s == null) return; // no native side (tests, other platforms): nothing known to report
+    final gpsOn = s['gpsOn'] as bool? ?? true;
+    _pendingStates.add({
+      'at': _clock.nowUtc().toIso8601String(),
+      'kind': gpsOn ? 'gps_on' : 'gps_off',
+      'permission': ?s['permission'] as String?,
+      'gpsOn': gpsOn,
+      'batteryOptimized': ?s['batteryOptimized'] as bool?,
+      'reason': ?reason,
+    });
+    await sendBufferedStates();
+  }
+
+  /// FR-M-090: the watchdog's data-only `tracking.wake` push (an incident is open: no point for a while, or GPS
+  /// off). On duty only: (re)start the native service, report the state, and send a fresh point and a heartbeat.
+  /// Off duty it does nothing at all (CLAUDE.md §2.6).
+  Future<void> onWake(String? kind) async {
+    if (!_wantRunning) return;
+    final l = lookupAppLocalizations(Locale(_ref.read(languageCodeProvider)));
+    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText, reason: 'wake');
+    final p = _provider;
+    if (p == null || !p.isRunning) {
+      final choice = selectTrackingProvider(_settings['location.trackingProvider'] as String?, _ref.read(trackingProvidersProvider));
+      await _start(choice.provider, fellBack: choice.fellBack);
+    }
+    await ensureTrackingToken();
+    await _importBufferedPoints();
+    await reportCurrentState(reason: 'wake${kind == null ? '' : ':$kind'}');
+    await sendHeartbeat();
+    await _everyFewMinutes();
   }
 
   Future<void> stop() async {

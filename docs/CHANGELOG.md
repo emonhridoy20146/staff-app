@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-11-30: tracking that does not stop silently; FR-M-090, ADR-M51, contract 1.58.0)
+- **Contract 1.58.0** pinned (field-api `feat/tracking-watchdog-1.58.0` @ `898c66e`, PR #57, FR-LOC-014..018, ADR-076). No schema change.
+- **State events from the native service** (only on duty): `gps_off` / `gps_on`, `permission_changed`, `service_started` (reason app / wake / boot / app_updated / restarted_by_system), `service_stopped`, `app_killed_detected`, `boot`, `battery_saver_on/off`, `mock_detected`, with `gpsOn`, `permission` and `batteryOptimized`. Queued on the phone and sent with the tracking token as `states` on the points upload, or alone on POST /location/state; the app sends the queue with the access token when it is open. Rules in the pure `TrackingStates.kt`.
+- **GPS off on duty:** a high-priority alert "GPS বন্ধ — এখনই চালু করুন" sounds again every 3 minutes until GPS is on; tapping it (or the duty notification) opens Google Play services' one-tap "turn on location" box (the location settings screen without Play services).
+- **Heartbeat when standing still:** with no point for 5 minutes the native service asks for one fresh fix, so a standing phone is not taken for a dead app.
+- **Location gate:** the app (and so duty) needs location "Allow all the time" and GPS on; three guided steps (allow → all the time → GPS one tap) tick themselves and the app opens by itself. Battery optimisation check unchanged.
+- **Nothing without location** (`tracking.requireLocationForActions`, default true): visit, collection, promise and (on duty) a new possible customer are held back without a fix, with the reason and the step that fixes it; with the setting off they save with `geoUnavailableReason`. Promises now send `geo` / `geoUnavailableReason`; on-duty prospects without a location send `geoUnavailableReason`. The prospect form's location switch is fixed on while the rule is on.
+- **Watchdog pushes:** `tracking.wake` (data-only: on duty, restart the service with reason wake, report the GPS state, fresh point + heartbeat; repeats within 1 min folded; nothing off duty) and `tracking.alert` (shown in the user's language while the app is open) via the new push router and the manifest extension point `PushMessageDef`. The FCM transport is still to come (D-1).
+- `ReminderScheduler.showNow` (visible notification now). Fake API: POST /location/state (400 on unknown fields), `states` on points, `locationStates`, `requireLocationForActions`.
+- Strings in bn and en. No new token, permission key, schema or table. Android: `play-services-location` (already pulled in by geolocator) for the one-tap dialog; `junit` for the Kotlin tests (CI runs `testDebugUnitTest` after the APK build).
+- Tests: `android/app/src/test/.../TrackingStatesTest.kt`, `test/core/action_location_test.dart`, `test/core/location_gate_test.dart` (bn, dark, text 1.3, 48 dp), `test/flows/tracking_watchdog_flow_test.dart`. The test phone in `test/flows/helpers.dart` now grants "Allow all the time" (duty needs it); the attendance diagnostics probe test expects `always` accordingly.
+
 ### Added (owner request 2026-11-30: why attendance has no location or photo; FR-M-089, ADR-M50, contract 1.57.0)
 - **Contract 1.57.0** pinned (field-api `feat/attendance-diagnostics-1.57.0` @ `27e6f0a`, FR-ATT-016, ADR-075; includes 1.56.0). No schema change.
 - **`selfiePending: true`** on an `attendance_event` whose selfie was taken and queued (the event goes before its photo, ADR-M19), so the office sees "photo taken, still on the phone" instead of "no photo". The selfie is now processed before the save and its queue row written in the event's transaction. Events without a fix keep sending `geo: null` + `geoUnavailableReason`.

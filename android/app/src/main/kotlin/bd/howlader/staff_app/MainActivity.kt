@@ -9,6 +9,11 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.android.gms.common.api.ResolvableApiException
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
+import com.google.android.gms.location.Priority
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -22,7 +27,10 @@ class MainActivity : FlutterActivity() {
         private const val RC_CAMERA = 1001
         private const val RC_NOTIFICATIONS = 1002
         private const val RC_BATTERY = 1003
+        private const val RC_GPS = 1004
     }
+
+    private var pendingGpsResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -84,12 +92,23 @@ class MainActivity : FlutterActivity() {
                     val title = call.argument<String>("title") ?: "On duty"
                     val text = call.argument<String>("text") ?: "Location is being tracked"
                     TrackingBootReceiver.setOnDuty(this, true)
-                    LocationTrackingService.start(this, title, text)
+                    LocationTrackingService.start(this, title, text, call.argument<String>("reason"))
                     result.success(true)
                 }
+                // FR-M-090: state events the native service queued (the app sends them with the access token).
+                "readBufferedStates" -> result.success(LocationTrackingService.readAndClearStates(this))
+                // FR-M-090: the current state as the contract names it (for the app's own state events).
+                "locationState" -> result.success(mapOf(
+                    "permission" to LocationTrackingService.permissionWire(this),
+                    "gpsOn" to LocationTrackingService.isGpsOn(this),
+                    "batteryOptimized" to LocationTrackingService.isBatteryOptimized(this),
+                ))
+                // FR-M-090: Google Play services' one-tap "turn on location" dialog; the settings screen without it.
+                "requestGpsEnable" -> requestGpsEnable(result)
                 "stopNativeTracking" -> {
                     TrackingBootReceiver.setOnDuty(this, false)
                     LocationTrackingService.stop(this)
+                    LocationTrackingService.markStopped(this)
                     result.success(true)
                 }
                 "isNativeTrackingRunning" -> {
@@ -101,6 +120,58 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        handleAppAction(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAppAction(intent)
+    }
+
+    /** A tap on a "GPS বন্ধ" notification opens the app with this extra: show the enable dialog at once. */
+    private fun handleAppAction(intent: Intent?) {
+        if (intent?.getStringExtra(LocationTrackingService.EXTRA_APP_ACTION) != LocationTrackingService.ACTION_ENABLE_GPS) return
+        intent.removeExtra(LocationTrackingService.EXTRA_APP_ACTION)
+        requestGpsEnable(null)
+    }
+
+    private fun requestGpsEnable(result: MethodChannel.Result?) {
+        if (LocationTrackingService.isGpsOn(this)) {
+            result?.success(true)
+            return
+        }
+        try {
+            val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 15_000L).build()
+            val settings = LocationSettingsRequest.Builder().addLocationRequest(request).setAlwaysShow(true).build()
+            LocationServices.getSettingsClient(this).checkLocationSettings(settings)
+                .addOnSuccessListener { result?.success(true) }
+                .addOnFailureListener { e ->
+                    if (e is ResolvableApiException) {
+                        try {
+                            pendingGpsResult?.success(false)
+                            pendingGpsResult = result
+                            e.startResolutionForResult(this, RC_GPS)
+                            return@addOnFailureListener
+                        } catch (_: Exception) {}
+                    }
+                    result?.success(openLocationSourceSettings())
+                }
+        } catch (_: Throwable) {
+            // No Google Play services on this phone: the system's location screen.
+            result?.success(openLocationSourceSettings())
+        }
+    }
+
+    private fun openLocationSourceSettings(): Boolean = try {
+        startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        false
+    } catch (_: Exception) {
+        false
     }
 
     private fun readAndClearBufferedPoints(): String {
@@ -251,6 +322,12 @@ class MainActivity : FlutterActivity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == RC_GPS) {
+            val r = pendingGpsResult
+            pendingGpsResult = null
+            r?.success(LocationTrackingService.isGpsOn(this))
+            return
+        }
         if (requestCode != RC_BATTERY) return
         val result = pendingResult ?: return
         pendingResult = null

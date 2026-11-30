@@ -10,6 +10,8 @@ import '../../../core/api/api_models.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/colleague_activity.dart';
 import '../../../core/format/money.dart';
+import '../../../core/location/action_location.dart';
+import '../../../core/location/location_engine.dart';
 import '../../../core/notifications/reminders.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
@@ -155,6 +157,8 @@ Future<void> recordPromise(
   String? erpPlanId,
   required String reminderTitle,
   required String reminderBody,
+  GeoFix? fix,
+  String? noFixReason,
 }) =>
     ref.read(promiseServiceProvider).record(
           followUpOf: followUpOf,
@@ -165,6 +169,8 @@ Future<void> recordPromise(
           erpPlanId: erpPlanId,
           reminderTitle: reminderTitle,
           reminderBody: reminderBody,
+          fix: fix,
+          noFixReason: noFixReason,
         );
 
 /// Saving a promise from anywhere (screens use [recordPromise]; tests use this).
@@ -180,6 +186,8 @@ class PromiseService {
     String? erpPlanId,
     required String reminderTitle,
     required String reminderBody,
+    GeoFix? fix,
+    String? noFixReason,
   }) =>
       _record(_ref,
           followUpOf: followUpOf,
@@ -189,7 +197,9 @@ class PromiseService {
           note: note,
           erpPlanId: erpPlanId,
           reminderTitle: reminderTitle,
-          reminderBody: reminderBody);
+          reminderBody: reminderBody,
+          fix: fix,
+          noFixReason: noFixReason);
 }
 
 final promiseServiceProvider = Provider<PromiseService>(PromiseService.new);
@@ -204,6 +214,8 @@ Future<void> _record(
   String? erpPlanId,
   required String reminderTitle,
   required String reminderBody,
+  GeoFix? fix,
+  String? noFixReason,
 }) async {
   final db = ref.read(databaseProvider);
   final id = const Uuid().v7();
@@ -236,6 +248,8 @@ Future<void> _record(
       'promisedAmountPoisha': amountPoisha,
       'note': ?note,
       if (prev != null) 'followUpOf': promiseRefId(prev),
+      // Contract 1.58.0 (FR-LOC-018, FR-M-090): where the promise was made; null + the reason without a fix.
+      ...geoFields(fix, noFixReason),
     }, dependsOn: prev != null && prev.serverId == null ? [prev.clientId] : const []);
   });
   final reminders = ref.read(reminderSchedulerProvider);
@@ -309,6 +323,8 @@ class _PromiseSheetState extends ConsumerState<_PromiseSheet> {
   bool _busy = false;
   bool _prefilled = false;
   PromiseRow? _broken;
+  // FR-M-090: looked for while the sheet is filled in, so saving does not wait.
+  late Future<GeoFix?> _fix = ref.read(locationEngineProvider).currentFix(timeout: const Duration(seconds: 15));
 
   @override
   void initState() {
@@ -418,6 +434,20 @@ class _PromiseSheetState extends ConsumerState<_PromiseSheet> {
                 ? null
                 : () async {
                     setState(() => _busy = true);
+                    final fix = await _fix;
+                    final noFixReason = fix == null ? ref.read(locationEngineProvider).lastFailureReason : null;
+                    if (!context.mounted) return;
+                    // FR-M-090: tracking.requireLocationForActions — no promise without a location.
+                    if (!await allowActionWithFix(context, ref, fix, reason: noFixReason)) {
+                      if (mounted) {
+                        setState(() {
+                          _busy = false;
+                          _fix = ref.read(locationEngineProvider).currentFix(timeout: const Duration(seconds: 15));
+                        });
+                      }
+                      return;
+                    }
+                    if (!context.mounted) return;
                     final name = customer.nameOf(Localizations.localeOf(context).languageCode);
                     final note = _note.text.trim();
                     await recordPromise(
@@ -429,6 +459,8 @@ class _PromiseSheetState extends ConsumerState<_PromiseSheet> {
                       note: note.isEmpty ? null : note,
                       reminderTitle: l.reminderTitle(name),
                       reminderBody: l.reminderBody(f.money(poisha)),
+                      fix: fix,
+                      noFixReason: noFixReason,
                     );
                     if (!context.mounted) return;
                     Navigator.of(context).pop();

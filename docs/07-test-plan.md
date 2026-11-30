@@ -74,6 +74,17 @@ Devices (minimum set): **Xiaomi Redmi (MIUI/HyperOS, 2–3 GB)**, **Samsung Gala
 **Tasks & exit (0.12.0)**
 - [ ] Back at Today / Customers / Map / Me asks "অ্যাপ বন্ধ করবেন?"; "থাকুন" stays, "অ্যাপ বন্ধ করুন" leaves; back from a customer or task page goes one step back with no question; Android 13+ predictive-back gesture behaves the same
 - [ ] Admin gives a task: it shows on Today and Me → আমার কাজ after the next sync; "কাজ হয়েছে" in flight mode says "will be sent", goes out when online, and the admin sees the request; sent back with a reason shows the reason
+**Tracking that does not stop silently (2026-11-30, FR-M-090, contract 1.58.0)**
+- [ ] Location permission "While using the app": the gate blocks with steps 1 ✓, 2, 3; "Allow all the time" opens the app's permission screen (Android 11+), choosing it and coming back opens the app by itself
+- [ ] On duty, app closed: switch GPS off → within seconds a loud "GPS বন্ধ — এখনই চালু করুন" alert; it sounds again after 3 min; a tap opens the one-tap "turn on location" box; OK → alert gone, admin's tracking status shows gps_on, the GPS-off gap ends
+- [ ] Phone without Google Play services (Huawei): the alert's tap opens the location settings screen instead
+- [ ] On duty, phone lying still for 20 min with the app closed: points keep arriving about every 5 min (no `tracking_lost` incident)
+- [ ] On duty: force-stop the app from Settings, open it again → admin sees `app_killed_detected`; reboot the phone → `boot` and `service_started` (reason boot) without opening the app
+- [ ] On duty: turn battery saver on and off → `battery_saver_on` / `_off` at the office; a mock-location app → `mock_detected` once
+- [ ] Off duty: switch GPS off and on, reboot → nothing is sent and no alert sounds (§2.6)
+- [ ] GPS off: Visit / Collect / Promise / new Possible customer (on duty) say "GPS বন্ধ …" with "GPS চালু করুন" and save nothing; after turning it on, saving works; with the office setting off they save and the office sees `no_location`
+- [ ] Wake push (once FCM is added, D-1): a `tracking.wake` with the app killed restarts the service and the incident closes with the next point
+
 **Usability & accessibility**
 - [ ] Sunlight readability outdoors (high-contrast mode on/off)
 - [ ] TalkBack reads Bangla labels and amounts in words

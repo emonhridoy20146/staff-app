@@ -4,12 +4,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../theme/status_colors.dart';
+import '../theme/tokens.dart';
+import 'action_location.dart';
+import 'gps_status.dart';
 
-/// Blocks the entire app when location permission is not granted or GPS is off.
-/// Shown as an overlay on the main app shell whenever the user is signed in
-/// and on duty (or about to start duty).
+/// What must still be done before the app (and duty) can be used (FR-M-090). Duty needs location permission
+/// "Allow all the time" (so the native service keeps sending while the screen is off or the app is closed) and
+/// the location switch on.
+enum LocationGateStep { permission, always, gps }
+
+/// The phone's location state as the gate sees it; null = unknown (no platform channel, e.g. tests): unknown
+/// never blocks.
+typedef LocationGateProbe = ({LocationPermission? permission, bool? gpsOn});
+
+/// Pure rule (unit-tested): the steps still missing, in the order the staff member does them.
+List<LocationGateStep> missingGateSteps(LocationGateProbe p) => [
+      if (p.permission == LocationPermission.denied ||
+          p.permission == LocationPermission.deniedForever ||
+          p.permission == LocationPermission.unableToDetermine)
+        LocationGateStep.permission,
+      if (p.permission != null && p.permission != LocationPermission.always) LocationGateStep.always,
+      if (p.gpsOn == false) LocationGateStep.gps,
+    ];
+
+/// Reads permission and the location switch; tests override it.
+final locationGateProbeProvider = Provider<Future<LocationGateProbe> Function()>((ref) => () async {
+      LocationPermission? perm;
+      bool? gps;
+      try {
+        perm = await Geolocator.checkPermission();
+      } catch (_) {}
+      try {
+        gps = await Geolocator.isLocationServiceEnabled();
+      } catch (_) {}
+      return (permission: perm, gpsOn: gps);
+    });
+
+/// Blocks the entire app until location permission is "Allow all the time" and GPS is on (FR-M-090), with guided
+/// steps: each step says what to press, and the gate opens by itself once everything is done. Shown over the app
+/// shell once the user is signed in. It only reads the phone's settings; it never takes a location itself.
 class LocationGateScreen extends ConsumerStatefulWidget {
   const LocationGateScreen({super.key, required this.child});
   final Widget child;
@@ -19,9 +54,9 @@ class LocationGateScreen extends ConsumerStatefulWidget {
 }
 
 class _LocationGateScreenState extends ConsumerState<LocationGateScreen> with WidgetsBindingObserver {
-  bool _permissionOk = true;
-  bool _serviceOk = true;
+  List<LocationGateStep> _missing = const [];
   bool _checking = false;
+  int _alwaysTries = 0;
 
   @override
   void initState() {
@@ -45,97 +80,148 @@ class _LocationGateScreenState extends ConsumerState<LocationGateScreen> with Wi
     if (_checking) return;
     _checking = true;
     try {
-      final service = await Geolocator.isLocationServiceEnabled();
-      final perm = await Geolocator.checkPermission();
-      final permOk = perm == LocationPermission.always || perm == LocationPermission.whileInUse;
-      if (mounted) {
-        setState(() {
-          _serviceOk = service;
-          _permissionOk = permOk;
-        });
-      }
+      final missing = missingGateSteps(await ref.read(locationGateProbeProvider)());
+      if (mounted) setState(() => _missing = missing);
     } catch (_) {
     } finally {
       _checking = false;
     }
   }
 
-  Future<void> _requestPermission() async {
-    final perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.deniedForever) {
-      await Geolocator.openAppSettings();
-    } else {
-      final r = await Geolocator.requestPermission();
-      if (r == LocationPermission.always || r == LocationPermission.whileInUse) {
-        await _check();
-      }
-    }
+  Future<void> _allowLocation() async {
+    await requestLocationPermission();
+    await _check();
   }
 
-  Future<void> _openLocationSettings() async {
-    await Geolocator.openLocationSettings();
+  /// Android 11+ shows "Allow all the time" only on the app's permission screen: the first tap asks Android (which
+  /// opens that screen or a dialog), later taps open the app's settings directly.
+  Future<void> _allowAlways() async {
+    _alwaysTries++;
+    try {
+      final r = _alwaysTries == 1 ? await Geolocator.requestPermission() : null;
+      if (r != LocationPermission.always) await Geolocator.openAppSettings();
+    } catch (_) {}
+    await _check();
+  }
+
+  Future<void> _turnOnGps() async {
+    await turnOnGps();
+    await _check();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_permissionOk && _serviceOk) return widget.child;
+    // The location switch is followed live, so turning GPS on opens the gate without a tap.
+    ref.listen(gpsEnabledProvider, (_, _) => _check());
+    if (_missing.isEmpty) return widget.child;
 
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final next = _missing.first;
     return Scaffold(
+      key: const Key('location-gate'),
       backgroundColor: cs.surface,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Space.s32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.location_off_rounded, size: 72, color: cs.error),
-              const SizedBox(height: Space.s24),
-              Text(l.locationGateTitle, style: t.headlineSmall, textAlign: TextAlign.center),
-              const SizedBox(height: Space.s12),
-              Text(l.locationGateBody, style: t.bodyLarge!.copyWith(color: cs.onSurfaceVariant), textAlign: TextAlign.center),
-              const SizedBox(height: Space.s32),
-              if (!_permissionOk) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    icon: const Icon(Icons.location_on_rounded),
-                    onPressed: _requestPermission,
-                    label: Text(l.locationGatePermission),
-                  ),
-                ),
-                const SizedBox(height: Space.s12),
-              ],
-              if (!_serviceOk) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.tonal(
-                    onPressed: _openLocationSettings,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.gps_fixed_rounded),
-                        const SizedBox(width: Space.s8),
-                        Text(l.locationGateService),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: Space.s12),
-              ],
-              SizedBox(
-                width: double.infinity,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.refresh_rounded),
-                  onPressed: _check,
-                  label: Text(l.locationGateRetry),
+        child: ListView(
+          padding: const EdgeInsets.all(Space.s24),
+          children: [
+            const SizedBox(height: Space.s16),
+            Icon(Icons.location_off_rounded, size: 64, color: cs.error),
+            const SizedBox(height: Space.s16),
+            Text(l.locationGateDutyTitle, style: t.headlineSmall, textAlign: TextAlign.center),
+            const SizedBox(height: Space.s8),
+            Text(l.locationGateDutyBody, style: t.bodyLarge!.copyWith(color: cs.onSurfaceVariant), textAlign: TextAlign.center),
+            const SizedBox(height: Space.s24),
+            _GateStepTile(
+              key: const Key('gate-step-permission'),
+              title: l.locationGateStepPermission,
+              hint: l.locationGateStepPermissionHint,
+              done: !_missing.contains(LocationGateStep.permission),
+              action: next == LocationGateStep.permission ? (label: l.locationGatePermission, icon: Icons.location_on_rounded, onPressed: _allowLocation) : null,
+            ),
+            _GateStepTile(
+              key: const Key('gate-step-always'),
+              title: l.locationGateStepAlways,
+              hint: l.locationGateStepAlwaysHint,
+              done: !_missing.contains(LocationGateStep.always),
+              action: next == LocationGateStep.always ? (label: l.locationGateAllowAlways, icon: Icons.share_location_rounded, onPressed: _allowAlways) : null,
+            ),
+            _GateStepTile(
+              key: const Key('gate-step-gps'),
+              title: l.locationGateStepGps,
+              hint: l.locationGateStepGpsHint,
+              done: !_missing.contains(LocationGateStep.gps),
+              // GPS can be turned on at any time, also before the permission steps.
+              action: _missing.contains(LocationGateStep.gps) ? (label: l.gpsTurnOn, icon: Icons.gps_fixed_rounded, onPressed: _turnOnGps) : null,
+            ),
+            const SizedBox(height: Space.s16),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                icon: const Icon(Icons.refresh_rounded),
+                onPressed: _check,
+                label: Text(l.locationGateRetry),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GateStepTile extends StatelessWidget {
+  const _GateStepTile({super.key, required this.title, required this.hint, required this.done, this.action});
+  final String title;
+  final String hint;
+  final bool done;
+  final ({String label, IconData icon, Future<void> Function() onPressed})? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final sem = context.semanticColors;
+    final a = action;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s12),
+      child: Container(
+        padding: const EdgeInsets.all(Space.s16),
+        decoration: BoxDecoration(color: done ? sem.success.bg : cs.surfaceContainer, borderRadius: Radii.brLg),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          MergeSemantics(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Semantics(
+                label: done ? l.locationGateStepDone : l.locationGateStepTodo,
+                child: ExcludeSemantics(
+                  child: Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, color: done ? sem.success.fg : cs.onSurfaceVariant),
                 ),
               ),
-            ],
+              const SizedBox(width: Space.s12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: t.titleMedium),
+                  if (!done) ...[
+                    const SizedBox(height: Space.s4),
+                    Text(hint, style: t.bodyLarge!.copyWith(color: cs.onSurfaceVariant)),
+                  ],
+                ]),
+              ),
+            ]),
           ),
-        ),
+          if (!done && a != null) ...[
+            const SizedBox(height: Space.s12),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              icon: Icon(a.icon),
+              onPressed: a.onPressed,
+              label: Text(a.label),
+            ),
+          ],
+        ]),
       ),
     );
   }

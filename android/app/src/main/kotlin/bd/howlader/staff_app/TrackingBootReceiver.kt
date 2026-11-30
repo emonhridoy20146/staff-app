@@ -35,8 +35,14 @@ class TrackingBootReceiver : BroadcastReceiver() {
 
         if (!isOnDuty(context)) return
 
+        // FR-M-090: the phone restarted during duty; reported before the service starts (which says service_started).
+        val boot = intent.action == Intent.ACTION_BOOT_COMPLETED
+        if (boot) {
+            LocationTrackingService.recordState(context, LocationTrackingService.currentStateEvent(context, TrackingStates.BOOT))
+        }
+
         // Restart the native location service with default strings.
         // The Flutter engine will update the notification text when it starts.
-        LocationTrackingService.start(context, "On duty", "Location is being tracked")
+        LocationTrackingService.start(context, "On duty", "Location is being tracked", if (boot) "boot" else "app_updated")
     }
 }
