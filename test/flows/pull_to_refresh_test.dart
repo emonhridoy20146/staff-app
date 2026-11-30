@@ -95,6 +95,8 @@ void main() {
     ('Task detail', (_, _) async => '/tasks/tk-1', pull),
     ('Alerts', (_, _) async => '/alerts', pull),
     ("Today's work", (_, _) async => '/today-work', pull),
+    ('Promises', (_, _) async => '/promises', pull),
+    ('Promise history', (_, _) async => '/promises/history/c-1001', 'GET /promises'),
     (
       'Receipt',
       (t, h) async {

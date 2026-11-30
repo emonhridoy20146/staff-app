@@ -38,19 +38,38 @@ class WorkMarksRow extends ConsumerWidget {
         icon: Icons.directions_walk_rounded,
         label: switch (m.visit) { VisitMark.today => l.marksVisitToday, VisitMark.month => l.marksVisitMonth, VisitMark.none => l.marksVisitNone },
       ),
+      // FR-M-086: money of this month that was not for the current promise (paid earlier, then a new promise; or
+      // the latest promise broken / partly kept) is drawn muted, never the calm green.
       _Mark(
         large: large,
         on: m.money != MoneyMark.none,
+        muted: m.moneyMuted,
         style: sc.of(m.money == MoneyMark.pending ? AppStatus.pending : AppStatus.paid),
         icon: m.money == MoneyMark.pending ? Icons.cloud_upload_outlined : Icons.payments_rounded,
-        label: switch (m.money) { MoneyMark.paid => l.marksPaid, MoneyMark.pending => l.marksPending, MoneyMark.none => l.marksPaidNone },
+        label: [
+          switch (m.money) { MoneyMark.paid => l.marksPaid, MoneyMark.pending => l.marksPending, MoneyMark.none => l.marksPaidNone },
+          if (m.moneyMuted) l.marksPaidEarlier,
+        ].join(', '),
       ),
       _Mark(
         large: large,
         on: m.promise != PromiseMark.none,
-        style: sc.of(AppStatus.promised),
-        icon: Icons.handshake_rounded,
-        label: m.promise == PromiseMark.open ? l.marksPromiseOpen : l.marksPromiseNone,
+        style: switch (m.promise) {
+          PromiseMark.broken => sem.danger,
+          PromiseMark.partial => sem.warning,
+          _ => sc.of(AppStatus.promised),
+        },
+        icon: switch (m.promise) {
+          PromiseMark.broken => Icons.heart_broken_rounded,
+          PromiseMark.partial => Icons.incomplete_circle_rounded,
+          _ => Icons.handshake_rounded,
+        },
+        label: switch (m.promise) {
+          PromiseMark.open => l.marksPromiseOpen,
+          PromiseMark.broken => l.marksPromiseBroken,
+          PromiseMark.partial => l.marksPromisePartial,
+          PromiseMark.none => l.marksPromiseNone,
+        },
       ),
       _Mark(
         large: large,
@@ -65,9 +84,12 @@ class WorkMarksRow extends ConsumerWidget {
 }
 
 class _Mark extends StatelessWidget {
-  const _Mark({required this.on, required this.style, required this.icon, required this.label, this.large = false});
+  const _Mark({required this.on, required this.style, required this.icon, required this.label, this.large = false, this.muted = false});
   final bool large;
   final bool on;
+
+  /// On, but quiet: the neutral container with the icon in the outline colour and a hairline (FR-M-086).
+  final bool muted;
   final StatusStyle style;
   final IconData icon;
   final String label;
@@ -83,12 +105,12 @@ class _Mark extends StatelessWidget {
         height: large ? 32 : 22,
         margin: EdgeInsetsDirectional.only(end: large ? Space.s8 : Space.s4),
         decoration: BoxDecoration(
-          color: on ? style.bg : null,
+          color: on ? (muted ? cs.surfaceContainerHigh : style.bg) : null,
           borderRadius: Radii.brSm,
-          border: on ? null : Border.all(color: cs.outlineVariant),
+          border: on && !muted ? null : Border.all(color: cs.outlineVariant),
         ),
         alignment: Alignment.center,
-        child: Icon(icon, size: large ? 20 : 14, color: on ? style.fg : cs.outline),
+        child: Icon(icon, size: large ? 20 : 14, color: on ? (muted ? cs.onSurfaceVariant : style.fg) : cs.outline),
       ),
     );
   }

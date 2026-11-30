@@ -16,7 +16,7 @@ void main() {
   setUp(() => db = AppDatabase(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Future<Customer> c(String id, {String? assignee = me, int days = 0, bool due = false, bool promised = false, String tag = 'none', String? severity, String? code, int? dist, LastVisit? visit}) async {
+  Future<Customer> c(String id, {String? assignee = me, int days = 0, bool due = false, bool promised = false, String tag = 'none', String? severity, String? code, int? dist, LastVisit? visit, String promise = 'none', String? broke}) async {
     await db.into(db.customers).insert(CustomersCompanion.insert(
           serverId: id,
           code: id,
@@ -30,6 +30,8 @@ void main() {
           tagSeverity: Value(severity),
           tagReasonCode: Value(code),
           lastVisitAt: Value(visit?.at),
+          promiseState: Value(promise),
+          promiseCycleJson: Value(promise == 'none' ? null : '{"state":"$promise","brokenDate":${broke == null ? 'null' : '"$broke"'},"breakCount":1,"paidAfterLatestPromise":false,"month":{"month":"2026-11","made":1,"kept":0,"partial":0,"broken":1}}'),
         ));
     final row = await (db.select(db.customers)..where((t) => t.serverId.equals(id))).getSingle();
     return Customer(row, distanceM: dist, lastVisit: visit);
@@ -62,16 +64,16 @@ void main() {
 
   test('scope: a field staff member gets their own and unassigned customers; a branch user gets everyone in view', () async {
     final all = [
-      await c('mine', days: 3),
-      await c('nobody', assignee: null, days: 3),
-      await c('colleague', assignee: 'u-other', days: 3, tag: 'tagged', severity: 'bad', code: 'absconded'),
+      await c('mine', days: 3, promise: 'partial', broke: '2026-11-12'), // partly kept: in the broken list
+      await c('nobody', assignee: null, days: 3, promise: 'open'), // an open promise is not broken
+      await c('colleague', assignee: 'u-other', days: 3, tag: 'tagged', severity: 'bad', code: 'absconded', promise: 'broken', broke: '2026-11-10'),
     ];
-    final staff = homeWorkOf(all, today, scopeUserId: me, brokenPromiseCustomerIds: {'colleague', 'mine'});
+    final staff = homeWorkOf(all, today, scopeUserId: me);
     expect(ids(staff.listOf(HomeFilter.overdue)).toSet(), {'mine', 'nobody'});
     expect(ids(staff.badTag), isEmpty);
     expect(ids(staff.brokenPromise), ['mine']);
 
-    final branch = homeWorkOf(all, today, scopeUserId: null, brokenPromiseCustomerIds: {'colleague', 'mine'});
+    final branch = homeWorkOf(all, today, scopeUserId: null);
     expect(ids(branch.listOf(HomeFilter.overdue)).toSet(), {'mine', 'nobody', 'colleague'});
     expect(ids(branch.badTag), ['colleague']);
     expect(ids(branch.brokenPromise).toSet(), {'mine', 'colleague'});
@@ -93,10 +95,16 @@ void main() {
     expect(ids(w.listOf(HomeFilter.overdue)).toSet(), {'far-overdue', 'watch', 'plain'});
   });
 
-  test('Broken promise lists the customers named, in scope, nearest first; none named is an empty list', () async {
-    final all = [await c('a', dist: 300), await c('b', dist: 20, days: 4), await c('z')];
-    expect(ids(homeWorkOf(all, today, scopeUserId: me, brokenPromiseCustomerIds: {'a', 'b', 'gone'}).brokenPromise), ['b', 'a']);
-    expect(homeWorkOf(all, today, scopeUserId: me).brokenPromise, isEmpty);
+  test('Broken promise (FR-M-086) lists broken and partly kept customers in scope, nearest first; open and resolved are not in it', () async {
+    final all = [
+      await c('a', dist: 300, promise: 'broken', broke: '2026-10-28'), // broken last month: still in the list
+      await c('b', dist: 20, days: 4, promise: 'partial', broke: '2026-11-12'),
+      await c('o', dist: 10, promise: 'open'),
+      await c('r', dist: 5, promise: 'resolved'),
+      await c('z'),
+    ];
+    expect(ids(homeWorkOf(all, today, scopeUserId: me).brokenPromise), ['b', 'a']);
+    expect(homeWorkOf([all[2], all[3], all[4]], today, scopeUserId: me).brokenPromise, isEmpty);
     expect(HomeWork.empty.count(HomeFilter.all), 0);
   });
 

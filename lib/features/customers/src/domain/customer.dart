@@ -6,6 +6,7 @@ import '../../../../core/text/search_text.dart';
 import '../../../../core/theme/status_colors.dart';
 import 'bad_tag.dart';
 import 'phones.dart';
+import 'promise_cycle.dart';
 
 export '../../../../core/text/search_text.dart' show normalizeSearch, SearchQuery;
 
@@ -75,6 +76,13 @@ class Customer {
     lastVisitAt: lastVisit?.at,
     lastContactAt: row.lastVisitAt,
   );
+
+  /// Where the customer stands with promises (FR-M-086, contract 1.54.0); [PromiseCycle.none] when the server sent
+  /// none.
+  late final PromiseCycle promiseCycle = PromiseCycle.parse(row.promiseCycleJson);
+
+  /// In the broken list: the latest promise broken or partly kept and not paid since (owner rule 2026-11-30).
+  bool get promiseBroken => promiseCycle.inBrokenList;
 
   /// The guarantor from the ERP (name and phone), or null when the ERP has
   /// neither. Kept on the phone with the customer, so it shows offline.

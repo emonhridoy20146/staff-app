@@ -9,6 +9,7 @@ import '../../../../core/text/search_text.dart';
 import '../domain/customer.dart';
 import '../domain/month_people.dart';
 import '../domain/phones.dart';
+import '../domain/promise_cycle.dart';
 import '../domain/returned_plan.dart';
 import '../domain/schedule.dart';
 import '../domain/work_marks.dart';
@@ -78,6 +79,7 @@ class CustomerPullHandler implements PullHandler {
       invoiceNos: invoiceNos,
     );
     final serverPending = (d['pendingFieldPoisha'] as num?)?.toInt() ?? 0;
+    final cycle = d['promiseCycle'] is Map ? PromiseCycle.fromJson(d['promiseCycle']) : null;
 
     await db.into(db.customers).insertOnConflictUpdate(
           CustomersCompanion.insert(
@@ -134,6 +136,9 @@ class CustomerPullHandler implements PullHandler {
             // Older servers omit them: 0 / false.
             returnedInvoiceCount: Value((d['returnedInvoiceCount'] as num?)?.toInt() ?? returnedPlans?.length ?? 0),
             onlyReturned: Value((d['onlyReturned'] as bool?) ?? false),
+            // 1.54.0 (FR-PRM-007, FR-M-086): the promise cycle as sent. Older servers omit it: state none (contract).
+            promiseCycleJson: Value(cycle?.encode()),
+            promiseState: Value((cycle ?? PromiseCycle.none).state.name),
           ),
         );
 
@@ -505,21 +510,54 @@ class CustomerRepository {
 
   /// Called by other features through the barrel (never by touching the
   /// table directly): a field collection was recorded locally.
+  ///
+  /// FR-M-086 (1.54.0): the money also moves the promise cycle at once, offline: a broken promise is resolved by a
+  /// payment, a partial one when the promised amount is reached ([PromiseCycle.withLocalPayment]). The server's
+  /// cycle replaces it on the next pull.
   Future<void> applyLocalCollection(String customerId, int amountPoisha, DateTime at) async {
     final c = await getOne(customerId);
     if (c == null) return;
+    final before = c.promiseCycle;
+    final after = before.withLocalPayment(amountPoisha);
     await (_db.update(_db.customers)..where((t) => t.serverId.equals(customerId))).write(
-      CustomersCompanion(pendingFieldPoisha: Value(c.row.pendingFieldPoisha + amountPoisha), lastVisitAt: Value(at)),
+      CustomersCompanion(
+        pendingFieldPoisha: Value(c.row.pendingFieldPoisha + amountPoisha),
+        lastVisitAt: Value(at),
+        promiseCycleJson: identical(before, after) ? const Value.absent() : Value(after.encode()),
+        promiseState: identical(before, after) ? const Value.absent() : Value(after.state.name),
+      ),
     );
   }
 
   Future<void> applyLocalVisit(String customerId, DateTime at) =>
       (_db.update(_db.customers)..where((t) => t.serverId.equals(customerId))).write(CustomersCompanion(lastVisitAt: Value(at)));
 
-  Future<void> applyLocalPromise(String customerId, {required String? id, required String? date, required int? amountPoisha}) =>
-      (_db.update(_db.customers)..where((t) => t.serverId.equals(customerId))).write(
-        CustomersCompanion(openPromiseId: Value(id), openPromiseDate: Value(date), openPromisePoisha: Value(amountPoisha)),
+  /// A promise saved ([id] set) or cancelled ([id] null) on this phone. FR-M-086 (1.54.0): a saved promise makes the
+  /// customer's cycle `open` at once, offline, so they leave the broken list ([PromiseCycle.withLocalPromise]);
+  /// [createdDate] is today in Dhaka. A cancel leaves the cycle as it is: the state then comes from an earlier
+  /// promise, which only the server knows; its next answer sets it.
+  Future<void> applyLocalPromise(String customerId, {required String? id, required String? date, required int? amountPoisha, String? createdDate, String? createdByName}) async {
+    PromiseCycle? cycle;
+    if (id != null && date != null && createdDate != null) {
+      final c = await getOne(customerId);
+      cycle = (c?.promiseCycle ?? PromiseCycle.none).withLocalPromise(
+        id: id,
+        createdDate: createdDate,
+        promisedDate: date,
+        amountPoisha: amountPoisha ?? 0,
+        createdByName: createdByName,
       );
+    }
+    await (_db.update(_db.customers)..where((t) => t.serverId.equals(customerId))).write(
+      CustomersCompanion(
+        openPromiseId: Value(id),
+        openPromiseDate: Value(date),
+        openPromisePoisha: Value(amountPoisha),
+        promiseCycleJson: cycle == null ? const Value.absent() : Value(cycle.encode()),
+        promiseState: cycle == null ? const Value.absent() : Value(cycle.state.name),
+      ),
+    );
+  }
 
   Future<void> applyLocalTag(String customerId, {required String state, String? severity, String? reasonCode, String? reasonJson}) =>
       (_db.update(_db.customers)..where((t) => t.serverId.equals(customerId))).write(

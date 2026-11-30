@@ -4578,4 +4578,161 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get returnedPaymentMark =>
       'Payment to a returned invoice · not counted';
+
+  @override
+  String get marksPaidEarlier => 'paid earlier, not for the current promise';
+
+  @override
+  String get marksPromiseBroken => 'Latest promise broken';
+
+  @override
+  String get marksPromisePartial => 'Latest promise partly kept';
+
+  @override
+  String promiseMarkBroken(String days) {
+    return 'Promise broken · $days';
+  }
+
+  @override
+  String promiseMarkBrokenTimes(String n, String days) {
+    return 'Promise broken ×$n · $days';
+  }
+
+  @override
+  String promiseMarkPartial(String paid, String total, String days) {
+    return 'Partly kept $paid of $total · $days';
+  }
+
+  @override
+  String promiseMarkPaidOpen(String date) {
+    return 'Paid · promise open $date';
+  }
+
+  @override
+  String get promiseMarkPaidOpenNoDate => 'Paid · promise open';
+
+  @override
+  String promiseMarkAgain(String date) {
+    return 'Promised again $date';
+  }
+
+  @override
+  String get promiseMarkAgainNoDate => 'Promised again';
+
+  @override
+  String promiseMarkOpen(String date) {
+    return 'Promise open $date';
+  }
+
+  @override
+  String get promiseMarkOpenNoDate => 'Promise open';
+
+  @override
+  String get homeKpiBroken => 'Broken promise';
+
+  @override
+  String get quickPromises => 'Promise';
+
+  @override
+  String get promiseScreenTitle => 'Promises';
+
+  @override
+  String get promiseTabBroken => 'Broken';
+
+  @override
+  String get promiseTabToday => 'Today';
+
+  @override
+  String get promiseTabUpcoming => 'Upcoming';
+
+  @override
+  String get promiseTabAll => 'All';
+
+  @override
+  String promiseTabA11y(String tab, String count) {
+    return '$tab: $count';
+  }
+
+  @override
+  String get promiseTabEmpty => 'No promises here';
+
+  @override
+  String get promiseBrokenEmpty => 'No broken promises';
+
+  @override
+  String get promiseBrokenEmptyBody =>
+      'Everyone kept their promise or has paid since.';
+
+  @override
+  String get promiseResolvedKept => 'Promise kept';
+
+  @override
+  String get promiseResolvedPaid => 'Paid after the promise broke';
+
+  @override
+  String promiseForDate(String date) {
+    return 'for $date';
+  }
+
+  @override
+  String get promiseHistoryTitle => 'Promise history';
+
+  @override
+  String get promiseHistorySeeAll => 'See all';
+
+  @override
+  String get promiseHistoryEmpty => 'No promises yet';
+
+  @override
+  String promiseHistoryRow(String amount, String date) {
+    return '$amount for $date';
+  }
+
+  @override
+  String promiseHistoryMadeOn(String date) {
+    return 'made $date';
+  }
+
+  @override
+  String promiseHistoryPaidTowards(String paid, String total) {
+    return 'Paid towards it $paid of $total';
+  }
+
+  @override
+  String get promiseHistoryOffline =>
+      'No internet: these are the promises on this phone. Pull down to load the full history.';
+
+  @override
+  String get promiseHistoryNotFound =>
+      'The server does not have this customer in your list. These are the promises on this phone.';
+
+  @override
+  String get promiseHistoryFailed =>
+      'Could not load the full history. These are the promises on this phone.';
+
+  @override
+  String get promiseHistoryMore => 'Show more';
+
+  @override
+  String get promiseMonthNone => 'No promises this month';
+
+  @override
+  String promiseMonthMade(String n) {
+    return 'Promises this month: $n';
+  }
+
+  @override
+  String promiseMonthKept(String n) {
+    return '$n kept';
+  }
+
+  @override
+  String promiseMonthBroken(String n) {
+    return '$n broken';
+  }
+
+  @override
+  String promiseMonthPartial(String n) {
+    return '$n partly kept';
+  }
 }

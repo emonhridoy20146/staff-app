@@ -40,6 +40,7 @@ void main() {
         phonesJson: '[]',
         returnedInvoiceCount: 0,
         onlyReturned: false,
+        promiseState: 'none',
         locationStatus: 'ok',
         totalOutstandingPoisha: 100000,
         overduePoisha: 0,

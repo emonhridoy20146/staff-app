@@ -46,6 +46,11 @@ void main() {
     await h.read(attendanceServiceProvider).record(AttendanceEventType.workIn, selfie: testJpeg());
     await tracker().reconcile(onDuty: true);
     await idle();
+    // The hand-over to the native service runs after reconcile returns: wait for it (up to 2 s) instead of
+    // trusting one fixed 50 ms pause, which a slower bootstrap can outlast.
+    for (var i = 0; i < 40 && stored().isEmpty; i++) {
+      await idle();
+    }
   }
 
   test('duty start: a tracking token is fetched and handed to the native service (never the access token)', () async {

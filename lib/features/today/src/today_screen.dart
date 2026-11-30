@@ -87,7 +87,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, 0),
               sliver: SliverList.list(children: [
-                _ProgressCard(priorities: work.value?.priorities, onKpi: _show),
+                _ProgressCard(
+                  priorities: work.value?.priorities,
+                  // FR-M-086: the broken-promise count, while promises are on for this user (its filter is offered).
+                  broken: filters.contains(HomeFilter.brokenPromise) ? work.value?.brokenPromise.length : null,
+                  onKpi: _show,
+                ),
                 if (ref.watch(attendanceShownProvider)) const _Gap(child: DutyCard()),
                 // v2: what is wrong or waiting comes before the shortcuts, so nine tiles never push it under the fold.
                 for (final c in cards)
@@ -688,9 +693,12 @@ class _QuickCell extends ConsumerWidget {
 /// be opened. 2026-11-26: the three work counts (promised / due / overdue) sit under the bar as KPI tiles in their
 /// status colours; a tap scrolls to that section.
 class _ProgressCard extends ConsumerStatefulWidget {
-  const _ProgressCard({required this.priorities, required this.onKpi});
+  const _ProgressCard({required this.priorities, required this.onKpi, this.broken});
   final TodayPriorities? priorities;
   final ValueChanged<HomeFilter> onKpi;
+
+  /// How many customers are in the broken list (FR-M-086); null when promises are off for this user.
+  final int? broken;
   @override
   ConsumerState<_ProgressCard> createState() => _ProgressCardState();
 }
@@ -853,6 +861,11 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
                   ]),
                 ),
               ),
+              if (widget.broken != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.s12, 0, Space.s12, Space.s12),
+                  child: _BrokenKpi(count: widget.broken!, onTap: () => widget.onKpi(HomeFilter.brokenPromise)),
+                ),
             ],
           ]),
         ),
@@ -894,6 +907,53 @@ class _Kpi extends ConsumerWidget {
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(n, style: AppTheme.tabular(t.titleLarge!).copyWith(color: fg, fontWeight: FontWeight.w700), maxLines: 1),
                 Text(label, style: t.labelSmall!.copyWith(color: fg), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The broken-promise count of the summary card (FR-M-086): one full-width line under the three work counts, red
+/// while anyone is in the broken list, quiet at zero. A tap picks the Broken promise filter, like the counts above.
+class _BrokenKpi extends ConsumerWidget {
+  const _BrokenKpi({required this.count, required this.onTap});
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
+    final n = ref.watch(fmtProvider).num(count);
+    final zero = count == 0;
+    final st = context.semanticColors.danger;
+    final fg = zero ? cs.onSurfaceVariant : st.fg;
+    return Semantics(
+      button: true,
+      label: l.homeKpiLabel(l.homeKpiBroken, n),
+      excludeSemantics: true,
+      child: Material(
+        key: const Key('home-kpi-broken'),
+        color: zero ? cs.surfaceContainer : st.bg,
+        borderRadius: Radii.brLg,
+        child: InkWell(
+          borderRadius: Radii.brLg,
+          onTap: zero ? null : onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Sizes.minTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
+              child: Row(children: [
+                Icon(Icons.heart_broken_rounded, size: 20, color: fg),
+                const SizedBox(width: Space.s8),
+                Expanded(child: Text(l.homeKpiBroken, style: t.labelLarge!.copyWith(color: fg), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                const SizedBox(width: Space.s8),
+                Text(n, style: AppTheme.tabular(t.titleMedium!).copyWith(color: fg, fontWeight: FontWeight.w700)),
+                if (!zero) Icon(Icons.chevron_right_rounded, size: 20, color: fg),
               ]),
             ),
           ),

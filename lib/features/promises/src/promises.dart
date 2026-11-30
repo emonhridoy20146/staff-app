@@ -227,7 +227,7 @@ Future<void> _record(
           followUpOf: Value(prev == null ? null : promiseRefId(prev)),
           attempt: Value(attempt),
         ));
-    await repo.applyLocalPromise(customerId, id: id, date: date, amountPoisha: amountPoisha);
+    await repo.applyLocalPromise(customerId, id: id, date: date, amountPoisha: amountPoisha, createdDate: businessDateOf(at));
     await ref.read(outboxWriterProvider).enqueue(mutationId: id, entity: 'promise', payload: {
       'clientId': id,
       'customerId': customerId,
@@ -448,70 +448,108 @@ Widget promiseStatusChip(BuildContext context, PromiseRow p) {
   return StatusBadge(promiseStatusTone(p.status), dense: true, label: p.syncState == 'queued' && p.status == 'open' ? l.statusQueued : promiseStatusLabel(l, p.status));
 }
 
-/// "New promise (follow-up)" on a broken promise that has none yet (FR-M-072); 48 dp.
+/// "New promise (follow-up)" on a broken promise that has none yet (FR-M-072); 48 dp. With [promise] the new
+/// promise follows that one; with only [customerId] (a customer in the broken list, FR-M-086) the sheet finds the
+/// customer's broken promise to follow up itself.
 class PromiseFollowUpButton extends StatelessWidget {
-  const PromiseFollowUpButton({super.key, required this.promise});
-  final PromiseRow promise;
+  const PromiseFollowUpButton({super.key, this.promise, this.customerId}) : assert(promise != null || customerId != null);
+  final PromiseRow? promise;
+  final String? customerId;
   @override
   Widget build(BuildContext context) => TextButton.icon(
         style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-        onPressed: () => showPromiseSheet(context, promise.customerId, followUpOf: promise),
+        onPressed: () => showPromiseSheet(context, promise?.customerId ?? customerId!, followUpOf: promise),
         icon: const Icon(Icons.replay_rounded),
         label: Text(AppLocalizations.of(context).promiseFollowUpAction),
       );
 }
 
-/// Today: broken promises nobody has followed up (FR-M-072), so staff act on them. Nothing when there are none.
+/// Today: the broken list (FR-M-086, owner rule 2026-11-30; was FR-M-072's broken promises without a follow-up):
+/// customers whose latest promise was broken or partly kept and who have not paid since, newest break first, with
+/// the count, so staff get a new promise. Nothing when there are none. "সব দেখুন" opens the Promise screen.
 class BrokenPromisesCard extends ConsumerWidget {
   const BrokenPromisesCard({super.key});
   static const _max = 5;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rows = ref.watch(brokenWithoutFollowUpProvider).value ?? const <PromiseRow>[];
+    final rows = ref.watch(brokenPromiseCustomersProvider).value ?? const <Customer>[];
     if (rows.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final f = ref.watch(fmtProvider);
+    final danger = context.semanticColors.danger;
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.heart_broken_rounded, color: context.semanticColors.danger.fg),
-          const SizedBox(width: Space.s12),
-          Expanded(child: Text(l.todayBrokenTitle, style: t.titleMedium)),
-          Text(ref.watch(fmtProvider).num(rows.length), style: t.titleMedium!.copyWith(color: cs.error)),
-        ]),
-        for (final p in rows.take(_max)) _BrokenRow(promise: p),
+        Semantics(
+          header: true,
+          label: l.homeKpiLabel(l.todayBrokenTitle, f.num(rows.length)),
+          excludeSemantics: true,
+          child: Row(children: [
+            Icon(Icons.heart_broken_rounded, color: danger.fg),
+            const SizedBox(width: Space.s12),
+            Expanded(child: Text(l.todayBrokenTitle, style: t.titleMedium)),
+            DecoratedBox(
+              decoration: BoxDecoration(color: danger.bg, borderRadius: const BorderRadius.all(Radius.circular(Radii.full))),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s8 + 2, vertical: Space.s2),
+                child: Text(f.num(rows.length), key: const Key('broken-card-count'), style: t.titleMedium!.copyWith(color: danger.fg, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ]),
+        ),
+        for (final c in rows.take(_max)) _BrokenRow(customer: c),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            key: const Key('broken-card-all'),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => context.push('/promises'),
+            icon: const Icon(Icons.arrow_forward_rounded),
+            label: Text(l.promiseHistorySeeAll),
+          ),
+        ),
       ]),
     );
   }
 }
 
 class _BrokenRow extends ConsumerWidget {
-  const _BrokenRow({required this.promise});
-  final PromiseRow promise;
+  const _BrokenRow({required this.customer});
+  final Customer customer;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final c = ref.watch(customerProvider(promise.customerId)).value;
-    final name = c?.nameOf(Localizations.localeOf(context).languageCode) ?? '';
+    final name = customer.nameOf(Localizations.localeOf(context).languageCode);
+    final latest = customer.promiseCycle.latest;
+    final marker = workMarksFor(ref, customer).marker;
+    final mark = promiseMarkerText(l, f, customer, marker, ref.watch(todayProvider));
+    final by = latest?.createdByName;
     // Text on top, the action below at the end: the action's words do not fit beside a name at 360 dp.
     return Padding(
       padding: const EdgeInsets.only(top: Space.s8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InkWell(
-          onTap: () => context.push('/customers/${promise.customerId}'),
+          onTap: () => context.push('/customers/${customer.id}'),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: t.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(l.todayBrokenRow(f.money(promise.promisedAmountPoisha), f.date(promise.promisedDate)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+              if (mark != null) ...[
+                const SizedBox(height: Space.s4),
+                PromiseMarkerChip(marker: marker, text: mark),
+              ],
+              if (latest != null)
+                Text(
+                  [l.todayBrokenRow(f.money(latest.promisedAmountPoisha), f.date(latest.promisedDate)), if (by != null) l.promisedBy(by)].join(' · '),
+                  style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant),
+                ),
             ]),
           ),
         ),
-        Align(alignment: AlignmentDirectional.centerEnd, child: PromiseFollowUpButton(promise: promise)),
+        Align(alignment: AlignmentDirectional.centerEnd, child: PromiseFollowUpButton(customerId: customer.id)),
       ]),
     );
   }
