@@ -92,9 +92,9 @@ jobs:
           flutter build apk --release --dart-define-from-file=config/live.env --build-name="$NAME" --build-number=${{ github.run_number }}
           cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/staff-app-$NAME-${{ github.run_number }}.apk"
       # FR-M-090: JVM unit tests of the native tracking rules (android/app/src/test, TrackingStates.kt).
-      # The APK build above wrote android/gradlew and compiled the release Kotlin, so this is quick.
+      # The APK build above wrote android/gradlew. Debug variant: the plugin makes unit-test tasks for it only.
       - name: Kotlin unit tests
-        run: cd android && ./gradlew :app:testReleaseUnitTest --no-daemon
+        run: cd android && ./gradlew :app:testDebugUnitTest --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: staff-app-live-apk
