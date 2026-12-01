@@ -72,3 +72,40 @@ class StatusBadge extends StatelessWidget {
     );
   }
 }
+
+
+/// The same 24 dp pill for a mark the status list has no status for (e.g. "half duty", "off-day duty",
+/// "payroll finalized"): the caller picks the icon, the words and which status colour to borrow. Like
+/// [StatusBadge] it never carries meaning by colour alone.
+class StatusPill extends StatelessWidget {
+  const StatusPill({super.key, required this.icon, required this.label, required this.status});
+  final IconData icon;
+  final String label;
+  final AppStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = context.statusColors.of(status);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 24),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: st.bg, borderRadius: Radii.brSm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.s8, vertical: Space.s2),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 16, color: st.fg),
+            const SizedBox(width: Space.s4),
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium!.copyWith(color: st.fg, height: 1.2),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}

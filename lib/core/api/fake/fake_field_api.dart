@@ -63,6 +63,32 @@ class FakeFieldApi implements HttpClientAdapter {
   final myMonths = <String, Json>{};
   int meMonthCalls = 0;
 
+  // ── ERP HR (1.59.0, FR-HR-001..006): the server setting `erp.hrSync` and what the ERP answers. ──
+  /// `erp.hrSync`: while false the ERP-only routes answer 403 FEATURE_DISABLED and the two attendance / schedule
+  /// routes answer `source: local`, `reason: hr_sync_off` (contract §3.9t).
+  bool hrSync = false;
+
+  /// The signed-in user is joined to an ERP employee; false → 409 NOT_LINKED_TO_ERP (`linked: false` on the
+  /// self-service routes).
+  bool hrLinked = true;
+
+  /// The ERP cannot be reached: the HR routes answer 503 ERP_UNAVAILABLE.
+  bool hrErpDown = false;
+
+  /// month → `GET /hr/me/attendance`, `GET /hr/me/schedule`, `GET /me/payslips`, `GET /hr/me/performance`,
+  /// `GET /hr/me/off-day-plans` (items). A month not set here answers an empty month of that shape.
+  final hrMonths = <String, Json>{};
+  final hrSchedules = <String, Json>{};
+  final hrPayslips = <String, Json>{};
+  final hrPerformance = <String, Json>{};
+  final hrOffDayPlans = <String, List<Json>>{};
+
+  /// Every `PUT /hr/me/off-day-plans/{date}` as (date, plan), and a refusal to answer with (status, code/rule).
+  final hrPlanPuts = <(String, String)>[];
+  ({int status, String rule})? hrPlanRefusal;
+  int hrAttendanceCalls = 0;
+  int hrPayslipCalls = 0;
+
   /// Late rules in the settings snapshot (1.55.0); null leaves them out (an older server).
   Json? lateRules;
   List<String>? selfieEvents = const ['work_in', 'work_out']; // attendance.selfieEvents (server default since 1.36.0); null = not sent
@@ -1252,6 +1278,11 @@ class FakeFieldApi implements HttpClientAdapter {
           ]..sort((a, b) => (a['date'] as String).compareTo(b['date'] as String)));
         }
         if (o.method == 'GET' && path == '/attendance/me/shift') return _json(200, myShift);
+        // ── ERP HR (1.59.0, FR-HR-002..005) ──
+        if (path.startsWith('/hr/me/') || path == '/me/payslips') {
+          final r = _hrRoute(o.method, path, body, o.queryParameters);
+          return _json(r.$1, r.$2);
+        }
         if (o.method == 'GET' && path == '/attendance/me/month') {
           meMonthCalls++;
           final m = o.queryParameters['month'] as String;
@@ -1746,6 +1777,87 @@ class FakeFieldApi implements HttpClientAdapter {
 
   Json _problem(int status, String code, String title) =>
       {'type': 'about:blank', 'status': status, 'code': code, 'title': title};
+
+  /// The ERP HR routes (1.59.0 §3.9t). `erp.hrSync` off → the two fallback routes answer `source: local` and
+  /// everything else 403 FEATURE_DISABLED; not linked → 409; ERP down → 503.
+  (int, Json) _hrRoute(String method, String path, Object? body, Map<String, dynamic> query) {
+    final month = (query['month'] as String?) ?? clock.businessDate().substring(0, 7);
+    Json local(String what) => what == 'schedule'
+        ? {
+            'month': month, 'source': 'local', 'reason': 'hr_sync_off', 'erpFetchedAt': null, 'stale': false, //
+            'shift': {'scope': 'local', 'start': myShift['start'], 'end': myShift['end'], 'graceMin': myShift['lateGraceMin']},
+            'weeklyOffs': myShift['weeklyOff'], 'weeklyOffsScope': 'local', 'holidays': const <Json>[],
+          }
+        : {
+            'month': month, 'source': 'local', 'reason': 'hr_sync_off', 'erpFetchedAt': null, 'stale': false, //
+            'days': const <Json>[], 'summary': null,
+          };
+    final fetchedAt = clock.nowUtc().toIso8601String();
+
+    if (method == 'GET' && path == '/hr/me/attendance') {
+      hrAttendanceCalls++;
+      if (!hrSync) return (200, local('attendance'));
+      if (!hrLinked) return (200, {...local('attendance'), 'reason': 'not_linked'});
+      if (hrErpDown && !hrMonths.containsKey(month)) return (200, {...local('attendance'), 'reason': 'erp_unavailable'});
+      final answer = hrMonths[month] ?? {'month': month, 'days': const <Json>[], 'summary': null};
+      return (200, {'month': month, 'source': 'erp', 'reason': null, 'erpFetchedAt': fetchedAt, 'stale': hrErpDown, ...answer});
+    }
+    if (method == 'GET' && path == '/hr/me/schedule') {
+      if (!hrSync) return (200, local('schedule'));
+      if (!hrLinked) return (200, {...local('schedule'), 'reason': 'not_linked'});
+      final answer = hrSchedules[month] ?? {'shift': null, 'weeklyOffs': const [5], 'weeklyOffsScope': 'branch', 'holidays': const <Json>[]};
+      return (200, {'month': month, 'source': 'erp', 'reason': null, 'erpFetchedAt': fetchedAt, 'stale': hrErpDown, ...answer});
+    }
+    // Everything below is ERP-only.
+    if (!hrSync) return (403, {..._problem(403, 'FEATURE_DISABLED', 'ERP HR sync is off'), 'details': {'feature': 'erp.hrSync'}});
+    if (method == 'GET' && path == '/me/payslips') {
+      hrPayslipCalls++;
+      if (hrErpDown && !hrPayslips.containsKey(month)) return (503, _problem(503, 'ERP_UNAVAILABLE', 'The ERP did not answer'));
+      final answer = hrPayslips[month] ?? {'items': const <Json>[], 'advances': const <String, Object?>{}};
+      return (200, {'month': month, 'linked': hrLinked, 'erpFetchedAt': fetchedAt, 'stale': hrErpDown, ...answer});
+    }
+    if (!hrLinked) return (409, {..._problem(409, 'INVALID_STATE', 'Not linked to an ERP employee'), 'details': {'reason': 'NOT_LINKED_TO_ERP'}});
+    if (hrErpDown) return (503, _problem(503, 'ERP_UNAVAILABLE', 'The ERP did not answer'));
+    if (method == 'GET' && path == '/hr/me/performance') {
+      final answer = hrPerformance[month] ?? {'salesTargetPoisha': null, 'collectionTargetPoisha': null, 'notes': null, 'salesPoisha': 0, 'collectionsPoisha': 0, 'salesAchievementPct': null, 'collectionAchievementPct': null, 'branches': const <Json>[]};
+      return (200, {'userId': 'u-1', 'month': month, 'linked': true, 'erpFetchedAt': fetchedAt, 'stale': false, ...answer});
+    }
+    if (method == 'GET' && path == '/hr/me/off-day-plans') {
+      return (200, {'month': month, 'erpFetchedAt': fetchedAt, 'stale': false, 'items': hrOffDayPlans[month] ?? const <Json>[]});
+    }
+    final put = RegExp(r'^/hr/me/off-day-plans/(\d{4}-\d{2}-\d{2})$').firstMatch(path);
+    if (method == 'PUT' && put != null) {
+      final date = put.group(1)!;
+      final plan = ((body as Json?)?['plan'] as String?) ?? 'off';
+      if (plan != 'work' && plan != 'off') return (400, _problem(400, 'VALIDATION_FAILED', 'plan'));
+      hrPlanPuts.add((date, plan));
+      final window = _hrWindow(date);
+      if (hrPlanRefusal case final r?) {
+        return (r.status, {..._problem(r.status, 'BUSINESS_RULE', 'Refused'), 'details': {'rule': r.rule, 'opensAt': window.$1, 'closesAt': window.$2}});
+      }
+      // Like the server: outside 00:00 Dhaka two days before … 12:00 Dhaka on the day.
+      final now = clock.nowUtc();
+      if (now.isBefore(DateTime.parse(window.$1)) || !now.isBefore(DateTime.parse(window.$2))) {
+        return (422, {..._problem(422, 'BUSINESS_RULE', 'The window is closed'), 'details': {'rule': 'OFF_DAY_PLAN_WINDOW', 'opensAt': window.$1, 'closesAt': window.$2}});
+      }
+      final saved = {'date': date, 'plan': plan, 'chosenAt': clock.nowUtc().toIso8601String(), 'source': 'field', 'editable': true, 'opensAt': window.$1, 'closesAt': window.$2};
+      final month = date.substring(0, 7);
+      hrOffDayPlans[month] = [
+        for (final p in hrOffDayPlans[month] ?? const <Json>[])
+          if (p['date'] != date) p,
+        saved,
+      ]..sort((a, b) => (a['date'] as String).compareTo(b['date'] as String));
+      return (200, saved);
+    }
+    return (404, _problem(404, 'NOT_FOUND', 'No such route'));
+  }
+
+  /// (opensAt, closesAt) of one off day, as the server computes them.
+  (String, String) _hrWindow(String date) {
+    final day = parseBusinessDate(date);
+    final opens = businessDayStartUtc(businessDateOf(day.subtract(const Duration(days: 2))));
+    return (opens.toIso8601String(), businessDayStartUtc(date).add(const Duration(hours: 12)).toIso8601String());
+  }
 
   /// `PUT /api/v1/storage/o?t=…` (field-api ADR-039/053): no bearer token, the body must match the signed type,
   /// size and sha256.

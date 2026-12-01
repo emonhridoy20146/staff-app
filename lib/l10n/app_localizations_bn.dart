@@ -4970,4 +4970,456 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pushChannelGeneral => 'বার্তা ও নোটিশ';
+
+  @override
+  String get hrAttendanceTitle => 'আমার হাজিরা (ERP)';
+
+  @override
+  String get hrOffDayTitle => 'আমার weekly off';
+
+  @override
+  String get hrPayslipTitle => 'আমার বেতন';
+
+  @override
+  String get hrAdvanceTitle => 'আমার অগ্রিম';
+
+  @override
+  String get hrTargetTitle => 'আমার target';
+
+  @override
+  String get hrSettingsTitle => 'অফিসের হিসাব (ERP)';
+
+  @override
+  String get hrMeSubtitle => 'হাজিরা, বেতন, অগ্রিম, target';
+
+  @override
+  String get hrSourceErp => 'ERP অনুযায়ী';
+
+  @override
+  String get hrSourceLocal => 'অ্যাপের হিসাব';
+
+  @override
+  String hrStale(String at) {
+    return 'ERP-এর শেষ তথ্য · $at';
+  }
+
+  @override
+  String hrSavedAt(String at) {
+    return 'ফোনে সেভ · $at';
+  }
+
+  @override
+  String get hrLocked => 'বেতন চূড়ান্ত';
+
+  @override
+  String get hrReasonSyncOff => 'ERP যোগ হয়নি';
+
+  @override
+  String get hrReasonNotLinked => 'employee জোড়া নেই';
+
+  @override
+  String get hrReasonErpHrOff => 'ERP-তে HR বন্ধ';
+
+  @override
+  String get hrReasonErpDown => 'ERP সাড়া দেয়নি';
+
+  @override
+  String get hrReasonUnknown => 'কারণ জানা নেই';
+
+  @override
+  String get hrOffline => 'অফলাইন — নেট এলে আবার দেখুন';
+
+  @override
+  String get hrOfflineShowingSaved => 'অফলাইন: ফোনে সেভ করা তথ্য দেখছেন।';
+
+  @override
+  String get hrFeatureOff => 'অফিস এখনও ERP-এর হিসাব চালু করেনি।';
+
+  @override
+  String get hrNotLinked => 'ERP এ আপনার employee জোড়া নেই, office এ জানান';
+
+  @override
+  String get hrNotLinkedBody =>
+      'অফিস জোড়া দিলে এখানে আপনার হাজিরা, বেতন আর target দেখতে পাবেন।';
+
+  @override
+  String get hrErpDown => 'ERP এখন সাড়া দিচ্ছে না।';
+
+  @override
+  String get hrMonthSummaryTitle => 'মাসের হিসাব';
+
+  @override
+  String get hrNoSummary => 'এ মাসের হিসাব এখনও আসেনি।';
+
+  @override
+  String get hrNoDays => 'এ মাসের কোনো দিন নেই';
+
+  @override
+  String hrDays(String days) {
+    return '$days দিন';
+  }
+
+  @override
+  String get hrPayableDays => 'পাওয়া যাবে';
+
+  @override
+  String get hrDeductionDays => 'কাটা যাবে';
+
+  @override
+  String get hrPresentDays => 'উপস্থিত';
+
+  @override
+  String get hrAbsentDays => 'অনুপস্থিত';
+
+  @override
+  String get hrHalfDays => 'অর্ধেক duty';
+
+  @override
+  String get hrLates => 'late';
+
+  @override
+  String hrLateCounts(String small, String big) {
+    return 'ছোট $small · বড় $big';
+  }
+
+  @override
+  String get hrOffDayDuties => 'off-day duty';
+
+  @override
+  String hrOffDayDutyWithPay(String days, String money) {
+    return '$days দিন · $money';
+  }
+
+  @override
+  String get hrOvertime => 'overtime';
+
+  @override
+  String hrOvertimeOf(String dur) {
+    return 'overtime $dur';
+  }
+
+  @override
+  String get hrOffDaysLabel => 'ছুটি';
+
+  @override
+  String hrOffsAndHolidays(String offs, String holidays) {
+    return 'weekly off $offs · ছুটি $holidays';
+  }
+
+  @override
+  String get hrPendingDays => 'অপেক্ষায়';
+
+  @override
+  String get hrHalfDay => 'অর্ধেক duty';
+
+  @override
+  String get hrOffDayDutyBadge => 'off-day duty';
+
+  @override
+  String hrDayLate(String dur) {
+    return '$dur late';
+  }
+
+  @override
+  String get hrCorrected => 'অফিস ঠিক করেছে';
+
+  @override
+  String hrCorrectedBy(String reason) {
+    return 'অফিস ঠিক করেছে: $reason';
+  }
+
+  @override
+  String get hrStatusPresent => 'উপস্থিত';
+
+  @override
+  String get hrStatusHalfDay => 'অর্ধেক duty';
+
+  @override
+  String get hrStatusAbsent => 'অনুপস্থিত';
+
+  @override
+  String get hrStatusHoliday => 'ছুটির দিন';
+
+  @override
+  String get hrStatusWeeklyOff => 'weekly off';
+
+  @override
+  String get hrStatusOffDayDuty => 'off-day duty';
+
+  @override
+  String get hrStatusPending => 'অপেক্ষায়';
+
+  @override
+  String get hrStatusNotEmployed => 'চাকরিতে ছিলেন না';
+
+  @override
+  String get hrRulesTitle => 'নিয়ম';
+
+  @override
+  String get hrRulePerDay => 'এক দিনের বেতন = মাসের মোট বেতন ÷ ৩০';
+
+  @override
+  String get hrRuleAbsent => 'এক দিন অনুপস্থিত = এক দিনের বেতন কাটা';
+
+  @override
+  String get hrRuleBigLate => 'বড় late = অর্ধেক duty (আধ দিনের বেতন কাটা)';
+
+  @override
+  String get hrRuleSmallLate => '৩টি ছোট late = এক দিনের বেতন কাটা';
+
+  @override
+  String get hrRuleOffDayDuty =>
+      'weekly off-এ বিকাল ৪টার আগে হাজিরা দিলে off-day duty: ৩০০ টাকা (বা আপনার নিজের rate)';
+
+  @override
+  String hrRuleOffDayDutyPaid(String money) {
+    return 'weekly off-এ বিকাল ৪টার আগে হাজিরা দিলে off-day duty; এ মাসে $money';
+  }
+
+  @override
+  String get hrRuleOvertime => 'off day-তে রাত ৯টার পরে overtime গোনা হয়';
+
+  @override
+  String get hrOffDayDutyHint => '৪টার আগে হাজিরা দিলে ৩০০ টাকা off-day duty';
+
+  @override
+  String get hrOffDayChooseWork => 'কাজ করব';
+
+  @override
+  String get hrOffDayChooseOff => 'ছুটি থাকব';
+
+  @override
+  String get hrOffDayWillWork => 'কাজ করবেন';
+
+  @override
+  String get hrOffDayWillRest => 'ছুটি';
+
+  @override
+  String get hrOffDayWindowOpen => 'দুপুর ১২টা পর্যন্ত বাছতে পারবেন';
+
+  @override
+  String hrOffDayTimeLeft(String dur) {
+    return 'আর $dur বাকি';
+  }
+
+  @override
+  String hrOffDayOpensOn(String date) {
+    return '$date থেকে বাছতে পারবেন';
+  }
+
+  @override
+  String get hrOffDayWindowClosed => 'সময় শেষ — আর বদলানো যাবে না';
+
+  @override
+  String get hrOffDaySavedWork => 'লেখা হয়েছে: কাজ করবেন';
+
+  @override
+  String get hrOffDaySavedOff => 'লেখা হয়েছে: ছুটি থাকবেন';
+
+  @override
+  String get hrOffDayNeedsNet =>
+      'এটি বদলাতে ইন্টারনেট দরকার। নেট এলে আবার চাপ দিন।';
+
+  @override
+  String get hrOffDayWindowRefused => 'সময় শেষ হয়ে গেছে, আর বদলানো যাবে না।';
+
+  @override
+  String get hrOffDayErpRefused => 'অফিসের হিসাব এটি নেয়নি। শাখা অফিসে জানান।';
+
+  @override
+  String get hrOffDayOfflineBanner =>
+      'অফলাইন: ফোনে সেভ করা তালিকা। বাছতে নেট দরকার।';
+
+  @override
+  String get hrNoOffDays => 'আসছে কোনো weekly off নেই';
+
+  @override
+  String get hrNoOffDaysBody => 'এ মাসে আর কোনো ছুটির দিন বাকি নেই।';
+
+  @override
+  String hrHolidayOn(String weekday) {
+    return '$weekday · ছুটির দিন';
+  }
+
+  @override
+  String hrOffDayCardTitle(String date) {
+    return '$date-এ weekly off — কাজ করবেন?';
+  }
+
+  @override
+  String get hrPayNet => 'হাতে পাবেন (net)';
+
+  @override
+  String get hrPayDraft => 'খসড়া';
+
+  @override
+  String get hrPayFinalized => 'চূড়ান্ত';
+
+  @override
+  String get hrPayDraftHint => 'অফিস এখনও চূড়ান্ত করেনি, বদলাতে পারে।';
+
+  @override
+  String get hrPayPaid => 'দেওয়া হয়েছে';
+
+  @override
+  String get hrPayUnpaid => 'বাকি';
+
+  @override
+  String get hrPayComponents => 'বেতনের অংশ';
+
+  @override
+  String get hrPayGross => 'মোট (gross)';
+
+  @override
+  String hrPayPerDay(String money) {
+    return 'এক দিনের হিসাব $money (gross ÷ ৩০)';
+  }
+
+  @override
+  String get hrPayBasic => 'মূল বেতন';
+
+  @override
+  String get hrPayHouseRent => 'বাড়ি ভাড়া';
+
+  @override
+  String get hrPayMedical => 'চিকিৎসা';
+
+  @override
+  String get hrPayTransport => 'যাতায়াত';
+
+  @override
+  String get hrPayMobile => 'মোবাইল';
+
+  @override
+  String get hrPayOther => 'অন্যান্য';
+
+  @override
+  String get hrPayDeductions => 'যা কাটা হয়েছে';
+
+  @override
+  String get hrPayNoDeductions => 'এ মাসে কিছু কাটা হয়নি';
+
+  @override
+  String get hrPayDeductAbsent => 'অনুপস্থিত';
+
+  @override
+  String get hrPayDeductHalfDay => 'অর্ধেক duty';
+
+  @override
+  String get hrPayDeductLate => 'late';
+
+  @override
+  String get hrPayDeductNotEmployed => 'চাকরিতে ছিলেন না';
+
+  @override
+  String hrPayExplain(String money, String days) {
+    return '$money × $days দিন';
+  }
+
+  @override
+  String get hrPayDeductionTotal => 'মোট কাটা';
+
+  @override
+  String hrPayCapped(String money) {
+    return 'সীমা আছে: পুরো হিসাব ছিল $money';
+  }
+
+  @override
+  String get hrPayAdditions => 'যা যোগ হয়েছে';
+
+  @override
+  String get hrPayNoAdditions => 'এ মাসে কিছু যোগ হয়নি';
+
+  @override
+  String get hrPayOffDayPay => 'off-day duty';
+
+  @override
+  String hrPayOffDayPayExplain(String days) {
+    return '$days দিন off day-তে কাজ';
+  }
+
+  @override
+  String get hrPayPerformanceBonus => 'performance bonus';
+
+  @override
+  String get hrPayOvertimeBonus => 'overtime bonus';
+
+  @override
+  String get hrPayAdditionTotal => 'মোট যোগ';
+
+  @override
+  String get hrPayNone => 'এ মাসের বেতন এখনও হয়নি';
+
+  @override
+  String get hrPayNoneBody => 'অফিস বেতন করলে এখানে দেখতে পাবেন।';
+
+  @override
+  String get hrAdvanceOutstanding => 'এখনও দিতে হবে';
+
+  @override
+  String get hrAdvanceTaken => 'মোট নিয়েছেন';
+
+  @override
+  String get hrAdvanceRecovered => 'শোধ হয়েছে';
+
+  @override
+  String get hrAdvanceNextDeduction => 'পরের বেতনে কাটা যাবে';
+
+  @override
+  String get hrAdvanceDeductedThisMonth => 'এ মাসে কাটা হয়েছে';
+
+  @override
+  String get hrAdvanceLeftAfter => 'এরপর বাকি';
+
+  @override
+  String get hrAdvanceItems => 'অগ্রিমগুলো';
+
+  @override
+  String hrAdvanceMonthly(String money) {
+    return 'মাসে $money করে কাটা';
+  }
+
+  @override
+  String get hrAdvanceNone => 'আপনার কোনো অগ্রিম নেই';
+
+  @override
+  String get hrTargetCollection => 'আদায়ের target';
+
+  @override
+  String get hrTargetSales => 'বিক্রির target';
+
+  @override
+  String get hrTargetOf => 'target';
+
+  @override
+  String get hrTargetLeft => 'বাকি';
+
+  @override
+  String get hrTargetMet => 'target হয়ে গেছে';
+
+  @override
+  String hrTargetPerDay(String money, String days) {
+    return 'দিনে দরকার $money ($days কাজের দিন বাকি)';
+  }
+
+  @override
+  String get hrTargetMonthOver => 'মাস শেষ';
+
+  @override
+  String get hrTargetNone => 'এ মাসে কোনো target নেই';
+
+  @override
+  String get hrTargetNoneBody => 'অফিস target দিলে এখানে দেখতে পাবেন।';
+
+  @override
+  String get hrTargetBranches => 'শাখা অনুযায়ী';
+
+  @override
+  String hrTargetBranchLine(String collection, String sales, String count) {
+    return 'আদায় $collection · বিক্রি $sales ($countটি)';
+  }
+
+  @override
+  String get hrTargetErpNote =>
+      'এটি ERP-এর মাসিক target। অ্যাপের দিনের target আলাদা।';
 }

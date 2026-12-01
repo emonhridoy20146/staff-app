@@ -8653,6 +8653,816 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Messages and notices'**
   String get pushChannelGeneral;
+
+  /// No description provided for @hrAttendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My attendance (ERP)'**
+  String get hrAttendanceTitle;
+
+  /// No description provided for @hrOffDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My weekly off'**
+  String get hrOffDayTitle;
+
+  /// No description provided for @hrPayslipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My salary'**
+  String get hrPayslipTitle;
+
+  /// No description provided for @hrAdvanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My advance'**
+  String get hrAdvanceTitle;
+
+  /// No description provided for @hrTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My target'**
+  String get hrTargetTitle;
+
+  /// No description provided for @hrSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The office\'s records (ERP)'**
+  String get hrSettingsTitle;
+
+  /// No description provided for @hrMeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance, salary, advance, target'**
+  String get hrMeSubtitle;
+
+  /// No description provided for @hrSourceErp.
+  ///
+  /// In en, this message translates to:
+  /// **'as the office counts it'**
+  String get hrSourceErp;
+
+  /// No description provided for @hrSourceLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'as the app counts it'**
+  String get hrSourceLocal;
+
+  /// No description provided for @hrStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Last ERP data · {at}'**
+  String hrStale(String at);
+
+  /// No description provided for @hrSavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the phone · {at}'**
+  String hrSavedAt(String at);
+
+  /// No description provided for @hrLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'payroll finalized'**
+  String get hrLocked;
+
+  /// No description provided for @hrReasonSyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP link off'**
+  String get hrReasonSyncOff;
+
+  /// No description provided for @hrReasonNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'no ERP employee'**
+  String get hrReasonNotLinked;
+
+  /// No description provided for @hrReasonErpHrOff.
+  ///
+  /// In en, this message translates to:
+  /// **'HR off in the ERP'**
+  String get hrReasonErpHrOff;
+
+  /// No description provided for @hrReasonErpDown.
+  ///
+  /// In en, this message translates to:
+  /// **'the ERP did not answer'**
+  String get hrReasonErpDown;
+
+  /// No description provided for @hrReasonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'reason not known'**
+  String get hrReasonUnknown;
+
+  /// No description provided for @hrOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — look again when there is network'**
+  String get hrOffline;
+
+  /// No description provided for @hrOfflineShowingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: you are seeing what was saved on the phone.'**
+  String get hrOfflineShowingSaved;
+
+  /// No description provided for @hrFeatureOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The office has not turned the ERP records on yet.'**
+  String get hrFeatureOff;
+
+  /// No description provided for @hrNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not linked to an ERP employee — tell the office'**
+  String get hrNotLinked;
+
+  /// No description provided for @hrNotLinkedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once the office links it, your attendance, salary and target will show here.'**
+  String get hrNotLinkedBody;
+
+  /// No description provided for @hrErpDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP is not answering right now.'**
+  String get hrErpDown;
+
+  /// No description provided for @hrMonthSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The month'**
+  String get hrMonthSummaryTitle;
+
+  /// No description provided for @hrNoSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'The month\'s figures have not come yet.'**
+  String get hrNoSummary;
+
+  /// No description provided for @hrNoDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No days in this month'**
+  String get hrNoDays;
+
+  /// No description provided for @hrDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String hrDays(String days);
+
+  /// No description provided for @hrPayableDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days payable'**
+  String get hrPayableDays;
+
+  /// No description provided for @hrDeductionDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days deducted'**
+  String get hrDeductionDays;
+
+  /// No description provided for @hrPresentDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get hrPresentDays;
+
+  /// No description provided for @hrAbsentDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get hrAbsentDays;
+
+  /// No description provided for @hrHalfDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Half days'**
+  String get hrHalfDays;
+
+  /// No description provided for @hrLates.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get hrLates;
+
+  /// No description provided for @hrLateCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'small {small} · big {big}'**
+  String hrLateCounts(String small, String big);
+
+  /// No description provided for @hrOffDayDuties.
+  ///
+  /// In en, this message translates to:
+  /// **'Off-day duty'**
+  String get hrOffDayDuties;
+
+  /// No description provided for @hrOffDayDutyWithPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days · {money}'**
+  String hrOffDayDutyWithPay(String days, String money);
+
+  /// No description provided for @hrOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get hrOvertime;
+
+  /// No description provided for @hrOvertimeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'overtime {dur}'**
+  String hrOvertimeOf(String dur);
+
+  /// No description provided for @hrOffDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Off days'**
+  String get hrOffDaysLabel;
+
+  /// No description provided for @hrOffsAndHolidays.
+  ///
+  /// In en, this message translates to:
+  /// **'weekly off {offs} · holidays {holidays}'**
+  String hrOffsAndHolidays(String offs, String holidays);
+
+  /// No description provided for @hrPendingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get hrPendingDays;
+
+  /// No description provided for @hrHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half duty'**
+  String get hrHalfDay;
+
+  /// No description provided for @hrOffDayDutyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'off-day duty'**
+  String get hrOffDayDutyBadge;
+
+  /// No description provided for @hrDayLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{dur} late'**
+  String hrDayLate(String dur);
+
+  /// No description provided for @hrCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'The office corrected it'**
+  String get hrCorrected;
+
+  /// No description provided for @hrCorrectedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'The office corrected it: {reason}'**
+  String hrCorrectedBy(String reason);
+
+  /// No description provided for @hrStatusPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get hrStatusPresent;
+
+  /// No description provided for @hrStatusHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half duty'**
+  String get hrStatusHalfDay;
+
+  /// No description provided for @hrStatusAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get hrStatusAbsent;
+
+  /// No description provided for @hrStatusHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get hrStatusHoliday;
+
+  /// No description provided for @hrStatusWeeklyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off'**
+  String get hrStatusWeeklyOff;
+
+  /// No description provided for @hrStatusOffDayDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'Off-day duty'**
+  String get hrStatusOffDayDuty;
+
+  /// No description provided for @hrStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get hrStatusPending;
+
+  /// No description provided for @hrStatusNotEmployed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not employed'**
+  String get hrStatusNotEmployed;
+
+  /// No description provided for @hrRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules'**
+  String get hrRulesTitle;
+
+  /// No description provided for @hrRulePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'One day\'s pay = the month\'s gross ÷ 30'**
+  String get hrRulePerDay;
+
+  /// No description provided for @hrRuleAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'One absent day = one day\'s pay cut'**
+  String get hrRuleAbsent;
+
+  /// No description provided for @hrRuleBigLate.
+  ///
+  /// In en, this message translates to:
+  /// **'A big late = half duty (half a day\'s pay cut)'**
+  String get hrRuleBigLate;
+
+  /// No description provided for @hrRuleSmallLate.
+  ///
+  /// In en, this message translates to:
+  /// **'3 small lates = one day\'s pay cut'**
+  String get hrRuleSmallLate;
+
+  /// No description provided for @hrRuleOffDayDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance before 4 pm on a weekly off is off-day duty: 300 taka (or your own rate)'**
+  String get hrRuleOffDayDuty;
+
+  /// No description provided for @hrRuleOffDayDutyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance before 4 pm on a weekly off is off-day duty; {money} this month'**
+  String hrRuleOffDayDutyPaid(String money);
+
+  /// No description provided for @hrRuleOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'On an off day, overtime counts after 9 pm'**
+  String get hrRuleOvertime;
+
+  /// No description provided for @hrOffDayDutyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give attendance before 4 pm and off-day duty pays 300 taka'**
+  String get hrOffDayDutyHint;
+
+  /// No description provided for @hrOffDayChooseWork.
+  ///
+  /// In en, this message translates to:
+  /// **'I will work'**
+  String get hrOffDayChooseWork;
+
+  /// No description provided for @hrOffDayChooseOff.
+  ///
+  /// In en, this message translates to:
+  /// **'I will stay off'**
+  String get hrOffDayChooseOff;
+
+  /// No description provided for @hrOffDayWillWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get hrOffDayWillWork;
+
+  /// No description provided for @hrOffDayWillRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get hrOffDayWillRest;
+
+  /// No description provided for @hrOffDayWindowOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You can choose until 12 noon'**
+  String get hrOffDayWindowOpen;
+
+  /// No description provided for @hrOffDayTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{dur} left'**
+  String hrOffDayTimeLeft(String dur);
+
+  /// No description provided for @hrOffDayOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can choose from {date}'**
+  String hrOffDayOpensOn(String date);
+
+  /// No description provided for @hrOffDayWindowClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The time is over — it cannot be changed now'**
+  String get hrOffDayWindowClosed;
+
+  /// No description provided for @hrOffDaySavedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: you will work'**
+  String get hrOffDaySavedWork;
+
+  /// No description provided for @hrOffDaySavedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: you will stay off'**
+  String get hrOffDaySavedOff;
+
+  /// No description provided for @hrOffDayNeedsNet.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs the internet. Try again when there is network.'**
+  String get hrOffDayNeedsNet;
+
+  /// No description provided for @hrOffDayWindowRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The time is over; it cannot be changed.'**
+  String get hrOffDayWindowRefused;
+
+  /// No description provided for @hrOffDayErpRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The office\'s records refused it. Tell the branch office.'**
+  String get hrOffDayErpRefused;
+
+  /// No description provided for @hrOffDayOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: the saved list. Choosing needs network.'**
+  String get hrOffDayOfflineBanner;
+
+  /// No description provided for @hrNoOffDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No weekly off is coming'**
+  String get hrNoOffDays;
+
+  /// No description provided for @hrNoOffDaysBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No off day is left in this month.'**
+  String get hrNoOffDaysBody;
+
+  /// No description provided for @hrHolidayOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday} · holiday'**
+  String hrHolidayOn(String weekday);
+
+  /// No description provided for @hrOffDayCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off on {date} — will you work?'**
+  String hrOffDayCardTitle(String date);
+
+  /// No description provided for @hrPayNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net pay'**
+  String get hrPayNet;
+
+  /// No description provided for @hrPayDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'draft'**
+  String get hrPayDraft;
+
+  /// No description provided for @hrPayFinalized.
+  ///
+  /// In en, this message translates to:
+  /// **'final'**
+  String get hrPayFinalized;
+
+  /// No description provided for @hrPayDraftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The office has not finalized it yet; it can still change.'**
+  String get hrPayDraftHint;
+
+  /// No description provided for @hrPayPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get hrPayPaid;
+
+  /// No description provided for @hrPayUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get hrPayUnpaid;
+
+  /// No description provided for @hrPayComponents.
+  ///
+  /// In en, this message translates to:
+  /// **'What the salary is made of'**
+  String get hrPayComponents;
+
+  /// No description provided for @hrPayGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross'**
+  String get hrPayGross;
+
+  /// No description provided for @hrPayPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'One day is {money} (gross ÷ 30)'**
+  String hrPayPerDay(String money);
+
+  /// No description provided for @hrPayBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic salary'**
+  String get hrPayBasic;
+
+  /// No description provided for @hrPayHouseRent.
+  ///
+  /// In en, this message translates to:
+  /// **'House rent'**
+  String get hrPayHouseRent;
+
+  /// No description provided for @hrPayMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical'**
+  String get hrPayMedical;
+
+  /// No description provided for @hrPayTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get hrPayTransport;
+
+  /// No description provided for @hrPayMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile allowance'**
+  String get hrPayMobile;
+
+  /// No description provided for @hrPayOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other allowance'**
+  String get hrPayOther;
+
+  /// No description provided for @hrPayDeductions.
+  ///
+  /// In en, this message translates to:
+  /// **'What was taken off'**
+  String get hrPayDeductions;
+
+  /// No description provided for @hrPayNoDeductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was taken off this month'**
+  String get hrPayNoDeductions;
+
+  /// No description provided for @hrPayDeductAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get hrPayDeductAbsent;
+
+  /// No description provided for @hrPayDeductHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half days'**
+  String get hrPayDeductHalfDay;
+
+  /// No description provided for @hrPayDeductLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get hrPayDeductLate;
+
+  /// No description provided for @hrPayDeductNotEmployed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not employed'**
+  String get hrPayDeductNotEmployed;
+
+  /// No description provided for @hrPayExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'{money} × {days} days'**
+  String hrPayExplain(String money, String days);
+
+  /// No description provided for @hrPayDeductionTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off in all'**
+  String get hrPayDeductionTotal;
+
+  /// No description provided for @hrPayCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Capped: the full amount was {money}'**
+  String hrPayCapped(String money);
+
+  /// No description provided for @hrPayAdditions.
+  ///
+  /// In en, this message translates to:
+  /// **'What was added'**
+  String get hrPayAdditions;
+
+  /// No description provided for @hrPayNoAdditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was added this month'**
+  String get hrPayNoAdditions;
+
+  /// No description provided for @hrPayOffDayPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Off-day duty pay'**
+  String get hrPayOffDayPay;
+
+  /// No description provided for @hrPayOffDayPayExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'worked {days} off days'**
+  String hrPayOffDayPayExplain(String days);
+
+  /// No description provided for @hrPayPerformanceBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance bonus'**
+  String get hrPayPerformanceBonus;
+
+  /// No description provided for @hrPayOvertimeBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime bonus'**
+  String get hrPayOvertimeBonus;
+
+  /// No description provided for @hrPayAdditionTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Added in all'**
+  String get hrPayAdditionTotal;
+
+  /// No description provided for @hrPayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s salary is not made yet'**
+  String get hrPayNone;
+
+  /// No description provided for @hrPayNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show here once the office has made it.'**
+  String get hrPayNoneBody;
+
+  /// No description provided for @hrAdvanceOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get hrAdvanceOutstanding;
+
+  /// No description provided for @hrAdvanceTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken in all'**
+  String get hrAdvanceTaken;
+
+  /// No description provided for @hrAdvanceRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovered'**
+  String get hrAdvanceRecovered;
+
+  /// No description provided for @hrAdvanceNextDeduction.
+  ///
+  /// In en, this message translates to:
+  /// **'The next salary will take'**
+  String get hrAdvanceNextDeduction;
+
+  /// No description provided for @hrAdvanceDeductedThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off this month'**
+  String get hrAdvanceDeductedThisMonth;
+
+  /// No description provided for @hrAdvanceLeftAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed after this'**
+  String get hrAdvanceLeftAfter;
+
+  /// No description provided for @hrAdvanceItems.
+  ///
+  /// In en, this message translates to:
+  /// **'The advances'**
+  String get hrAdvanceItems;
+
+  /// No description provided for @hrAdvanceMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{money} a month'**
+  String hrAdvanceMonthly(String money);
+
+  /// No description provided for @hrAdvanceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no advance'**
+  String get hrAdvanceNone;
+
+  /// No description provided for @hrTargetCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection target'**
+  String get hrTargetCollection;
+
+  /// No description provided for @hrTargetSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales target'**
+  String get hrTargetSales;
+
+  /// No description provided for @hrTargetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get hrTargetOf;
+
+  /// No description provided for @hrTargetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get hrTargetLeft;
+
+  /// No description provided for @hrTargetMet.
+  ///
+  /// In en, this message translates to:
+  /// **'The target is met'**
+  String get hrTargetMet;
+
+  /// No description provided for @hrTargetPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{money} a day needed ({days} working days left)'**
+  String hrTargetPerDay(String money, String days);
+
+  /// No description provided for @hrTargetMonthOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The month is over'**
+  String get hrTargetMonthOver;
+
+  /// No description provided for @hrTargetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No target this month'**
+  String get hrTargetNone;
+
+  /// No description provided for @hrTargetNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show here once the office sets one.'**
+  String get hrTargetNoneBody;
+
+  /// No description provided for @hrTargetBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'By branch'**
+  String get hrTargetBranches;
+
+  /// No description provided for @hrTargetBranchLine.
+  ///
+  /// In en, this message translates to:
+  /// **'collected {collection} · sales {sales} ({count})'**
+  String hrTargetBranchLine(String collection, String sales, String count);
+
+  /// No description provided for @hrTargetErpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the ERP\'s monthly target. The app\'s daily target is separate.'**
+  String get hrTargetErpNote;
 }
 
 class _AppLocalizationsDelegate

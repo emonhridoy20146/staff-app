@@ -231,6 +231,41 @@ class FieldApi {
   /// My shift, or the branch default (`id: default`).
   Future<Json> myShift() => _call(() => _dio.get<dynamic>('/attendance/me/shift'), (d) => d as Json);
 
+  // ── ERP HR (1.59.0, FR-HR-002..005, FR-M-092) — online reads (ADR-M08
+  // exception: the ERP computes every figure); each answer is cached on the
+  // phone so the screens can be read offline. While the server setting
+  // `erp.hrSync` is off, `/hr/me/attendance` and `/hr/me/schedule` answer
+  // `source: local` and the rest 403 FEATURE_DISABLED (hide the screens);
+  // 409 INVALID_STATE `NOT_LINKED_TO_ERP` means no ERP employee.
+
+  /// My month as the ERP HR decided it: days (late kind, half day, off-day duty, overtime) and month summary
+  /// (payable / deduction days). `source` erp | local, `stale`.
+  Future<Json> hrMyAttendance(String month) =>
+      _call(() => _dio.get<dynamic>('/hr/me/attendance', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// My shift, weekly off days and the month's holidays, from the ERP when it is on.
+  Future<Json> hrMySchedule(String month) =>
+      _call(() => _dio.get<dynamic>('/hr/me/schedule', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// My off-day plans of a month, each with its window (`editable`, `opensAt`, `closesAt`).
+  Future<Json> hrMyOffDayPlans(String month) =>
+      _call(() => _dio.get<dynamic>('/hr/me/off-day-plans', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// I say whether I work or stay off on an off day. Online only; 422 BUSINESS_RULE `OFF_DAY_PLAN_WINDOW` outside
+  /// the window (00:00 Dhaka two days before until 12:00 Dhaka on the day), `ERP_REJECTED` when the ERP refuses.
+  Future<Json> hrSetMyOffDayPlan({required String date, required String plan}) => _call(
+        () => _dio.put<dynamic>('/hr/me/off-day-plans/$date', data: {'plan': plan}),
+        (d) => d as Json,
+      );
+
+  /// My payslip(s) of a month from the ERP payroll and my salary advances with what is still owed.
+  Future<Json> myPayslips(String month) =>
+      _call(() => _dio.get<dynamic>('/me/payslips', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// My ERP monthly sales and collection target and what the ERP attributes to me, in total and per branch.
+  Future<Json> hrMyPerformance(String month) =>
+      _call(() => _dio.get<dynamic>('/hr/me/performance', queryParameters: {'month': month}), (d) => d as Json);
+
   /// 1.54.0 (FR-PRM-007, FR-M-086): every promise of one customer, all statuses and months, newest first, paged
   /// (`{ items, nextCursor }`). Online read (ADR-M08 exception); 404 when the customer is outside my scope.
   Future<Json> promiseHistory(String customerId, {String? cursor, int limit = 20}) => _call(
