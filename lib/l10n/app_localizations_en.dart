@@ -5005,4 +5005,463 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushChannelGeneral => 'Messages and notices';
+
+  @override
+  String get hrAttendanceTitle => 'My attendance (ERP)';
+
+  @override
+  String get hrOffDayTitle => 'My weekly off';
+
+  @override
+  String get hrPayslipTitle => 'My salary';
+
+  @override
+  String get hrAdvanceTitle => 'My advance';
+
+  @override
+  String get hrTargetTitle => 'My target';
+
+  @override
+  String get hrSettingsTitle => 'The office\'s records (ERP)';
+
+  @override
+  String get hrMeSubtitle => 'Attendance, salary, advance, target';
+
+  @override
+  String get hrSourceErp => 'as the office counts it';
+
+  @override
+  String get hrSourceLocal => 'as the app counts it';
+
+  @override
+  String hrStale(String at) {
+    return 'Last ERP data · $at';
+  }
+
+  @override
+  String hrSavedAt(String at) {
+    return 'Saved on the phone · $at';
+  }
+
+  @override
+  String get hrLocked => 'payroll finalized';
+
+  @override
+  String get hrReasonSyncOff => 'ERP link off';
+
+  @override
+  String get hrReasonNotLinked => 'no ERP employee';
+
+  @override
+  String get hrReasonErpHrOff => 'HR off in the ERP';
+
+  @override
+  String get hrReasonErpDown => 'the ERP did not answer';
+
+  @override
+  String get hrReasonUnknown => 'reason not known';
+
+  @override
+  String get hrOffline => 'Offline — look again when there is network';
+
+  @override
+  String get hrOfflineShowingSaved =>
+      'Offline: you are seeing what was saved on the phone.';
+
+  @override
+  String get hrFeatureOff =>
+      'The office has not turned the ERP records on yet.';
+
+  @override
+  String get hrNotLinked =>
+      'Your account is not linked to an ERP employee — tell the office';
+
+  @override
+  String get hrNotLinkedBody =>
+      'Once the office links it, your attendance, salary and target will show here.';
+
+  @override
+  String get hrErpDown => 'The ERP is not answering right now.';
+
+  @override
+  String get hrMonthSummaryTitle => 'The month';
+
+  @override
+  String get hrNoSummary => 'The month\'s figures have not come yet.';
+
+  @override
+  String get hrNoDays => 'No days in this month';
+
+  @override
+  String hrDays(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get hrPayableDays => 'Days payable';
+
+  @override
+  String get hrDeductionDays => 'Days deducted';
+
+  @override
+  String get hrPresentDays => 'Present';
+
+  @override
+  String get hrAbsentDays => 'Absent';
+
+  @override
+  String get hrHalfDays => 'Half days';
+
+  @override
+  String get hrLates => 'Late';
+
+  @override
+  String hrLateCounts(String small, String big) {
+    return 'small $small · big $big';
+  }
+
+  @override
+  String get hrOffDayDuties => 'Off-day duty';
+
+  @override
+  String hrOffDayDutyWithPay(String days, String money) {
+    return '$days days · $money';
+  }
+
+  @override
+  String get hrOvertime => 'Overtime';
+
+  @override
+  String hrOvertimeOf(String dur) {
+    return 'overtime $dur';
+  }
+
+  @override
+  String get hrOffDaysLabel => 'Off days';
+
+  @override
+  String hrOffsAndHolidays(String offs, String holidays) {
+    return 'weekly off $offs · holidays $holidays';
+  }
+
+  @override
+  String get hrPendingDays => 'Pending';
+
+  @override
+  String get hrHalfDay => 'Half duty';
+
+  @override
+  String get hrOffDayDutyBadge => 'off-day duty';
+
+  @override
+  String hrDayLate(String dur) {
+    return '$dur late';
+  }
+
+  @override
+  String get hrCorrected => 'The office corrected it';
+
+  @override
+  String hrCorrectedBy(String reason) {
+    return 'The office corrected it: $reason';
+  }
+
+  @override
+  String get hrStatusPresent => 'Present';
+
+  @override
+  String get hrStatusHalfDay => 'Half duty';
+
+  @override
+  String get hrStatusAbsent => 'Absent';
+
+  @override
+  String get hrStatusHoliday => 'Holiday';
+
+  @override
+  String get hrStatusWeeklyOff => 'Weekly off';
+
+  @override
+  String get hrStatusOffDayDuty => 'Off-day duty';
+
+  @override
+  String get hrStatusPending => 'Pending';
+
+  @override
+  String get hrStatusNotEmployed => 'Not employed';
+
+  @override
+  String get hrRulesTitle => 'The rules';
+
+  @override
+  String get hrRulePerDay => 'One day\'s pay = the month\'s gross ÷ 30';
+
+  @override
+  String get hrRuleAbsent => 'One absent day = one day\'s pay cut';
+
+  @override
+  String get hrRuleBigLate => 'A big late = half duty (half a day\'s pay cut)';
+
+  @override
+  String get hrRuleSmallLate => '3 small lates = one day\'s pay cut';
+
+  @override
+  String get hrRuleOffDayDuty =>
+      'Attendance before 4 pm on a weekly off is off-day duty: 300 taka (or your own rate)';
+
+  @override
+  String hrRuleOffDayDutyPaid(String money) {
+    return 'Attendance before 4 pm on a weekly off is off-day duty; $money this month';
+  }
+
+  @override
+  String get hrRuleOvertime => 'On an off day, overtime counts after 9 pm';
+
+  @override
+  String get hrOffDayDutyHint =>
+      'Give attendance before 4 pm and off-day duty pays 300 taka';
+
+  @override
+  String get hrOffDayChooseWork => 'I will work';
+
+  @override
+  String get hrOffDayChooseOff => 'I will stay off';
+
+  @override
+  String get hrOffDayWillWork => 'Working';
+
+  @override
+  String get hrOffDayWillRest => 'Off';
+
+  @override
+  String get hrOffDayWindowOpen => 'You can choose until 12 noon';
+
+  @override
+  String hrOffDayTimeLeft(String dur) {
+    return '$dur left';
+  }
+
+  @override
+  String hrOffDayOpensOn(String date) {
+    return 'You can choose from $date';
+  }
+
+  @override
+  String get hrOffDayWindowClosed =>
+      'The time is over — it cannot be changed now';
+
+  @override
+  String get hrOffDaySavedWork => 'Saved: you will work';
+
+  @override
+  String get hrOffDaySavedOff => 'Saved: you will stay off';
+
+  @override
+  String get hrOffDayNeedsNet =>
+      'This needs the internet. Try again when there is network.';
+
+  @override
+  String get hrOffDayWindowRefused => 'The time is over; it cannot be changed.';
+
+  @override
+  String get hrOffDayErpRefused =>
+      'The office\'s records refused it. Tell the branch office.';
+
+  @override
+  String get hrOffDayOfflineBanner =>
+      'Offline: the saved list. Choosing needs network.';
+
+  @override
+  String get hrNoOffDays => 'No weekly off is coming';
+
+  @override
+  String get hrNoOffDaysBody => 'No off day is left in this month.';
+
+  @override
+  String hrHolidayOn(String weekday) {
+    return '$weekday · holiday';
+  }
+
+  @override
+  String hrOffDayCardTitle(String date) {
+    return 'Weekly off on $date — will you work?';
+  }
+
+  @override
+  String get hrPayNet => 'Net pay';
+
+  @override
+  String get hrPayDraft => 'draft';
+
+  @override
+  String get hrPayFinalized => 'final';
+
+  @override
+  String get hrPayDraftHint =>
+      'The office has not finalized it yet; it can still change.';
+
+  @override
+  String get hrPayPaid => 'Paid';
+
+  @override
+  String get hrPayUnpaid => 'Unpaid';
+
+  @override
+  String get hrPayComponents => 'What the salary is made of';
+
+  @override
+  String get hrPayGross => 'Gross';
+
+  @override
+  String hrPayPerDay(String money) {
+    return 'One day is $money (gross ÷ 30)';
+  }
+
+  @override
+  String get hrPayBasic => 'Basic salary';
+
+  @override
+  String get hrPayHouseRent => 'House rent';
+
+  @override
+  String get hrPayMedical => 'Medical';
+
+  @override
+  String get hrPayTransport => 'Transport';
+
+  @override
+  String get hrPayMobile => 'Mobile allowance';
+
+  @override
+  String get hrPayOther => 'Other allowance';
+
+  @override
+  String get hrPayDeductions => 'What was taken off';
+
+  @override
+  String get hrPayNoDeductions => 'Nothing was taken off this month';
+
+  @override
+  String get hrPayDeductAbsent => 'Absent';
+
+  @override
+  String get hrPayDeductHalfDay => 'Half days';
+
+  @override
+  String get hrPayDeductLate => 'Late';
+
+  @override
+  String get hrPayDeductNotEmployed => 'Not employed';
+
+  @override
+  String hrPayExplain(String money, String days) {
+    return '$money × $days days';
+  }
+
+  @override
+  String get hrPayDeductionTotal => 'Taken off in all';
+
+  @override
+  String hrPayCapped(String money) {
+    return 'Capped: the full amount was $money';
+  }
+
+  @override
+  String get hrPayAdditions => 'What was added';
+
+  @override
+  String get hrPayNoAdditions => 'Nothing was added this month';
+
+  @override
+  String get hrPayOffDayPay => 'Off-day duty pay';
+
+  @override
+  String hrPayOffDayPayExplain(String days) {
+    return 'worked $days off days';
+  }
+
+  @override
+  String get hrPayPerformanceBonus => 'Performance bonus';
+
+  @override
+  String get hrPayOvertimeBonus => 'Overtime bonus';
+
+  @override
+  String get hrPayAdditionTotal => 'Added in all';
+
+  @override
+  String get hrPayNone => 'This month\'s salary is not made yet';
+
+  @override
+  String get hrPayNoneBody => 'It will show here once the office has made it.';
+
+  @override
+  String get hrAdvanceOutstanding => 'Still owed';
+
+  @override
+  String get hrAdvanceTaken => 'Taken in all';
+
+  @override
+  String get hrAdvanceRecovered => 'Recovered';
+
+  @override
+  String get hrAdvanceNextDeduction => 'The next salary will take';
+
+  @override
+  String get hrAdvanceDeductedThisMonth => 'Taken off this month';
+
+  @override
+  String get hrAdvanceLeftAfter => 'Owed after this';
+
+  @override
+  String get hrAdvanceItems => 'The advances';
+
+  @override
+  String hrAdvanceMonthly(String money) {
+    return '$money a month';
+  }
+
+  @override
+  String get hrAdvanceNone => 'You have no advance';
+
+  @override
+  String get hrTargetCollection => 'Collection target';
+
+  @override
+  String get hrTargetSales => 'Sales target';
+
+  @override
+  String get hrTargetOf => 'Target';
+
+  @override
+  String get hrTargetLeft => 'Left';
+
+  @override
+  String get hrTargetMet => 'The target is met';
+
+  @override
+  String hrTargetPerDay(String money, String days) {
+    return '$money a day needed ($days working days left)';
+  }
+
+  @override
+  String get hrTargetMonthOver => 'The month is over';
+
+  @override
+  String get hrTargetNone => 'No target this month';
+
+  @override
+  String get hrTargetNoneBody => 'It will show here once the office sets one.';
+
+  @override
+  String get hrTargetBranches => 'By branch';
+
+  @override
+  String hrTargetBranchLine(String collection, String sales, String count) {
+    return 'collected $collection · sales $sales ($count)';
+  }
+
+  @override
+  String get hrTargetErpNote =>
+      'This is the ERP\'s monthly target. The app\'s daily target is separate.';
 }
