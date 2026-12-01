@@ -77,3 +77,9 @@ tool/make_release_keystore.sh        # asks for a password; prints the four secr
 ```
 
 Keep `staff-release.jks` and its password safe (a lost key means no phone can ever be updated, only reinstalled). A phone that has a build signed with another key needs one uninstall (sync first, so nothing unsent is lost); after that every update installs over it. Android's `ANDROID_ID`, which the device id is derived from (ADR-M25), depends on the signing key, so the key must never change.
+
+## Push notifications (FCM)
+
+Firebase is configured by `android/app/google-services.json`, which is **never committed** (`.gitignore`). CI writes it from the repository secret `GOOGLE_SERVICES_JSON` (the whole file of the Firebase Android app `bd.howlader.staff_app`) before the APK build, and **fails** when the secret is missing or names another package (FR-M-091, ADR-M52). The server side sends with `FCM_PROJECT_ID` / `FCM_SERVICE_ACCOUNT_JSON` on field-api.
+
+Locally you need nothing: without the file Gradle prints a warning and the app runs without push (sync on open / resume / pull-down as before). To try push on your own phone, download the file from the Firebase console into `android/app/` (it stays untracked).

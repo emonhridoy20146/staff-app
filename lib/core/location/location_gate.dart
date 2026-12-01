@@ -45,8 +45,13 @@ final locationGateProbeProvider = Provider<Future<LocationGateProbe> Function()>
 /// Blocks the entire app until location permission is "Allow all the time" and GPS is on (FR-M-090), with guided
 /// steps: each step says what to press, and the gate opens by itself once everything is done. Shown over the app
 /// shell once the user is signed in. It only reads the phone's settings; it never takes a location itself.
+///
+/// Owner decision 2026-11-30: it blocks **only while on duty** ([onDuty]: on duty or on a break). Off duty the app
+/// is never blocked (CLAUDE.md §2.6: no location is needed off duty); after work-in the gate appears at once if a
+/// step is missing.
 class LocationGateScreen extends ConsumerStatefulWidget {
-  const LocationGateScreen({super.key, required this.child});
+  const LocationGateScreen({super.key, required this.onDuty, required this.child});
+  final bool onDuty;
   final Widget child;
 
   @override
@@ -63,6 +68,13 @@ class _LocationGateScreenState extends ConsumerState<LocationGateScreen> with Wi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _check();
+  }
+
+  @override
+  void didUpdateWidget(LocationGateScreen old) {
+    super.didUpdateWidget(old);
+    // Work-in: check again now, so a step changed while off duty is seen at once.
+    if (widget.onDuty && !old.onDuty) _check();
   }
 
   @override
@@ -113,7 +125,7 @@ class _LocationGateScreenState extends ConsumerState<LocationGateScreen> with Wi
   Widget build(BuildContext context) {
     // The location switch is followed live, so turning GPS on opens the gate without a tap.
     ref.listen(gpsEnabledProvider, (_, _) => _check());
-    if (_missing.isEmpty) return widget.child;
+    if (!widget.onDuty || _missing.isEmpty) return widget.child;
 
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;

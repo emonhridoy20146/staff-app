@@ -70,8 +70,9 @@ class FieldApi {
 
   Future<void> logout() => _call(() => _dio.post<dynamic>('/auth/logout'), (_) {});
 
-  Future<void> registerPushToken(String token) =>
-      _call(() => _dio.post<dynamic>('/devices/push-token', data: {'token': token}), (_) {});
+  /// FR-M-091: this phone's FCM token for push messages (contract `registerPushToken`, 204).
+  Future<void> registerPushToken({required String deviceId, required String fcmToken}) =>
+      _call(() => _dio.post<dynamic>('/devices/push-token', data: {'deviceId': deviceId, 'fcmToken': fcmToken}), (_) {});
 
   /// Bootstrap page: `items` + a snapshot `nextCursor`; the final page carries `pullCursor`.
   Future<SyncPullResponse> syncBootstrap({String? cursor}) => _call(

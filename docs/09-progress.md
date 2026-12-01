@@ -82,7 +82,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Invoice total of the customers in view on the list header (FR-M-052) | ✅ 2026-11-21, CI only; device check pending |
 | Overtime and break-over-limit marks on the attendance history, schema 10 (FR-M-051) | ✅ 2026-11-21, CI only; device check pending |
 | Small and big late, half days, today's late after work-in and on the attendance screen, my month with summary card and the rule from `rules`, offline from synced days, summary cached (FR-M-087, contract 1.55.0, schema 23) | ✅ 2026-11-30 unit, migration, flow and widget tests + screenshots (bn/en, light/dark, 1.3); ☐ real phone check; My performance uses the same late card and rules (follow-up 2026-11-30) |
-| Notifications (FCM + centre), Sync centre & Problems | ◐ sync centre done; data-only "sync" push handler ready (FR-M-088); FCM not yet (needs Firebase project) |
+| Notifications (FCM + centre), Sync centre & Problems | ◐ sync centre done; FCM transport (FR-M-091, 2026-11-30): token registration, `sync` / `tracking.*` routing in front and background, native wake receiver, channels — ✅ flow + Kotlin tests; ☐ on a real phone with the live Firebase project |
 | Onboarding: consent, permissions primer | ✅ |
 | Customer list invoice-type chips (কিস্তি / বাকি বিক্রি, AND with status chips) and row labels (cash "নগদ" label, contract 1.44.0, unknown kinds as cash); header type counts (FR-M-066) | ✅ 2026-11-23 unit + repository + flow tests; ☐ real phone check |
 | Home row in four lines with a Collect button, no FAB, "promised by"; online mark in the top bar (FR-M-067) | ✅ 2026-11-23 flow tests; goldens re-rendered |

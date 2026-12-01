@@ -4,6 +4,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// FR-M-091 (ADR-M52): Firebase Cloud Messaging is configured by google-services.json, which is never committed
+// (.gitignore). CI writes it from the GOOGLE_SERVICES_JSON secret before the APK build and fails without it. A
+// local or debug build without the file still builds and runs; the app then has no push (initFirebasePush).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("google-services.json not found: building without push (FCM). See README, Push notifications.")
+}
+
 android {
     namespace = "bd.howlader.staff_app"
     // flutter_local_notifications and androidx.core 1.19 need API 37 to compile

@@ -83,7 +83,10 @@ Devices (minimum set): **Xiaomi Redmi (MIUI/HyperOS, 2–3 GB)**, **Samsung Gala
 - [ ] On duty: turn battery saver on and off → `battery_saver_on` / `_off` at the office; a mock-location app → `mock_detected` once
 - [ ] Off duty: switch GPS off and on, reboot → nothing is sent and no alert sounds (§2.6)
 - [ ] GPS off: Visit / Collect / Promise / new Possible customer (on duty) say "GPS বন্ধ …" with "GPS চালু করুন" and save nothing; after turning it on, saving works; with the office setting off they save and the office sees `no_location`
-- [ ] Wake push (once FCM is added, D-1): a `tracking.wake` with the app killed restarts the service and the incident closes with the next point
+- [ ] Wake push (FR-M-091): a `tracking.wake` with the app killed restarts the service (duty notification back, `service_started` reason wake at the office) and the incident closes with the next point; off duty the same push does nothing
+- [ ] Push token (FR-M-091): after sign-in the office sees the device's push token; after sign-out a test push to the old token fails and the server drops it
+- [ ] Push in front / background / killed: a `sync` push (ERP edit of an assigned customer) updates the customer within about 15 s with the app open or in the background; a `tracking.alert` and a promise reminder show on "লোকেশন সতর্কতা" / "প্রতিশ্রুতির রিমাইন্ডার"; a notice without a channel shows on "বার্তা ও নোটিশ"
+- [ ] Android 13+: POST_NOTIFICATIONS denied in onboarding → no pushes shown, app works; allowed later in Settings → pushes show
 
 **Usability & accessibility**
 - [ ] Sunlight readability outdoors (high-contrast mode on/off)

@@ -4999,4 +4999,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackingAlertChannel => 'Location alerts';
+
+  @override
+  String get pushChannelPromises => 'Promise reminders';
+
+  @override
+  String get pushChannelGeneral => 'Messages and notices';
 }
