@@ -15009,6 +15009,28 @@ class $AttendanceDaysTable extends AttendanceDays
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _countedPresentMeta = const VerificationMeta(
+    'countedPresent',
+  );
+  @override
+  late final GeneratedColumn<double> countedPresent = GeneratedColumn<double>(
+    'counted_present',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _overrideJsonMeta = const VerificationMeta(
+    'overrideJson',
+  );
+  @override
+  late final GeneratedColumn<String> overrideJson = GeneratedColumn<String>(
+    'override_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     businessDate,
@@ -15022,6 +15044,8 @@ class $AttendanceDaysTable extends AttendanceDays
     breaksJson,
     lateKind,
     halfDay,
+    countedPresent,
+    overrideJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -15114,6 +15138,24 @@ class $AttendanceDaysTable extends AttendanceDays
         halfDay.isAcceptableOrUnknown(data['half_day']!, _halfDayMeta),
       );
     }
+    if (data.containsKey('counted_present')) {
+      context.handle(
+        _countedPresentMeta,
+        countedPresent.isAcceptableOrUnknown(
+          data['counted_present']!,
+          _countedPresentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('override_json')) {
+      context.handle(
+        _overrideJsonMeta,
+        overrideJson.isAcceptableOrUnknown(
+          data['override_json']!,
+          _overrideJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -15167,6 +15209,14 @@ class $AttendanceDaysTable extends AttendanceDays
         DriftSqlType.bool,
         data['${effectivePrefix}half_day'],
       )!,
+      countedPresent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}counted_present'],
+      ),
+      overrideJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}override_json'],
+      ),
     );
   }
 
@@ -15196,6 +15246,13 @@ class AttendanceDayRow extends DataClass
 
   /// Schema 23: a big late day is a half duty day (`halfDay`, flag `half_day`).
   final bool halfDay;
+
+  /// Schema 24 (contract 1.60.0, FR-M-093): how much of a present day the server counts (1, 0.5, 0); null when the
+  /// server sent none (a day stored before 1.60.0), then the app works it out from the day.
+  final double? countedPresent;
+
+  /// Schema 24: the admin's override `{status, reason, byName, at, halfDay}` as JSON; null when the day has none.
+  final String? overrideJson;
   const AttendanceDayRow({
     required this.businessDate,
     required this.status,
@@ -15208,6 +15265,8 @@ class AttendanceDayRow extends DataClass
     required this.breaksJson,
     this.lateKind,
     required this.halfDay,
+    this.countedPresent,
+    this.overrideJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -15229,6 +15288,12 @@ class AttendanceDayRow extends DataClass
       map['late_kind'] = Variable<String>(lateKind);
     }
     map['half_day'] = Variable<bool>(halfDay);
+    if (!nullToAbsent || countedPresent != null) {
+      map['counted_present'] = Variable<double>(countedPresent);
+    }
+    if (!nullToAbsent || overrideJson != null) {
+      map['override_json'] = Variable<String>(overrideJson);
+    }
     return map;
   }
 
@@ -15251,6 +15316,12 @@ class AttendanceDayRow extends DataClass
           ? const Value.absent()
           : Value(lateKind),
       halfDay: Value(halfDay),
+      countedPresent: countedPresent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countedPresent),
+      overrideJson: overrideJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(overrideJson),
     );
   }
 
@@ -15271,6 +15342,8 @@ class AttendanceDayRow extends DataClass
       breaksJson: serializer.fromJson<String>(json['breaksJson']),
       lateKind: serializer.fromJson<String?>(json['lateKind']),
       halfDay: serializer.fromJson<bool>(json['halfDay']),
+      countedPresent: serializer.fromJson<double?>(json['countedPresent']),
+      overrideJson: serializer.fromJson<String?>(json['overrideJson']),
     );
   }
   @override
@@ -15288,6 +15361,8 @@ class AttendanceDayRow extends DataClass
       'breaksJson': serializer.toJson<String>(breaksJson),
       'lateKind': serializer.toJson<String?>(lateKind),
       'halfDay': serializer.toJson<bool>(halfDay),
+      'countedPresent': serializer.toJson<double?>(countedPresent),
+      'overrideJson': serializer.toJson<String?>(overrideJson),
     };
   }
 
@@ -15303,6 +15378,8 @@ class AttendanceDayRow extends DataClass
     String? breaksJson,
     Value<String?> lateKind = const Value.absent(),
     bool? halfDay,
+    Value<double?> countedPresent = const Value.absent(),
+    Value<String?> overrideJson = const Value.absent(),
   }) => AttendanceDayRow(
     businessDate: businessDate ?? this.businessDate,
     status: status ?? this.status,
@@ -15315,6 +15392,10 @@ class AttendanceDayRow extends DataClass
     breaksJson: breaksJson ?? this.breaksJson,
     lateKind: lateKind.present ? lateKind.value : this.lateKind,
     halfDay: halfDay ?? this.halfDay,
+    countedPresent: countedPresent.present
+        ? countedPresent.value
+        : this.countedPresent,
+    overrideJson: overrideJson.present ? overrideJson.value : this.overrideJson,
   );
   AttendanceDayRow copyWithCompanion(AttendanceDaysCompanion data) {
     return AttendanceDayRow(
@@ -15337,6 +15418,12 @@ class AttendanceDayRow extends DataClass
           : this.breaksJson,
       lateKind: data.lateKind.present ? data.lateKind.value : this.lateKind,
       halfDay: data.halfDay.present ? data.halfDay.value : this.halfDay,
+      countedPresent: data.countedPresent.present
+          ? data.countedPresent.value
+          : this.countedPresent,
+      overrideJson: data.overrideJson.present
+          ? data.overrideJson.value
+          : this.overrideJson,
     );
   }
 
@@ -15353,7 +15440,9 @@ class AttendanceDayRow extends DataClass
           ..write('overBreakMin: $overBreakMin, ')
           ..write('breaksJson: $breaksJson, ')
           ..write('lateKind: $lateKind, ')
-          ..write('halfDay: $halfDay')
+          ..write('halfDay: $halfDay, ')
+          ..write('countedPresent: $countedPresent, ')
+          ..write('overrideJson: $overrideJson')
           ..write(')'))
         .toString();
   }
@@ -15371,6 +15460,8 @@ class AttendanceDayRow extends DataClass
     breaksJson,
     lateKind,
     halfDay,
+    countedPresent,
+    overrideJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -15386,7 +15477,9 @@ class AttendanceDayRow extends DataClass
           other.overBreakMin == this.overBreakMin &&
           other.breaksJson == this.breaksJson &&
           other.lateKind == this.lateKind &&
-          other.halfDay == this.halfDay);
+          other.halfDay == this.halfDay &&
+          other.countedPresent == this.countedPresent &&
+          other.overrideJson == this.overrideJson);
 }
 
 class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
@@ -15401,6 +15494,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
   final Value<String> breaksJson;
   final Value<String?> lateKind;
   final Value<bool> halfDay;
+  final Value<double?> countedPresent;
+  final Value<String?> overrideJson;
   final Value<int> rowid;
   const AttendanceDaysCompanion({
     this.businessDate = const Value.absent(),
@@ -15414,6 +15509,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
     this.breaksJson = const Value.absent(),
     this.lateKind = const Value.absent(),
     this.halfDay = const Value.absent(),
+    this.countedPresent = const Value.absent(),
+    this.overrideJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AttendanceDaysCompanion.insert({
@@ -15428,6 +15525,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
     this.breaksJson = const Value.absent(),
     this.lateKind = const Value.absent(),
     this.halfDay = const Value.absent(),
+    this.countedPresent = const Value.absent(),
+    this.overrideJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : businessDate = Value(businessDate),
        status = Value(status);
@@ -15443,6 +15542,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
     Expression<String>? breaksJson,
     Expression<String>? lateKind,
     Expression<bool>? halfDay,
+    Expression<double>? countedPresent,
+    Expression<String>? overrideJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -15457,6 +15558,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
       if (breaksJson != null) 'breaks_json': breaksJson,
       if (lateKind != null) 'late_kind': lateKind,
       if (halfDay != null) 'half_day': halfDay,
+      if (countedPresent != null) 'counted_present': countedPresent,
+      if (overrideJson != null) 'override_json': overrideJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -15473,6 +15576,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
     Value<String>? breaksJson,
     Value<String?>? lateKind,
     Value<bool>? halfDay,
+    Value<double?>? countedPresent,
+    Value<String?>? overrideJson,
     Value<int>? rowid,
   }) {
     return AttendanceDaysCompanion(
@@ -15487,6 +15592,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
       breaksJson: breaksJson ?? this.breaksJson,
       lateKind: lateKind ?? this.lateKind,
       halfDay: halfDay ?? this.halfDay,
+      countedPresent: countedPresent ?? this.countedPresent,
+      overrideJson: overrideJson ?? this.overrideJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -15527,6 +15634,12 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
     if (halfDay.present) {
       map['half_day'] = Variable<bool>(halfDay.value);
     }
+    if (countedPresent.present) {
+      map['counted_present'] = Variable<double>(countedPresent.value);
+    }
+    if (overrideJson.present) {
+      map['override_json'] = Variable<String>(overrideJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -15547,6 +15660,8 @@ class AttendanceDaysCompanion extends UpdateCompanion<AttendanceDayRow> {
           ..write('breaksJson: $breaksJson, ')
           ..write('lateKind: $lateKind, ')
           ..write('halfDay: $halfDay, ')
+          ..write('countedPresent: $countedPresent, ')
+          ..write('overrideJson: $overrideJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -34311,6 +34426,8 @@ typedef $$AttendanceDaysTableCreateCompanionBuilder =
       Value<String> breaksJson,
       Value<String?> lateKind,
       Value<bool> halfDay,
+      Value<double?> countedPresent,
+      Value<String?> overrideJson,
       Value<int> rowid,
     });
 typedef $$AttendanceDaysTableUpdateCompanionBuilder =
@@ -34326,6 +34443,8 @@ typedef $$AttendanceDaysTableUpdateCompanionBuilder =
       Value<String> breaksJson,
       Value<String?> lateKind,
       Value<bool> halfDay,
+      Value<double?> countedPresent,
+      Value<String?> overrideJson,
       Value<int> rowid,
     });
 
@@ -34390,6 +34509,16 @@ class $$AttendanceDaysTableFilterComposer
 
   ColumnFilters<bool> get halfDay => $composableBuilder(
     column: $table.halfDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get countedPresent => $composableBuilder(
+    column: $table.countedPresent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get overrideJson => $composableBuilder(
+    column: $table.overrideJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -34457,6 +34586,16 @@ class $$AttendanceDaysTableOrderingComposer
     column: $table.halfDay,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get countedPresent => $composableBuilder(
+    column: $table.countedPresent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get overrideJson => $composableBuilder(
+    column: $table.overrideJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AttendanceDaysTableAnnotationComposer
@@ -34508,6 +34647,16 @@ class $$AttendanceDaysTableAnnotationComposer
 
   GeneratedColumn<bool> get halfDay =>
       $composableBuilder(column: $table.halfDay, builder: (column) => column);
+
+  GeneratedColumn<double> get countedPresent => $composableBuilder(
+    column: $table.countedPresent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get overrideJson => $composableBuilder(
+    column: $table.overrideJson,
+    builder: (column) => column,
+  );
 }
 
 class $$AttendanceDaysTableTableManager
@@ -34558,6 +34707,8 @@ class $$AttendanceDaysTableTableManager
                 Value<String> breaksJson = const Value.absent(),
                 Value<String?> lateKind = const Value.absent(),
                 Value<bool> halfDay = const Value.absent(),
+                Value<double?> countedPresent = const Value.absent(),
+                Value<String?> overrideJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttendanceDaysCompanion(
                 businessDate: businessDate,
@@ -34571,6 +34722,8 @@ class $$AttendanceDaysTableTableManager
                 breaksJson: breaksJson,
                 lateKind: lateKind,
                 halfDay: halfDay,
+                countedPresent: countedPresent,
+                overrideJson: overrideJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -34586,6 +34739,8 @@ class $$AttendanceDaysTableTableManager
                 Value<String> breaksJson = const Value.absent(),
                 Value<String?> lateKind = const Value.absent(),
                 Value<bool> halfDay = const Value.absent(),
+                Value<double?> countedPresent = const Value.absent(),
+                Value<String?> overrideJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttendanceDaysCompanion.insert(
                 businessDate: businessDate,
@@ -34599,6 +34754,8 @@ class $$AttendanceDaysTableTableManager
                 breaksJson: breaksJson,
                 lateKind: lateKind,
                 halfDay: halfDay,
+                countedPresent: countedPresent,
+                overrideJson: overrideJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

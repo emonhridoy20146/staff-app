@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -13,7 +15,11 @@ abstract class ReminderScheduler {
   /// A visible notification now (FR-M-090: `tracking.alert` while the app is open), on a high-importance channel.
   /// [channelId] (FR-M-091): one of [NotificationChannels]; a push shown while the app is open uses the channel
   /// Android would have used for it in the background.
-  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts});
+  /// [payload] (FR-M-093): an app route opened when the user taps it (see [taps]).
+  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts, String? payload});
+
+  /// Payloads of the app's own notifications the user tapped (FR-M-093).
+  Stream<String> get taps;
 
   /// Creates (or renames) the channels, id → user-visible name (FR-M-091).
   Future<void> createChannels(Map<String, String> names);
@@ -30,13 +36,23 @@ abstract final class NotificationChannels {
 
 class LocalReminderScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
+  final _taps = StreamController<String>.broadcast();
   bool _ready = false;
+
+  @override
+  Stream<String> get taps => _taps.stream;
 
   @override
   Future<void> init() async {
     if (_ready) return;
     tzdata.initializeTimeZones();
-    await _plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    await _plugin.initialize(
+      settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+      onDidReceiveNotificationResponse: (r) {
+        final p = r.payload;
+        if (p != null && p.isNotEmpty) _taps.add(p);
+      },
+    );
     _ready = true;
   }
 
@@ -63,13 +79,14 @@ class LocalReminderScheduler implements ReminderScheduler {
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 
   @override
-  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts}) async {
+  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts, String? payload}) async {
     await init();
     final alarm = channelId == NotificationChannels.trackingAlerts;
     await _plugin.show(
       id: id,
       title: title,
       body: body,
+      payload: payload,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
@@ -107,10 +124,19 @@ class MemoryReminderScheduler implements ReminderScheduler {
   /// Shown now (tests read them): id → title.
   final shown = <int, String>{};
   @override
-  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts}) async {
+  Future<void> showNow({required int id, required String title, required String body, required String channelName, String channelId = NotificationChannels.trackingAlerts, String? payload}) async {
     shown[id] = title;
     shownChannels[id] = channelId;
+    if (payload != null) shownPayloads[id] = payload;
   }
+
+  /// Tap route of each shown notification (tests): id → payload.
+  final shownPayloads = <int, String>{};
+
+  /// Tests tap a notification by adding its payload here.
+  final tapController = StreamController<String>.broadcast();
+  @override
+  Stream<String> get taps => tapController.stream;
 
   /// Channel of each shown notification (tests): id → channel id.
   final shownChannels = <int, String>{};

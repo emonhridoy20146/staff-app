@@ -85,7 +85,11 @@ class FcmPushTransport implements PushTransport {
           body: m.notification?.body,
           channelId: m.notification?.android?.channelId,
         ));
-    return StreamGroupLite.merge([front, _forwarded.stream]);
+    // FR-M-093: a notification tapped while the app was in the background, or that started it.
+    PushMessage opened(RemoteMessage m) => PushMessage(data: m.data, opened: true);
+    final tapped = FirebaseMessaging.onMessageOpenedApp.map(opened);
+    final launched = Stream.fromFuture(_fm.getInitialMessage()).where((m) => m != null).map((m) => opened(m!));
+    return StreamGroupLite.merge([front, _forwarded.stream, tapped, launched]);
   }
 
   @override

@@ -5422,4 +5422,48 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get hrTargetErpNote =>
       'এটি ERP-এর মাসিক target। অ্যাপের দিনের target আলাদা।';
+
+  @override
+  String get attOverrideBadge => 'অ্যাডমিন পরিবর্তন করেছেন';
+
+  @override
+  String attOverrideStatus(String status) {
+    return 'অ্যাডমিন পরিবর্তন করেছেন: $status';
+  }
+
+  @override
+  String attOverrideReason(String reason) {
+    return 'কারণ: $reason';
+  }
+
+  @override
+  String attOverrideBy(String name, String at) {
+    return '$name · $at';
+  }
+
+  @override
+  String get attOverridePresent => 'উপস্থিত';
+
+  @override
+  String get attOverrideHalfDay => 'অর্ধেক দিন উপস্থিত';
+
+  @override
+  String get attOverrideAbsent => 'অনুপস্থিত';
+
+  @override
+  String get attOverrideLeave => 'ছুটি';
+
+  @override
+  String get attOverrideHoliday => 'ছুটির দিন';
+
+  @override
+  String get attOverrideWeeklyOff => 'সাপ্তাহিক ছুটি';
+
+  @override
+  String get attOverrideLate => 'late';
+
+  @override
+  String attMonthPresent(String days) {
+    return 'উপস্থিত: $days দিন';
+  }
 }

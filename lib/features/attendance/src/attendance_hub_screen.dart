@@ -17,6 +17,7 @@ import 'attendance_data.dart';
 import 'attendance_domain.dart';
 import 'attendance_widgets.dart' show recordAttendance;
 import 'late_widgets.dart';
+import 'override_widgets.dart';
 
 /// Attendance hub: today's duty header with action buttons, plus full history
 /// of past days. Navigates to WorkInScreen / WorkOutScreen for the actual
@@ -139,6 +140,11 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(Space.screen, Space.s16, Space.screen, Space.s32),
             sliver: SliverList.list(children: [
+              // FR-M-093: an admin changed today's result: who, why, and the result, first under the header.
+              if (day?.override != null) ...[
+                OverrideNote(change: day!.override!),
+                const SizedBox(height: Space.s16),
+              ],
               // FR-M-087: "আজ ২ ঘণ্টা ১০ মিনিট late · অর্ধেক duty" with the small / big badge, first under the header.
               if (isLate && day != null) ...[
                 Container(
@@ -353,6 +359,9 @@ class _AttendanceDayTile extends ConsumerWidget {
 
     // A big late (half duty) or a small late that completes a group of the month is red; other late days amber.
     final tone = absenceStreak ? sem.danger : lateTone(context, kind);
+    // FR-M-093: the admin's override of the day.
+    final override = DayOverride.decode(row.overrideJson);
+    final overrideNote = override == null ? null : Padding(padding: const EdgeInsets.only(top: Space.s4), child: OverrideNote(change: override));
 
     return ListTile(
       minTileHeight: Sizes.minTarget + 8,
@@ -377,7 +386,10 @@ class _AttendanceDayTile extends ConsumerWidget {
       ),
       title: Text(f.date(row.businessDate, withYear: true), style: t.bodyLarge),
       subtitle: notStarted
-          ? Text(l.attHubStatusNotStarted, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant))
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l.attHubStatusNotStarted, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+              ?overrideNote,
+            ])
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -416,6 +428,7 @@ class _AttendanceDayTile extends ConsumerWidget {
                       ],
                     ),
                   ),
+                ?overrideNote,
               ],
             ),
     );

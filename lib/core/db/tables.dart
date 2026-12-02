@@ -499,6 +499,11 @@ class AttendanceDays extends Table {
   TextColumn get lateKind => text().nullable()();
   /// Schema 23: a big late day is a half duty day (`halfDay`, flag `half_day`).
   BoolColumn get halfDay => boolean().withDefault(const Constant(false))();
+  /// Schema 24 (contract 1.60.0, FR-M-093): how much of a present day the server counts (1, 0.5, 0); null when the
+  /// server sent none (a day stored before 1.60.0), then the app works it out from the day.
+  RealColumn get countedPresent => real().nullable()();
+  /// Schema 24: the admin's override `{status, reason, byName, at, halfDay}` as JSON; null when the day has none.
+  TextColumn get overrideJson => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {businessDate};

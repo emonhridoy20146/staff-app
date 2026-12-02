@@ -12,7 +12,7 @@ import 'reminders.dart';
 /// One push message as the app sees it (FR-M-091): the FCM `data` map and, for a visible message, the title and
 /// body Android shows (null for a data-only message such as `sync` or `tracking.wake`).
 class PushMessage {
-  const PushMessage({required this.data, this.title, this.body, this.channelId, this.forwarded = false});
+  const PushMessage({required this.data, this.title, this.body, this.channelId, this.forwarded = false, this.opened = false});
   final Map<String, dynamic> data;
   final String? title;
   final String? body;
@@ -23,6 +23,10 @@ class PushMessage {
   /// Arrived while the app was in the background and was forwarded from the background isolate: Android has
   /// already shown its notification, so the app only acts on the data.
   final bool forwarded;
+
+  /// FR-M-093: the user tapped this message's notification (FCM `onMessageOpenedApp` / `getInitialMessage`): the
+  /// app only opens its route; the data was already handled when it arrived (or the next pull brings it).
+  final bool opened;
 
   String? get type => data['type'] as String?;
 }
@@ -78,13 +82,21 @@ String channelForPush(PushMessage m) {
 /// * Registration is an online-only action (ADR-M08): a failed one is retried by [retry] (app resume, network back).
 /// * [stop] at sign-out: stops listening and deletes the token.
 class PushService {
-  PushService({required PushTransport transport, required FieldApi Function() api, required String deviceId, required PushRouter router, required ReminderScheduler notifications, required Map<String, String> Function() channelNames})
-      : _transport = transport,
+  PushService({
+    required PushTransport transport,
+    required FieldApi Function() api,
+    required String deviceId,
+    required PushRouter router,
+    required ReminderScheduler notifications,
+    required Map<String, String> Function() channelNames,
+    void Function(String route)? open,
+  })  : _transport = transport,
         _api = api,
         _deviceId = deviceId,
         _router = router,
         _notifications = notifications,
-        _channelNames = channelNames;
+        _channelNames = channelNames,
+        _open = open ?? ((_) {});
 
   final PushTransport _transport;
   final FieldApi Function() _api;
@@ -92,8 +104,10 @@ class PushService {
   final PushRouter _router;
   final ReminderScheduler _notifications;
   final Map<String, String> Function() _channelNames;
+  final void Function(String route) _open;
 
   StreamSubscription<String>? _refresh;
+  StreamSubscription<String>? _taps;
   StreamSubscription<PushMessage>? _messages;
   String? _registered;
   String? _pending;
@@ -107,6 +121,8 @@ class PushService {
   Future<void> start() async {
     if (!_transport.available || started) return;
     _messages = _transport.messages.listen(handle);
+    // FR-M-093: a tap on a notification the app showed itself opens its route.
+    _taps = _notifications.taps.listen(_open);
     _refresh = _transport.tokenRefresh.listen((t) => unawaited(_register(t)));
     try {
       await _notifications.createChannels(_channelNames());
@@ -138,12 +154,18 @@ class PushService {
 
   /// One message (also called by tests).
   Future<void> handle(PushMessage m) async {
-    if (_router.route(m.data)) return;
+    final route = _router.openRouteFor(m.data);
+    if (m.opened) {
+      if (route != null) _open(route);
+      return;
+    }
+    // A message with a route to open is still shown in front (its feature only acts on the data).
+    if (_router.route(m.data) && route == null) return;
     if (m.forwarded || m.title == null) return;
     final l = _channelNames();
     final channel = channelForPush(m);
     try {
-      await _notifications.showNow(id: _nextId++, title: m.title!, body: m.body ?? '', channelId: channel, channelName: l[channel] ?? channel);
+      await _notifications.showNow(id: _nextId++, title: m.title!, body: m.body ?? '', channelId: channel, channelName: l[channel] ?? channel, payload: route);
     } catch (_) {}
   }
 
@@ -151,6 +173,8 @@ class PushService {
   Future<void> stop({bool deleteToken = true}) async {
     await _messages?.cancel();
     await _refresh?.cancel();
+    await _taps?.cancel();
+    _taps = null;
     _messages = null;
     _refresh = null;
     _registered = null;
@@ -183,6 +207,7 @@ final pushServiceProvider = Provider<PushService>((ref) {
     router: ref.watch(pushRouterProvider),
     notifications: ref.watch(reminderSchedulerProvider),
     channelNames: ref.watch(pushChannelNamesProvider),
+    open: (route) => ref.read(pushOpenRequestsProvider).add(route),
   );
   ref.onDispose(() => unawaited(s.stop(deleteToken: false)));
   return s;

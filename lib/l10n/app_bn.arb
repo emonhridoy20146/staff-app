@@ -1625,5 +1625,21 @@
   "hrTargetBranches": "শাখা অনুযায়ী",
   "hrTargetBranchLine": "আদায় {collection} · বিক্রি {sales} ({count}টি)",
   "@hrTargetBranchLine": {"placeholders": {"collection": {"type": "String"}, "sales": {"type": "String"}, "count": {"type": "String"}}},
-  "hrTargetErpNote": "এটি ERP-এর মাসিক target। অ্যাপের দিনের target আলাদা।"
+  "hrTargetErpNote": "এটি ERP-এর মাসিক target। অ্যাপের দিনের target আলাদা।",
+  "attOverrideBadge": "অ্যাডমিন পরিবর্তন করেছেন",
+  "attOverrideStatus": "অ্যাডমিন পরিবর্তন করেছেন: {status}",
+  "@attOverrideStatus": {"placeholders": {"status": {"type": "String"}}},
+  "attOverrideReason": "কারণ: {reason}",
+  "@attOverrideReason": {"placeholders": {"reason": {"type": "String"}}},
+  "attOverrideBy": "{name} · {at}",
+  "@attOverrideBy": {"placeholders": {"name": {"type": "String"}, "at": {"type": "String"}}},
+  "attOverridePresent": "উপস্থিত",
+  "attOverrideHalfDay": "অর্ধেক দিন উপস্থিত",
+  "attOverrideAbsent": "অনুপস্থিত",
+  "attOverrideLeave": "ছুটি",
+  "attOverrideHoliday": "ছুটির দিন",
+  "attOverrideWeeklyOff": "সাপ্তাহিক ছুটি",
+  "attOverrideLate": "late",
+  "attMonthPresent": "উপস্থিত: {days} দিন",
+  "@attMonthPresent": {"placeholders": {"days": {"type": "String"}}}
 }

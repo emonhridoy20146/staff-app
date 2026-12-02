@@ -9463,6 +9463,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is the ERP\'s monthly target. The app\'s daily target is separate.'**
   String get hrTargetErpNote;
+
+  /// No description provided for @attOverrideBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by admin'**
+  String get attOverrideBadge;
+
+  /// No description provided for @attOverrideStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by admin: {status}'**
+  String attOverrideStatus(String status);
+
+  /// No description provided for @attOverrideReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String attOverrideReason(String reason);
+
+  /// No description provided for @attOverrideBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {at}'**
+  String attOverrideBy(String name, String at);
+
+  /// No description provided for @attOverridePresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attOverridePresent;
+
+  /// No description provided for @attOverrideHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half day present'**
+  String get attOverrideHalfDay;
+
+  /// No description provided for @attOverrideAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get attOverrideAbsent;
+
+  /// No description provided for @attOverrideLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get attOverrideLeave;
+
+  /// No description provided for @attOverrideHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get attOverrideHoliday;
+
+  /// No description provided for @attOverrideWeeklyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off'**
+  String get attOverrideWeeklyOff;
+
+  /// No description provided for @attOverrideLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get attOverrideLate;
+
+  /// No description provided for @attMonthPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present: {days} days'**
+  String attMonthPresent(String days);
 }
 
 class _AppLocalizationsDelegate

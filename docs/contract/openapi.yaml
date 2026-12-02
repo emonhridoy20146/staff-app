@@ -1,11 +1,16 @@
 openapi: 3.1.0
 info:
   title: Howlader Field Operations API
-  version: 1.59.0
+  version: 1.60.0
   description: |
     Contract owned by field-api. Consumers (admin-web, staff-app) generate types from this file.
     Conventions (auth, pagination, idempotency, errors) are described in docs/05-api-contract.md.
     Money is integer poisha. Times are UTC ISO-8601; business dates are YYYY-MM-DD in Asia/Dhaka.
+    1.60.0 (additive; admin override of an attendance day): AttendanceDay adds `countedPresent`, `override`
+    {status, reason, byName, at} | null and `overrideHistory`, flag `overridden`; a half-day override is status present +
+    halfDay true. Push `attendance.overridden` {businessDate, status} (text "আপনার <date> এর হাজিরা অ্যাডমিন <status>
+    করেছেন: <reason>") and a sync change `attendance_day` for that day. (Hand-pinned in staff-app from the field-api
+    branch summary; replace with the field-api file when merged.)
     1.59.0 (additive; FR-HR-001..006, ADR-077, owner request 2026-11-30): ERP HR attendance v2 + payroll v2, all behind
     the new setting `erp.hrSync` (default off: nothing changes). New tag `hr`: GET /hr/me/attendance and
     GET /hr/users/{id}/attendance (ERP day results and month summary, `source` erp | local fallback), GET
@@ -4862,6 +4867,12 @@ components:
         corrected: { type: boolean }
         flags: { type: array, items: { type: string }, description: 'e.g. over_break, overtime (1.25.0), worked_on_off_day, invalid_sequence, auto_closed, half_day (1.55.0)' }
         gpsOffMin: { type: [integer, 'null'], description: 'Added in 1.58.0 (FR-LOC-016). On-duty minutes with GPS off or location permission denied (GET /tracking/gaps). null when no tracking data is known for the day (not worked, or the location module is off).' }
+        countedPresent: { type: number, description: 'Added in 1.60.0. How much of a present day this day counts (1, 0.5 or 0), admin overrides included.' }
+        override:
+          type: [object, 'null']
+          description: 'Added in 1.60.0. The admin''s override of the day; null when none. A half-day override is status present with halfDay true.'
+          properties: { status: { type: string }, reason: { type: string }, byName: { type: string }, at: { type: string, format: date-time } }
+        overrideHistory: { type: array, items: { type: object }, description: 'Added in 1.60.0. Earlier overrides of the day, newest first.' }
         silentMin: { type: [integer, 'null'], description: 'Added in 1.58.0 (FR-LOC-016). On-duty minutes in stretches longer than `tracking.silentAlertMin` without any point, heartbeat or state event. null as for gpsOffMin.' }
     AttendanceEvent:
       type: object

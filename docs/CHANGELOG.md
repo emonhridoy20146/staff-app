@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-02: an admin's override of an attendance day; FR-M-093, ADR-M54, contract 1.60.0)
+- **Contract 1.60.0** pinned by hand from the coordinator's summary of field-api `feat/attendance-override-1.60.0` @ `92845b4` (this session could not read field-api): `AttendanceDay.countedPresent`, `override`, `overrideHistory`, flag `overridden`; push `attendance.overridden`.
+- **Schema 24:** `attendance_day.counted_present`, `attendance_day.override_json` (nullable). Migration test from 23.
+- Hub (today and history), the Today card and My month show "অ্যাডমিন পরিবর্তন করেছেন: <result>" with the reason, who and when (`OverrideNote`, info tone, one TalkBack label). My month shows the present days from `countedPresent`. Today's late estimate yields to the overridden server day.
+- Push `attendance.overridden`: pulls at once (debounced like `sync`), shown on the `general` channel while in front; a tap opens My month on that day (scrolled to and marked). New: `PushMessageDef.openRoute`, `PushMessage.opened` (FCM `onMessageOpenedApp` / `getInitialMessage`), `ReminderScheduler.showNow(payload:)` + `taps`, `pushOpenRequestsProvider`; the app navigates once signed in.
+- 16 strings (bn, en). Tests: `test/flows/attendance_override_test.dart` (8), migration 23 → 24, `test/screenshots/override_test.dart` (5 goldens). The 5 existing "my month" late goldens were regenerated: they gained the present-days line.
+
 ### Added (owner request 2026-12-01: my ERP records on the phone; FR-M-092, ADR-M53, contract 1.59.0)
 - **Contract 1.59.0** pinned (field-api `main` @ `799b8fd`, PR #58, FR-HR-001..006, ADR-077). No schema change (still 23), no new table, no permission key, no feature flag.
 - **New feature `lib/features/hr/`** with five self-service screens, all reading the ERP online (ADR-M08 exception) and keeping each answer on the phone for offline reading:

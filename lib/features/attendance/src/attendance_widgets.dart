@@ -22,6 +22,7 @@ import '../../collections/collections.dart';
 import 'attendance_data.dart';
 import 'attendance_domain.dart';
 import 'late_widgets.dart';
+import 'override_widgets.dart';
 
 DutyState dutyStateOf(AttendanceDay d) => switch (d.status) {
   DayStatus.onDuty => DutyState.on,
@@ -314,6 +315,11 @@ class AttendanceCard extends ConsumerWidget {
           if (day.lateKind != LateKind.none) ...[
             const SizedBox(height: Space.s8),
             LateTodayLine(day: day),
+          ],
+          // FR-M-093: an admin changed today's result.
+          if (day.override != null) ...[
+            const SizedBox(height: Space.s8),
+            OverrideNote(change: day.override!),
           ],
           const SizedBox(height: Space.s12),
           _Timeline(day: day),

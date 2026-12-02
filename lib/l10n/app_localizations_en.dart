@@ -5464,4 +5464,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hrTargetErpNote =>
       'This is the ERP\'s monthly target. The app\'s daily target is separate.';
+
+  @override
+  String get attOverrideBadge => 'Changed by admin';
+
+  @override
+  String attOverrideStatus(String status) {
+    return 'Changed by admin: $status';
+  }
+
+  @override
+  String attOverrideReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String attOverrideBy(String name, String at) {
+    return '$name · $at';
+  }
+
+  @override
+  String get attOverridePresent => 'Present';
+
+  @override
+  String get attOverrideHalfDay => 'Half day present';
+
+  @override
+  String get attOverrideAbsent => 'Absent';
+
+  @override
+  String get attOverrideLeave => 'On leave';
+
+  @override
+  String get attOverrideHoliday => 'Holiday';
+
+  @override
+  String get attOverrideWeeklyOff => 'Weekly off';
+
+  @override
+  String get attOverrideLate => 'Late';
+
+  @override
+  String attMonthPresent(String days) {
+    return 'Present: $days days';
+  }
 }
