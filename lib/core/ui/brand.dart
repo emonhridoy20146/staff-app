@@ -29,9 +29,9 @@ class BrandMark extends StatelessWidget {
           borderRadius: BorderRadius.circular(size * 0.28),
           boxShadow: inverted ? null : [BoxShadow(color: Brand.c600.withValues(alpha: 0.28), blurRadius: size * 0.35, offset: Offset(0, size * 0.12))],
         ),
-        alignment: Alignment.center,
         child: FittedBox(
           fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
           child: Text(
             name,
             maxLines: 1,
