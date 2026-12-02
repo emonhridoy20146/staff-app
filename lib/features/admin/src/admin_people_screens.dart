@@ -10,6 +10,7 @@ import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
 import 'admin_actions.dart';
+import 'admin_more_screens.dart';
 import 'admin_domain.dart';
 import 'admin_ops_data.dart';
 import 'admin_ops_domain.dart';
@@ -462,6 +463,18 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                   if (u.lastLoginAt != null) KeyValueRow(label: l.adminLastLogin, value: Text(f.dateTime(u.lastLoginAt!))),
                 ]),
               ),
+              if (a.can(Perm.attendanceView) || a.can(Perm.payrollView) || a.can(Perm.targetView)) ...[
+                const SizedBox(height: Space.s8),
+                SizedBox(
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    key: const Key('admin-staff-hr'),
+                    icon: const Icon(Icons.badge_rounded),
+                    label: Text(l.adminHrTitle),
+                    onPressed: () => context.push(Uri(path: '/admin/staff/${u.id}/hr', queryParameters: {'name': u.name}).toString()),
+                  ),
+                ),
+              ],
               if (a.can(Perm.attendanceView)) ...[
                 const SizedBox(height: Space.s8),
                 SizedBox(
@@ -473,6 +486,10 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                     onPressed: () => context.push(Uri(path: '/admin/attendance/${u.id}/$today', queryParameters: {'name': u.name}).toString()),
                   ),
                 ),
+              ],
+              if (a.can(Perm.userManage)) ...[
+                SectionHeader(l.adminAccountTitle),
+                StaffAccountActions(userId: u.id, name: u.name, active: u.active, onChanged: () => ref.invalidate(adminStaffDetailProvider(userId))),
               ],
               if (h != null) ...[
                 SectionHeader(l.adminPhoneHealth),
@@ -497,6 +514,14 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                     ListTile(
                       title: Text(dev.model),
                       subtitle: Text([deviceStatusLabel(l, dev.status), if (dev.appVersion != null) dev.appVersion!, if (dev.lastSeenAt != null) f.dateTime(dev.lastSeenAt!)].join(' · ')),
+                      trailing: dev.status == 'active' && a.can(Perm.deviceManage)
+                          ? IconButton(
+                              key: Key('admin-unbind-${dev.id}'),
+                              tooltip: l.adminUnbind,
+                              icon: const Icon(Icons.link_off_rounded),
+                              onPressed: () => unbindDevice(context, ref, deviceId: dev.id, name: u.name, model: dev.model, onDone: () => ref.invalidate(adminStaffDetailProvider(userId))),
+                            )
+                          : null,
                     ),
                 ]),
               ],

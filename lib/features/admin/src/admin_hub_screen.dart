@@ -25,12 +25,13 @@ class AdminEntry {
 }
 
 /// The sections of the hub, in display order (admin-web's sidebar groups, phone-sized).
-enum AdminSection { monitoring, operations, people }
+enum AdminSection { monitoring, operations, people, office }
 
 String adminSectionTitle(AppLocalizations l, AdminSection s) => switch (s) {
       AdminSection.monitoring => l.adminSectionMonitoring,
       AdminSection.operations => l.adminSectionOperations,
       AdminSection.people => l.adminSectionPeople,
+      AdminSection.office => l.adminSectionOffice,
     };
 
 /// Every admin screen of the app, in order. A new admin screen adds one line here.
@@ -144,6 +145,66 @@ final adminEntries = <AdminEntry>[
     hint: (l) => l.adminTargetsHint,
     route: '/admin/targets',
     anyOf: const [Perm.targetView],
+  ),
+  AdminEntry(
+    id: 'notices',
+    section: AdminSection.office,
+    icon: Icons.campaign_rounded,
+    tone: ActionTone.violet,
+    title: (l) => l.adminNoticesTitle,
+    hint: (l) => l.adminNoticesHint,
+    route: '/admin/notices',
+    anyOf: const [Perm.notificationBroadcast],
+  ),
+  AdminEntry(
+    id: 'hr-quality',
+    section: AdminSection.office,
+    icon: Icons.rule_rounded,
+    tone: ActionTone.amber,
+    title: (l) => l.adminHrQualityTitle,
+    hint: (l) => l.adminHrQualityHint,
+    route: '/admin/hr-quality',
+    anyOf: const [Perm.reportView],
+  ),
+  AdminEntry(
+    id: 'audit',
+    section: AdminSection.office,
+    icon: Icons.history_rounded,
+    tone: ActionTone.brand,
+    title: (l) => l.adminAuditTitle,
+    hint: (l) => l.adminAuditHint,
+    route: '/admin/audit',
+    anyOf: const [Perm.auditView],
+  ),
+  AdminEntry(
+    id: 'flags',
+    section: AdminSection.office,
+    icon: Icons.toggle_on_rounded,
+    tone: ActionTone.teal,
+    title: (l) => l.adminFlagsTitle,
+    hint: (l) => l.adminFlagsHint,
+    route: '/admin/flags',
+    anyOf: const [Perm.flagManage],
+  ),
+  AdminEntry(
+    id: 'settings',
+    section: AdminSection.office,
+    icon: Icons.tune_rounded,
+    tone: ActionTone.brand,
+    title: (l) => l.adminSettingsTitle,
+    hint: (l) => l.adminSettingsHint,
+    route: '/admin/settings',
+    anyOf: const [Perm.settingsManage],
+  ),
+  AdminEntry(
+    id: 'system',
+    section: AdminSection.office,
+    icon: Icons.dns_rounded,
+    tone: ActionTone.green,
+    title: (l) => l.adminSystemTitle,
+    hint: (l) => l.adminSystemHint,
+    route: '/admin/system',
+    anyOf: const [Perm.erpSync, Perm.reportView],
   ),
 ];
 

@@ -17,6 +17,8 @@ class FakeAdmin {
     // Phase 2 (FR-M-099).
     'inbox.view', 'collection.void', 'collection.resolve', 'tag.approve', 'device.manage', 'target.view', 'attendance.manage',
     'customer.location.approve',
+    // Phase 3 (FR-M-100).
+    'payroll.view', 'settings.manage', 'flag.manage', 'notification.broadcast', 'audit.view', 'user.manage', 'erp.sync',
   ];
 
   /// Every office decision of phase 2 as `what id [extra]`, e.g. `void col-a1 reason`, `resolve col-c1 retry_post key`.
@@ -31,7 +33,7 @@ class FakeAdmin {
   /// A refusal the override answers with: (status, rule).
   ({int status, String rule})? overrideRefusal;
 
-  static final staff = <Json>[
+  final staff = <Json>[
     {'id': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'role': 'field_staff', 'branchIds': ['br-01'], 'active': true},
     {'id': 'u-fs-022', 'name': {'bn': 'মিতু আক্তার', 'en': 'Mitu Akter'}, 'role': 'field_staff', 'branchIds': ['br-01'], 'active': true},
     {'id': 'u-fs-023', 'name': {'bn': 'নাঈম ইসলাম', 'en': 'Naim Islam'}, 'role': 'field_staff', 'branchIds': ['br-01'], 'active': true},
@@ -234,10 +236,11 @@ class FakeAdmin {
         ('POST', _) when RegExp(r'^/tags/review-queue/[^/]+/decision$').hasMatch(path) => 'tag.approve',
         ('POST', _) when RegExp(r'^/devices/[^/]+/approve$').hasMatch(path) => 'device.manage',
         ('GET', _) when RegExp(r'^/users/[^/]+(/device-health)?$').hasMatch(path) => path.endsWith('/device-health') ? 'attendance.view' : 'user.view',
-        _ => null,
+        _ => _moreKey(method, path),
       };
 
   (int, Object?) _ops(String method, String path, Map<String, dynamic> q, Json body) {
+    if (_moreKey(method, path) != null) return _more(method, path, q, body);
     final seg = path.split('/');
     final id = seg.length > 2 ? seg[2] : '';
     final reason = ((body['reason'] as String?) ?? '').trim();
@@ -354,5 +357,153 @@ class FakeAdmin {
     final d = DateTime.parse(iso).toUtc().add(const Duration(hours: 6));
     String two(int n) => n.toString().padLeft(2, '0');
     return '${d.year}-${two(d.month)}-${two(d.day)}';
+  }
+
+  // ── Phase 3, HR and office (FR-M-100) ──
+
+  final flags = <Json>[
+    {'key': 'module.collections', 'defaultEnabled': true, 'branchOverrides': <Json>[], 'description': 'Field collections'},
+    {'key': 'module.prospects', 'defaultEnabled': false, 'branchOverrides': [{'branchId': 'br-02', 'enabled': true}], 'description': 'Possible customers'},
+    {'key': 'module.microfinance', 'defaultEnabled': false, 'branchOverrides': <Json>[], 'lockedReason': 'reserved'},
+  ];
+  final notices = <Json>[
+    {'id': 'bc-1', 'title': {'bn': 'শুক্রবার অফিস বন্ধ', 'en': 'Office closed on Friday'}, 'body': {'bn': 'শুক্রবার অফিস বন্ধ থাকবে।', 'en': 'The office is closed on Friday.'}, 'requireAck': true, 'createdBy': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন'}, 'createdAt': '2026-11-14T04:00:00Z', 'recipientCount': 4, 'ackCount': 3},
+  ];
+  final userActive = <String, bool>{};
+
+  String? _moreKey(String method, String path) => switch ((method, path)) {
+        ('GET', _) when RegExp(r'^/hr/users/[^/]+/(attendance|performance)$').hasMatch(path) => path.endsWith('/attendance') ? 'attendance.view' : 'target.view',
+        ('GET', _) when RegExp(r'^/users/[^/]+/payslips$').hasMatch(path) => 'payroll.view',
+        ('GET', '/hr/data-quality') => 'report.view',
+        ('GET', '/settings') => 'settings.manage',
+        ('GET', '/feature-flags') => 'flag.manage',
+        ('PUT', _) when path.startsWith('/feature-flags/') => 'flag.manage',
+        ('GET', '/broadcasts') || ('POST', '/broadcasts') => 'notification.broadcast',
+        ('GET', _) when RegExp(r'^/broadcasts/[^/]+/recipients$').hasMatch(path) => 'notification.broadcast',
+        ('GET', '/audit') => 'audit.view',
+        ('POST', _) when RegExp(r'^/users/[^/]+/(activate|deactivate|reset-password)$').hasMatch(path) => 'user.manage',
+        ('POST', _) when RegExp(r'^/devices/[^/]+/unbind$').hasMatch(path) => 'device.manage',
+        ('GET', '/system/erp-status') || ('GET', '/system/sync-health') => 'report.view',
+        ('POST', '/system/erp-sync') => 'erp.sync',
+        _ => null,
+      };
+
+  (int, Object?) _more(String method, String path, Map<String, dynamic> q, Json body) {
+    final seg = path.split('/');
+    final reason = ((body['reason'] as String?) ?? '').trim();
+    final month = (q['month'] as String?) ?? clock.businessDate().substring(0, 7);
+    if (path.startsWith('/hr/users/') && path.endsWith('/attendance')) {
+      return (200, {
+        'month': month, 'source': 'erp', 'reason': null, 'erpFetchedAt': _iso(const Duration(minutes: 30)), 'stale': false, 'days': const <Json>[], //
+        'summary': {
+          'presentDays': 12, 'absentDays': 1, 'halfDays': 1, 'manualHalfDays': 0, 'holidays': 1, 'weeklyOffs': 2, 'offDayDuties': 0, 'pendingDays': 0, //
+          'smallLates': 2, 'bigLates': 1, 'lateDeductionDays': 0.5, 'overtimeNormalMin': 0, 'overtimeOffDayMin': 0, 'overtimeDays': 0, 'payableDays': 28, 'locked': false,
+        },
+      });
+    }
+    if (path.endsWith('/payslips')) {
+      return (200, {
+        'month': month, 'linked': true, 'erpFetchedAt': _iso(const Duration(minutes: 30)), 'stale': false,
+        'items': [
+          {
+            'month': month, 'status': 'draft', 'components': [{'key': 'basic_salary', 'amountPoisha': 1200000}], 'grossPoisha': 1500000, 'perDayRatePoisha': 50000, //
+            'attendance': {'daysInMonth': 30, 'absentDays': 1}, 'deductions': {'absentPoisha': 50000, 'halfDayPoisha': 25000, 'latePoisha': 25000, 'notEmployedPoisha': 0, 'totalPoisha': 100000, 'appliedPoisha': 100000, 'capped': false},
+            'additions': {'offDayPayPoisha': 0, 'performanceBonusPoisha': 0, 'overtimeBonusPoisha': 0, 'totalPoisha': 0},
+            'advance': {'outstandingPoisha': 200000, 'plannedPoisha': 50000, 'deductionPoisha': 50000, 'carriedForwardPoisha': 150000},
+            'netPoisha': 1350000, 'paidPoisha': 0, 'unpaidPoisha': 1350000,
+          },
+        ],
+        'advances': {'outstandingPoisha': 200000, 'advancedPoisha': 300000, 'recoveredPoisha': 100000, 'plannedNextDeductionPoisha': 50000, 'items': const <Json>[]},
+      });
+    }
+    if (path.endsWith('/performance')) {
+      return (200, {
+        'userId': seg[3], 'month': month, 'linked': true, 'erpFetchedAt': _iso(const Duration(minutes: 30)), 'stale': false, //
+        'salesTargetPoisha': 50000000, 'collectionTargetPoisha': 30000000, 'notes': null, 'salesPoisha': 21000000, 'collectionsPoisha': 18000000,
+        'salesAchievementPct': 42, 'collectionAchievementPct': 60, 'branches': const <Json>[],
+      });
+    }
+    switch ((method, path)) {
+      case ('GET', '/hr/data-quality'):
+        return (200, {
+          'hrSync': true,
+          'unlinked': [{'userId': 'u-fs-023', 'name': {'bn': 'নাঈম ইসলাম', 'en': 'Naim Islam'}, 'employeeCode': 'FS023', 'branchId': 'br-01', 'waitingEvents': 6, 'oldestDate': '2026-11-10'}],
+          'problems': [{'id': 'p-1', 'kind': 'override', 'userId': 'u-fs-021', 'branchId': 'br-01', 'businessDate': '2026-11-12', 'status': 'refused', 'code': 'LOCKED', 'message': 'Payroll finalized', 'at': '2026-11-13T04:00:00Z'}],
+        });
+      case ('GET', '/settings'):
+        return (200, {'attendance': {'lateGraceMin': 10, 'selfieRequired': true}, 'cash': {'defaultLimitPoisha': 5000000}, 'tracking': {'silentAlertMin': 15}});
+      case ('GET', '/feature-flags'):
+        return (200, flags);
+      case ('GET', '/broadcasts'):
+        return (200, {'items': notices, 'nextCursor': null});
+      case ('POST', '/broadcasts'):
+        final n = {
+          'id': 'bc-${notices.length + 1}', 'title': body['title'], 'body': body['body'], 'requireAck': body['requireAck'] == true, //
+          'createdBy': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন'}, 'createdAt': clock.nowUtc().toIso8601String(), 'recipientCount': 4, 'ackCount': 0,
+        };
+        notices.insert(0, n);
+        decisions.add('broadcast ${(body['title'] as Json)['bn']}');
+        return (201, n);
+      case ('GET', '/audit'):
+        return (200, {
+          'items': [
+            {'id': 'au-1', 'at': _iso(const Duration(hours: 1)), 'actor': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন', 'role': 'super_admin'}, 'action': 'attendance.override', 'entity': 'attendance_day', 'entityId': 'u-fs-023:2026-11-15', 'reason': 'অফিসে আসেনি'},
+            {'id': 'au-2', 'at': _iso(const Duration(hours: 2)), 'actor': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন', 'role': 'super_admin'}, 'action': 'flag.set', 'entity': 'feature_flag', 'entityId': 'module.prospects'},
+          ],
+          'nextCursor': null,
+        });
+      case ('GET', '/system/erp-status'):
+        return (200, {'mode': 'live', 'lastSuccessAt': _iso(const Duration(minutes: 4)), 'lagSec': 240, 'consecutiveFailures': 0, 'circuit': 'closed', 'outboxPending': 3, 'outboxFailed': 1});
+      case ('GET', '/system/sync-health'):
+        return (200, [
+          {'userId': 'u-fs-021', 'userName': 'সজীব আহমেদ', 'deviceId': 'b2', 'lastPullAt': _iso(const Duration(minutes: 3)), 'lastSeenAt': _iso(const Duration(minutes: 3)), 'pendingReported': 0, 'appVersion': '0.13.0'},
+          {'userId': 'u-fs-022', 'userName': 'মিতু আক্তার', 'deviceId': 'c3', 'lastPullAt': _iso(const Duration(hours: 5)), 'lastSeenAt': _iso(const Duration(hours: 5)), 'pendingReported': 7, 'lastError': 'attendance_event: VALIDATION_FAILED', 'appVersion': '0.12.0'},
+        ]);
+      case ('POST', '/system/erp-sync'):
+        decisions.add('erp-sync');
+        return (202, {'queued': true, 'scope': 'all'});
+    }
+    if (path.startsWith('/feature-flags/')) {
+      if (reason.length < 5) return _problem(422, 'BUSINESS_RULE', {'rule': 'REASON_REQUIRED'});
+      final f = flags.where((f) => f['key'] == seg[2]).firstOrNull;
+      if (f == null) return _problem(404, 'NOT_FOUND');
+      if (f['lockedReason'] != null) return _problem(422, 'BUSINESS_RULE', {'rule': 'FLAG_LOCKED'});
+      f['defaultEnabled'] = body['defaultEnabled'] == true;
+      decisions.add('flag ${seg[2]} ${f['defaultEnabled']}');
+      return (200, null);
+    }
+    if (path.startsWith('/broadcasts/')) {
+      return (200, {
+        'broadcastId': seg[2], 'recipientCount': 2, 'ackCount': 1, //
+        'items': [
+          {'userId': 'u-fs-022', 'name': {'bn': 'মিতু আক্তার', 'en': 'Mitu Akter'}, 'acked': false},
+          {'userId': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'acked': true, 'ackedAt': '2026-11-14T05:00:00Z'},
+        ],
+      });
+    }
+    if (path.startsWith('/users/')) {
+      final id = seg[2];
+      if (path.endsWith('/reset-password')) {
+        decisions.add('reset $id');
+        return (200, {'temporaryPassword': 'Temp-4821'});
+      }
+      final active = path.endsWith('/activate');
+      if (!active && reason.length < 5) return _problem(400, 'VALIDATION_FAILED');
+      userActive[id] = active;
+      for (final u in staff) {
+        if (u['id'] == id) u['active'] = active;
+      }
+      decisions.add('${active ? 'activate' : 'deactivate'} $id');
+      return (200, null);
+    }
+    if (path.endsWith('/unbind')) {
+      if (reason.length < 5) return _problem(400, 'VALIDATION_FAILED');
+      for (final d in devices) {
+        if (d['id'] == seg[2]) d['status'] = 'unbound';
+      }
+      decisions.add('unbind ${seg[2]}');
+      return (200, null);
+    }
+    return _problem(404, 'NOT_FOUND');
   }
 }

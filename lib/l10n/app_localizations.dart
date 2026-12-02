@@ -10843,6 +10843,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server refused: {reason}'**
   String adminRuleRefused(String reason);
+
+  /// No description provided for @adminSectionOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get adminSectionOffice;
+
+  /// No description provided for @adminHrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HR and salary'**
+  String get adminHrTitle;
+
+  /// No description provided for @adminHrErpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These are the ERP\'s own figures for the month.'**
+  String get adminHrErpNote;
+
+  /// No description provided for @adminHrAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance (ERP)'**
+  String get adminHrAttendance;
+
+  /// No description provided for @adminHrPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Days paid'**
+  String get adminHrPayable;
+
+  /// No description provided for @adminHrDeducted.
+  ///
+  /// In en, this message translates to:
+  /// **'Days deducted'**
+  String get adminHrDeducted;
+
+  /// No description provided for @adminHrLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP has not answered; these are the app\'s own counts.'**
+  String get adminHrLocal;
+
+  /// No description provided for @adminHrPayslip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslip'**
+  String get adminHrPayslip;
+
+  /// No description provided for @adminHrNoPayslip.
+  ///
+  /// In en, this message translates to:
+  /// **'No payslip for this month yet.'**
+  String get adminHrNoPayslip;
+
+  /// No description provided for @adminHrGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross'**
+  String get adminHrGross;
+
+  /// No description provided for @adminHrDeductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions'**
+  String get adminHrDeductions;
+
+  /// No description provided for @adminHrNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get adminHrNet;
+
+  /// No description provided for @adminHrPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get adminHrPaid;
+
+  /// No description provided for @adminHrUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get adminHrUnpaid;
+
+  /// No description provided for @adminHrFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Final'**
+  String get adminHrFinal;
+
+  /// No description provided for @adminHrDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft — may change'**
+  String get adminHrDraft;
+
+  /// No description provided for @adminHrAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance still owed'**
+  String get adminHrAdvance;
+
+  /// No description provided for @adminHrTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP target'**
+  String get adminHrTarget;
+
+  /// No description provided for @adminHrCollectionTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection target'**
+  String get adminHrCollectionTarget;
+
+  /// No description provided for @adminHrCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get adminHrCollected;
+
+  /// No description provided for @adminHrSalesTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales target'**
+  String get adminHrSalesTarget;
+
+  /// No description provided for @adminHrSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get adminHrSales;
+
+  /// No description provided for @adminPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get adminPrevMonth;
+
+  /// No description provided for @adminNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get adminNextMonth;
+
+  /// No description provided for @adminHrQualityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HR data problems'**
+  String get adminHrQualityTitle;
+
+  /// No description provided for @adminHrQualityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff without an ERP employee, refused attendance'**
+  String get adminHrQualityHint;
+
+  /// No description provided for @adminHrSyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP HR link is off; nothing is sent to the ERP.'**
+  String get adminHrSyncOff;
+
+  /// No description provided for @adminHrUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'No ERP employee'**
+  String get adminHrUnlinked;
+
+  /// No description provided for @adminHrWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String adminHrWaiting(String count);
+
+  /// No description provided for @adminHrProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by the ERP'**
+  String get adminHrProblems;
+
+  /// No description provided for @adminNoticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices'**
+  String get adminNoticesTitle;
+
+  /// No description provided for @adminNoticesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a notice and see who read it'**
+  String get adminNoticesHint;
+
+  /// No description provided for @adminNoticeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New notice'**
+  String get adminNoticeNew;
+
+  /// No description provided for @adminNoticeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} of {total} read'**
+  String adminNoticeRead(String read, String total);
+
+  /// No description provided for @adminNoticeReadAt.
+  ///
+  /// In en, this message translates to:
+  /// **'read {time}'**
+  String adminNoticeReadAt(String time);
+
+  /// No description provided for @adminNoticeNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'not read yet'**
+  String get adminNoticeNotRead;
+
+  /// No description provided for @adminNoticeTitleBn.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (Bangla)'**
+  String get adminNoticeTitleBn;
+
+  /// No description provided for @adminNoticeBodyBn.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (Bangla)'**
+  String get adminNoticeBodyBn;
+
+  /// No description provided for @adminNoticeTitleEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (English, optional)'**
+  String get adminNoticeTitleEn;
+
+  /// No description provided for @adminNoticeBodyEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (English, optional)'**
+  String get adminNoticeBodyEn;
+
+  /// No description provided for @adminNoticeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get adminNoticeRequired;
+
+  /// No description provided for @adminNoticeAck.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask everyone to confirm they read it'**
+  String get adminNoticeAck;
+
+  /// No description provided for @adminNoticeEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes to everyone in your area.'**
+  String get adminNoticeEveryone;
+
+  /// No description provided for @adminNoticeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get adminNoticeSend;
+
+  /// No description provided for @adminNoticeSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this notice?'**
+  String get adminNoticeSendTitle;
+
+  /// No description provided for @adminNoticeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice sent.'**
+  String get adminNoticeSent;
+
+  /// No description provided for @adminAuditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get adminAuditTitle;
+
+  /// No description provided for @adminAuditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Who changed what, day by day'**
+  String get adminAuditHint;
+
+  /// No description provided for @adminFlagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature flags'**
+  String get adminFlagsTitle;
+
+  /// No description provided for @adminFlagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn modules on or off for everyone'**
+  String get adminFlagsHint;
+
+  /// No description provided for @adminFlagsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The switch is the default for every branch. Branch-level values stay as they are; change them in admin-web.'**
+  String get adminFlagsNote;
+
+  /// No description provided for @adminFlagBranchesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off in {count} branches'**
+  String adminFlagBranchesOff(String count);
+
+  /// No description provided for @adminFlagBranchesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on in {count} branches'**
+  String adminFlagBranchesOn(String count);
+
+  /// No description provided for @adminFlagLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'locked: {reason}'**
+  String adminFlagLocked(String reason);
+
+  /// No description provided for @adminFlagTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on {key}?'**
+  String adminFlagTurnOn(String key);
+
+  /// No description provided for @adminFlagTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off {key}?'**
+  String adminFlagTurnOff(String key);
+
+  /// No description provided for @adminFlagEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'It changes the app and admin-web for everyone at once.'**
+  String get adminFlagEveryone;
+
+  /// No description provided for @adminOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get adminOff;
+
+  /// No description provided for @adminSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get adminSaved;
+
+  /// No description provided for @adminSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get adminSettingsTitle;
+
+  /// No description provided for @adminSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Duty hours, rules and limits (view)'**
+  String get adminSettingsHint;
+
+  /// No description provided for @adminSettingsReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only here. Change settings in admin-web, where each has its own form.'**
+  String get adminSettingsReadOnly;
+
+  /// No description provided for @adminSystemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP and sync'**
+  String get adminSystemTitle;
+
+  /// No description provided for @adminSystemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP link, sync from ERP, phones\' sync'**
+  String get adminSystemHint;
+
+  /// No description provided for @adminErpOk.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP link is working'**
+  String get adminErpOk;
+
+  /// No description provided for @adminErpTrouble.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP link has problems'**
+  String get adminErpTrouble;
+
+  /// No description provided for @adminErpMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get adminErpMode;
+
+  /// No description provided for @adminErpWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to post'**
+  String get adminErpWaiting;
+
+  /// No description provided for @adminErpFailedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to post'**
+  String get adminErpFailedLabel;
+
+  /// No description provided for @adminErpFailures.
+  ///
+  /// In en, this message translates to:
+  /// **'Failures in a row'**
+  String get adminErpFailures;
+
+  /// No description provided for @adminErpSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync from ERP now'**
+  String get adminErpSyncNow;
+
+  /// No description provided for @adminErpSyncNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers changed in the ERP are pulled in the background. Money is never changed.'**
+  String get adminErpSyncNote;
+
+  /// No description provided for @adminErpSyncQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP sync started.'**
+  String get adminErpSyncQueued;
+
+  /// No description provided for @adminPhonesSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get adminPhonesSync;
+
+  /// No description provided for @adminPendingItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String adminPendingItems(String count);
+
+  /// No description provided for @adminAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get adminAccountTitle;
+
+  /// No description provided for @adminResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get adminResetPassword;
+
+  /// No description provided for @adminResetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A temporary password is made; they must change it at the next login.'**
+  String get adminResetNote;
+
+  /// No description provided for @adminTempPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary password'**
+  String get adminTempPassword;
+
+  /// No description provided for @adminCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get adminCopy;
+
+  /// No description provided for @adminDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get adminDeactivate;
+
+  /// No description provided for @adminDeactivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'They are signed out and cannot log in. Their saved work stays.'**
+  String get adminDeactivateNote;
+
+  /// No description provided for @adminActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get adminActivate;
+
+  /// No description provided for @adminUnbind.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind phone'**
+  String get adminUnbind;
+
+  /// No description provided for @adminUnbindNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is signed out; it needs approval to be used again.'**
+  String get adminUnbindNote;
 }
 
 class _AppLocalizationsDelegate

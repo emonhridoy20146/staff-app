@@ -6,6 +6,7 @@ import 'src/admin_dashboard_screen.dart';
 import 'src/admin_data.dart';
 import 'src/admin_day_screen.dart';
 import 'src/admin_live_screen.dart';
+import 'src/admin_more_screens.dart';
 import 'src/admin_ops_screens.dart';
 import 'src/admin_people_screens.dart';
 
@@ -13,7 +14,8 @@ import 'src/admin_people_screens.dart';
 /// phone, under the "Admin" tab of the shell. Phase 1: monitoring — dashboard KPIs, live staff with GPS health,
 /// today's attendance board and the attendance override. Phase 2 (FR-M-099): operations — inbox,
 /// collections review with void and conflict decisions, cash, promises, customer and staff lookup, approvals (leave,
-/// pins, tags, phones), staff details and targets.
+/// pins, tags, phones), staff details and targets. Phase 3 (FR-M-100): HR and payroll per staff member, HR data
+/// quality, notices, audit log, feature flags, settings (read only), the ERP link and staff account actions.
 ///
 /// Online only (an ADR-M08 exception): every screen reads the contract's admin routes through `FieldApi`, nothing
 /// is queued or stored in the database, and offline shows the last answer with its time or "needs internet".
@@ -41,5 +43,15 @@ final adminManifest = FeatureManifest(
     GoRoute(path: '/admin/staff', builder: (_, _) => const AdminStaffScreen()),
     GoRoute(path: '/admin/staff/:id', builder: (_, st) => AdminStaffDetailScreen(userId: st.pathParameters['id']!)),
     GoRoute(path: '/admin/targets', builder: (_, _) => const AdminTargetsScreen()),
+    // Phase 3, HR and office (FR-M-100).
+    GoRoute(path: '/admin/staff/:id/hr', builder: (_, st) => AdminStaffHrScreen(userId: st.pathParameters['id']!, name: st.uri.queryParameters['name'])),
+    GoRoute(path: '/admin/hr-quality', builder: (_, _) => const AdminHrQualityScreen()),
+    GoRoute(path: '/admin/notices', builder: (_, _) => const AdminNoticesScreen()),
+    GoRoute(path: '/admin/notices/new', builder: (_, _) => const AdminNoticeComposeScreen()),
+    GoRoute(path: '/admin/notices/:id', builder: (_, st) => AdminNoticeRecipientsScreen(id: st.pathParameters['id']!, title: st.uri.queryParameters['title'])),
+    GoRoute(path: '/admin/audit', builder: (_, _) => const AdminAuditScreen()),
+    GoRoute(path: '/admin/flags', builder: (_, _) => const AdminFlagsScreen()),
+    GoRoute(path: '/admin/settings', builder: (_, _) => const AdminSettingsScreen()),
+    GoRoute(path: '/admin/system', builder: (_, _) => const AdminSystemScreen()),
   ],
 );

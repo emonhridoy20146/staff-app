@@ -21,6 +21,9 @@ const adminKeys = [
   // customer.view) never open the tab on their own.
   Perm.userView, Perm.inboxView, Perm.collectionVoid, Perm.collectionResolve, Perm.tagApprove, Perm.deviceManage,
   Perm.targetView, Perm.attendanceManage,
+  // Phase 3 (FR-M-100).
+  Perm.payrollView, Perm.settingsManage, Perm.flagManage, Perm.notificationBroadcast, Perm.auditView, Perm.userManage,
+  Perm.erpSync,
 ];
 
 /// Whether the Admin tab and its Me entry exist for this user.
