@@ -73,7 +73,7 @@
     }
   },
   "loginDemoHint": "ডেমো: 01712345678 / demo1234",
-  "showPassword": "পাসওয়ার্ড দেখুন",
+  "showPassword": "পাসওয়ার্ড দেখান",
   "hidePassword": "পাসওয়ার্ড লুকান",
   "changePasswordTitle": "নতুন পাসওয়ার্ড দিন",
   "changePasswordBody": "নিরাপত্তার জন্য কাজ শুরুর আগে একটি নতুন পাসওয়ার্ড বেছে নিন।",
@@ -1653,5 +1653,7 @@
   "syncProgressStarting": "সংযোগ হচ্ছে…",
   "syncProgressLoading": "{what} লোড হচ্ছে: {count}",
   "@syncProgressLoading": {"placeholders": {"what": {"type": "String"}, "count": {"type": "String"}}},
-  "syncProgressDone": "সম্পন্ন"
+  "syncProgressDone": "সম্পন্ন",
+  "showPin": "PIN দেখান",
+  "hidePin": "PIN লুকান"
 }

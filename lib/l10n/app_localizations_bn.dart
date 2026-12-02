@@ -159,7 +159,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loginDemoHint => 'ডেমো: 01712345678 / demo1234';
 
   @override
-  String get showPassword => 'পাসওয়ার্ড দেখুন';
+  String get showPassword => 'পাসওয়ার্ড দেখান';
 
   @override
   String get hidePassword => 'পাসওয়ার্ড লুকান';
@@ -5495,4 +5495,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get syncProgressDone => 'সম্পন্ন';
+
+  @override
+  String get showPin => 'PIN দেখান';
+
+  @override
+  String get hidePin => 'PIN লুকান';
 }

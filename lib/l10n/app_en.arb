@@ -2945,5 +2945,7 @@
   "syncProgressStarting": "Connecting…",
   "syncProgressLoading": "Loading {what}: {count}",
   "@syncProgressLoading": {"placeholders": {"what": {"type": "String"}, "count": {"type": "String"}}},
-  "syncProgressDone": "Done"
+  "syncProgressDone": "Done",
+  "showPin": "Show PIN",
+  "hidePin": "Hide PIN"
 }

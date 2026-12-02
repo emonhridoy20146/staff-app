@@ -5537,4 +5537,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncProgressDone => 'Done';
+
+  @override
+  String get showPin => 'Show PIN';
+
+  @override
+  String get hidePin => 'Hide PIN';
 }
