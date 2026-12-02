@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme/tokens.dart';
 
-/// Brand mark: brand.600 rounded square with a white Bangla "হ".
+/// Brand wordmark (owner 2026-12-02, replaces the "হ" monogram): the company name ([AppLocalizations.appName],
+/// "হাওলাদার ইলেকট্রনিক্স" / "Howlader Electronics") in white on a brand.600 rounded plate, or brand.600 on white
+/// when [inverted]. [size] is the plate's height. The name never wraps and is scaled down to fit the width it is
+/// given (320 dp, font scale 1.3). TalkBack reads the name.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 56, this.inverted = false});
   final double size;
@@ -12,32 +16,29 @@ class BrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = inverted ? Neutral.c0 : Brand.c600;
     final fg = inverted ? Brand.c600 : Neutral.c0;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(size * 0.28),
-        boxShadow: inverted ? null : [BoxShadow(color: Brand.c600.withValues(alpha: 0.28), blurRadius: size * 0.35, offset: Offset(0, size * 0.12))],
-      ),
-      alignment: Alignment.center,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Text(
-            'হ',
-            style: TextStyle(fontFamily: 'NotoSansBengali', fontWeight: FontWeight.w700, fontSize: size * 0.56, height: 1.1, color: fg),
+    final name = AppLocalizations.of(context).appName;
+    return Semantics(
+      label: name,
+      excludeSemantics: true,
+      child: Container(
+        key: const Key('brand-wordmark'),
+        height: size,
+        padding: EdgeInsets.symmetric(horizontal: size * 0.32),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(size * 0.28),
+          boxShadow: inverted ? null : [BoxShadow(color: Brand.c600.withValues(alpha: 0.28), blurRadius: size * 0.35, offset: Offset(0, size * 0.12))],
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: Text(
+            name,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: size * 0.36, height: 1.2, letterSpacing: 0.2, color: fg),
           ),
-          Positioned(
-            right: size * 0.16,
-            top: size * 0.16,
-            child: Container(
-              width: size * 0.14,
-              height: size * 0.14,
-              decoration: BoxDecoration(color: inverted ? Brand.c400 : const Color(0xFF7DD3FC), shape: BoxShape.circle),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

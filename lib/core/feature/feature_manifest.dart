@@ -283,9 +283,13 @@ class FeatureManifest {
 /// `tracking.wake` / `tracking.alert`). The push transport (FCM, owner decision D-1, not added yet) hands every
 /// message's data to `pushRouterProvider`; the first handler that answers true owns it.
 class PushMessageDef {
-  const PushMessageDef({required this.id, required this.handle});
+  const PushMessageDef({required this.id, required this.handle, this.openRoute});
   final String id;
   final bool Function(Ref ref, Map<String, dynamic> data) handle;
+
+  /// FR-M-093: the route a tap on this visible message opens (null: not this feature's message, or nothing to
+  /// open). A message with a route is still shown while the app is in front, even when [handle] owned it.
+  final String? Function(Map<String, dynamic> data)? openRoute;
 }
 
 /// The registered manifests (overridden at bootstrap from

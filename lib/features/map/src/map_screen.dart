@@ -268,17 +268,34 @@ class _Controls extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: Space.s8),
-        Material(
-          color: cs.surface,
-          elevation: listMode ? 0 : 2,
-          borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s8),
-            child: Text(listMode ? l.customersCount(f.num(shown)) : l.mapPinsCount(f.num(shown)), style: Theme.of(context).textTheme.titleSmall),
+        // Owner 2026-12-02: the counts sit tight under the chips, and "no location" is a compact chip beside the pin
+        // count instead of a full-width banner below it. A Wrap: at 320 dp / 130 % text the chip drops to the next line.
+        const SizedBox(height: Space.s4),
+        Wrap(spacing: Space.s8, runSpacing: Space.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Material(
+            color: cs.surface,
+            elevation: listMode ? 0 : 2,
+            borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Sizes.minTarget),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s16),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(
+                    child: Text(
+                      listMode ? l.customersCount(f.num(shown)) : l.mapPinsCount(f.num(shown)),
+                      key: const Key('map-count'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                ]),
+              ),
+            ),
           ),
-        ),
-        if (noPin != null) ...[const SizedBox(height: Space.s8), noPin!],
+          ?noPin,
+        ]),
       ],
     );
   }
@@ -330,27 +347,40 @@ class _NoPinChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final st = context.semanticColors.warning;
-    return Material(
-      color: st.bg,
-      elevation: 2,
-      borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.add_location_alt_rounded, size: 20, color: st.fg),
-                const SizedBox(width: Space.s8),
-                // Flexible: at 130 % text the label wrapped past the screen edge.
-                Flexible(child: Text(l.mapNoPinCount(ref.watch(fmtProvider).num(count)), style: Theme.of(context).textTheme.titleSmall!.copyWith(color: st.fg))),
-                const SizedBox(width: Space.s4),
-                Icon(Icons.chevron_right_rounded, size: 20, color: st.fg),
-              ],
+    final n = ref.watch(fmtProvider).num(count);
+    // Compact: "লোকেশন নেই 1184 >" beside the pin count; TalkBack still reads the whole sentence.
+    return Semantics(
+      button: true,
+      label: l.mapNoPinCount(n),
+      excludeSemantics: true,
+      child: Material(
+        key: const Key('map-no-pin'),
+        color: st.bg,
+        elevation: 2,
+        borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Sizes.minTarget),
+            child: Padding(
+              padding: const EdgeInsets.only(left: Space.s12, right: Space.s8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add_location_alt_rounded, size: 18, color: st.fg),
+                  const SizedBox(width: Space.s4),
+                  Flexible(
+                    child: Text(
+                      l.mapNoPinShort(n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall!.copyWith(color: st.fg),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 18, color: st.fg),
+                ],
+              ),
             ),
           ),
         ),

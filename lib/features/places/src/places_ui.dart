@@ -10,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth.dart';
@@ -262,7 +263,7 @@ class _PlaceEditorSheetState extends ConsumerState<PlaceEditorSheet> {
               key: const Key('place-save'),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.minTarget)),
               onPressed: _busy ? null : _save,
-              icon: const Icon(Icons.check_rounded),
+              icon: _busy ? const ButtonSpinner() : const Icon(Icons.check_rounded),
               label: Text(widget.place == null ? l.placeAdd : l.placeSave),
             ),
           ],
@@ -484,7 +485,7 @@ class _PlaceMoveScreenState extends ConsumerState<PlaceMoveScreen> {
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.minTarget)),
                 onPressed: tooShort || _busy ? null : () => _send(p, to, direct: direct),
                 icon: Icon(direct ? Icons.check_rounded : Icons.send_rounded),
-                label: Text(tooShort ? l.placeMoveDragFirst : direct ? l.placeMoveNowSave : l.placeMoveSend),
+                label: BusyLabel(busy: _busy, label: tooShort ? l.placeMoveDragFirst : direct ? l.placeMoveNowSave : l.placeMoveSend),
               ),
             ]),
           ),

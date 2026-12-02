@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,22 +12,39 @@ import '../../../l10n/app_localizations.dart';
 import 'attendance_data.dart';
 import 'attendance_domain.dart';
 import 'late_widgets.dart';
+import 'override_widgets.dart';
 
 /// My month (FR-M-087, contract 1.55.0): the month's days with their late and half-day marks and the late
 /// summary. The days come from this phone's database (synced days), so the screen works offline; the summary
 /// is fetched from GET /attendance/me/month when online and cached. A user who gives no attendance sees nothing.
 class AttendanceMonthScreen extends ConsumerStatefulWidget {
-  const AttendanceMonthScreen({super.key, this.month});
+  const AttendanceMonthScreen({super.key, this.month, this.day});
 
   /// `YYYY-MM`; the current Dhaka month when null.
   final String? month;
+
+  /// `YYYY-MM-DD` to open (FR-M-093: a tapped "attendance changed" notification): its month is shown, the day is
+  /// scrolled into view and marked.
+  final String? day;
 
   @override
   ConsumerState<AttendanceMonthScreen> createState() => _AttendanceMonthScreenState();
 }
 
 class _AttendanceMonthScreenState extends ConsumerState<AttendanceMonthScreen> {
-  late String _month = widget.month ?? ref.read(clockProvider).businessDate().substring(0, 7);
+  late String _month = widget.month ?? widget.day?.substring(0, 7) ?? ref.read(clockProvider).businessDate().substring(0, 7);
+  final _dayKey = GlobalKey();
+  bool _scrolled = false;
+
+  void _scrollToDay() {
+    if (_scrolled) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _dayKey.currentContext;
+      if (c == null || !mounted) return;
+      _scrolled = true;
+      unawaited(Scrollable.ensureVisible(c, alignment: 0.3));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +62,7 @@ class _AttendanceMonthScreenState extends ConsumerState<AttendanceMonthScreen> {
     // The fetch runs while the screen shows this month; what it stores reaches the screen through the database.
     ref.watch(attendanceMonthRefreshProvider(_month));
     final view = ref.watch(attendanceMonthProvider(_month));
+    if (widget.day != null && view != null && view.days.any((d) => d.date == widget.day)) _scrollToDay();
 
     return Scaffold(
       appBar: AppBar(title: Text(l.attMonthTitle)),
@@ -72,6 +92,9 @@ class _AttendanceMonthScreenState extends ConsumerState<AttendanceMonthScreen> {
               const Padding(padding: EdgeInsets.all(Space.s32), child: Center(child: CircularProgressIndicator()))
             else if (!view.exempt) ...[
               LateSummaryCard(view: view),
+              const SizedBox(height: Space.s8),
+              // FR-M-093: present days as the server counts them (`countedPresent`, admin overrides included).
+              Text(l.attMonthPresent(f.dec(view.presentDays)), key: const Key('month-present'), style: t.titleSmall),
               if (view.fromServer && view.fetchedAt != null && ref.watch(attendanceMonthRefreshProvider(_month)).value == false) ...[
                 const SizedBox(height: Space.s4),
                 Text(l.monthSavedAt(f.dateTime(view.fetchedAt!)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
@@ -85,7 +108,12 @@ class _AttendanceMonthScreenState extends ConsumerState<AttendanceMonthScreen> {
                   child: Column(children: [
                     for (var i = 0; i < view.days.length; i++) ...[
                       if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
-                      MonthDayTile(day: view.days[i], makesAbsent: view.summary.absenceDates.contains(view.days[i].date)),
+                      MonthDayTile(
+                        key: view.days[i].date == widget.day ? _dayKey : null,
+                        day: view.days[i],
+                        makesAbsent: view.summary.absenceDates.contains(view.days[i].date),
+                        selected: view.days[i].date == widget.day,
+                      ),
                     ],
                   ]),
                 ),
@@ -100,9 +128,12 @@ class _AttendanceMonthScreenState extends ConsumerState<AttendanceMonthScreen> {
 /// One day of the month: date, in / out, and its late mark (small / big, half duty). [makesAbsent]: this small
 /// late completes a group that counts as one absent day.
 class MonthDayTile extends ConsumerWidget {
-  const MonthDayTile({super.key, required this.day, this.makesAbsent = false});
+  const MonthDayTile({super.key, required this.day, this.makesAbsent = false, this.selected = false});
   final MonthDay day;
   final bool makesAbsent;
+
+  /// The day a tapped notification opened (FR-M-093).
+  final bool selected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -117,7 +148,9 @@ class MonthDayTile extends ConsumerWidget {
       if (r.firstIn != null) l.meInToday(f.time(r.firstIn!)),
       if (r.lastOut != null) l.attHubOut(f.time(r.lastOut!)),
     ].join(' · ');
-    return ConstrainedBox(
+    final override = day.override;
+    return Container(
+      color: selected ? cs.secondaryContainer : null,
       constraints: const BoxConstraints(minHeight: Sizes.minTarget + Space.s8),
       child: Padding(
         key: Key('month-day-${day.date}'),
@@ -148,6 +181,10 @@ class MonthDayTile extends ConsumerWidget {
               if (makesAbsent) ...[
                 const SizedBox(height: Space.s4),
                 Text(l.lateMakesAbsent, key: const Key('late-makes-absent'), style: t.bodyMedium!.copyWith(color: context.danger, fontWeight: FontWeight.w600)),
+              ],
+              if (override != null) ...[
+                const SizedBox(height: Space.s4),
+                OverrideNote(change: override),
               ],
             ]),
           ),

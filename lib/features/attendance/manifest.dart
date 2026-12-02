@@ -31,10 +31,16 @@ final attendanceManifest = FeatureManifest(
     GoRoute(path: '/attendance/leave/new', builder: (_, _) => const LeaveRequestScreen()),
     GoRoute(path: '/attendance/calendar', builder: (_, _) => const WorkCalendarScreen()),
     // FR-M-087 (contract 1.55.0): my month with small / big late and half days.
-    GoRoute(path: '/attendance/month', builder: (_, st) => AttendanceMonthScreen(month: st.uri.queryParameters['month'])),
+    // FR-M-093: `day` opens that day (a tapped "attendance changed" notification).
+    GoRoute(path: '/attendance/month', builder: (_, st) => AttendanceMonthScreen(month: st.uri.queryParameters['month'], day: st.uri.queryParameters['day'])),
   ],
   pullHandlers: [AttendanceDayPullHandler()],
   pushHandlers: [AttendancePushHandler()],
+  // FR-M-093 (contract 1.60.0): an admin changed one of my days. Pull at once; the visible notification is shown on
+  // the general channel and a tap opens that day.
+  pushMessages: [
+    PushMessageDef(id: 'attendance.overridden', handle: (ref, data) => handleOverridePush(ref, data), openRoute: overridePushRoute),
+  ],
   meEntries: [
     MeEntryDef(id: 'attendance', order: 0, permission: Perm.attendanceRecord, builder: (_) => const AttendanceCard(), visible: _required),
     // Leave, holidays and my shift (FR-M-028, contract 1.12.0).

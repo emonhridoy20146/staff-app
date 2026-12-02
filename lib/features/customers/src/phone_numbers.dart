@@ -15,6 +15,7 @@ import '../../../core/settings/ui_prefs.dart';
 import '../../../core/sync/sync_handlers.dart';
 import '../../../core/text/search_text.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
 import 'domain/phones.dart';
@@ -275,7 +276,7 @@ class _AddPhonesSheetState extends ConsumerState<_AddPhonesSheet> {
         FilledButton(
           onPressed: _saving ? null : _save,
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.primaryButton)),
-          child: Text(l.phoneSave),
+          child: BusyLabel(busy: _saving, label: l.phoneSave),
         ),
       ]),
     );

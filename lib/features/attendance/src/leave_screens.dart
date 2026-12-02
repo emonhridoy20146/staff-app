@@ -8,6 +8,7 @@ import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth.dart';
@@ -327,7 +328,7 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
             child: FilledButton.icon(
               onPressed: _sending || days == 0 ? null : _send,
               icon: _sending ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send_rounded),
-              label: Text(l.leaveSend),
+              label: BusyLabel(busy: _sending, label: l.leaveSend),
             ),
           ),
         ),

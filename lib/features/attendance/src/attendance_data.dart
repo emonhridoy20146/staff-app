@@ -15,6 +15,7 @@ import '../../../core/sync/outbox.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/sync/sync_handlers.dart';
+import '../../../core/notifications/push_sync.dart' show pushSyncTriggerProvider;
 import '../../../core/time/clock.dart';
 import 'attendance_domain.dart';
 
@@ -26,6 +27,7 @@ class AttendanceDayPullHandler implements PullHandler {
   @override
   Future<void> upsert(AppDatabase db, String id, Json d) async {
     DateTime? dt(Object? v) => v == null ? null : DateTime.parse(v as String).toUtc();
+    final override = DayOverride.fromJson(d['override'], halfDay: d['halfDay'] == true);
     await db.into(db.attendanceDays).insertOnConflictUpdate(AttendanceDaysCompanion.insert(
           businessDate: d['businessDate'] as String,
           status: (d['status'] as String?) ?? 'not_started',
@@ -39,6 +41,9 @@ class AttendanceDayPullHandler implements PullHandler {
           // stays null and is worked out from lateMin (FR-M-087).
           lateKind: Value(LateKindX.fromWire(d['lateKind'])?.wire),
           halfDay: Value(d['halfDay'] == true || ((d['flags'] as List?)?.contains('half_day') ?? false)),
+          // 1.60.0 (FR-M-093): the admin's override (null clears an old one) and the present days the day counts.
+          countedPresent: Value((d['countedPresent'] as num?)?.toDouble()),
+          overrideJson: Value(override == null ? null : jsonEncode(override.toJson())),
         ));
   }
 
@@ -273,6 +278,12 @@ final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
     if (ev == null || !serverRead || out.isClosed) return;
     final day = computeDay(ev, dhakaMidnightUtc: s.dhakaMidnightUtc(), dutyStart: duty.start, graceMin: duty.lateGraceMin, rules: rules);
     final sv = server;
+    final override = DayOverride.decode(sv?.overrideJson);
+    // FR-M-093: an admin's override of today always wins: the server's late (often none) replaces the estimate.
+    if (sv != null && override != null) {
+      out.add(day.withLate(sv.lateMin, lateKindOf(wire: sv.lateKind, lateMin: sv.lateMin, rules: rules), override: override));
+      return;
+    }
     out.add(sv == null || sv.firstIn == null || sv.lateKind == null || day.firstIn == null
         ? day
         : day.withLate(sv.lateMin, lateKindOf(wire: sv.lateKind, lateMin: sv.lateMin, rules: rules)));
@@ -309,7 +320,13 @@ class MonthDay {
   final AttendanceDayRow row;
   final LateKind kind;
   String get date => row.businessDate;
-  bool get halfDay => kind == LateKind.big;
+
+  /// FR-M-093: the admin's override of the day, if any.
+  DayOverride? get override => DayOverride.decode(row.overrideJson);
+  bool get halfDay => kind == LateKind.big || row.halfDay || (override?.isHalfDay ?? false);
+
+  /// The present days this day counts (the server's `countedPresent`, 1.60.0).
+  double get counted => countedPresentOf(counted: row.countedPresent, firstIn: row.firstIn, halfDay: halfDay);
 }
 
 /// What the month screen shows: the synced days of the month (from this phone's database, so it works offline)
@@ -326,6 +343,9 @@ class MonthView {
 
   /// The server says this user gives no attendance (summary null): nothing is shown.
   final bool exempt;
+
+  /// FR-M-093: present days of the month as the server counts them (`countedPresent`, overrides included).
+  double get presentDays => days.fold(0, (s, d) => s + d.counted);
 }
 
 String _monthKey(String month) => 'attendance.month.$month';
@@ -431,3 +451,24 @@ final minuteTickerProvider = StreamProvider<DateTime>((ref) async* {
   yield clock.nowUtc();
   yield* Stream.periodic(const Duration(seconds: 30), (_) => clock.nowUtc());
 });
+
+// ── admin override push (FR-M-093, contract 1.60.0) ──────────────────────────
+
+/// Push type sent when an admin overrides one of my days: `{type, businessDate, status}`, visible, general channel.
+const attendanceOverriddenType = 'attendance.overridden';
+
+/// Pulls at once (the server also puts the day on the change feed), the same debounced way as a `sync` push. True
+/// for this type: the push service still shows it in front, because it has a route to open.
+bool handleOverridePush(Ref ref, Map<String, dynamic> data) {
+  if (data['type'] != attendanceOverriddenType) return false;
+  ref.read(pushSyncTriggerProvider).handle(const {'type': 'sync'});
+  return true;
+}
+
+/// The day the notification is about: My month on that day; null for any other message or a malformed date.
+String? overridePushRoute(Map<String, dynamic> data) {
+  if (data['type'] != attendanceOverriddenType) return null;
+  final d = data['businessDate'];
+  if (d is! String || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d)) return '/attendance/month';
+  return '/attendance/month?month=${d.substring(0, 7)}&day=$d';
+}

@@ -25,6 +25,41 @@ class ServerSnapshot {
 
 enum SyncPhase { idle, bootstrapping, pushing, pulling }
 
+/// What a snapshot (first login, full resync) has downloaded so far (FR-M-094). Honest by construction: the server
+/// sends no totals, so the fraction is the share of the snapshot's entity stages already passed, in the order the
+/// contract fixes for GET /sync/bootstrap, and the counts are the records actually stored. 1 only on the last page.
+class BootstrapProgress {
+  const BootstrapProgress({this.counts = const {}, this.current, this.done = false});
+
+  /// The snapshot's entities in the order the server sends them (contract 1.9.1 + task since 1.20.0).
+  static const stages = ['attendance_day', 'cowork_session', 'customer', 'location_proposal', 'promise', 'visit', 'task'];
+
+  /// Records stored per entity, in the order they arrived.
+  final Map<String, int> counts;
+
+  /// The entity of the last page (being loaded); null before the first page.
+  final String? current;
+  final bool done;
+
+  double get fraction {
+    if (done) return 1;
+    final i = current == null ? -1 : stages.indexOf(current!);
+    return i <= 0 ? 0 : i / stages.length;
+  }
+
+  BootstrapProgress add(Iterable<String> entities, {required bool last}) {
+    final next = Map<String, int>.of(counts);
+    String? cur = current;
+    for (final e in entities) {
+      next[e] = (next[e] ?? 0) + 1;
+      // Only a later stage moves the bar on; an entity outside the known order only adds to its count.
+      final i = stages.indexOf(e);
+      if (i >= 0 && (cur == null || i > stages.indexOf(cur))) cur = e;
+    }
+    return BootstrapProgress(counts: next, current: cur, done: last);
+  }
+}
+
 class SyncStatus {
   const SyncStatus({
     this.phase = SyncPhase.idle,
@@ -32,19 +67,24 @@ class SyncStatus {
     this.lastSuccessAt,
     this.lastErrorCode,
     this.bootstrapProgress,
+    this.bootstrap,
   });
   final SyncPhase phase;
   final bool online;
   final DateTime? lastSuccessAt;
   final String? lastErrorCode;
 
-  /// 0..1 while bootstrapping (pages done / estimate), else null.
+  /// 0..1 while bootstrapping ([BootstrapProgress.fraction]), else null.
   final double? bootstrapProgress;
+
+  /// FR-M-094: what the snapshot has stored so far, while bootstrapping; else null.
+  final BootstrapProgress? bootstrap;
 
   bool get running => phase != SyncPhase.idle;
 
-  SyncStatus copyWith({SyncPhase? phase, bool? online, DateTime? lastSuccessAt, String? lastErrorCode, bool clearError = false, double? bootstrapProgress}) =>
+  SyncStatus copyWith({SyncPhase? phase, bool? online, DateTime? lastSuccessAt, String? lastErrorCode, bool clearError = false, double? bootstrapProgress, BootstrapProgress? bootstrap}) =>
       SyncStatus(
+        bootstrap: bootstrap,
         phase: phase ?? this.phase,
         online: online ?? this.online,
         lastSuccessAt: lastSuccessAt ?? this.lastSuccessAt,
@@ -386,14 +426,15 @@ class SyncEngine {
 
   /// Paged snapshot of the whole scope (first login, 410). Keeps the outbox.
   Future<void> bootstrap() async {
-    _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: 0));
+    var progress = const BootstrapProgress();
+    _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: 0, bootstrap: progress));
     String? cursor;
-    var pages = 0;
     while (true) {
       final page = await _api.syncBootstrap(cursor: cursor);
-      pages++;
       await _applyPage(page, bootstrap: true);
-      _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: page.hasMore ? (1 - 1 / (pages + 1)) : 1));
+      final last = !page.hasMore || page.bootstrapCursor == null;
+      progress = progress.add([for (final c in page.changes) if (c.op != 'delete') c.entity], last: last);
+      _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: progress.fraction, bootstrap: progress));
       cursor = page.bootstrapCursor;
       if (!page.hasMore || cursor == null) break;
     }

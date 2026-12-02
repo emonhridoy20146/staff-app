@@ -1,6 +1,8 @@
 /// Attendance rules (pure). Events: work_in, break_start, break_end, work_out.
 library;
 
+import 'dart:convert';
+
 enum AttendanceEventType { workIn, breakStart, breakEnd, workOut }
 
 extension AttendanceEventTypeX on AttendanceEventType {
@@ -23,7 +25,7 @@ class BreakSpan {
 }
 
 class AttendanceDay {
-  const AttendanceDay({required this.status, this.firstIn, this.lastOut, this.breaks = const [], this.lateMin = 0, this.lateKind = LateKind.none});
+  const AttendanceDay({required this.status, this.firstIn, this.lastOut, this.breaks = const [], this.lateMin = 0, this.lateKind = LateKind.none, this.override});
   final DayStatus status;
   final DateTime? firstIn;
   final DateTime? lastOut;
@@ -33,11 +35,14 @@ class AttendanceDay {
   /// Small or big late (FR-ATT-015, contract 1.55.0); [LateKind.none] when on time.
   final LateKind lateKind;
 
-  /// A big late day is a half duty day (while `attendance.bigLateIsHalfDay` is on).
-  bool get halfDay => lateKind == LateKind.big;
+  /// FR-M-093 (1.60.0): an admin set this day's result; the server's day then wins over the phone's estimate.
+  final DayOverride? override;
 
-  AttendanceDay withLate(int minutes, LateKind kind) =>
-      AttendanceDay(status: status, firstIn: firstIn, lastOut: lastOut, breaks: breaks, lateMin: minutes, lateKind: kind);
+  /// A big late day is a half duty day (while `attendance.bigLateIsHalfDay` is on); so is a half-day override.
+  bool get halfDay => lateKind == LateKind.big || (override?.isHalfDay ?? false);
+
+  AttendanceDay withLate(int minutes, LateKind kind, {DayOverride? override}) =>
+      AttendanceDay(status: status, firstIn: firstIn, lastOut: lastOut, breaks: breaks, lateMin: minutes, lateKind: kind, override: override ?? this.override);
 
   Duration breakTotal(DateTime now) => breaks.fold(Duration.zero, (s, b) => s + b.length(now));
   BreakSpan? get openBreak => breaks.isNotEmpty && breaks.last.end == null ? breaks.last : null;
@@ -264,3 +269,55 @@ String shiftMonth(String ym, int delta) {
   final total = p[0] * 12 + (p[1] - 1) + delta;
   return '${total ~/ 12}-${(total % 12 + 1).toString().padLeft(2, '0')}';
 }
+
+// ── admin override (FR-M-093, contract 1.60.0) ───────────────────────────────
+//
+// An admin can set a day's result (present, half day, absent, leave, …) with a reason. The server's day then carries
+// `override {status, reason, byName, at}` (null when none), the flag `overridden` and `countedPresent` (how much of a
+// present day it counts: 1, 0.5 or 0). The phone shows who changed it and why, and never puts its own estimate over
+// it. A half-day override is `status: present` with `halfDay: true` on the day.
+
+/// The admin's decision on a day.
+class DayOverride {
+  const DayOverride({required this.status, required this.reason, this.byName, this.at, this.halfDay = false});
+
+  /// The `override` of an `AttendanceDay` (null, or not an object: no override). [halfDay] is the day's own flag.
+  static DayOverride? fromJson(Object? j, {bool halfDay = false}) {
+    if (j is! Map || j['status'] is! String) return null;
+    return DayOverride(
+      status: j['status'] as String,
+      reason: (j['reason'] as String?) ?? '',
+      byName: j['byName'] as String?,
+      at: DateTime.tryParse((j['at'] as String?) ?? '')?.toUtc(),
+      halfDay: halfDay || j['halfDay'] == true,
+    );
+  }
+
+  /// The stored column (see [toJson]); null or unreadable is no override.
+  static DayOverride? decode(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return fromJson(jsonDecode(raw));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Wire status: present | absent | leave | holiday | weekly_off | late | … (an unknown one is shown as sent).
+  final String status;
+  final String reason;
+  final String? byName;
+  final DateTime? at;
+
+  /// Present for half a day.
+  final bool halfDay;
+
+  bool get isHalfDay => halfDay && status == 'present';
+
+  Map<String, dynamic> toJson() => {'status': status, 'reason': reason, 'byName': byName, 'at': at?.toIso8601String(), 'halfDay': halfDay};
+}
+
+/// How much of a present day a stored day counts: the server's `countedPresent` when it sent one (1.60.0), otherwise
+/// worked out from the day (a work-in is a present day, half of one on a half day).
+double countedPresentOf({required double? counted, required DateTime? firstIn, required bool halfDay}) =>
+    counted ?? (firstIn == null ? 0 : (halfDay ? 0.5 : 1));

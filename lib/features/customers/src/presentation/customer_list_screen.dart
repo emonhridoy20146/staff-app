@@ -8,6 +8,7 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/chips.dart';
 import '../../../../core/ui/common.dart';
+import '../../../../core/ui/sync_progress.dart';
 import '../../../../core/ui/erp_freshness.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../customer_providers.dart';
@@ -267,7 +268,8 @@ class _NothingYet extends StatelessWidget {
         icon: Icons.cloud_download_rounded,
         title: l.customersLoading,
         body: l.customersLoadingBody,
-        action: SizedBox(width: 200, child: LinearProgressIndicator(value: sync.bootstrapProgress)),
+        // FR-M-094: the same progress as the first download.
+        action: SizedBox(width: 280, child: SyncProgressView(progress: sync.bootstrap ?? const BootstrapProgress(), compact: true)),
       );
     }
     final button = FilledButton.icon(onPressed: sync.running ? null : onReload, icon: const Icon(Icons.refresh_rounded), label: Text(l.customersReload));

@@ -9463,6 +9463,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is the ERP\'s monthly target. The app\'s daily target is separate.'**
   String get hrTargetErpNote;
+
+  /// No description provided for @attOverrideBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by admin'**
+  String get attOverrideBadge;
+
+  /// No description provided for @attOverrideStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by admin: {status}'**
+  String attOverrideStatus(String status);
+
+  /// No description provided for @attOverrideReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String attOverrideReason(String reason);
+
+  /// No description provided for @attOverrideBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {at}'**
+  String attOverrideBy(String name, String at);
+
+  /// No description provided for @attOverridePresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attOverridePresent;
+
+  /// No description provided for @attOverrideHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half day present'**
+  String get attOverrideHalfDay;
+
+  /// No description provided for @attOverrideAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get attOverrideAbsent;
+
+  /// No description provided for @attOverrideLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get attOverrideLeave;
+
+  /// No description provided for @attOverrideHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get attOverrideHoliday;
+
+  /// No description provided for @attOverrideWeeklyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off'**
+  String get attOverrideWeeklyOff;
+
+  /// No description provided for @attOverrideLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get attOverrideLate;
+
+  /// No description provided for @attMonthPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present: {days} days'**
+  String attMonthPresent(String days);
+
+  /// No description provided for @syncEntityCowork.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint work'**
+  String get syncEntityCowork;
+
+  /// No description provided for @syncEntityCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get syncEntityCustomers;
+
+  /// No description provided for @syncEntityPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Location proposals'**
+  String get syncEntityPins;
+
+  /// No description provided for @syncEntityPromises.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises'**
+  String get syncEntityPromises;
+
+  /// No description provided for @syncEntityVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get syncEntityVisits;
+
+  /// No description provided for @syncEntityTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get syncEntityTasks;
+
+  /// No description provided for @syncProgressStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get syncProgressStarting;
+
+  /// No description provided for @syncProgressLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading {what}: {count}'**
+  String syncProgressLoading(String what, String count);
+
+  /// No description provided for @syncProgressDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get syncProgressDone;
+
+  /// No description provided for @showPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Show PIN'**
+  String get showPin;
+
+  /// No description provided for @hidePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide PIN'**
+  String get hidePin;
+
+  /// No description provided for @attendanceSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Giving attendance…'**
+  String get attendanceSaving;
+
+  /// No description provided for @attendanceSavedTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the phone'**
+  String get attendanceSavedTick;
+
+  /// No description provided for @attendanceSavedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Work started. It goes to the office when online.'**
+  String get attendanceSavedIn;
+
+  /// No description provided for @attendanceSavedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Work ended. It goes to the office when online.'**
+  String get attendanceSavedOut;
+
+  /// No description provided for @loginWithPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with PIN'**
+  String get loginWithPin;
+
+  /// No description provided for @mapNoPinShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No location {count}'**
+  String mapNoPinShort(String count);
 }
 
 class _AppLocalizationsDelegate

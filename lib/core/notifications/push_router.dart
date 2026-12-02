@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../feature/feature_manifest.dart';
@@ -19,6 +21,24 @@ class PushRouter {
     }
     return false;
   }
+
+  /// FR-M-093: the route a tap on this message opens, from the feature that declares one; null when none does.
+  String? openRouteFor(Map<String, dynamic> data) {
+    for (final m in _ref.read(featureManifestsProvider)) {
+      for (final h in m.pushMessages) {
+        final r = h.openRoute?.call(data);
+        if (r != null) return r;
+      }
+    }
+    return null;
+  }
 }
+
+/// Routes the user asked to open by tapping a notification (FR-M-093); the app navigates once signed in.
+final pushOpenRequestsProvider = Provider<StreamController<String>>((ref) {
+  final c = StreamController<String>.broadcast();
+  ref.onDispose(() => unawaited(c.close()));
+  return c;
+});
 
 final pushRouterProvider = Provider<PushRouter>(PushRouter.new);

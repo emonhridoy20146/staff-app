@@ -159,7 +159,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loginDemoHint => 'ডেমো: 01712345678 / demo1234';
 
   @override
-  String get showPassword => 'পাসওয়ার্ড দেখুন';
+  String get showPassword => 'পাসওয়ার্ড দেখান';
 
   @override
   String get hidePassword => 'পাসওয়ার্ড লুকান';
@@ -5422,4 +5422,103 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get hrTargetErpNote =>
       'এটি ERP-এর মাসিক target। অ্যাপের দিনের target আলাদা।';
+
+  @override
+  String get attOverrideBadge => 'অ্যাডমিন পরিবর্তন করেছেন';
+
+  @override
+  String attOverrideStatus(String status) {
+    return 'অ্যাডমিন পরিবর্তন করেছেন: $status';
+  }
+
+  @override
+  String attOverrideReason(String reason) {
+    return 'কারণ: $reason';
+  }
+
+  @override
+  String attOverrideBy(String name, String at) {
+    return '$name · $at';
+  }
+
+  @override
+  String get attOverridePresent => 'উপস্থিত';
+
+  @override
+  String get attOverrideHalfDay => 'অর্ধেক দিন উপস্থিত';
+
+  @override
+  String get attOverrideAbsent => 'অনুপস্থিত';
+
+  @override
+  String get attOverrideLeave => 'ছুটি';
+
+  @override
+  String get attOverrideHoliday => 'ছুটির দিন';
+
+  @override
+  String get attOverrideWeeklyOff => 'সাপ্তাহিক ছুটি';
+
+  @override
+  String get attOverrideLate => 'late';
+
+  @override
+  String attMonthPresent(String days) {
+    return 'উপস্থিত: $days দিন';
+  }
+
+  @override
+  String get syncEntityCowork => 'একসাথে কাজ';
+
+  @override
+  String get syncEntityCustomers => 'গ্রাহক';
+
+  @override
+  String get syncEntityPins => 'লোকেশন প্রস্তাব';
+
+  @override
+  String get syncEntityPromises => 'প্রতিশ্রুতি';
+
+  @override
+  String get syncEntityVisits => 'ভিজিট';
+
+  @override
+  String get syncEntityTasks => 'কাজ';
+
+  @override
+  String get syncProgressStarting => 'সংযোগ হচ্ছে…';
+
+  @override
+  String syncProgressLoading(String what, String count) {
+    return '$what লোড হচ্ছে: $count';
+  }
+
+  @override
+  String get syncProgressDone => 'সম্পন্ন';
+
+  @override
+  String get showPin => 'PIN দেখান';
+
+  @override
+  String get hidePin => 'PIN লুকান';
+
+  @override
+  String get attendanceSaving => 'হাজিরা দেওয়া হচ্ছে…';
+
+  @override
+  String get attendanceSavedTick => 'ফোনে সেভ হয়েছে';
+
+  @override
+  String get attendanceSavedIn => 'কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে।';
+
+  @override
+  String get attendanceSavedOut => 'কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।';
+
+  @override
+  String get loginWithPin => 'PIN দিয়ে লগইন করুন';
+
+  @override
+  String mapNoPinShort(String count) {
+    return 'লোকেশন নেই $count';
+  }
 }

@@ -8,9 +8,11 @@ import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/amount_keypad.dart';
 import '../../../core/ui/brand.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/password_field.dart';
 import '../../../l10n/app_localizations.dart';
 import 'session_controller.dart';
 
@@ -23,7 +25,6 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
-  bool _obscure = true;
   bool _busy = false;
   LoginFailure? _failure;
 
@@ -55,7 +56,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final cs = Theme.of(context).colorScheme;
     final s = ref.watch(sessionProvider);
     final demo = ref.watch(envProvider).isDemo;
-    return Scaffold(
+    // FR-M-097: opened from "PIN ভুলে গেছেন?" on a phone with a PIN: a way back, also with Android back.
+    final toPin = s.canReturnToPin;
+    return PopScope(
+      canPop: !toPin,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && toPin) ref.read(sessionProvider.notifier).backToPin();
+      },
+      child: Scaffold(
       backgroundColor: cs.surface,
       body: SingleChildScrollView(
         child: Column(
@@ -85,21 +93,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       decoration: InputDecoration(labelText: l.loginPhone, prefixIcon: const Icon(Icons.phone_iphone_rounded)),
                     ),
                     const SizedBox(height: Space.s16),
-                    TextField(
+                    PasswordField(
+                      key: const Key('login-password'),
                       controller: _password,
-                      obscureText: _obscure,
+                      label: l.loginPassword,
+                      prefixIcon: const Icon(Icons.key_rounded),
                       autofillHints: const [AutofillHints.password],
                       onSubmitted: (_) => _submit(),
-                      style: t.bodyLarge,
-                      decoration: InputDecoration(
-                        labelText: l.loginPassword,
-                        prefixIcon: const Icon(Icons.key_rounded),
-                        suffixIcon: IconButton(
-                          tooltip: _obscure ? l.showPassword : l.hidePassword,
-                          icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
                     ),
                     if (_failure case final f?) ...[
                       const SizedBox(height: Space.s16),
@@ -130,6 +130,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
                           : Text(l.loginButton),
                     ),
+                    if (toPin) ...[
+                      const SizedBox(height: Space.s8),
+                      TextButton.icon(
+                        key: const Key('login-back-to-pin'),
+                        onPressed: _busy ? null : () => ref.read(sessionProvider.notifier).backToPin(),
+                        icon: const Icon(Icons.pin_rounded),
+                        label: Text(l.loginWithPin),
+                      ),
+                    ],
                     if (demo) ...[
                       const SizedBox(height: Space.s16),
                       Text(l.loginDemoHint, textAlign: TextAlign.center, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
@@ -140,6 +149,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -211,17 +221,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             const SizedBox(height: Space.s8),
             Text(l.changePasswordBody, style: t.bodyLarge!.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: Space.s24),
-            TextField(controller: _cur, obscureText: true, decoration: InputDecoration(labelText: l.changePasswordCurrent)),
+            PasswordField(key: const Key('pw_cur'), controller: _cur, label: l.changePasswordCurrent),
             const SizedBox(height: Space.s16),
-            TextField(controller: _new, obscureText: true, decoration: InputDecoration(labelText: l.changePasswordNew)),
+            PasswordField(key: const Key('pw_new'), controller: _new, label: l.changePasswordNew),
             const SizedBox(height: Space.s16),
-            TextField(controller: _confirm, obscureText: true, decoration: InputDecoration(labelText: l.changePasswordConfirm)),
+            PasswordField(key: const Key('pw_confirm'), controller: _confirm, label: l.changePasswordConfirm),
             if (_error != null) ...[
               const SizedBox(height: Space.s16),
               InfoBanner(icon: Icons.error_outline_rounded, text: _error!, tone: BannerTone.danger),
             ],
             const SizedBox(height: Space.s24),
-            FilledButton(onPressed: _busy ? null : _submit, child: Text(l.actionContinue)),
+            FilledButton(onPressed: _busy ? null : _submit, child: BusyLabel(busy: _busy, label: l.actionContinue)),
           ],
         ),
       ),
@@ -333,6 +343,7 @@ class _PinScreenState extends ConsumerState<PinScreen> {
             ),
             PinPad(
               length: _pin.length,
+              value: _pin,
               error: _error != null,
               onDigit: _digit,
               onBackspace: () => setState(() => _pin = _pin.isEmpty ? '' : _pin.substring(0, _pin.length - 1)),

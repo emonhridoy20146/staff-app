@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -249,6 +249,13 @@ class AppDatabase extends _$AppDatabase {
           if (from < 23) {
             await _ensureColumn(m, attendanceDays, attendanceDays.lateKind);
             await _ensureColumn(m, attendanceDays, attendanceDays.halfDay);
+          }
+          // v24 (contract 1.60.0, FR-M-093): an admin's override of a day and the present days it counts. Two nullable
+          // columns of attendance_day; the server re-sends an overridden day on the change feed. Only the server's day
+          // cache changes; events, the outbox and media are not touched.
+          if (from < 24) {
+            await _ensureColumn(m, attendanceDays, attendanceDays.countedPresent);
+            await _ensureColumn(m, attendanceDays, attendanceDays.overrideJson);
           }
         },
         beforeOpen: (details) async {

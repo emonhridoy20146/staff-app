@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/location/location_gate.dart';
 import '../core/media/media.dart';
+import '../core/notifications/push_router.dart';
 import '../core/notifications/push_service.dart';
 import '../core/providers.dart';
 import '../core/settings/ui_prefs.dart';
@@ -39,6 +40,10 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
   Timer? _timer;
   StreamSubscription<List<ConnectivityResult>>? _net;
   StreamSubscription<SyncStatus>? _status;
+  StreamSubscription<String>? _opens;
+
+  /// FR-M-093: a tapped notification's route that waits for sign-in (app lock, PIN).
+  String? _pendingOpen;
 
   @override
   void initState() {
@@ -58,8 +63,13 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
         _recoverMedia();
         // FR-M-091: register this phone's push token and listen for pushes while signed in.
         unawaited(ref.read(pushServiceProvider).start().catchError((Object _) {}));
+        final pending = _pendingOpen;
+        _pendingOpen = null;
+        if (pending != null) _openRoute(pending);
       }
     }, fireImmediately: true);
+    // FR-M-093: a tapped notification opens its screen (once signed in).
+    _opens = ref.read(pushOpenRequestsProvider).stream.listen(_openRoute);
     _status = ref.read(syncEngineProvider).status.listen((s) {
       if (s.running || !s.online) return;
       unawaited(ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
@@ -92,6 +102,14 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
       } catch (_) {}
     }
     if (mounted) _kick('timer');
+  }
+
+  void _openRoute(String route) {
+    if (ref.read(sessionProvider).stage != SessionStage.ready) {
+      _pendingOpen = route;
+      return;
+    }
+    unawaited(ref.read(routerProvider).push<void>(route));
   }
 
   void _recoverMedia() => unawaited(ref.read(mediaServiceProvider).recover().catchError((Object _) {}));
@@ -131,6 +149,7 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     _timer?.cancel();
     unawaited(_net?.cancel());
     unawaited(_status?.cancel());
+    unawaited(_opens?.cancel());
     super.dispose();
   }
 

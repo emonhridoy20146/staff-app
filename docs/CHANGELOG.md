@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-02: a shorter overlay on the map)
+- "লোকেশন নেই N >" is now a compact amber chip beside "ম্যাপে N জন" on one row, tight under the filter chips (was a full-width banner on a row of its own). Same list on tap, 48 dp targets, text ellipsized and the row wraps at 320 dp / 130 % text; TalkBack still reads "N জনের লোকেশন নেই". 1 string (bn, en). Test: `test/flows/map_counts_row_test.dart`; screenshots 07, 16, 17 regenerated.
+
+### Added (owner request 2026-12-02: back from the password login to the PIN; FR-M-097)
+- After "পিন ভুলে গেছেন?" the password login shows "PIN দিয়ে লগইন করুন", and Android back also returns to the PIN screen, only when this phone has a PIN for the signed-in user (`SessionState.canReturnToPin`, set by `usePassword()` from the PIN screen). Never on a first login, after logout, after an expired session or after 5 wrong PINs; the wrong-PIN count is kept on the way back, lockouts unchanged. 1 string (bn, en). Test: `test/flows/pin_return_test.dart`.
+
+### Changed (owner request 2026-12-02: the brand name instead of the "হ" monogram)
+- `BrandMark` is now a wordmark: the company name (`appName`: "হাওলাদার ইলেকট্রনিক্স" / "Howlader Electronics") on the brand plate, drawn from tokens, one line, scaled down to fit (checked at 320 dp and font scale 1.3 in bn and en; TalkBack reads the name). It shows on the PIN screen, login and onboarding heroes, the splash and the first download. The receipt header already printed the name next to the monogram, so the monogram is simply gone there. App-icon assets are unchanged (the monogram was drawn in code only). Test: `test/core/brand_wordmark_test.dart`.
+
+### Changed (owner request 2026-12-02: no wait without feedback; FR-M-096)
+- **Attendance:** after the selfie, a blocking overlay "হাজিরা দেওয়া হচ্ছে…" with a spinner covers the location fix, the photo and the local save (back does nothing, nothing can be tapped twice). It becomes a tick ("ফোনে সেভ হয়েছে"), then a snack ("কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে।", with today's late in the same snack at work-in). The work-in / work-out button spins meanwhile. New `runBlocking`, `ButtonSpinner`, `BusyLabel` (`lib/core/ui/busy.dart`).
+- **Button spinners** (the buttons were already disabled while waiting, now they show it): visit save, promise save, deposit, change password, leave request, co-work send / leave, place add / move, possible customer save, map pin, phone number save, staff request send / comment / reopen. Collection save already had one. Pull-to-refresh already covers every list screen (`docs/pull-to-refresh-audit.md`); handover accept / reject keep their plain disabled state (one shared flag would spin the wrong button).
+- 4 strings (bn, en). Tests: `test/core/busy_test.dart`, `test/flows/attendance_submit_feedback_test.dart`.
+
+### Changed (owner request 2026-12-02: show / hide passwords and PIN; FR-M-095)
+- Every password field has an eye that shows and hides it: login, the forced password change and the change-password screen (current, new, confirm), through the new `PasswordField`. The PIN pad (set-up and unlock) has an eye that shows the digits instead of the dots. TalkBack: "পাসওয়ার্ড দেখান" / "পাসওয়ার্ড লুকান", "PIN দেখান" / "PIN লুকান" (bn "পাসওয়ার্ড দেখুন" became "দেখান"). 2 strings (bn, en). Tests: `test/core/password_toggle_test.dart`.
+
+### Changed (owner request 2026-12-02: real progress for the first download; FR-M-094)
+- The first download after login and a full resync show the percentage, what is loading with the records stored so far ("গ্রাহক লোড হচ্ছে: 1,240"), a tick per finished entity, then "সম্পন্ন" for a moment before Today. The numbers are real: the server sends no totals, so the bar is the share of the snapshot's entity stages already passed (the contract's fixed order) and reaches 100% only on the last page; the old made-up `1 − 1/(pages+1)` estimate is gone. Offline or an error still shows the retry. The customer list shows the same progress while a resync runs. New `BootstrapProgress` (`SyncStatus.bootstrap`), `SyncProgressView`, `Fmt.count`. 10 strings (bn, en; two entity names reuse the sync centre's). Tests: `test/core/bootstrap_progress_test.dart`.
+
+### Added (owner request 2026-12-02: an admin's override of an attendance day; FR-M-093, ADR-M54, contract 1.60.0)
+- **Contract 1.60.0** pinned by hand from the coordinator's summary of field-api `feat/attendance-override-1.60.0` @ `92845b4` (this session could not read field-api): `AttendanceDay.countedPresent`, `override`, `overrideHistory`, flag `overridden`; push `attendance.overridden`.
+- **Schema 24:** `attendance_day.counted_present`, `attendance_day.override_json` (nullable). Migration test from 23.
+- Hub (today and history), the Today card and My month show "অ্যাডমিন পরিবর্তন করেছেন: <result>" with the reason, who and when (`OverrideNote`, info tone, one TalkBack label). My month shows the present days from `countedPresent`. Today's late estimate yields to the overridden server day.
+- Push `attendance.overridden`: pulls at once (debounced like `sync`), shown on the `general` channel while in front; a tap opens My month on that day (scrolled to and marked). New: `PushMessageDef.openRoute`, `PushMessage.opened` (FCM `onMessageOpenedApp` / `getInitialMessage`), `ReminderScheduler.showNow(payload:)` + `taps`, `pushOpenRequestsProvider`; the app navigates once signed in.
+- 16 strings (bn, en). Tests: `test/flows/attendance_override_test.dart` (8), migration 23 → 24, `test/screenshots/override_test.dart` (5 goldens). The 5 existing "my month" late goldens were regenerated: they gained the present-days line.
+
 ### Added (owner request 2026-12-01: my ERP records on the phone; FR-M-092, ADR-M53, contract 1.59.0)
 - **Contract 1.59.0** pinned (field-api `main` @ `799b8fd`, PR #58, FR-HR-001..006, ADR-077). No schema change (still 23), no new table, no permission key, no feature flag.
 - **New feature `lib/features/hr/`** with five self-service screens, all reading the ERP online (ADR-M08 exception) and keeping each answer on the phone for offline reading:

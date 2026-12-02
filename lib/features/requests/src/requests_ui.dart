@@ -9,6 +9,7 @@ import '../../../core/media/media.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
@@ -413,7 +414,7 @@ class _RequestFormState extends ConsumerState<RequestFormScreen> {
             key: const Key('request-save'),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: _busy ? null : _save,
-            icon: const Icon(Icons.send_rounded),
+            icon: _busy ? const ButtonSpinner() : const Icon(Icons.send_rounded),
             label: Text(l.requestSend),
           ),
           const SizedBox(height: Space.s8),
@@ -575,7 +576,7 @@ class _RequestDetailState extends ConsumerState<RequestDetailScreen> {
                 key: const Key('request-comment-send'),
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: _busy ? null : _send,
-                icon: const Icon(Icons.send_rounded),
+                icon: _busy ? const ButtonSpinner() : const Icon(Icons.send_rounded),
                 label: Text(l.requestCommentSend),
               ),
             ),
@@ -589,7 +590,7 @@ class _RequestDetailState extends ConsumerState<RequestDetailScreen> {
                 key: const Key('request-reopen'),
                 style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: _busy ? null : _reopen,
-                icon: const Icon(Icons.replay_rounded),
+                icon: _busy ? const ButtonSpinner() : const Icon(Icons.replay_rounded),
                 label: Text(l.requestReopen),
               ),
             ),

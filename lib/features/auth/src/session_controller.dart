@@ -20,7 +20,7 @@ enum SessionStage { loading, signedOut, mustChangePassword, needsPin, needsConse
 
 @immutable
 class SessionState {
-  const SessionState({required this.stage, this.user, this.pinFailures = 0, this.lockedOut = false});
+  const SessionState({required this.stage, this.user, this.pinFailures = 0, this.lockedOut = false, this.canReturnToPin = false});
   final SessionStage stage;
   final ApiUser? user;
   final int pinFailures;
@@ -28,8 +28,18 @@ class SessionState {
   /// 5 wrong PINs → password login of the same user required (data kept).
   final bool lockedOut;
 
-  SessionState copyWith({SessionStage? stage, ApiUser? user, int? pinFailures, bool? lockedOut}) =>
-      SessionState(stage: stage ?? this.stage, user: user ?? this.user, pinFailures: pinFailures ?? this.pinFailures, lockedOut: lockedOut ?? this.lockedOut);
+  /// FR-M-097: the password login was opened from the PIN screen ("PIN ভুলে গেছেন?") of a signed-in phone that has a
+  /// PIN, so "PIN দিয়ে লগইন করুন" and Android back return to it. Never after a lockout, an expired session, a logout
+  /// or on a first login. Not carried over by [copyWith]: any other change of state ends it.
+  final bool canReturnToPin;
+
+  SessionState copyWith({SessionStage? stage, ApiUser? user, int? pinFailures, bool? lockedOut, bool canReturnToPin = false}) => SessionState(
+        stage: stage ?? this.stage,
+        user: user ?? this.user,
+        pinFailures: pinFailures ?? this.pinFailures,
+        lockedOut: lockedOut ?? this.lockedOut,
+        canReturnToPin: canReturnToPin,
+      );
 }
 
 /// Why a password login did not go through. Each has its own words on the
@@ -260,13 +270,27 @@ class SessionController extends Notifier<SessionState> {
     await _advance();
   }
 
-  Future<void> runBootstrap() async {
-    await ref.read(syncEngineProvider).kick(reason: 'bootstrap');
+  /// [beforeAdvance] (FR-M-094): runs after a download that ended well, before the app moves on (the screen's
+  /// "সম্পন্ন" moment).
+  Future<void> runBootstrap({Future<void> Function()? beforeAdvance}) async {
+    final engine = ref.read(syncEngineProvider);
+    await engine.kick(reason: 'bootstrap');
+    if (beforeAdvance != null && engine.current.lastErrorCode == null) await beforeAdvance();
     await _advance();
   }
 
-  /// "Forgot PIN" → password login (same user, data kept).
-  void usePassword() => state = state.copyWith(stage: SessionStage.signedOut);
+  /// "Forgot PIN" → password login (same user, data kept). From the PIN screen of a phone that is not locked out,
+  /// the way back to the PIN stays open (FR-M-097).
+  void usePassword() => state = state.copyWith(
+        stage: SessionStage.signedOut,
+        canReturnToPin: state.stage == SessionStage.locked && !state.lockedOut && ref.read(tokenStoreProvider).hasSession,
+      );
+
+  /// FR-M-097: back from the password login to the PIN screen; only while [SessionState.canReturnToPin]. The PIN's
+  /// wrong-attempt count is kept as it was.
+  void backToPin() {
+    if (state.canReturnToPin && state.stage == SessionStage.signedOut) state = state.copyWith(stage: SessionStage.locked);
+  }
 
   /// App came back from background after [appLockAfter].
   void lock() {

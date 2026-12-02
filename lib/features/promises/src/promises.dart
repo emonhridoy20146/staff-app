@@ -19,6 +19,7 @@ import '../../../core/sync/sync_handlers.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
@@ -466,7 +467,8 @@ class _PromiseSheetState extends ConsumerState<_PromiseSheet> {
                     Navigator.of(context).pop();
                     showAppSnack(context, l.promiseSaved);
                   },
-            child: Text(l.actionSave),
+            // FR-M-096: a spinner while the promise waits for the location and is saved.
+            child: BusyLabel(busy: _busy, label: l.actionSave),
           ),
         ]),
       ),

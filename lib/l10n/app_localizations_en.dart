@@ -5464,4 +5464,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hrTargetErpNote =>
       'This is the ERP\'s monthly target. The app\'s daily target is separate.';
+
+  @override
+  String get attOverrideBadge => 'Changed by admin';
+
+  @override
+  String attOverrideStatus(String status) {
+    return 'Changed by admin: $status';
+  }
+
+  @override
+  String attOverrideReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String attOverrideBy(String name, String at) {
+    return '$name · $at';
+  }
+
+  @override
+  String get attOverridePresent => 'Present';
+
+  @override
+  String get attOverrideHalfDay => 'Half day present';
+
+  @override
+  String get attOverrideAbsent => 'Absent';
+
+  @override
+  String get attOverrideLeave => 'On leave';
+
+  @override
+  String get attOverrideHoliday => 'Holiday';
+
+  @override
+  String get attOverrideWeeklyOff => 'Weekly off';
+
+  @override
+  String get attOverrideLate => 'Late';
+
+  @override
+  String attMonthPresent(String days) {
+    return 'Present: $days days';
+  }
+
+  @override
+  String get syncEntityCowork => 'Joint work';
+
+  @override
+  String get syncEntityCustomers => 'Customers';
+
+  @override
+  String get syncEntityPins => 'Location proposals';
+
+  @override
+  String get syncEntityPromises => 'Promises';
+
+  @override
+  String get syncEntityVisits => 'Visits';
+
+  @override
+  String get syncEntityTasks => 'Tasks';
+
+  @override
+  String get syncProgressStarting => 'Connecting…';
+
+  @override
+  String syncProgressLoading(String what, String count) {
+    return 'Loading $what: $count';
+  }
+
+  @override
+  String get syncProgressDone => 'Done';
+
+  @override
+  String get showPin => 'Show PIN';
+
+  @override
+  String get hidePin => 'Hide PIN';
+
+  @override
+  String get attendanceSaving => 'Giving attendance…';
+
+  @override
+  String get attendanceSavedTick => 'Saved on the phone';
+
+  @override
+  String get attendanceSavedIn =>
+      'Work started. It goes to the office when online.';
+
+  @override
+  String get attendanceSavedOut =>
+      'Work ended. It goes to the office when online.';
+
+  @override
+  String get loginWithPin => 'Sign in with PIN';
+
+  @override
+  String mapNoPinShort(String count) {
+    return 'No location $count';
+  }
 }
