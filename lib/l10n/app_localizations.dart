@@ -9625,6 +9625,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work ended. It goes to the office when online.'**
   String get attendanceSavedOut;
+
+  /// No description provided for @loginWithPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with PIN'**
+  String get loginWithPin;
 }
 
 class _AppLocalizationsDelegate

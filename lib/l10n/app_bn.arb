@@ -1659,5 +1659,6 @@
   "attendanceSaving": "হাজিরা দেওয়া হচ্ছে…",
   "attendanceSavedTick": "ফোনে সেভ হয়েছে",
   "attendanceSavedIn": "কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে।",
-  "attendanceSavedOut": "কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।"
+  "attendanceSavedOut": "কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।",
+  "loginWithPin": "PIN দিয়ে লগইন করুন"
 }

@@ -5513,4 +5513,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get attendanceSavedOut => 'কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।';
+
+  @override
+  String get loginWithPin => 'PIN দিয়ে লগইন করুন';
 }

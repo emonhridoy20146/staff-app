@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-02: back from the password login to the PIN; FR-M-097)
+- After "পিন ভুলে গেছেন?" the password login shows "PIN দিয়ে লগইন করুন", and Android back also returns to the PIN screen, only when this phone has a PIN for the signed-in user (`SessionState.canReturnToPin`, set by `usePassword()` from the PIN screen). Never on a first login, after logout, after an expired session or after 5 wrong PINs; the wrong-PIN count is kept on the way back, lockouts unchanged. 1 string (bn, en). Test: `test/flows/pin_return_test.dart`.
+
 ### Changed (owner request 2026-12-02: the brand name instead of the "হ" monogram)
 - `BrandMark` is now a wordmark: the company name (`appName`: "হাওলাদার ইলেকট্রনিক্স" / "Howlader Electronics") on the brand plate, drawn from tokens, one line, scaled down to fit (checked at 320 dp and font scale 1.3 in bn and en; TalkBack reads the name). It shows on the PIN screen, login and onboarding heroes, the splash and the first download. The receipt header already printed the name next to the monogram, so the monogram is simply gone there. App-icon assets are unchanged (the monogram was drawn in code only). Test: `test/core/brand_wordmark_test.dart`.
 

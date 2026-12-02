@@ -5557,4 +5557,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attendanceSavedOut =>
       'Work ended. It goes to the office when online.';
+
+  @override
+  String get loginWithPin => 'Sign in with PIN';
 }

@@ -2951,5 +2951,6 @@
   "attendanceSaving": "Giving attendance…",
   "attendanceSavedTick": "Saved on the phone",
   "attendanceSavedIn": "Work started. It goes to the office when online.",
-  "attendanceSavedOut": "Work ended. It goes to the office when online."
+  "attendanceSavedOut": "Work ended. It goes to the office when online.",
+  "loginWithPin": "Sign in with PIN"
 }

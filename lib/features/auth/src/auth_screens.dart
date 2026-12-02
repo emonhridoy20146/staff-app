@@ -56,7 +56,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final cs = Theme.of(context).colorScheme;
     final s = ref.watch(sessionProvider);
     final demo = ref.watch(envProvider).isDemo;
-    return Scaffold(
+    // FR-M-097: opened from "PIN ভুলে গেছেন?" on a phone with a PIN: a way back, also with Android back.
+    final toPin = s.canReturnToPin;
+    return PopScope(
+      canPop: !toPin,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && toPin) ref.read(sessionProvider.notifier).backToPin();
+      },
+      child: Scaffold(
       backgroundColor: cs.surface,
       body: SingleChildScrollView(
         child: Column(
@@ -123,6 +130,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
                           : Text(l.loginButton),
                     ),
+                    if (toPin) ...[
+                      const SizedBox(height: Space.s8),
+                      TextButton.icon(
+                        key: const Key('login-back-to-pin'),
+                        onPressed: _busy ? null : () => ref.read(sessionProvider.notifier).backToPin(),
+                        icon: const Icon(Icons.pin_rounded),
+                        label: Text(l.loginWithPin),
+                      ),
+                    ],
                     if (demo) ...[
                       const SizedBox(height: Space.s16),
                       Text(l.loginDemoHint, textAlign: TextAlign.center, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
@@ -133,6 +149,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
