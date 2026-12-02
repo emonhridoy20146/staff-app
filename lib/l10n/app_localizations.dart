@@ -10243,6 +10243,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The ERP has finalised payroll for this day; it cannot be changed.'**
   String get adminRuleLocked;
+
+  /// No description provided for @adminSectionOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations'**
+  String get adminSectionOperations;
+
+  /// No description provided for @adminSectionPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff & approvals'**
+  String get adminSectionPeople;
+
+  /// No description provided for @adminInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get adminInboxTitle;
+
+  /// No description provided for @adminInboxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts, tracking and other problems'**
+  String get adminInboxHint;
+
+  /// No description provided for @adminInboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs attention.'**
+  String get adminInboxEmpty;
+
+  /// No description provided for @adminInboxResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark handled'**
+  String get adminInboxResolve;
+
+  /// No description provided for @adminInboxResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked handled.'**
+  String get adminInboxResolved;
+
+  /// No description provided for @adminCollectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get adminCollectionsTitle;
+
+  /// No description provided for @adminCollectionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s receipts, pending in ERP, conflicts'**
+  String get adminCollectionsHint;
+
+  /// No description provided for @adminCashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash with each staff member and deposits'**
+  String get adminCashHint;
+
+  /// No description provided for @adminPromisesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises'**
+  String get adminPromisesTitle;
+
+  /// No description provided for @adminPromisesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today and broken without follow-up'**
+  String get adminPromisesHint;
+
+  /// No description provided for @adminLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get adminLookupTitle;
+
+  /// No description provided for @adminLookupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer, staff, phone or code'**
+  String get adminLookupHint;
+
+  /// No description provided for @adminLookupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters and search.'**
+  String get adminLookupHelp;
+
+  /// No description provided for @adminOnlyReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'returned invoice only'**
+  String get adminOnlyReturned;
+
+  /// No description provided for @adminApprovalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get adminApprovalsTitle;
+
+  /// No description provided for @adminApprovalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave, pins, tags and new phones'**
+  String get adminApprovalsHint;
+
+  /// No description provided for @adminStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get adminStaffTitle;
+
+  /// No description provided for @adminStaffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in your area, with their phone'**
+  String get adminStaffHint;
+
+  /// No description provided for @adminTargetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets'**
+  String get adminTargetsTitle;
+
+  /// No description provided for @adminTargetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s daily target of each staff member'**
+  String get adminTargetsHint;
+
+  /// No description provided for @adminFilterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get adminFilterToday;
+
+  /// No description provided for @adminNothingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show.'**
+  String get adminNothingHere;
+
+  /// No description provided for @adminNothingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting.'**
+  String get adminNothingWaiting;
+
+  /// No description provided for @adminRowsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {amount}'**
+  String adminRowsTotal(String count, String amount);
+
+  /// No description provided for @adminStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflict'**
+  String get adminStatusConflict;
+
+  /// No description provided for @adminStatusPostFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP posting failed'**
+  String get adminStatusPostFailed;
+
+  /// No description provided for @adminStatusVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get adminStatusVoided;
+
+  /// No description provided for @adminStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get adminStatusRefunded;
+
+  /// No description provided for @adminMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get adminMethodCash;
+
+  /// No description provided for @adminMethodBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get adminMethodBank;
+
+  /// No description provided for @adminReceiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get adminReceiptNo;
+
+  /// No description provided for @adminCollector.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected by'**
+  String get adminCollector;
+
+  /// No description provided for @adminMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get adminMethod;
+
+  /// No description provided for @adminRecordedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get adminRecordedAt;
+
+  /// No description provided for @adminVoidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Void this collection'**
+  String get adminVoidTitle;
+
+  /// No description provided for @adminVoidConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get adminVoidConfirm;
+
+  /// No description provided for @adminVoidDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection voided.'**
+  String get adminVoidDone;
+
+  /// No description provided for @adminMoneyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {customer}'**
+  String adminMoneyLine(String amount, String customer);
+
+  /// No description provided for @adminReceiptLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {receipt} · {collector}'**
+  String adminReceiptLine(String receipt, String collector);
+
+  /// No description provided for @adminResolveRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the ERP again'**
+  String get adminResolveRetry;
+
+  /// No description provided for @adminResolveAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Post as advance'**
+  String get adminResolveAdvance;
+
+  /// No description provided for @adminResolveRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund to the customer'**
+  String get adminResolveRefund;
+
+  /// No description provided for @adminResolveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision saved.'**
+  String get adminResolveDone;
+
+  /// No description provided for @adminCashLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'limit {amount}'**
+  String adminCashLimit(String amount);
+
+  /// No description provided for @adminDepositsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest deposits'**
+  String get adminDepositsTitle;
+
+  /// No description provided for @adminNonCash.
+  ///
+  /// In en, this message translates to:
+  /// **'non-cash {amount}'**
+  String adminNonCash(String amount);
+
+  /// No description provided for @adminBrokenNoFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken, not followed up'**
+  String get adminBrokenNoFollowUp;
+
+  /// No description provided for @adminPaidTowards.
+  ///
+  /// In en, this message translates to:
+  /// **'paid {amount}'**
+  String adminPaidTowards(String amount);
+
+  /// No description provided for @adminAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'attempt {n}'**
+  String adminAttempt(String n);
+
+  /// No description provided for @adminApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApprove;
+
+  /// No description provided for @adminApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved.'**
+  String get adminApproved;
+
+  /// No description provided for @adminRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected.'**
+  String get adminRejected;
+
+  /// No description provided for @adminLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave requests'**
+  String get adminLeaveTitle;
+
+  /// No description provided for @adminLeaveDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to} ({days} days)'**
+  String adminLeaveDates(String from, String to, String days);
+
+  /// No description provided for @adminLeaveCasual.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual'**
+  String get adminLeaveCasual;
+
+  /// No description provided for @adminLeaveSick.
+  ///
+  /// In en, this message translates to:
+  /// **'Sick'**
+  String get adminLeaveSick;
+
+  /// No description provided for @adminLeaveOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get adminLeaveOther;
+
+  /// No description provided for @adminPinDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'picked {distance} away'**
+  String adminPinDistance(String distance);
+
+  /// No description provided for @adminPinFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'first pin'**
+  String get adminPinFirst;
+
+  /// No description provided for @adminTagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer tags'**
+  String get adminTagsTitle;
+
+  /// No description provided for @adminTagCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance cleared — remove the tag?'**
+  String get adminTagCleared;
+
+  /// No description provided for @adminTagAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'tagged by {name}'**
+  String adminTagAsked(String name);
+
+  /// No description provided for @adminOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'owes {amount}'**
+  String adminOutstanding(String amount);
+
+  /// No description provided for @adminDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get adminDevicesTitle;
+
+  /// No description provided for @adminDeviceReinstall.
+  ///
+  /// In en, this message translates to:
+  /// **'likely a reinstall'**
+  String get adminDeviceReinstall;
+
+  /// No description provided for @adminDeviceUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'rooted or emulator'**
+  String get adminDeviceUnsafe;
+
+  /// No description provided for @adminDeviceApproveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An older phone of this person may be signed out.'**
+  String get adminDeviceApproveNote;
+
+  /// No description provided for @adminDevicePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get adminDevicePending;
+
+  /// No description provided for @adminDeviceUnbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbound'**
+  String get adminDeviceUnbound;
+
+  /// No description provided for @adminStaffFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by name, phone or code'**
+  String get adminStaffFilterHint;
+
+  /// No description provided for @adminInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'inactive'**
+  String get adminInactive;
+
+  /// No description provided for @adminActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminActive;
+
+  /// No description provided for @adminRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get adminRole;
+
+  /// No description provided for @adminRoleSuperAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Super admin'**
+  String get adminRoleSuperAdmin;
+
+  /// No description provided for @adminRoleAreaManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Area manager'**
+  String get adminRoleAreaManager;
+
+  /// No description provided for @adminRoleBranchManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch manager'**
+  String get adminRoleBranchManager;
+
+  /// No description provided for @adminRoleFieldStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Field staff'**
+  String get adminRoleFieldStaff;
+
+  /// No description provided for @adminRoleViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get adminRoleViewer;
+
+  /// No description provided for @adminEmployeeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee code'**
+  String get adminEmployeeCode;
+
+  /// No description provided for @adminPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get adminPhone;
+
+  /// No description provided for @adminCashLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash limit'**
+  String get adminCashLimitLabel;
+
+  /// No description provided for @adminLastLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Last login'**
+  String get adminLastLogin;
+
+  /// No description provided for @adminPhoneHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Their phone'**
+  String get adminPhoneHealth;
+
+  /// No description provided for @adminAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get adminAppVersion;
+
+  /// No description provided for @adminLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync'**
+  String get adminLastSync;
+
+  /// No description provided for @adminWaitingOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on the phone'**
+  String get adminWaitingOnPhone;
+
+  /// No description provided for @adminWaitingCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} items · {photos} photos'**
+  String adminWaitingCounts(String items, String photos);
+
+  /// No description provided for @adminPhotosFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos failed'**
+  String get adminPhotosFailed;
+
+  /// No description provided for @adminOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get adminOn;
+
+  /// No description provided for @adminLocationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission'**
+  String get adminLocationPermission;
+
+  /// No description provided for @adminTargetsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s daily targets for today; working days only.'**
+  String get adminTargetsNote;
+
+  /// No description provided for @adminDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get adminDayOff;
+
+  /// No description provided for @adminVisitsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{visits} visits'**
+  String adminVisitsTarget(String visits);
+
+  /// No description provided for @adminTargetPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'personal'**
+  String get adminTargetPersonal;
+
+  /// No description provided for @adminTargetBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'branch default'**
+  String get adminTargetBranch;
+
+  /// No description provided for @adminRuleAlreadyDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone already decided this.'**
+  String get adminRuleAlreadyDecided;
+
+  /// No description provided for @adminRuleOwnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot decide your own leave.'**
+  String get adminRuleOwnLeave;
+
+  /// No description provided for @adminRuleRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused: {reason}'**
+  String adminRuleRefused(String reason);
 }
 
 class _AppLocalizationsDelegate

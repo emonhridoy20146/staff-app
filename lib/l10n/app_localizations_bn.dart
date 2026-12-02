@@ -5875,4 +5875,333 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminRuleLocked =>
       'এই দিনের বেতন ERP তে চূড়ান্ত হয়েছে; পরিবর্তন করা যাবে না।';
+
+  @override
+  String get adminSectionOperations => 'অপারেশন';
+
+  @override
+  String get adminSectionPeople => 'স্টাফ ও অনুমোদন';
+
+  @override
+  String get adminInboxTitle => 'মনোযোগ দরকার';
+
+  @override
+  String get adminInboxHint => 'কনফ্লিক্ট, ট্র্যাকিং ও অন্যান্য সমস্যা';
+
+  @override
+  String get adminInboxEmpty => 'এখন কিছুতে মনোযোগ দরকার নেই।';
+
+  @override
+  String get adminInboxResolve => 'সমাধান হয়েছে';
+
+  @override
+  String get adminInboxResolved => 'সমাধান হিসেবে চিহ্নিত।';
+
+  @override
+  String get adminCollectionsTitle => 'কালেকশন';
+
+  @override
+  String get adminCollectionsHint => 'আজকের রসিদ, ERP তে বাকি, কনফ্লিক্ট';
+
+  @override
+  String get adminCashHint => 'প্রত্যেক স্টাফের হাতে ক্যাশ ও জমা';
+
+  @override
+  String get adminPromisesTitle => 'প্রতিশ্রুতি';
+
+  @override
+  String get adminPromisesHint => 'আজকের ও ফলো-আপ ছাড়া ভাঙা প্রতিশ্রুতি';
+
+  @override
+  String get adminLookupTitle => 'খুঁজুন';
+
+  @override
+  String get adminLookupHint => 'গ্রাহক, স্টাফ, ফোন বা কোড';
+
+  @override
+  String get adminLookupHelp => 'কমপক্ষে ২ অক্ষর লিখে খুঁজুন।';
+
+  @override
+  String get adminOnlyReturned => 'শুধু ফেরত ইনভয়েস';
+
+  @override
+  String get adminApprovalsTitle => 'অনুমোদন';
+
+  @override
+  String get adminApprovalsHint => 'ছুটি, লোকেশন, ট্যাগ ও নতুন ফোন';
+
+  @override
+  String get adminStaffTitle => 'স্টাফ';
+
+  @override
+  String get adminStaffHint => 'আপনার এলাকার সবাই, তাদের ফোনসহ';
+
+  @override
+  String get adminTargetsTitle => 'টার্গেট';
+
+  @override
+  String get adminTargetsHint => 'প্রত্যেক স্টাফের আজকের টার্গেট';
+
+  @override
+  String get adminFilterToday => 'আজ';
+
+  @override
+  String get adminNothingHere => 'দেখানোর মতো কিছু নেই।';
+
+  @override
+  String get adminNothingWaiting => 'কিছু অপেক্ষায় নেই।';
+
+  @override
+  String adminRowsTotal(String count, String amount) {
+    return '$countটি · $amount';
+  }
+
+  @override
+  String get adminStatusConflict => 'কনফ্লিক্ট';
+
+  @override
+  String get adminStatusPostFailed => 'ERP তে জমা ব্যর্থ';
+
+  @override
+  String get adminStatusVoided => 'বাতিল';
+
+  @override
+  String get adminStatusRefunded => 'ফেরত দেওয়া';
+
+  @override
+  String get adminMethodCash => 'নগদ';
+
+  @override
+  String get adminMethodBank => 'ব্যাংক';
+
+  @override
+  String get adminReceiptNo => 'রসিদ';
+
+  @override
+  String get adminCollector => 'কালেক্টর';
+
+  @override
+  String get adminMethod => 'মাধ্যম';
+
+  @override
+  String get adminRecordedAt => 'রেকর্ড';
+
+  @override
+  String get adminVoidTitle => 'এই কালেকশন বাতিল';
+
+  @override
+  String get adminVoidConfirm => 'বাতিল করুন';
+
+  @override
+  String get adminVoidDone => 'কালেকশন বাতিল হয়েছে।';
+
+  @override
+  String adminMoneyLine(String amount, String customer) {
+    return '$customer এর $amount';
+  }
+
+  @override
+  String adminReceiptLine(String receipt, String collector) {
+    return 'রসিদ $receipt · $collector';
+  }
+
+  @override
+  String get adminResolveRetry => 'আবার ERP তে পাঠান';
+
+  @override
+  String get adminResolveAdvance => 'অগ্রিম হিসেবে জমা';
+
+  @override
+  String get adminResolveRefund => 'গ্রাহককে ফেরত';
+
+  @override
+  String get adminResolveDone => 'সিদ্ধান্ত সেভ হয়েছে।';
+
+  @override
+  String adminCashLimit(String amount) {
+    return 'সীমা $amount';
+  }
+
+  @override
+  String get adminDepositsTitle => 'সাম্প্রতিক জমা';
+
+  @override
+  String adminNonCash(String amount) {
+    return 'নগদ ছাড়া $amount';
+  }
+
+  @override
+  String get adminBrokenNoFollowUp => 'ভাঙা, ফলো-আপ হয়নি';
+
+  @override
+  String adminPaidTowards(String amount) {
+    return 'দিয়েছে $amount';
+  }
+
+  @override
+  String adminAttempt(String n) {
+    return '$n নম্বর চেষ্টা';
+  }
+
+  @override
+  String get adminApprove => 'অনুমোদন';
+
+  @override
+  String get adminApproved => 'অনুমোদিত।';
+
+  @override
+  String get adminRejected => 'বাতিল করা হয়েছে।';
+
+  @override
+  String get adminLeaveTitle => 'ছুটির আবেদন';
+
+  @override
+  String adminLeaveDates(String from, String to, String days) {
+    return '$from – $to ($days দিন)';
+  }
+
+  @override
+  String get adminLeaveCasual => 'সাধারণ';
+
+  @override
+  String get adminLeaveSick => 'অসুস্থতা';
+
+  @override
+  String get adminLeaveOther => 'অন্যান্য';
+
+  @override
+  String adminPinDistance(String distance) {
+    return '$distance দূর থেকে বাছা';
+  }
+
+  @override
+  String get adminPinFirst => 'প্রথম লোকেশন';
+
+  @override
+  String get adminTagsTitle => 'গ্রাহক ট্যাগ';
+
+  @override
+  String get adminTagCleared => 'বকেয়া শোধ — ট্যাগ তুলবেন?';
+
+  @override
+  String adminTagAsked(String name) {
+    return '$name ট্যাগ দিয়েছেন';
+  }
+
+  @override
+  String adminOutstanding(String amount) {
+    return 'বকেয়া $amount';
+  }
+
+  @override
+  String get adminDevicesTitle => 'ফোন';
+
+  @override
+  String get adminDeviceReinstall => 'সম্ভবত আবার ইনস্টল';
+
+  @override
+  String get adminDeviceUnsafe => 'রুটেড বা ইমুলেটর';
+
+  @override
+  String get adminDeviceApproveNote =>
+      'এই ব্যক্তির পুরনো ফোন সাইন আউট হতে পারে।';
+
+  @override
+  String get adminDevicePending => 'অনুমোদনের অপেক্ষায়';
+
+  @override
+  String get adminDeviceUnbound => 'সংযোগ বিচ্ছিন্ন';
+
+  @override
+  String get adminStaffFilterHint => 'নাম, ফোন বা কোড দিয়ে খুঁজুন';
+
+  @override
+  String get adminInactive => 'নিষ্ক্রিয়';
+
+  @override
+  String get adminActive => 'সক্রিয়';
+
+  @override
+  String get adminRole => 'ভূমিকা';
+
+  @override
+  String get adminRoleSuperAdmin => 'সুপার অ্যাডমিন';
+
+  @override
+  String get adminRoleAreaManager => 'এরিয়া ম্যানেজার';
+
+  @override
+  String get adminRoleBranchManager => 'ব্রাঞ্চ ম্যানেজার';
+
+  @override
+  String get adminRoleFieldStaff => 'মাঠকর্মী';
+
+  @override
+  String get adminRoleViewer => 'দর্শক';
+
+  @override
+  String get adminEmployeeCode => 'কর্মী কোড';
+
+  @override
+  String get adminPhone => 'ফোন';
+
+  @override
+  String get adminCashLimitLabel => 'ক্যাশ সীমা';
+
+  @override
+  String get adminLastLogin => 'শেষ লগইন';
+
+  @override
+  String get adminPhoneHealth => 'তাদের ফোন';
+
+  @override
+  String get adminAppVersion => 'অ্যাপ ভার্সন';
+
+  @override
+  String get adminLastSync => 'শেষ সিঙ্ক';
+
+  @override
+  String get adminWaitingOnPhone => 'ফোনে অপেক্ষায়';
+
+  @override
+  String adminWaitingCounts(String items, String photos) {
+    return '$itemsটি কাজ · $photosটি ছবি';
+  }
+
+  @override
+  String get adminPhotosFailed => 'ছবি পাঠানো ব্যর্থ';
+
+  @override
+  String get adminOn => 'চালু';
+
+  @override
+  String get adminLocationPermission => 'লোকেশন অনুমতি';
+
+  @override
+  String get adminTargetsNote => 'আজকের দৈনিক টার্গেট; শুধু কাজের দিনে।';
+
+  @override
+  String get adminDayOff => 'ছুটির দিন';
+
+  @override
+  String adminVisitsTarget(String visits) {
+    return '$visits ভিজিট';
+  }
+
+  @override
+  String get adminTargetPersonal => 'ব্যক্তিগত';
+
+  @override
+  String get adminTargetBranch => 'ব্রাঞ্চের ডিফল্ট';
+
+  @override
+  String get adminRuleAlreadyDecided => 'অন্য কেউ এটি আগেই সিদ্ধান্ত দিয়েছেন।';
+
+  @override
+  String get adminRuleOwnLeave => 'নিজের ছুটি নিজে অনুমোদন করা যায় না।';
+
+  @override
+  String adminRuleRefused(String reason) {
+    return 'সার্ভার গ্রহণ করেনি: $reason';
+  }
 }

@@ -15,7 +15,13 @@ import 'admin_domain.dart';
 
 /// The office keys that open the Admin tab (any one is enough). Checked from the server snapshot, never a role
 /// name (CLAUDE.md §2.8); the server re-checks every call.
-const adminKeys = [Perm.reportView, Perm.locationView, Perm.attendanceView, Perm.attendanceOverride];
+const adminKeys = [
+  Perm.reportView, Perm.locationView, Perm.attendanceView, Perm.attendanceOverride, //
+  // Phase 2 (FR-M-099): office-only keys; keys field staff also hold (collection.view, cash.view, promise.view,
+  // customer.view) never open the tab on their own.
+  Perm.userView, Perm.inboxView, Perm.collectionVoid, Perm.collectionResolve, Perm.tagApprove, Perm.deviceManage,
+  Perm.targetView, Perm.attendanceManage,
+];
 
 /// Whether the Admin tab and its Me entry exist for this user.
 final adminVisibleProvider = Provider<bool>((ref) {

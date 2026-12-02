@@ -25,10 +25,12 @@ class AdminEntry {
 }
 
 /// The sections of the hub, in display order (admin-web's sidebar groups, phone-sized).
-enum AdminSection { monitoring }
+enum AdminSection { monitoring, operations, people }
 
 String adminSectionTitle(AppLocalizations l, AdminSection s) => switch (s) {
       AdminSection.monitoring => l.adminSectionMonitoring,
+      AdminSection.operations => l.adminSectionOperations,
+      AdminSection.people => l.adminSectionPeople,
     };
 
 /// Every admin screen of the app, in order. A new admin screen adds one line here.
@@ -63,6 +65,86 @@ final adminEntries = <AdminEntry>[
     route: '/admin/attendance',
     anyOf: const [Perm.attendanceView],
   ),
+  AdminEntry(
+    id: 'inbox',
+    section: AdminSection.operations,
+    icon: Icons.inbox_rounded,
+    tone: ActionTone.amber,
+    title: (l) => l.adminInboxTitle,
+    hint: (l) => l.adminInboxHint,
+    route: '/admin/inbox',
+    anyOf: const [Perm.inboxView],
+  ),
+  AdminEntry(
+    id: 'collections',
+    section: AdminSection.operations,
+    icon: Icons.payments_rounded,
+    tone: ActionTone.green,
+    title: (l) => l.adminCollectionsTitle,
+    hint: (l) => l.adminCollectionsHint,
+    route: '/admin/collections',
+    anyOf: const [Perm.collectionView],
+  ),
+  AdminEntry(
+    id: 'cash',
+    section: AdminSection.operations,
+    icon: Icons.account_balance_wallet_rounded,
+    tone: ActionTone.teal,
+    title: (l) => l.adminCashTitle,
+    hint: (l) => l.adminCashHint,
+    route: '/admin/cash',
+    anyOf: const [Perm.cashView],
+  ),
+  AdminEntry(
+    id: 'promises',
+    section: AdminSection.operations,
+    icon: Icons.handshake_rounded,
+    tone: ActionTone.violet,
+    title: (l) => l.adminPromisesTitle,
+    hint: (l) => l.adminPromisesHint,
+    route: '/admin/promises',
+    anyOf: const [Perm.promiseView],
+  ),
+  AdminEntry(
+    id: 'lookup',
+    section: AdminSection.operations,
+    icon: Icons.manage_search_rounded,
+    tone: ActionTone.brand,
+    title: (l) => l.adminLookupTitle,
+    hint: (l) => l.adminLookupHint,
+    route: '/admin/lookup',
+    anyOf: const [Perm.customerView, Perm.userView],
+  ),
+  AdminEntry(
+    id: 'approvals',
+    section: AdminSection.people,
+    icon: Icons.fact_check_rounded,
+    tone: ActionTone.amber,
+    title: (l) => l.adminApprovalsTitle,
+    hint: (l) => l.adminApprovalsHint,
+    route: '/admin/approvals',
+    anyOf: const [Perm.attendanceManage, Perm.customerLocationApprove, Perm.tagApprove, Perm.deviceManage],
+  ),
+  AdminEntry(
+    id: 'staff',
+    section: AdminSection.people,
+    icon: Icons.groups_rounded,
+    tone: ActionTone.brand,
+    title: (l) => l.adminStaffTitle,
+    hint: (l) => l.adminStaffHint,
+    route: '/admin/staff',
+    anyOf: const [Perm.userView],
+  ),
+  AdminEntry(
+    id: 'targets',
+    section: AdminSection.people,
+    icon: Icons.flag_rounded,
+    tone: ActionTone.green,
+    title: (l) => l.adminTargetsTitle,
+    hint: (l) => l.adminTargetsHint,
+    route: '/admin/targets',
+    anyOf: const [Perm.targetView],
+  ),
 ];
 
 /// The Admin tab (FR-M-098): what the signed-in office user may open, by section, with today's headline
@@ -75,7 +157,8 @@ class AdminHubScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final access = ref.watch(accessProvider);
     final online = ref.watch(adminOnlineProvider);
-    final visible = [for (final e in adminEntries) if (e.anyOf.any(access.can)) e];
+    // Keys field staff also hold (collection.view, cash.view, …) list entries only once an office key opened the tab.
+    final visible = ref.watch(adminVisibleProvider) ? [for (final e in adminEntries) if (e.anyOf.any(access.can)) e] : const <AdminEntry>[];
 
     return Scaffold(
       appBar: AppBar(title: Text(l.adminTitle)),

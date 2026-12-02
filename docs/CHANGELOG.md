@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-02: admin features in the app; FR-M-099, ADR-M55) — phase 2 operations
+- Admin hub gains **অপারেশন** (needs attention, collections, cash, promises, find) and **স্টাফ ও অনুমোদন** (approvals, staff, targets).
+- **Collections:** today / ERP তে বাকি / conflicts; void (before posting) and conflict decisions (retry, advance, refund, void) with a dialog naming amount and customer, a reason ≥ 5, never optimistic; the resolve Idempotency-Key is made once per decision and reused on retry.
+- **Approvals:** leave, pin corrections, staff tags, new phones; reject needs a reason.
+- **Inbox**, **cash** (positions, latest deposits), **promises** (broken without follow-up, due today), **find** (customers open the app's customer page, staff the staff page), **staff** (details, phone health, devices, today's attendance), **targets**.
+- `FieldApi` gains 20 calls; `FakeFieldApi.admin` serves them, `FakeFieldApi.onRequest` sees headers. 100 strings (bn, en). Tests: `test/features/admin_ops_rules_test.dart` (8), `test/flows/admin_ops_flow_test.dart` (10), 8 more goldens.
+
 ### Added (owner request 2026-12-02: admin features in the app for the super admin; FR-M-098, ADR-M55) — phase 1 monitoring
 - **Admin tab** (fifth bottom tab "অ্যাডমিন" / "Admin") for users whose server snapshot holds `report.view`, `location.view`, `attendance.view` or `attendance.override`; field staff never see it, and a direct visit says "no access". New feature `lib/features/admin/` (no flag, no schema change, no table).
 - **Dashboard** (`GET /dashboard/overview`): collected today, in the ERP vs "ERP তে বাকি" (pending in ERP, not an official balance), this month, attendance today, work today, cash, ERP last sync, "as of" time.

@@ -1,0 +1,113 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/tokens.dart';
+import '../../../l10n/app_localizations.dart';
+import 'admin_domain.dart';
+import 'admin_ops_domain.dart';
+import 'admin_widgets.dart';
+
+/// The dialogs of office decisions (FR-M-099): every one names what it decides, a reason is asked where the
+/// server needs one, and nothing is sent before the admin confirms.
+
+/// Asks for a confirmation, with a reason field when [reasonRequired]. Returns the reason ('' without a field) or
+/// null when cancelled. [details] are shown above the field (amount, customer, person, dates).
+Future<String?> askDecision(
+  BuildContext context, {
+  required String title,
+  required List<String> details,
+  required String confirmLabel,
+  bool reasonRequired = false,
+  bool danger = false,
+}) {
+  return showDialog<String>(
+    context: context,
+    builder: (c) => _DecisionDialog(title: title, details: details, confirmLabel: confirmLabel, reasonRequired: reasonRequired, danger: danger),
+  );
+}
+
+class _DecisionDialog extends StatefulWidget {
+  const _DecisionDialog({required this.title, required this.details, required this.confirmLabel, required this.reasonRequired, required this.danger});
+  final String title;
+  final List<String> details;
+  final String confirmLabel;
+  final bool reasonRequired;
+  final bool danger;
+
+  @override
+  State<_DecisionDialog> createState() => _DecisionDialogState();
+}
+
+class _DecisionDialogState extends State<_DecisionDialog> {
+  final _reason = TextEditingController();
+  bool _error = false;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (widget.reasonRequired && !actionReasonValid(_reason.text)) {
+      setState(() => _error = true);
+      return;
+    }
+    Navigator.of(context).pop(_reason.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final d in widget.details) Padding(padding: const EdgeInsets.only(bottom: Space.s4), child: Text(d, key: const Key('admin-decision-detail'))),
+          if (widget.reasonRequired) ...[
+            const SizedBox(height: Space.s8),
+            TextField(
+              key: const Key('admin-decision-reason'),
+              controller: _reason,
+              minLines: 2,
+              maxLines: 4,
+              maxLength: 500,
+              onChanged: (_) {
+                if (_error) setState(() => _error = !actionReasonValid(_reason.text));
+              },
+              decoration: InputDecoration(labelText: l.adminOverrideReason, errorText: _error ? l.adminOverrideReasonError : null, border: const OutlineInputBorder()),
+            ),
+          ],
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionCancel)),
+        FilledButton(
+          key: const Key('admin-decision-confirm'),
+          style: widget.danger ? FilledButton.styleFrom(backgroundColor: cs.error, foregroundColor: cs.onError) : null,
+          onPressed: _confirm,
+          child: Text(widget.confirmLabel),
+        ),
+      ],
+    );
+  }
+}
+
+/// Runs a decision and tells the admin how it went; true when the server accepted it.
+Future<bool> runDecision(BuildContext context, WidgetRef ref, Future<AdminFailure?> Function() send, {required String done}) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final failure = await send();
+  messenger.showSnackBar(SnackBar(content: Text(failure == null ? done : adminActionFailureText(l, failure))));
+  return failure == null;
+}
+
+/// Why an office action was refused, in words.
+String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.error, f.rule)) {
+      (AdminError.offline, _) => l.adminOfflineAction,
+      (AdminError.refused, 'ALREADY_DECIDED') => l.adminRuleAlreadyDecided,
+      (AdminError.refused, 'CANNOT_DECIDE_OWN_LEAVE') => l.adminRuleOwnLeave,
+      (AdminError.refused, final String rule) => l.adminRuleRefused(f.message ?? rule),
+      _ => adminErrorText(l, f),
+    };

@@ -337,4 +337,121 @@ class FieldApi {
         }),
         (d) => d as Json,
       );
+
+  // ── Admin phase 2: operations (FR-M-099) — online only, like phase 1.
+
+  /// `listCollections` (collection.view): one page of collections in scope, newest first (`{ items, nextCursor, totals }`).
+  Future<Json> listCollections({String? branchId, String? from, String? to, String? status, String? collectorId, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/collections', queryParameters: {
+          'branchId': ?branchId, 'from': ?from, 'to': ?to, 'status': ?status, 'collectorId': ?collectorId, 'cursor': ?cursor, 'limit': limit, //
+        }),
+        (d) => d as Json,
+      );
+
+  /// `listConflicts` (collection.view): collections the ERP refused, waiting for an office decision.
+  Future<Json> listConflicts({String? branchId, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/collections/conflicts', queryParameters: {'branchId': ?branchId, 'cursor': ?cursor, 'limit': limit}),
+        (d) => d as Json,
+      );
+
+  /// `voidCollection` (collection.void): void a collection not yet posted to the ERP, with a reason (≥ 5).
+  Future<void> voidCollection(String id, {required String reason}) =>
+      _call(() => _dio.post<dynamic>('/collections/$id/void', data: {'reason': reason}), (_) {});
+
+  /// `resolveCollection` (collection.resolve): decide a conflict. [idempotencyKey] is made once per decision and
+  /// sent again on a retry (CLAUDE.md §2.2).
+  Future<Json> resolveCollection(String id, {required String action, required String reason, required String idempotencyKey}) => _call(
+        () => _dio.post<dynamic>('/collections/$id/resolve', data: {'action': action, 'reason': reason}, options: Options(headers: {'Idempotency-Key': idempotencyKey})),
+        (d) => d as Json,
+      );
+
+  /// `cashPositions` (cash.view): cash each staff member holds now.
+  Future<List<Json>> cashPositions({String? branchId}) =>
+      _call(() => _dio.get<dynamic>('/cash/positions', queryParameters: {'branchId': ?branchId}), (d) => (d as List).cast<Json>());
+
+  /// `listDeposits` (cash.view): deposits in scope, newest first.
+  Future<Json> listDeposits({String? branchId, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/cash/deposits', queryParameters: {'branchId': ?branchId, 'cursor': ?cursor, 'limit': limit}),
+        (d) => d as Json,
+      );
+
+  /// `listPromises` (promise.view): promises in scope; [brokenWithoutFollowUp] lists the broken ones nobody followed up.
+  Future<Json> listPromises({String? branchId, String? from, String? to, String? status, bool brokenWithoutFollowUp = false, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/promises', queryParameters: {
+          'branchId': ?branchId, 'from': ?from, 'to': ?to, 'status': ?status, //
+          if (brokenWithoutFollowUp) 'brokenWithoutFollowUp': 'true', 'cursor': ?cursor, 'limit': limit,
+        }),
+        (d) => d as Json,
+      );
+
+  /// `listInbox` (inbox.view): the "needs attention" items (`{ items, counts, nextCursor }`).
+  Future<Json> listInbox({String? branchId, String status = 'open', String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/inbox', queryParameters: {'branchId': ?branchId, 'status': status, 'cursor': ?cursor, 'limit': limit}),
+        (d) => d as Json,
+      );
+
+  /// `resolveInbox` (inbox.view): mark an item handled, optionally with a reason.
+  Future<void> resolveInbox(String id, {String? reason}) =>
+      _call(() => _dio.post<dynamic>('/inbox/$id/resolve', data: {'reason': ?reason}), (_) {});
+
+  /// `globalSearch`: customers, users and receipts matching [q] (≥ 2 characters).
+  Future<List<Json>> search(String q, {String? types}) =>
+      _call(() => _dio.get<dynamic>('/search', queryParameters: {'q': q, 'types': ?types}), (d) => (d as List).cast<Json>());
+
+  /// `listLocationProposals` (customer.location.approve): pin corrections, newest first.
+  Future<List<Json>> locationProposals({String? branchId, String status = 'pending'}) => _call(
+        () => _dio.get<dynamic>('/location-proposals', queryParameters: {'branchId': ?branchId, 'status': status}),
+        (d) => (d as List).cast<Json>(),
+      );
+
+  /// `decideLocationProposal` (customer.location.approve).
+  Future<void> decideLocationProposal(String id, {required bool approve, String? reason}) => _call(
+        () => _dio.post<dynamic>('/location-proposals/$id/decision', data: {'decision': approve ? 'approve' : 'reject', 'reason': ?reason}),
+        (_) {},
+      );
+
+  /// `listLeave` (attendance.manage): leave requests of the branches in scope.
+  Future<List<Json>> leaveRequests({String? branchId, String status = 'pending'}) => _call(
+        () => _dio.get<dynamic>('/leave-requests', queryParameters: {'branchId': ?branchId, 'status': status}),
+        (d) => (((d as Json)['items'] as List?) ?? const []).cast<Json>(),
+      );
+
+  /// `decideLeave` (attendance.manage): rejecting needs a reason (≥ 5).
+  Future<Json> decideLeave(String id, {required bool approve, String? reason}) => _call(
+        () => _dio.post<dynamic>('/leave-requests/$id/decision', data: {'decision': approve ? 'approve' : 'reject', 'reason': ?reason}),
+        (d) => d as Json,
+      );
+
+  /// `tagReviewQueue` (tag.approve): staff tags and "balance cleared" prompts waiting for the office.
+  Future<List<Json>> tagReviewQueue({String? branchId}) => _call(
+        () => _dio.get<dynamic>('/tags/review-queue', queryParameters: {'branchId': ?branchId}),
+        (d) => (((d as Json)['items'] as List?) ?? const []).cast<Json>(),
+      );
+
+  /// `decideTagReview` (tag.approve).
+  Future<void> decideTagReview(String eventId, {required bool approve, String? reason}) => _call(
+        () => _dio.post<dynamic>('/tags/review-queue/$eventId/decision', data: {'decision': approve ? 'approve' : 'reject', 'reason': ?reason}),
+        (_) {},
+      );
+
+  /// `listDevices` (device.manage): phones in scope, or of one user.
+  Future<List<Json>> devices({String? branchId, String? userId}) => _call(
+        () => _dio.get<dynamic>('/devices', queryParameters: {'branchId': ?branchId, 'userId': ?userId}),
+        (d) => (d as List).cast<Json>(),
+      );
+
+  /// `approveDevice` (device.manage): bind a phone waiting for approval.
+  Future<void> approveDevice(String id) => _call(() => _dio.post<dynamic>('/devices/$id/approve'), (_) {});
+
+  /// `getUser` (user.view).
+  Future<Json> getUser(String id) => _call(() => _dio.get<dynamic>('/users/$id'), (d) => d as Json);
+
+  /// `userDeviceHealth` (attendance.view or user.manage, 1.57.0): the staff member's phone as last reported.
+  Future<Json> userDeviceHealth(String id) => _call(() => _dio.get<dynamic>('/users/$id/device-health'), (d) => d as Json);
+
+  /// `listTargets` (target.view): daily targets of a branch's field staff on a date.
+  Future<Json> branchTargets({String? branchId, String? date}) => _call(
+        () => _dio.get<dynamic>('/targets', queryParameters: {'branchId': ?branchId, 'date': ?date}),
+        (d) => d as Json,
+      );
 }

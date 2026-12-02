@@ -5922,4 +5922,335 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminRuleLocked =>
       'The ERP has finalised payroll for this day; it cannot be changed.';
+
+  @override
+  String get adminSectionOperations => 'Operations';
+
+  @override
+  String get adminSectionPeople => 'Staff & approvals';
+
+  @override
+  String get adminInboxTitle => 'Needs attention';
+
+  @override
+  String get adminInboxHint => 'Conflicts, tracking and other problems';
+
+  @override
+  String get adminInboxEmpty => 'Nothing needs attention.';
+
+  @override
+  String get adminInboxResolve => 'Mark handled';
+
+  @override
+  String get adminInboxResolved => 'Marked handled.';
+
+  @override
+  String get adminCollectionsTitle => 'Collections';
+
+  @override
+  String get adminCollectionsHint =>
+      'Today\'s receipts, pending in ERP, conflicts';
+
+  @override
+  String get adminCashHint => 'Cash with each staff member and deposits';
+
+  @override
+  String get adminPromisesTitle => 'Promises';
+
+  @override
+  String get adminPromisesHint => 'Due today and broken without follow-up';
+
+  @override
+  String get adminLookupTitle => 'Find';
+
+  @override
+  String get adminLookupHint => 'Customer, staff, phone or code';
+
+  @override
+  String get adminLookupHelp => 'Type at least 2 letters and search.';
+
+  @override
+  String get adminOnlyReturned => 'returned invoice only';
+
+  @override
+  String get adminApprovalsTitle => 'Approvals';
+
+  @override
+  String get adminApprovalsHint => 'Leave, pins, tags and new phones';
+
+  @override
+  String get adminStaffTitle => 'Staff';
+
+  @override
+  String get adminStaffHint => 'Everyone in your area, with their phone';
+
+  @override
+  String get adminTargetsTitle => 'Targets';
+
+  @override
+  String get adminTargetsHint => 'Today\'s daily target of each staff member';
+
+  @override
+  String get adminFilterToday => 'Today';
+
+  @override
+  String get adminNothingHere => 'Nothing to show.';
+
+  @override
+  String get adminNothingWaiting => 'Nothing waiting.';
+
+  @override
+  String adminRowsTotal(String count, String amount) {
+    return '$count · $amount';
+  }
+
+  @override
+  String get adminStatusConflict => 'Conflict';
+
+  @override
+  String get adminStatusPostFailed => 'ERP posting failed';
+
+  @override
+  String get adminStatusVoided => 'Voided';
+
+  @override
+  String get adminStatusRefunded => 'Refunded';
+
+  @override
+  String get adminMethodCash => 'Cash';
+
+  @override
+  String get adminMethodBank => 'Bank';
+
+  @override
+  String get adminReceiptNo => 'Receipt';
+
+  @override
+  String get adminCollector => 'Collected by';
+
+  @override
+  String get adminMethod => 'Method';
+
+  @override
+  String get adminRecordedAt => 'Recorded';
+
+  @override
+  String get adminVoidTitle => 'Void this collection';
+
+  @override
+  String get adminVoidConfirm => 'Void';
+
+  @override
+  String get adminVoidDone => 'Collection voided.';
+
+  @override
+  String adminMoneyLine(String amount, String customer) {
+    return '$amount from $customer';
+  }
+
+  @override
+  String adminReceiptLine(String receipt, String collector) {
+    return 'Receipt $receipt · $collector';
+  }
+
+  @override
+  String get adminResolveRetry => 'Send to the ERP again';
+
+  @override
+  String get adminResolveAdvance => 'Post as advance';
+
+  @override
+  String get adminResolveRefund => 'Refund to the customer';
+
+  @override
+  String get adminResolveDone => 'Decision saved.';
+
+  @override
+  String adminCashLimit(String amount) {
+    return 'limit $amount';
+  }
+
+  @override
+  String get adminDepositsTitle => 'Latest deposits';
+
+  @override
+  String adminNonCash(String amount) {
+    return 'non-cash $amount';
+  }
+
+  @override
+  String get adminBrokenNoFollowUp => 'Broken, not followed up';
+
+  @override
+  String adminPaidTowards(String amount) {
+    return 'paid $amount';
+  }
+
+  @override
+  String adminAttempt(String n) {
+    return 'attempt $n';
+  }
+
+  @override
+  String get adminApprove => 'Approve';
+
+  @override
+  String get adminApproved => 'Approved.';
+
+  @override
+  String get adminRejected => 'Rejected.';
+
+  @override
+  String get adminLeaveTitle => 'Leave requests';
+
+  @override
+  String adminLeaveDates(String from, String to, String days) {
+    return '$from – $to ($days days)';
+  }
+
+  @override
+  String get adminLeaveCasual => 'Casual';
+
+  @override
+  String get adminLeaveSick => 'Sick';
+
+  @override
+  String get adminLeaveOther => 'Other';
+
+  @override
+  String adminPinDistance(String distance) {
+    return 'picked $distance away';
+  }
+
+  @override
+  String get adminPinFirst => 'first pin';
+
+  @override
+  String get adminTagsTitle => 'Customer tags';
+
+  @override
+  String get adminTagCleared => 'Balance cleared — remove the tag?';
+
+  @override
+  String adminTagAsked(String name) {
+    return 'tagged by $name';
+  }
+
+  @override
+  String adminOutstanding(String amount) {
+    return 'owes $amount';
+  }
+
+  @override
+  String get adminDevicesTitle => 'Phones';
+
+  @override
+  String get adminDeviceReinstall => 'likely a reinstall';
+
+  @override
+  String get adminDeviceUnsafe => 'rooted or emulator';
+
+  @override
+  String get adminDeviceApproveNote =>
+      'An older phone of this person may be signed out.';
+
+  @override
+  String get adminDevicePending => 'Waiting for approval';
+
+  @override
+  String get adminDeviceUnbound => 'Unbound';
+
+  @override
+  String get adminStaffFilterHint => 'Filter by name, phone or code';
+
+  @override
+  String get adminInactive => 'inactive';
+
+  @override
+  String get adminActive => 'Active';
+
+  @override
+  String get adminRole => 'Role';
+
+  @override
+  String get adminRoleSuperAdmin => 'Super admin';
+
+  @override
+  String get adminRoleAreaManager => 'Area manager';
+
+  @override
+  String get adminRoleBranchManager => 'Branch manager';
+
+  @override
+  String get adminRoleFieldStaff => 'Field staff';
+
+  @override
+  String get adminRoleViewer => 'Viewer';
+
+  @override
+  String get adminEmployeeCode => 'Employee code';
+
+  @override
+  String get adminPhone => 'Phone';
+
+  @override
+  String get adminCashLimitLabel => 'Cash limit';
+
+  @override
+  String get adminLastLogin => 'Last login';
+
+  @override
+  String get adminPhoneHealth => 'Their phone';
+
+  @override
+  String get adminAppVersion => 'App version';
+
+  @override
+  String get adminLastSync => 'Last sync';
+
+  @override
+  String get adminWaitingOnPhone => 'Waiting on the phone';
+
+  @override
+  String adminWaitingCounts(String items, String photos) {
+    return '$items items · $photos photos';
+  }
+
+  @override
+  String get adminPhotosFailed => 'Photos failed';
+
+  @override
+  String get adminOn => 'On';
+
+  @override
+  String get adminLocationPermission => 'Location permission';
+
+  @override
+  String get adminTargetsNote =>
+      'The app\'s daily targets for today; working days only.';
+
+  @override
+  String get adminDayOff => 'Day off';
+
+  @override
+  String adminVisitsTarget(String visits) {
+    return '$visits visits';
+  }
+
+  @override
+  String get adminTargetPersonal => 'personal';
+
+  @override
+  String get adminTargetBranch => 'branch default';
+
+  @override
+  String get adminRuleAlreadyDecided => 'Someone already decided this.';
+
+  @override
+  String get adminRuleOwnLeave => 'You cannot decide your own leave.';
+
+  @override
+  String adminRuleRefused(String reason) {
+    return 'The server refused: $reason';
+  }
 }

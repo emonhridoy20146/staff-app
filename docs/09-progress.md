@@ -135,7 +135,7 @@ My performance, targets progress, day route suggestion.
 | Item | Status |
 |---|---|
 | Phase 1 monitoring: Admin tab gated by office keys, dashboard KPIs with "as of" and "pending in ERP", live staff map + tracking health, attendance board, day screen with the override (reason, confirmation, server errors) | ✅ 2026-12-02 unit (`test/features/admin_rules_test.dart`), flow (`test/flows/admin_flow_test.dart`) tests + screenshots (`goldens/admin/`, bn/en, light/dark, 1.3); ☐ against the live server with a super admin; ☐ real phone check |
-| Phase 2 operations (collections / promises / problems review, customer lookup, approvals, staff, targets) | ☐ |
+| Phase 2 operations: inbox, collections review with void and conflict decisions, cash, promises, find, approvals (leave, pins, tags, phones), staff with phone health, targets (FR-M-099) | ✅ 2026-12-02 unit (`test/features/admin_ops_rules_test.dart`), flow (`test/flows/admin_ops_flow_test.dart`) tests + screenshots; ☐ against the live server; ☐ real phone check |
 | Phase 3 HR / payroll, settings & flags, notices, audit | ☐ |
 
 ## Phase 4 — Premium (as approved)

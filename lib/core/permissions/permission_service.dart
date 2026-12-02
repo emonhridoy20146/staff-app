@@ -46,11 +46,21 @@ abstract final class Perm {
   static const attendanceOverride = 'attendance.override';
   static const userView = 'user.view';
 
+  /// Admin phase 2, operations (FR-M-099).
+  static const collectionVoid = 'collection.void';
+  static const collectionResolve = 'collection.resolve';
+  static const inboxView = 'inbox.view';
+  static const tagApprove = 'tag.approve';
+  static const deviceManage = 'device.manage';
+  static const targetView = 'target.view';
+  static const attendanceManage = 'attendance.manage';
+
   static const all = [
     customerView, customerLocationPropose, customerLocationApprove, customerPhoneManage, tagView, tagSet, collectionRecord, collectionView, //
     cashView, cashDepositRecord, visitRecord, visitView, noteCreate, noteView, promiseCreate,
     promiseView, attendanceRecord, leaveRequest, handoverRequest, coworkUse, placeView, placeCreate, placeManage,
     prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView,
+    collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
   ];
 }
 
