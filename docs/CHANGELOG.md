@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (owner 2026-12-02: the company name once per screen)
+- Login: the hero no longer repeats the name under the wordmark. Its title is "লগইন করুন" / "Sign in" and its subtitle the existing "ব্রাঞ্চ ম্যানেজারের দেওয়া ফোন নম্বর ও পাসওয়ার্ড দিন"; the same line and the "লগইন" heading are gone from the form below. Every other screen already showed the name once: the PIN, first-download and splash screens have only the wordmark plus their own task title, the receipt prints the name without the wordmark, and the forced password change, consent and permission screens show no brand. 1 string (bn, en). Test: `test/flows/brand_once_test.dart`; screenshot 01-login regenerated.
+
 ### Changed (owner request 2026-12-02: a shorter overlay on the map)
 - "লোকেশন নেই N >" is now a compact amber chip beside "ম্যাপে N জন" on one row, tight under the filter chips (was a full-width banner on a row of its own). Same list on tap, 48 dp targets, text ellipsized and the row wraps at 320 dp / 130 % text; TalkBack still reads "N জনের লোকেশন নেই". 1 string (bn, en). Test: `test/flows/map_counts_row_test.dart`; screenshots 07, 16, 17 regenerated.
 

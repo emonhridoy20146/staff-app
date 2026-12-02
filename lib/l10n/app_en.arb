@@ -2952,5 +2952,6 @@
   "attendanceSavedOut": "Work ended. It goes to the office when online.",
   "loginWithPin": "Sign in with PIN",
   "mapNoPinShort": "No location {count}",
-  "@mapNoPinShort": {"placeholders": {"count": {"type": "String"}}}
+  "@mapNoPinShort": {"placeholders": {"count": {"type": "String"}}},
+  "loginHeroTitle": "Sign in"
 }

@@ -5565,4 +5565,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String mapNoPinShort(String count) {
     return 'No location $count';
   }
+
+  @override
+  String get loginHeroTitle => 'Sign in';
 }

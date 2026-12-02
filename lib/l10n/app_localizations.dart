@@ -9637,6 +9637,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No location {count}'**
   String mapNoPinShort(String count);
+
+  /// No description provided for @loginHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginHeroTitle;
 }
 
 class _AppLocalizationsDelegate
