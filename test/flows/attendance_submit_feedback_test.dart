@@ -1,10 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:staff_app/app/app.dart';
 import 'package:staff_app/app/router.dart';
 import 'package:staff_app/core/providers.dart';
-import 'package:staff_app/features/attendance/attendance.dart';
 
 import 'helpers.dart';
 
@@ -26,7 +27,7 @@ void main() {
     }
 
     await settle();
-    h.read(routerProvider).push('/attendance/work-in');
+    unawaited(h.read(routerProvider).push<void>('/attendance/work-in'));
     await settle();
     final start = find.text('কাজ শুরু');
     expect(start, findsOneWidget);
