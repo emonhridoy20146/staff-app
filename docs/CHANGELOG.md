@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-02: the brand name instead of the "হ" monogram)
+- `BrandMark` is now a wordmark: the company name (`appName`: "হাওলাদার ইলেকট্রনিক্স" / "Howlader Electronics") on the brand plate, drawn from tokens, one line, scaled down to fit (checked at 320 dp and font scale 1.3 in bn and en; TalkBack reads the name). It shows on the PIN screen, login and onboarding heroes, the splash and the first download. The receipt header already printed the name next to the monogram, so the monogram is simply gone there. App-icon assets are unchanged (the monogram was drawn in code only). Test: `test/core/brand_wordmark_test.dart`.
+
 ### Changed (owner request 2026-12-02: no wait without feedback; FR-M-096)
 - **Attendance:** after the selfie, a blocking overlay "হাজিরা দেওয়া হচ্ছে…" with a spinner covers the location fix, the photo and the local save (back does nothing, nothing can be tapped twice). It becomes a tick ("ফোনে সেভ হয়েছে"), then a snack ("কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে।", with today's late in the same snack at work-in). The work-in / work-out button spins meanwhile. New `runBlocking`, `ButtonSpinner`, `BusyLabel` (`lib/core/ui/busy.dart`).
 - **Button spinners** (the buttons were already disabled while waiting, now they show it): visit save, promise save, deposit, change password, leave request, co-work send / leave, place add / move, possible customer save, map pin, phone number save, staff request send / comment / reopen. Collection save already had one. Pull-to-refresh already covers every list screen (`docs/pull-to-refresh-audit.md`); handover accept / reject keep their plain disabled state (one shared flag would spin the wrong button).

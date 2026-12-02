@@ -13,7 +13,6 @@ import '../../../../core/settings/ui_prefs.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/tokens.dart';
-import '../../../../core/ui/brand.dart';
 import '../../../../core/ui/common.dart';
 import '../../../../core/ui/refreshable.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -263,8 +262,7 @@ class ReceiptCard extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(Space.s20, Space.s16, Space.s20, Space.s16),
                 color: Brand.c600,
                 child: Row(children: [
-                  const BrandMark(size: 36, inverted: true),
-                  const SizedBox(width: Space.s12),
+                  // The company name below is the brand wordmark here (the "হ" monogram is gone, owner 2026-12-02).
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(l.appName, style: t.titleMedium!.copyWith(color: Neutral.c0)),
