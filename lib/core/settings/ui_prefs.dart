@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../format/amount_in_words.dart';
@@ -67,6 +68,9 @@ class Fmt {
 
   /// Whole numbers as-is, otherwise one decimal (visit credit 12.5).
   String dec(double v) => num(v == v.roundToDouble() ? v.toInt() : (v * 10).round() / 10);
+
+  /// A count with thousands separators: 2400 → "2,400" (FR-M-094).
+  String count(int n) => num(NumberFormat('#,##0', 'en').format(n));
 
   /// 0.734 → "৭৩%".
   String pct(double ratio) => '${num((ratio * 100).round())}%';

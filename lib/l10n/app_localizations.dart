@@ -9535,6 +9535,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Present: {days} days'**
   String attMonthPresent(String days);
+
+  /// No description provided for @syncEntityCowork.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint work'**
+  String get syncEntityCowork;
+
+  /// No description provided for @syncEntityCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get syncEntityCustomers;
+
+  /// No description provided for @syncEntityPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Location proposals'**
+  String get syncEntityPins;
+
+  /// No description provided for @syncEntityPromises.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises'**
+  String get syncEntityPromises;
+
+  /// No description provided for @syncEntityVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get syncEntityVisits;
+
+  /// No description provided for @syncEntityTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get syncEntityTasks;
+
+  /// No description provided for @syncProgressStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get syncProgressStarting;
+
+  /// No description provided for @syncProgressLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading {what}: {count}'**
+  String syncProgressLoading(String what, String count);
+
+  /// No description provided for @syncProgressDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get syncProgressDone;
 }
 
 class _AppLocalizationsDelegate

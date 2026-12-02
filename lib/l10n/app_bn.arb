@@ -1641,5 +1641,17 @@
   "attOverrideWeeklyOff": "সাপ্তাহিক ছুটি",
   "attOverrideLate": "late",
   "attMonthPresent": "উপস্থিত: {days} দিন",
-  "@attMonthPresent": {"placeholders": {"days": {"type": "String"}}}
+  "@attMonthPresent": {"placeholders": {"days": {"type": "String"}}},
+  "syncEntityAttendance": "হাজিরা",
+  "syncEntityCowork": "একসাথে কাজ",
+  "syncEntityCustomers": "গ্রাহক",
+  "syncEntityPins": "লোকেশন প্রস্তাব",
+  "syncEntityPromises": "প্রতিশ্রুতি",
+  "syncEntityVisits": "ভিজিট",
+  "syncEntityTasks": "কাজ",
+  "syncEntityOther": "অন্যান্য",
+  "syncProgressStarting": "সংযোগ হচ্ছে…",
+  "syncProgressLoading": "{what} লোড হচ্ছে: {count}",
+  "@syncProgressLoading": {"placeholders": {"what": {"type": "String"}, "count": {"type": "String"}}},
+  "syncProgressDone": "সম্পন্ন"
 }

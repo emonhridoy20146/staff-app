@@ -5508,4 +5508,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String attMonthPresent(String days) {
     return 'Present: $days days';
   }
+
+  @override
+  String get syncEntityCowork => 'Joint work';
+
+  @override
+  String get syncEntityCustomers => 'Customers';
+
+  @override
+  String get syncEntityPins => 'Location proposals';
+
+  @override
+  String get syncEntityPromises => 'Promises';
+
+  @override
+  String get syncEntityVisits => 'Visits';
+
+  @override
+  String get syncEntityTasks => 'Tasks';
+
+  @override
+  String get syncProgressStarting => 'Connecting…';
+
+  @override
+  String syncProgressLoading(String what, String count) {
+    return 'Loading $what: $count';
+  }
+
+  @override
+  String get syncProgressDone => 'Done';
 }

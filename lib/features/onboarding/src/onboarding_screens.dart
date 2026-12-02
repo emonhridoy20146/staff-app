@@ -9,6 +9,7 @@ import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/brand.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/sync_progress.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth.dart';
 import 'permission_requests.dart';
@@ -261,7 +262,10 @@ class _PermissionsPrimerScreenState extends ConsumerState<PermissionsPrimerScree
   }
 }
 
-/// Initial bootstrap with progress (NFR-M-004).
+/// How long "সম্পন্ন" shows after the first download (FR-M-094).
+const bootstrapDoneHold = Duration(milliseconds: 700);
+
+/// Initial bootstrap with progress (NFR-M-004, FR-M-094: percentage, what is loading, the counts).
 class BootstrapScreen extends ConsumerStatefulWidget {
   const BootstrapScreen({super.key});
   @override
@@ -279,7 +283,8 @@ class _BootstrapScreenState extends ConsumerState<BootstrapScreen> {
 
   Future<void> _run() async {
     setState(() => _failed = false);
-    await ref.read(sessionProvider.notifier).runBootstrap();
+    // FR-M-094: "সম্পন্ন" stays a moment before Today opens.
+    await ref.read(sessionProvider.notifier).runBootstrap(beforeAdvance: () => Future<void>.delayed(bootstrapDoneHold));
     if (!mounted) return;
     final st = ref.read(syncEngineProvider).current;
     if (st.lastErrorCode != null) setState(() => _failed = true);
@@ -310,10 +315,7 @@ class _BootstrapScreenState extends ConsumerState<BootstrapScreen> {
                 const SizedBox(height: Space.s16),
                 FilledButton(onPressed: _run, child: Text(l.actionRetry)),
               ] else
-                ClipRRect(
-                  borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
-                  child: LinearProgressIndicator(value: status.bootstrapProgress, minHeight: 8),
-                ),
+                SyncProgressView(progress: status.bootstrap ?? const BootstrapProgress()),
             ],
           ),
         ),

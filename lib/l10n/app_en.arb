@@ -2933,5 +2933,17 @@
   "attOverrideWeeklyOff": "Weekly off",
   "attOverrideLate": "Late",
   "attMonthPresent": "Present: {days} days",
-  "@attMonthPresent": {"placeholders": {"days": {"type": "String"}}}
+  "@attMonthPresent": {"placeholders": {"days": {"type": "String"}}},
+  "syncEntityAttendance": "Attendance",
+  "syncEntityCowork": "Joint work",
+  "syncEntityCustomers": "Customers",
+  "syncEntityPins": "Location proposals",
+  "syncEntityPromises": "Promises",
+  "syncEntityVisits": "Visits",
+  "syncEntityTasks": "Tasks",
+  "syncEntityOther": "Other",
+  "syncProgressStarting": "Connecting…",
+  "syncProgressLoading": "Loading {what}: {count}",
+  "@syncProgressLoading": {"placeholders": {"what": {"type": "String"}, "count": {"type": "String"}}},
+  "syncProgressDone": "Done"
 }

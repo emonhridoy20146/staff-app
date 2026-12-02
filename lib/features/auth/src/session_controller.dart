@@ -260,8 +260,12 @@ class SessionController extends Notifier<SessionState> {
     await _advance();
   }
 
-  Future<void> runBootstrap() async {
-    await ref.read(syncEngineProvider).kick(reason: 'bootstrap');
+  /// [beforeAdvance] (FR-M-094): runs after a download that ended well, before the app moves on (the screen's
+  /// "সম্পন্ন" moment).
+  Future<void> runBootstrap({Future<void> Function()? beforeAdvance}) async {
+    final engine = ref.read(syncEngineProvider);
+    await engine.kick(reason: 'bootstrap');
+    if (beforeAdvance != null && engine.current.lastErrorCode == null) await beforeAdvance();
     await _advance();
   }
 

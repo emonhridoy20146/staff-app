@@ -5466,4 +5466,33 @@ class AppLocalizationsBn extends AppLocalizations {
   String attMonthPresent(String days) {
     return 'উপস্থিত: $days দিন';
   }
+
+  @override
+  String get syncEntityCowork => 'একসাথে কাজ';
+
+  @override
+  String get syncEntityCustomers => 'গ্রাহক';
+
+  @override
+  String get syncEntityPins => 'লোকেশন প্রস্তাব';
+
+  @override
+  String get syncEntityPromises => 'প্রতিশ্রুতি';
+
+  @override
+  String get syncEntityVisits => 'ভিজিট';
+
+  @override
+  String get syncEntityTasks => 'কাজ';
+
+  @override
+  String get syncProgressStarting => 'সংযোগ হচ্ছে…';
+
+  @override
+  String syncProgressLoading(String what, String count) {
+    return '$what লোড হচ্ছে: $count';
+  }
+
+  @override
+  String get syncProgressDone => 'সম্পন্ন';
 }

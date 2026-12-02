@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-02: real progress for the first download; FR-M-094)
+- The first download after login and a full resync show the percentage, what is loading with the records stored so far ("গ্রাহক লোড হচ্ছে: 1,240"), a tick per finished entity, then "সম্পন্ন" for a moment before Today. The numbers are real: the server sends no totals, so the bar is the share of the snapshot's entity stages already passed (the contract's fixed order) and reaches 100% only on the last page; the old made-up `1 − 1/(pages+1)` estimate is gone. Offline or an error still shows the retry. The customer list shows the same progress while a resync runs. New `BootstrapProgress` (`SyncStatus.bootstrap`), `SyncProgressView`, `Fmt.count`. 12 strings (bn, en). Tests: `test/core/bootstrap_progress_test.dart`.
+
 ### Added (owner request 2026-12-02: an admin's override of an attendance day; FR-M-093, ADR-M54, contract 1.60.0)
 - **Contract 1.60.0** pinned by hand from the coordinator's summary of field-api `feat/attendance-override-1.60.0` @ `92845b4` (this session could not read field-api): `AttendanceDay.countedPresent`, `override`, `overrideHistory`, flag `overridden`; push `attendance.overridden`.
 - **Schema 24:** `attendance_day.counted_present`, `attendance_day.override_json` (nullable). Migration test from 23.
