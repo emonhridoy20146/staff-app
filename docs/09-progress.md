@@ -131,5 +131,12 @@ My performance, targets progress, day route suggestion.
 | Leaderboard (when visible to staff) | ✅ 0.7.0, flow test + screenshot; own Me entry 2026-11-23 (FR-M-071), widget test |
 | Day route suggestion | ☐ |
 
+## Admin in the app (FR-M-098, ADR-M55)
+| Item | Status |
+|---|---|
+| Phase 1 monitoring: Admin tab gated by office keys, dashboard KPIs with "as of" and "pending in ERP", live staff map + tracking health, attendance board, day screen with the override (reason, confirmation, server errors) | ✅ 2026-12-02 unit (`test/features/admin_rules_test.dart`), flow (`test/flows/admin_flow_test.dart`) tests + screenshots (`goldens/admin/`, bn/en, light/dark, 1.3); ☐ against the live server with a super admin; ☐ real phone check |
+| Phase 2 operations (collections / promises / problems review, customer lookup, approvals, staff, targets) | ☐ |
+| Phase 3 HR / payroll, settings & flags, notices, audit | ☐ |
+
 ## Phase 4 — Premium (as approved)
 Voice notes, offline map packs, Bluetooth printing, staff-initiated handover. (Broadcasts with acknowledgement and leave requests were brought forward to 0.9.0, owner request 2026-11-17.)

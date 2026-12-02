@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-02: admin features in the app for the super admin; FR-M-098, ADR-M55) — phase 1 monitoring
+- **Admin tab** (fifth bottom tab "অ্যাডমিন" / "Admin") for users whose server snapshot holds `report.view`, `location.view`, `attendance.view` or `attendance.override`; field staff never see it, and a direct visit says "no access". New feature `lib/features/admin/` (no flag, no schema change, no table).
+- **Dashboard** (`GET /dashboard/overview`): collected today, in the ERP vs "ERP তে বাকি" (pending in ERP, not an official balance), this month, attendance today, work today, cash, ERP last sync, "as of" time.
+- **Live staff** (`GET /location/latest`, `GET /tracking/status`): map coloured by freshness, tracking health with problems first, last locations with battery / mock / approximate marks.
+- **Attendance board** (`GET /attendance/days`, names from `GET /users`): grouped by state for a date, today by default.
+- **Day and override** (`PUT /attendance/days/{userId}/{date}/override`, `attendance.override`): status chips, reason ≥ 5 characters, confirmation naming person, date, status and reason, server errors (future date, own day, ERP locked) in words, override in force with ERP state and history.
+- Online only (ADR-M08 exception): nothing queued or stored; offline shows the last answer with its time or "needs internet"; 403 shows "no permission". `FieldApi` gains 8 admin reads / actions; `FakeFieldApi.admin` serves them for demo and tests.
+- 100 strings (bn, en). Tests: `test/features/admin_rules_test.dart` (15), `test/flows/admin_flow_test.dart` (13), `test/screenshots/admin_test.dart` (11 goldens).
+
 ### Changed (owner 2026-12-02: the company name once per screen)
 - Login: the hero no longer repeats the name under the wordmark. Its title is "লগইন করুন" / "Sign in" and its subtitle the existing "ব্রাঞ্চ ম্যানেজারের দেওয়া ফোন নম্বর ও পাসওয়ার্ড দিন"; the same line and the "লগইন" heading are gone from the form below. Every other screen already showed the name once: the PIN, first-download and splash screens have only the wordmark plus their own task title, the receipt prints the name without the wordmark, and the forced password change, consent and permission screens show no brand. 1 string (bn, en). Test: `test/flows/brand_once_test.dart`; screenshot 01-login regenerated.
 

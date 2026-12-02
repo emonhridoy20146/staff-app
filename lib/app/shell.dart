@@ -11,6 +11,7 @@ import '../core/theme/tokens.dart';
 import '../core/ui/brand.dart';
 import '../core/ui/chips.dart';
 import '../core/ui/exit_confirm.dart';
+import '../features/admin/admin.dart';
 import '../features/customers/customers.dart';
 import '../features/handovers/handovers.dart';
 import '../l10n/app_localizations.dart';
@@ -34,6 +35,10 @@ class AppShell extends ConsumerWidget {
     final showBranchBar = branches.length > 1;
     // FR-M-044: what waits for me, counted on the bell (shown also with one branch).
     final alertCount = ref.watch(alertsProvider).length;
+    // FR-M-098: a fifth tab for holders of an office key (from the server snapshot). It is the last branch, so
+    // the first four keep their indexes; without the key the bar has four and index 4 is never selected.
+    final admin = ref.watch(adminVisibleProvider);
+    final index = !admin && shell.currentIndex > 3 ? 0 : shell.currentIndex;
 
     final scaffold = Scaffold(
       body: Column(
@@ -57,7 +62,7 @@ class AppShell extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
+        selectedIndex: index,
         onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: [
           NavigationDestination(icon: const Icon(Icons.today_outlined), selectedIcon: const Icon(Icons.today_rounded), label: l.navToday),
@@ -68,6 +73,13 @@ class AppShell extends ConsumerWidget {
             selectedIcon: Badge(isLabelVisible: meBadge > 0, label: Text(f.num(meBadge)), child: const Icon(Icons.person_rounded)),
             label: l.navMe,
           ),
+          if (admin)
+            NavigationDestination(
+              key: const Key('nav-admin'),
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              selectedIcon: const Icon(Icons.admin_panel_settings_rounded),
+              label: l.navAdmin,
+            ),
         ],
       ),
     );

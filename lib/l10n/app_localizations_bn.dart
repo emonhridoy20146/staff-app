@@ -5524,4 +5524,355 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get loginHeroTitle => 'লগইন করুন';
+
+  @override
+  String get navAdmin => 'অ্যাডমিন';
+
+  @override
+  String get adminTitle => 'অ্যাডমিন';
+
+  @override
+  String get adminSectionMonitoring => 'মনিটরিং';
+
+  @override
+  String get adminOnlineOnly =>
+      'অ্যাডমিন স্ক্রিনে ইন্টারনেট লাগে। এখানের কিছুই ফোনে সেভ হয় না।';
+
+  @override
+  String get adminOfflineNoData =>
+      'ইন্টারনেট নেই। নেট চালু করে নিচে টেনে লোড করুন।';
+
+  @override
+  String adminOfflineShowingLast(String time) {
+    return 'ইন্টারনেট নেই — $time এ লোড করা তথ্য দেখানো হচ্ছে।';
+  }
+
+  @override
+  String get adminOfflineAction =>
+      'ইন্টারনেট নেই। কিছুই সেভ হয়নি — নেট এলে আবার চেষ্টা করুন।';
+
+  @override
+  String get adminForbidden => 'এটি দেখার বা করার অনুমতি আপনার নেই।';
+
+  @override
+  String get adminNotFound => 'আপনার এলাকায় পাওয়া যায়নি।';
+
+  @override
+  String get adminFailed => 'লোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String adminAsOf(String time) {
+    return '$time পর্যন্ত';
+  }
+
+  @override
+  String get adminDashboardTitle => 'ড্যাশবোর্ড';
+
+  @override
+  String get adminDashboardHint => 'আজকের কালেকশন, হাজিরা, ভিজিট ও ক্যাশ';
+
+  @override
+  String get adminLiveTitle => 'লাইভ স্টাফ';
+
+  @override
+  String get adminLiveHint => 'শেষ লোকেশন ও GPS অবস্থা';
+
+  @override
+  String get adminBoardTitle => 'আজকের হাজিরা';
+
+  @override
+  String get adminBoardHint => 'ডিউটিতে, দেরি, অনুপস্থিত, ছুটি — দিন পরিবর্তন';
+
+  @override
+  String get adminCollectedToday => 'আজ কালেকশন';
+
+  @override
+  String adminReceipts(String count) {
+    return '$countটি রসিদ';
+  }
+
+  @override
+  String adminTargetOf(String value) {
+    return 'টার্গেট $value';
+  }
+
+  @override
+  String get adminErpPosted => 'ERP তে জমা';
+
+  @override
+  String get adminPendingInErp => 'ERP তে বাকি';
+
+  @override
+  String adminPendingInErpAmount(String amount) {
+    return 'ERP তে বাকি $amount';
+  }
+
+  @override
+  String get adminPendingInErpNote =>
+      'মাঠের কালেকশন, ERP এখনো জমা করেনি। এটি অফিসিয়াল হিসাব নয়।';
+
+  @override
+  String get adminThisMonth => 'এই মাসে';
+
+  @override
+  String get adminWorkToday => 'আজকের কাজ';
+
+  @override
+  String get adminVisitsToday => 'আজ ভিজিট';
+
+  @override
+  String get adminPromisesDue => 'আজ প্রতিশ্রুতি';
+
+  @override
+  String get adminOverdue => 'বকেয়া গ্রাহক';
+
+  @override
+  String get adminPinApprovals => 'অনুমোদনের অপেক্ষায় লোকেশন';
+
+  @override
+  String get adminCashTitle => 'ক্যাশ';
+
+  @override
+  String get adminCashInHand => 'স্টাফের হাতে ক্যাশ';
+
+  @override
+  String adminStaffCount(String count) {
+    return '$count জন';
+  }
+
+  @override
+  String get adminPendingDeposits => 'যাচাইয়ের অপেক্ষায় জমা';
+
+  @override
+  String get adminOverLimit => 'ক্যাশ সীমার বেশি';
+
+  @override
+  String adminErpLine(String time) {
+    return 'ERP শেষ সিঙ্ক $time';
+  }
+
+  @override
+  String get adminErpNever => 'ERP এখনো সিঙ্ক হয়নি';
+
+  @override
+  String adminErpFailed(String count) {
+    return '$countটি জমা হয়নি';
+  }
+
+  @override
+  String get adminPresent => 'উপস্থিত';
+
+  @override
+  String get adminLate => 'দেরি';
+
+  @override
+  String get adminAbsent => 'অনুপস্থিত';
+
+  @override
+  String get adminOnLeave => 'ছুটিতে';
+
+  @override
+  String get adminOnDutyNow => 'এখন ডিউটিতে';
+
+  @override
+  String adminHalfDayCount(String count) {
+    return '$count জন হাফ ডে';
+  }
+
+  @override
+  String adminAbsentLate(String absent, String late) {
+    return '$absent অনুপস্থিত · $late দেরি';
+  }
+
+  @override
+  String get adminTrackingTitle => 'ট্র্যাকিং (এখন ডিউটিতে)';
+
+  @override
+  String get adminTrackingAllOk => 'ডিউটিতে থাকা সবাই লোকেশন পাঠাচ্ছেন।';
+
+  @override
+  String get adminNoOneOnDuty => 'এখন কেউ ডিউটিতে নেই।';
+
+  @override
+  String get adminTrackOk => 'লোকেশন যাচ্ছে';
+
+  @override
+  String get adminTrackGpsOff => 'GPS বন্ধ';
+
+  @override
+  String get adminTrackPermission => 'লোকেশনের অনুমতি নেই';
+
+  @override
+  String get adminTrackLost => 'সিগন্যাল নেই';
+
+  @override
+  String get adminTrackBattery => 'ব্যাটারি সেভিং ট্র্যাকিং আটকাচ্ছে';
+
+  @override
+  String get adminTrackOldApp => 'পুরনো অ্যাপ ভার্সন';
+
+  @override
+  String adminSince(String time) {
+    return '$time থেকে';
+  }
+
+  @override
+  String adminLastSignal(String time) {
+    return 'শেষ সিগন্যাল $time';
+  }
+
+  @override
+  String get adminLocationsTitle => 'শেষ লোকেশন';
+
+  @override
+  String get adminLiveMapEmpty => 'আজ এখনো কোনো লোকেশন নেই।';
+
+  @override
+  String adminMapLabel(String count) {
+    return '$count জন স্টাফের লোকেশনের ম্যাপ';
+  }
+
+  @override
+  String get adminFresh => 'লাইভ';
+
+  @override
+  String get adminStale => 'পুরনো';
+
+  @override
+  String get adminLost => 'হারানো';
+
+  @override
+  String adminBattery(String pct) {
+    return 'ব্যাটারি $pct';
+  }
+
+  @override
+  String get adminMock => 'ভুয়া GPS';
+
+  @override
+  String get adminApprox => 'আনুমানিক';
+
+  @override
+  String get adminFromAttendance => 'হাজিরা থেকে';
+
+  @override
+  String adminTodayWork(String visits, String amount) {
+    return '$visits ভিজিট · $amount';
+  }
+
+  @override
+  String get adminPrevDay => 'আগের দিন';
+
+  @override
+  String get adminNextDay => 'পরের দিন';
+
+  @override
+  String adminTodayDate(String date) {
+    return 'আজ, $date';
+  }
+
+  @override
+  String get adminBoardEmpty => 'এই তারিখে কোনো হাজিরা নেই।';
+
+  @override
+  String get adminGroupNotStarted => 'শুরু করেননি';
+
+  @override
+  String get adminGroupOff => 'সাপ্তাহিক ছুটি / ছুটির দিন';
+
+  @override
+  String get adminGroupDone => 'দিন শেষ';
+
+  @override
+  String adminFirstIn(String time) {
+    return 'শুরু $time';
+  }
+
+  @override
+  String adminLastOut(String time) {
+    return 'শেষ $time';
+  }
+
+  @override
+  String adminLateBy(String duration) {
+    return 'দেরি $duration';
+  }
+
+  @override
+  String get adminDayStatus => 'অবস্থা';
+
+  @override
+  String get adminFirstInLabel => 'কাজ শুরু';
+
+  @override
+  String get adminLastOutLabel => 'কাজ শেষ';
+
+  @override
+  String get adminDutyTime => 'ডিউটি সময়';
+
+  @override
+  String get adminBreakTime => 'বিরতি';
+
+  @override
+  String get adminOvertime => 'ওভারটাইম';
+
+  @override
+  String get adminOverrideTitle => 'এই দিন পরিবর্তন';
+
+  @override
+  String get adminOverrideHint =>
+      'দিনের অবস্থা বাছুন ও কারণ লিখুন। পাঞ্চ ও ছবি যেমন আছে থাকবে; স্টাফকে জানানো হবে।';
+
+  @override
+  String get adminOverrideReason => 'কারণ (কমপক্ষে ৫ অক্ষর)';
+
+  @override
+  String get adminOverrideReasonError => 'কমপক্ষে ৫ অক্ষরের কারণ লিখুন।';
+
+  @override
+  String get adminOverrideRemove => 'পরিবর্তন বাতিল';
+
+  @override
+  String get adminOverrideSave => 'পরিবর্তন সেভ করুন';
+
+  @override
+  String adminOverrideConfirmTitle(String name, String date) {
+    return '$name এর $date এর দিন পরিবর্তন করবেন?';
+  }
+
+  @override
+  String adminOverrideConfirmBody(String status, String reason) {
+    return 'নতুন অবস্থা: $status\nকারণ: $reason\nএখনই সার্ভারে সেভ হবে এবং স্টাফকে জানানো হবে।';
+  }
+
+  @override
+  String get adminOverrideSaved => 'দিন পরিবর্তন হয়েছে।';
+
+  @override
+  String get adminOverrideRemoved =>
+      'পরিবর্তন বাতিল হয়েছে। দিন আবার পাঞ্চ অনুযায়ী।';
+
+  @override
+  String get adminOverrideHistory => 'পরিবর্তনের ইতিহাস';
+
+  @override
+  String adminErpSyncState(String state) {
+    return 'ERP: $state';
+  }
+
+  @override
+  String get adminErpSynced => 'গ্রহণ করেছে';
+
+  @override
+  String get adminErpRefused => 'ফেরত দিয়েছে';
+
+  @override
+  String get adminRuleFutureDate => 'আজকের পরের দিন পরিবর্তন করা যায় না।';
+
+  @override
+  String get adminRuleOwnDay => 'নিজের হাজিরা নিজে পরিবর্তন করা যায় না।';
+
+  @override
+  String get adminRuleLocked =>
+      'এই দিনের বেতন ERP তে চূড়ান্ত হয়েছে; পরিবর্তন করা যাবে না।';
 }

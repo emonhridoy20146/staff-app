@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 
 import '../../time/clock.dart';
 import '../api_models.dart';
+import 'fake_admin.dart';
 import 'seed.dart';
 
 /// In-process mock of field-api v1 (`openapi.yaml`) for the demo flavour,
@@ -105,7 +106,10 @@ class FakeFieldApi implements HttpClientAdapter {
   bool pinApprover = false;
   /// Signed-in user holds `place.manage` (super admin, branch manager): moves places at once.
   bool placeManager = false;
-  List<String> get _permissions => [...permissions, if (pinApprover) 'customer.location.approve', if (placeManager) 'place.manage'];
+  List<String> get _permissions => [...permissions, if (pinApprover) 'customer.location.approve', if (placeManager) 'place.manage', if (admin.enabled) ...FakeAdmin.keys.where((k) => !admin.denied.contains(k))];
+
+  /// The office routes of the Admin tab (FR-M-098); `admin.enabled` makes the signed-in user an office user.
+  late final admin = FakeAdmin(clock);
 
   /// My daily target (1.10.0). The demo shows the leaderboard; the real
   /// default of reports.leaderboardVisibleToStaff is false.
@@ -1243,6 +1247,8 @@ class FakeFieldApi implements HttpClientAdapter {
           final r = _changeCollection(cw.group(1)!, withdraw: cw.group(2) != null, body: (body as Json?) ?? const {});
           return _json(r.$1, r.$2);
         }
+        // ── Admin in the app (FR-M-098): office routes ──
+        if (admin.handle(o.method, path, o.queryParameters, body) case final r?) return _json(r.$1, r.$2);
         if (o.method == 'GET' && path == '/promises') {
           final r = _promiseHistory(o.queryParameters);
           if (r is (int, Json)) return _json(r.$1, r.$2);

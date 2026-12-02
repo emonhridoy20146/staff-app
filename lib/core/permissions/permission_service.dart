@@ -38,11 +38,19 @@ abstract final class Perm {
   /// Staff requests (contract 1.48.0, FR-M-075): report, tell or ask the area manager or the super admin.
   static const requestCreate = 'request.create';
 
+  /// Admin in the app (FR-M-098, ADR-M55): office keys (super admin by default; master catalog §3.1). Any of
+  /// the admin feature's `adminKeys` opens the Admin tab; each screen and action checks its own key and handles 403.
+  static const reportView = 'report.view';
+  static const locationView = 'location.view';
+  static const attendanceView = 'attendance.view';
+  static const attendanceOverride = 'attendance.override';
+  static const userView = 'user.view';
+
   static const all = [
     customerView, customerLocationPropose, customerLocationApprove, customerPhoneManage, tagView, tagSet, collectionRecord, collectionView, //
     cashView, cashDepositRecord, visitRecord, visitView, noteCreate, noteView, promiseCreate,
     promiseView, attendanceRecord, leaveRequest, handoverRequest, coworkUse, placeView, placeCreate, placeManage,
-    prospectCreate, prospectView, requestCreate,
+    prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView,
   ];
 }
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/feature/feature_manifest.dart';
 import '../core/providers.dart';
+import '../features/admin/admin.dart';
 import '../features/auth/auth.dart';
 import '../features/customers/customers.dart';
 import '../features/map/map.dart';
@@ -74,6 +75,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [GoRoute(path: '/customers', builder: (_, _) => const CustomerListScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/map', builder: (_, _) => const CustomerMapScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/me', builder: (_, _) => const MeScreen())]),
+          // FR-M-098: the Admin tab. Always a branch (go_router's branches are fixed); the shell shows its
+          // destination only to holders of an office key, and the screen itself says "no access" otherwise.
+          StatefulShellBranch(routes: [GoRoute(path: '/admin', builder: (_, _) => const AdminHubScreen())]),
         ],
       ),
       // Feature routes open full-screen above the tab shell.
