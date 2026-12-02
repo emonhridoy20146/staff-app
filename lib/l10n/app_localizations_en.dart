@@ -5568,4 +5568,358 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginHeroTitle => 'Sign in';
+
+  @override
+  String get navAdmin => 'Admin';
+
+  @override
+  String get adminTitle => 'Admin';
+
+  @override
+  String get adminSectionMonitoring => 'Monitoring';
+
+  @override
+  String get adminOnlineOnly =>
+      'Admin screens need internet. Nothing here is saved on the phone.';
+
+  @override
+  String get adminOfflineNoData =>
+      'No internet. Connect and pull down to load.';
+
+  @override
+  String adminOfflineShowingLast(String time) {
+    return 'No internet — showing what was loaded at $time.';
+  }
+
+  @override
+  String get adminOfflineAction =>
+      'No internet. Nothing was saved — try again when online.';
+
+  @override
+  String get adminForbidden => 'You do not have permission for this.';
+
+  @override
+  String get adminNotFound => 'Not found in your area.';
+
+  @override
+  String get adminFailed => 'Could not load. Try again.';
+
+  @override
+  String adminAsOf(String time) {
+    return 'As of $time';
+  }
+
+  @override
+  String get adminDashboardTitle => 'Dashboard';
+
+  @override
+  String get adminDashboardHint =>
+      'Today\'s collection, attendance, visits and cash';
+
+  @override
+  String get adminLiveTitle => 'Live staff';
+
+  @override
+  String get adminLiveHint => 'Last locations and GPS status';
+
+  @override
+  String get adminBoardTitle => 'Attendance today';
+
+  @override
+  String get adminBoardHint =>
+      'On duty, late, absent, on leave — and change a day';
+
+  @override
+  String get adminCollectedToday => 'Collected today';
+
+  @override
+  String adminReceipts(String count) {
+    return '$count receipts';
+  }
+
+  @override
+  String adminTargetOf(String value) {
+    return 'Target $value';
+  }
+
+  @override
+  String get adminErpPosted => 'In the ERP';
+
+  @override
+  String get adminPendingInErp => 'Pending in ERP';
+
+  @override
+  String adminPendingInErpAmount(String amount) {
+    return 'Pending in ERP $amount';
+  }
+
+  @override
+  String get adminPendingInErpNote =>
+      'Field collections the ERP has not posted yet. Not an official balance.';
+
+  @override
+  String get adminThisMonth => 'This month';
+
+  @override
+  String get adminWorkToday => 'Work today';
+
+  @override
+  String get adminVisitsToday => 'Visits today';
+
+  @override
+  String get adminPromisesDue => 'Promises due today';
+
+  @override
+  String get adminOverdue => 'Overdue customers';
+
+  @override
+  String get adminPinApprovals => 'Pins to approve';
+
+  @override
+  String get adminCashTitle => 'Cash';
+
+  @override
+  String get adminCashInHand => 'Cash with staff';
+
+  @override
+  String adminStaffCount(String count) {
+    return '$count staff';
+  }
+
+  @override
+  String get adminPendingDeposits => 'Deposits to verify';
+
+  @override
+  String get adminOverLimit => 'Over cash limit';
+
+  @override
+  String adminErpLine(String time) {
+    return 'ERP last synced $time';
+  }
+
+  @override
+  String get adminErpNever => 'ERP has not synced yet';
+
+  @override
+  String adminErpFailed(String count) {
+    return '$count failed to post';
+  }
+
+  @override
+  String get adminPresent => 'Present';
+
+  @override
+  String get adminLate => 'Late';
+
+  @override
+  String get adminAbsent => 'Absent';
+
+  @override
+  String get adminOnLeave => 'On leave';
+
+  @override
+  String get adminOnDutyNow => 'On duty now';
+
+  @override
+  String adminHalfDayCount(String count) {
+    return '$count half day';
+  }
+
+  @override
+  String adminAbsentLate(String absent, String late) {
+    return '$absent absent · $late late';
+  }
+
+  @override
+  String get adminTrackingTitle => 'Tracking (on duty now)';
+
+  @override
+  String get adminTrackingAllOk => 'Everyone on duty is sending location.';
+
+  @override
+  String get adminNoOneOnDuty => 'No one is on duty now.';
+
+  @override
+  String get adminTrackOk => 'Sending location';
+
+  @override
+  String get adminTrackGpsOff => 'GPS off';
+
+  @override
+  String get adminTrackPermission => 'Location permission denied';
+
+  @override
+  String get adminTrackLost => 'No signal';
+
+  @override
+  String get adminTrackBattery => 'Battery saving blocks tracking';
+
+  @override
+  String get adminTrackOldApp => 'Old app version';
+
+  @override
+  String adminSince(String time) {
+    return 'since $time';
+  }
+
+  @override
+  String adminLastSignal(String time) {
+    return 'last signal $time';
+  }
+
+  @override
+  String get adminLocationsTitle => 'Last locations';
+
+  @override
+  String get adminLiveMapEmpty => 'No positions yet today.';
+
+  @override
+  String adminMapLabel(String count) {
+    return 'Map of $count staff positions';
+  }
+
+  @override
+  String get adminFresh => 'Live';
+
+  @override
+  String get adminStale => 'Old';
+
+  @override
+  String get adminLost => 'Lost';
+
+  @override
+  String adminBattery(String pct) {
+    return 'battery $pct';
+  }
+
+  @override
+  String get adminMock => 'Fake GPS';
+
+  @override
+  String get adminApprox => 'approximate';
+
+  @override
+  String get adminFromAttendance => 'from attendance';
+
+  @override
+  String adminTodayWork(String visits, String amount) {
+    return '$visits visits · $amount';
+  }
+
+  @override
+  String get adminPrevDay => 'Previous day';
+
+  @override
+  String get adminNextDay => 'Next day';
+
+  @override
+  String adminTodayDate(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get adminBoardEmpty => 'No attendance on this date.';
+
+  @override
+  String get adminGroupNotStarted => 'Not started';
+
+  @override
+  String get adminGroupOff => 'Weekly off / holiday';
+
+  @override
+  String get adminGroupDone => 'Day finished';
+
+  @override
+  String adminFirstIn(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String adminLastOut(String time) {
+    return 'out $time';
+  }
+
+  @override
+  String adminLateBy(String duration) {
+    return 'late $duration';
+  }
+
+  @override
+  String get adminDayStatus => 'Status';
+
+  @override
+  String get adminFirstInLabel => 'Work in';
+
+  @override
+  String get adminLastOutLabel => 'Work out';
+
+  @override
+  String get adminDutyTime => 'On duty';
+
+  @override
+  String get adminBreakTime => 'Break';
+
+  @override
+  String get adminOvertime => 'Overtime';
+
+  @override
+  String get adminOverrideTitle => 'Change this day';
+
+  @override
+  String get adminOverrideHint =>
+      'Choose the day\'s status and write why. The punches and photos stay as they are; the staff member is told.';
+
+  @override
+  String get adminOverrideReason => 'Reason (at least 5 letters)';
+
+  @override
+  String get adminOverrideReasonError =>
+      'Write a reason of at least 5 letters.';
+
+  @override
+  String get adminOverrideRemove => 'Remove the change';
+
+  @override
+  String get adminOverrideSave => 'Save change';
+
+  @override
+  String adminOverrideConfirmTitle(String name, String date) {
+    return 'Change $name\'s day, $date?';
+  }
+
+  @override
+  String adminOverrideConfirmBody(String status, String reason) {
+    return 'New status: $status\nReason: $reason\nIt is saved on the server at once and the staff member is told.';
+  }
+
+  @override
+  String get adminOverrideSaved => 'Day changed.';
+
+  @override
+  String get adminOverrideRemoved =>
+      'Change removed. The day follows its punches again.';
+
+  @override
+  String get adminOverrideHistory => 'Changes';
+
+  @override
+  String adminErpSyncState(String state) {
+    return 'ERP: $state';
+  }
+
+  @override
+  String get adminErpSynced => 'accepted';
+
+  @override
+  String get adminErpRefused => 'refused';
+
+  @override
+  String get adminRuleFutureDate => 'A day after today cannot be changed.';
+
+  @override
+  String get adminRuleOwnDay => 'You cannot change your own attendance.';
+
+  @override
+  String get adminRuleLocked =>
+      'The ERP has finalised payroll for this day; it cannot be changed.';
 }

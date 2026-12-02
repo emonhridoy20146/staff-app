@@ -1,5 +1,6 @@
 import '../core/feature/feature_manifest.dart';
 import '../core/sync/sync_handlers.dart';
+import '../features/admin/admin.dart';
 import '../features/attendance/attendance.dart';
 import '../features/auth/auth.dart';
 import '../features/cash/cash.dart';
@@ -50,6 +51,7 @@ List<FeatureManifest> buildFeatureManifests(SyncHandlerRegistry Function() regis
       prospectsManifest,
       requestsManifest,
       reportsManifest,
+      adminManifest,
       syncManifest,
       settingsManifest,
     ];

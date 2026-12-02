@@ -100,11 +100,11 @@ Supports system font scale up to 1.3 without truncating money or buttons (test m
 - Minimum touch target **48 × 48 dp**; primary buttons **56 dp** tall, full width in flows; the Collect action is an extended FAB, 56 dp tall, with icon and label.
 - List rows: 72 dp (2-line) / 88 dp (3-line with badges).
 - Screen margins 16 dp; card padding 16 dp; gap between cards 12 dp.
-- Bottom navigation (M3 `NavigationBar`) 80 dp, 4 destinations.
+- Bottom navigation (M3 `NavigationBar`) 80 dp, 4 destinations (5 for office users with the Admin tab, FR-M-098).
 
 ## 4. Information architecture
 
-Bottom navigation (4): **আজ (Today)** · **গ্রাহক (Customers)** · **ম্যাপ (Map)** · **আমি (Me)**.
+Bottom navigation (4): **আজ (Today)** · **গ্রাহক (Customers)** · **ম্যাপ (Map)** · **আমি (Me)**; holders of an office key get a fifth, **অ্যাডমিন (Admin)** (FR-M-098, ADR-M55): a hub of entry cards by section, each admin screen with an "as of <time>" line, a warning banner when the shown answer is old or offline, and "ERP তে বাকি" chips on field money.
 Global: sync chip (top app bar), duty status chip, notifications bell. FAB on Today/Customers: **Collect** (extended FAB "আদায়").
 
 ```

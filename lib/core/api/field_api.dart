@@ -282,4 +282,59 @@ class FieldApi {
   /// Online-only: on-demand balance refresh from ERP (FR-M-063; the page uses [customer] with `fresh` since 1.56.0).
   Future<Json> refreshCustomer(String id) =>
       _call(() => _dio.post<dynamic>('/customers/$id/refresh'), (d) => d as Json);
+
+  // ── Admin in the app (FR-M-098, ADR-M55) — online-only reads and office
+  // actions for users who hold the office keys (super admin first). The same
+  // contract routes admin-web uses; nothing is queued and nothing is stored
+  // in the local database. Every route re-checks the permission (403).
+
+  /// `dashboardOverview` (report.view): the admin home figures of one day (default today) for a branch or all.
+  Future<Json> dashboardOverview({String? branchId, String? date}) => _call(
+        () => _dio.get<dynamic>('/dashboard/overview', queryParameters: {'branchId': ?branchId, 'date': ?date}),
+        (d) => d as Json,
+      );
+
+  /// `latestLocations` (location.view): each staff member's last known position, freshness and battery.
+  Future<List<Json>> latestLocations({String? branchId}) => _call(
+        () => _dio.get<dynamic>('/location/latest', queryParameters: {'branchId': ?branchId}),
+        (d) => (d as List).cast<Json>(),
+      );
+
+  /// `trackingStatus` (location.view or attendance.view, 1.58.0): tracking health of everyone on duty now.
+  Future<List<Json>> trackingStatus({String? branchId}) => _call(
+        () => _dio.get<dynamic>('/tracking/status', queryParameters: {'branchId': ?branchId}),
+        (d) => (d as List).cast<Json>(),
+      );
+
+  /// `listAttendanceDays` (attendance.view): the days of everyone in scope (or one [userId]) from [from] to [to].
+  Future<List<Json>> attendanceDays({required String from, required String to, String? branchId, String? userId}) => _call(
+        () => _dio.get<dynamic>('/attendance/days', queryParameters: {'from': from, 'to': to, 'branchId': ?branchId, 'userId': ?userId}),
+        (d) => (d as List).cast<Json>(),
+      );
+
+  /// `overrideAttendanceDay` (attendance.override, 1.60.0): set one staff member's day status with a reason
+  /// (≥ 5 characters); `auto` removes the override. Answers the day after the change.
+  Future<Json> overrideAttendanceDay({required String userId, required String date, required String status, required String reason}) => _call(
+        () => _dio.put<dynamic>('/attendance/days/$userId/$date/override', data: {'status': status, 'reason': reason}),
+        (d) => d as Json,
+      );
+
+  /// `attendanceOverrideHistory` (attendance.override, 1.60.0): the override in force, its ERP state and every change.
+  Future<Json> attendanceOverrideHistory({required String userId, required String date}) => _call(
+        () => _dio.get<dynamic>('/attendance/days/$userId/$date/override'),
+        (d) => d as Json,
+      );
+
+  /// `listUsers` (user.view): one page of users in scope (`{ items, nextCursor }`).
+  Future<Json> listUsers({String? branchId, String? role, bool? active, String? q, int limit = 100, String? cursor}) => _call(
+        () => _dio.get<dynamic>('/users', queryParameters: {
+          'branchId': ?branchId,
+          'role': ?role,
+          if (active != null) 'active': '$active',
+          'q': ?q,
+          'limit': limit,
+          'cursor': ?cursor,
+        }),
+        (d) => d as Json,
+      );
 }

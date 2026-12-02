@@ -9643,6 +9643,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get loginHeroTitle;
+
+  /// No description provided for @navAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get navAdmin;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get adminTitle;
+
+  /// No description provided for @adminSectionMonitoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring'**
+  String get adminSectionMonitoring;
+
+  /// No description provided for @adminOnlineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin screens need internet. Nothing here is saved on the phone.'**
+  String get adminOnlineOnly;
+
+  /// No description provided for @adminOfflineNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Connect and pull down to load.'**
+  String get adminOfflineNoData;
+
+  /// No description provided for @adminOfflineShowingLast.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet — showing what was loaded at {time}.'**
+  String adminOfflineShowingLast(String time);
+
+  /// No description provided for @adminOfflineAction.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Nothing was saved — try again when online.'**
+  String get adminOfflineAction;
+
+  /// No description provided for @adminForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission for this.'**
+  String get adminForbidden;
+
+  /// No description provided for @adminNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in your area.'**
+  String get adminNotFound;
+
+  /// No description provided for @adminFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load. Try again.'**
+  String get adminFailed;
+
+  /// No description provided for @adminAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {time}'**
+  String adminAsOf(String time);
+
+  /// No description provided for @adminDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get adminDashboardTitle;
+
+  /// No description provided for @adminDashboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s collection, attendance, visits and cash'**
+  String get adminDashboardHint;
+
+  /// No description provided for @adminLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live staff'**
+  String get adminLiveTitle;
+
+  /// No description provided for @adminLiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Last locations and GPS status'**
+  String get adminLiveHint;
+
+  /// No description provided for @adminBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance today'**
+  String get adminBoardTitle;
+
+  /// No description provided for @adminBoardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty, late, absent, on leave — and change a day'**
+  String get adminBoardHint;
+
+  /// No description provided for @adminCollectedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected today'**
+  String get adminCollectedToday;
+
+  /// No description provided for @adminReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} receipts'**
+  String adminReceipts(String count);
+
+  /// No description provided for @adminTargetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {value}'**
+  String adminTargetOf(String value);
+
+  /// No description provided for @adminErpPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'In the ERP'**
+  String get adminErpPosted;
+
+  /// No description provided for @adminPendingInErp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending in ERP'**
+  String get adminPendingInErp;
+
+  /// No description provided for @adminPendingInErpAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending in ERP {amount}'**
+  String adminPendingInErpAmount(String amount);
+
+  /// No description provided for @adminPendingInErpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Field collections the ERP has not posted yet. Not an official balance.'**
+  String get adminPendingInErpNote;
+
+  /// No description provided for @adminThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get adminThisMonth;
+
+  /// No description provided for @adminWorkToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Work today'**
+  String get adminWorkToday;
+
+  /// No description provided for @adminVisitsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits today'**
+  String get adminVisitsToday;
+
+  /// No description provided for @adminPromisesDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises due today'**
+  String get adminPromisesDue;
+
+  /// No description provided for @adminOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue customers'**
+  String get adminOverdue;
+
+  /// No description provided for @adminPinApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Pins to approve'**
+  String get adminPinApprovals;
+
+  /// No description provided for @adminCashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get adminCashTitle;
+
+  /// No description provided for @adminCashInHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash with staff'**
+  String get adminCashInHand;
+
+  /// No description provided for @adminStaffCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} staff'**
+  String adminStaffCount(String count);
+
+  /// No description provided for @adminPendingDeposits.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits to verify'**
+  String get adminPendingDeposits;
+
+  /// No description provided for @adminOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Over cash limit'**
+  String get adminOverLimit;
+
+  /// No description provided for @adminErpLine.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP last synced {time}'**
+  String adminErpLine(String time);
+
+  /// No description provided for @adminErpNever.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP has not synced yet'**
+  String get adminErpNever;
+
+  /// No description provided for @adminErpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed to post'**
+  String adminErpFailed(String count);
+
+  /// No description provided for @adminPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get adminPresent;
+
+  /// No description provided for @adminLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get adminLate;
+
+  /// No description provided for @adminAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get adminAbsent;
+
+  /// No description provided for @adminOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get adminOnLeave;
+
+  /// No description provided for @adminOnDutyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty now'**
+  String get adminOnDutyNow;
+
+  /// No description provided for @adminHalfDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} half day'**
+  String adminHalfDayCount(String count);
+
+  /// No description provided for @adminAbsentLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{absent} absent · {late} late'**
+  String adminAbsentLate(String absent, String late);
+
+  /// No description provided for @adminTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking (on duty now)'**
+  String get adminTrackingTitle;
+
+  /// No description provided for @adminTrackingAllOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on duty is sending location.'**
+  String get adminTrackingAllOk;
+
+  /// No description provided for @adminNoOneOnDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is on duty now.'**
+  String get adminNoOneOnDuty;
+
+  /// No description provided for @adminTrackOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending location'**
+  String get adminTrackOk;
+
+  /// No description provided for @adminTrackGpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS off'**
+  String get adminTrackGpsOff;
+
+  /// No description provided for @adminTrackPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied'**
+  String get adminTrackPermission;
+
+  /// No description provided for @adminTrackLost.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal'**
+  String get adminTrackLost;
+
+  /// No description provided for @adminTrackBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery saving blocks tracking'**
+  String get adminTrackBattery;
+
+  /// No description provided for @adminTrackOldApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Old app version'**
+  String get adminTrackOldApp;
+
+  /// No description provided for @adminSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {time}'**
+  String adminSince(String time);
+
+  /// No description provided for @adminLastSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'last signal {time}'**
+  String adminLastSignal(String time);
+
+  /// No description provided for @adminLocationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last locations'**
+  String get adminLocationsTitle;
+
+  /// No description provided for @adminLiveMapEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No positions yet today.'**
+  String get adminLiveMapEmpty;
+
+  /// No description provided for @adminMapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of {count} staff positions'**
+  String adminMapLabel(String count);
+
+  /// No description provided for @adminFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get adminFresh;
+
+  /// No description provided for @adminStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Old'**
+  String get adminStale;
+
+  /// No description provided for @adminLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get adminLost;
+
+  /// No description provided for @adminBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'battery {pct}'**
+  String adminBattery(String pct);
+
+  /// No description provided for @adminMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake GPS'**
+  String get adminMock;
+
+  /// No description provided for @adminApprox.
+  ///
+  /// In en, this message translates to:
+  /// **'approximate'**
+  String get adminApprox;
+
+  /// No description provided for @adminFromAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'from attendance'**
+  String get adminFromAttendance;
+
+  /// No description provided for @adminTodayWork.
+  ///
+  /// In en, this message translates to:
+  /// **'{visits} visits · {amount}'**
+  String adminTodayWork(String visits, String amount);
+
+  /// No description provided for @adminPrevDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get adminPrevDay;
+
+  /// No description provided for @adminNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get adminNextDay;
+
+  /// No description provided for @adminTodayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String adminTodayDate(String date);
+
+  /// No description provided for @adminBoardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance on this date.'**
+  String get adminBoardEmpty;
+
+  /// No description provided for @adminGroupNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get adminGroupNotStarted;
+
+  /// No description provided for @adminGroupOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off / holiday'**
+  String get adminGroupOff;
+
+  /// No description provided for @adminGroupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Day finished'**
+  String get adminGroupDone;
+
+  /// No description provided for @adminFirstIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String adminFirstIn(String time);
+
+  /// No description provided for @adminLastOut.
+  ///
+  /// In en, this message translates to:
+  /// **'out {time}'**
+  String adminLastOut(String time);
+
+  /// No description provided for @adminLateBy.
+  ///
+  /// In en, this message translates to:
+  /// **'late {duration}'**
+  String adminLateBy(String duration);
+
+  /// No description provided for @adminDayStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get adminDayStatus;
+
+  /// No description provided for @adminFirstInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Work in'**
+  String get adminFirstInLabel;
+
+  /// No description provided for @adminLastOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out'**
+  String get adminLastOutLabel;
+
+  /// No description provided for @adminDutyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty'**
+  String get adminDutyTime;
+
+  /// No description provided for @adminBreakTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get adminBreakTime;
+
+  /// No description provided for @adminOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get adminOvertime;
+
+  /// No description provided for @adminOverrideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change this day'**
+  String get adminOverrideTitle;
+
+  /// No description provided for @adminOverrideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the day\'s status and write why. The punches and photos stay as they are; the staff member is told.'**
+  String get adminOverrideHint;
+
+  /// No description provided for @adminOverrideReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (at least 5 letters)'**
+  String get adminOverrideReason;
+
+  /// No description provided for @adminOverrideReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason of at least 5 letters.'**
+  String get adminOverrideReasonError;
+
+  /// No description provided for @adminOverrideRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the change'**
+  String get adminOverrideRemove;
+
+  /// No description provided for @adminOverrideSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save change'**
+  String get adminOverrideSave;
+
+  /// No description provided for @adminOverrideConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}\'s day, {date}?'**
+  String adminOverrideConfirmTitle(String name, String date);
+
+  /// No description provided for @adminOverrideConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New status: {status}\nReason: {reason}\nIt is saved on the server at once and the staff member is told.'**
+  String adminOverrideConfirmBody(String status, String reason);
+
+  /// No description provided for @adminOverrideSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Day changed.'**
+  String get adminOverrideSaved;
+
+  /// No description provided for @adminOverrideRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Change removed. The day follows its punches again.'**
+  String get adminOverrideRemoved;
+
+  /// No description provided for @adminOverrideHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get adminOverrideHistory;
+
+  /// No description provided for @adminErpSyncState.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP: {state}'**
+  String adminErpSyncState(String state);
+
+  /// No description provided for @adminErpSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'accepted'**
+  String get adminErpSynced;
+
+  /// No description provided for @adminErpRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'refused'**
+  String get adminErpRefused;
+
+  /// No description provided for @adminRuleFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'A day after today cannot be changed.'**
+  String get adminRuleFutureDate;
+
+  /// No description provided for @adminRuleOwnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change your own attendance.'**
+  String get adminRuleOwnDay;
+
+  /// No description provided for @adminRuleLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP has finalised payroll for this day; it cannot be changed.'**
+  String get adminRuleLocked;
 }
 
 class _AppLocalizationsDelegate
