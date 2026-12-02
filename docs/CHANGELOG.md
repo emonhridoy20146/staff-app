@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-02: admin features in the app; FR-M-100, ADR-M55) — phase 3 HR and office
+- Hub section **অফিস**: notices, HR data problems, audit log, feature flags, settings (read only), ERP and sync.
+- Staff page: **HR and salary** (the ERP's attendance month, payslip, advance, target; each part with its own key), reset password (temporary password shown once), deactivate with a reason / activate, unbind a phone with a reason.
+- Notices: read counts, who has not read, send a new notice (Bangla required, English optional) after a confirmation.
+- Flags: switch a default with a reason; locked flags disabled; branch values left unchanged. ERP: link health, phones stuck first, "sync from ERP now" (queued).
+- `FieldApi` gains 17 calls; `FakeFieldApi.admin` serves them. 85 strings (bn, en). Tests: `test/features/admin_more_rules_test.dart` (6), `test/flows/admin_more_flow_test.dart` (8), 7 more goldens.
+
 ### Added (owner request 2026-12-02: admin features in the app; FR-M-099, ADR-M55) — phase 2 operations
 - Admin hub gains **অপারেশন** (needs attention, collections, cash, promises, find) and **স্টাফ ও অনুমোদন** (approvals, staff, targets).
 - **Collections:** today / ERP তে বাকি / conflicts; void (before posting) and conflict decisions (retry, advance, refund, void) with a dialog naming amount and customer, a reason ≥ 5, never optimistic; the resolve Idempotency-Key is made once per decision and reused on retry.

@@ -44,4 +44,13 @@ void main() {
   testWidgets('admin approvals bn light, text 1.3', (t) => shot(t, 'admin/approvals-bn-light-scale130', '/admin/approvals', textScale: 1.3, height: 2200));
   testWidgets('admin staff detail bn light', (t) => shot(t, 'admin/staff-bn-light', '/admin/staff/u-fs-021', height: 1200));
   testWidgets('admin cash bn dark', (t) => shot(t, 'admin/cash-bn-dark', '/admin/cash', dark: true, height: 892));
+
+  // Phase 3, HR and office (FR-M-100).
+  testWidgets('admin staff hr bn light', (t) => shot(t, 'admin/staff-hr-bn-light', '/admin/staff/u-fs-021/hr?name=সজীব আহমেদ'));
+  testWidgets('admin staff hr en dark', (t) => shot(t, 'admin/staff-hr-en-dark', '/admin/staff/u-fs-021/hr?name=Sajib Ahmed', lang: 'en', dark: true));
+  testWidgets('admin notices bn light', (t) => shot(t, 'admin/notices-bn-light', '/admin/notices', height: 892));
+  testWidgets('admin notice compose bn light, text 1.3', (t) => shot(t, 'admin/notice-new-bn-light-scale130', '/admin/notices/new', textScale: 1.3, height: 1200));
+  testWidgets('admin flags bn light', (t) => shot(t, 'admin/flags-bn-light', '/admin/flags', height: 892));
+  testWidgets('admin system bn light', (t) => shot(t, 'admin/system-bn-light', '/admin/system', height: 1200));
+  testWidgets('admin audit en light', (t) => shot(t, 'admin/audit-en-light', '/admin/audit', lang: 'en', height: 892));
 }

@@ -6204,4 +6204,283 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminRuleRefused(String reason) {
     return 'সার্ভার গ্রহণ করেনি: $reason';
   }
+
+  @override
+  String get adminSectionOffice => 'অফিস';
+
+  @override
+  String get adminHrTitle => 'এইচআর ও বেতন';
+
+  @override
+  String get adminHrErpNote => 'এগুলো মাসের ERP এর নিজস্ব হিসাব।';
+
+  @override
+  String get adminHrAttendance => 'হাজিরা (ERP)';
+
+  @override
+  String get adminHrPayable => 'বেতনের দিন';
+
+  @override
+  String get adminHrDeducted => 'কাটা দিন';
+
+  @override
+  String get adminHrLocal => 'ERP উত্তর দেয়নি; এগুলো অ্যাপের নিজস্ব হিসাব।';
+
+  @override
+  String get adminHrPayslip => 'বেতন স্লিপ';
+
+  @override
+  String get adminHrNoPayslip => 'এই মাসের বেতন স্লিপ এখনো হয়নি।';
+
+  @override
+  String get adminHrGross => 'মোট বেতন';
+
+  @override
+  String get adminHrDeductions => 'কর্তন';
+
+  @override
+  String get adminHrNet => 'নিট বেতন';
+
+  @override
+  String get adminHrPaid => 'পরিশোধিত';
+
+  @override
+  String get adminHrUnpaid => 'বাকি';
+
+  @override
+  String get adminHrFinal => 'চূড়ান্ত';
+
+  @override
+  String get adminHrDraft => 'খসড়া — বদলাতে পারে';
+
+  @override
+  String get adminHrAdvance => 'অগ্রিম বাকি';
+
+  @override
+  String get adminHrTarget => 'ERP টার্গেট';
+
+  @override
+  String get adminHrCollectionTarget => 'কালেকশন টার্গেট';
+
+  @override
+  String get adminHrCollected => 'কালেকশন';
+
+  @override
+  String get adminHrSalesTarget => 'বিক্রয় টার্গেট';
+
+  @override
+  String get adminHrSales => 'বিক্রয়';
+
+  @override
+  String get adminPrevMonth => 'আগের মাস';
+
+  @override
+  String get adminNextMonth => 'পরের মাস';
+
+  @override
+  String get adminHrQualityTitle => 'এইচআর ডেটা সমস্যা';
+
+  @override
+  String get adminHrQualityHint => 'ERP কর্মী নেই এমন স্টাফ, ফেরত হাজিরা';
+
+  @override
+  String get adminHrSyncOff => 'ERP এইচআর সংযোগ বন্ধ; ERP তে কিছু যায় না।';
+
+  @override
+  String get adminHrUnlinked => 'ERP কর্মী নেই';
+
+  @override
+  String adminHrWaiting(String count) {
+    return '$countটি অপেক্ষায়';
+  }
+
+  @override
+  String get adminHrProblems => 'ERP ফেরত দিয়েছে';
+
+  @override
+  String get adminNoticesTitle => 'নোটিশ';
+
+  @override
+  String get adminNoticesHint => 'নোটিশ পাঠান ও কে পড়েছে দেখুন';
+
+  @override
+  String get adminNoticeNew => 'নতুন নোটিশ';
+
+  @override
+  String adminNoticeRead(String read, String total) {
+    return '$total জনের $read জন পড়েছেন';
+  }
+
+  @override
+  String adminNoticeReadAt(String time) {
+    return 'পড়েছেন $time';
+  }
+
+  @override
+  String get adminNoticeNotRead => 'এখনো পড়েননি';
+
+  @override
+  String get adminNoticeTitleBn => 'শিরোনাম (বাংলা)';
+
+  @override
+  String get adminNoticeBodyBn => 'বার্তা (বাংলা)';
+
+  @override
+  String get adminNoticeTitleEn => 'শিরোনাম (ইংরেজি, ঐচ্ছিক)';
+
+  @override
+  String get adminNoticeBodyEn => 'বার্তা (ইংরেজি, ঐচ্ছিক)';
+
+  @override
+  String get adminNoticeRequired => 'লিখতে হবে';
+
+  @override
+  String get adminNoticeAck => 'সবাইকে পড়েছি নিশ্চিত করতে বলুন';
+
+  @override
+  String get adminNoticeEveryone => 'আপনার এলাকার সবার কাছে যাবে।';
+
+  @override
+  String get adminNoticeSend => 'পাঠান';
+
+  @override
+  String get adminNoticeSendTitle => 'এই নোটিশ পাঠাবেন?';
+
+  @override
+  String get adminNoticeSent => 'নোটিশ পাঠানো হয়েছে।';
+
+  @override
+  String get adminAuditTitle => 'অডিট লগ';
+
+  @override
+  String get adminAuditHint => 'কে কী বদলেছেন, দিন অনুযায়ী';
+
+  @override
+  String get adminFlagsTitle => 'ফিচার চালু/বন্ধ';
+
+  @override
+  String get adminFlagsHint => 'সবার জন্য মডিউল চালু বা বন্ধ';
+
+  @override
+  String get adminFlagsNote =>
+      'সুইচটি সব ব্রাঞ্চের ডিফল্ট। ব্রাঞ্চভিত্তিক মান যেমন আছে থাকবে; সেগুলো admin-web এ বদলান।';
+
+  @override
+  String adminFlagBranchesOff(String count) {
+    return '$countটি ব্রাঞ্চে বন্ধ';
+  }
+
+  @override
+  String adminFlagBranchesOn(String count) {
+    return '$countটি ব্রাঞ্চে চালু';
+  }
+
+  @override
+  String adminFlagLocked(String reason) {
+    return 'লক: $reason';
+  }
+
+  @override
+  String adminFlagTurnOn(String key) {
+    return '$key চালু করবেন?';
+  }
+
+  @override
+  String adminFlagTurnOff(String key) {
+    return '$key বন্ধ করবেন?';
+  }
+
+  @override
+  String get adminFlagEveryone => 'এটি সবার অ্যাপ ও admin-web একসাথে বদলাবে।';
+
+  @override
+  String get adminOff => 'বন্ধ';
+
+  @override
+  String get adminSaved => 'সেভ হয়েছে।';
+
+  @override
+  String get adminSettingsTitle => 'সেটিংস';
+
+  @override
+  String get adminSettingsHint => 'ডিউটি সময়, নিয়ম ও সীমা (দেখুন)';
+
+  @override
+  String get adminSettingsReadOnly =>
+      'এখানে শুধু দেখা যায়। সেটিংস admin-web এ বদলান।';
+
+  @override
+  String get adminSystemTitle => 'ERP ও সিঙ্ক';
+
+  @override
+  String get adminSystemHint => 'ERP সংযোগ, ERP থেকে সিঙ্ক, ফোনের সিঙ্ক';
+
+  @override
+  String get adminErpOk => 'ERP সংযোগ ঠিক আছে';
+
+  @override
+  String get adminErpTrouble => 'ERP সংযোগে সমস্যা';
+
+  @override
+  String get adminErpMode => 'মোড';
+
+  @override
+  String get adminErpWaiting => 'জমার অপেক্ষায়';
+
+  @override
+  String get adminErpFailedLabel => 'জমা ব্যর্থ';
+
+  @override
+  String get adminErpFailures => 'পরপর ব্যর্থ';
+
+  @override
+  String get adminErpSyncNow => 'এখনই ERP থেকে সিঙ্ক';
+
+  @override
+  String get adminErpSyncNote =>
+      'ERP তে বদলানো গ্রাহক পেছনে আনা হবে। টাকার হিসাব বদলায় না।';
+
+  @override
+  String get adminErpSyncQueued => 'ERP সিঙ্ক শুরু হয়েছে।';
+
+  @override
+  String get adminPhonesSync => 'ফোন';
+
+  @override
+  String adminPendingItems(String count) {
+    return '$countটি অপেক্ষায়';
+  }
+
+  @override
+  String get adminAccountTitle => 'অ্যাকাউন্ট';
+
+  @override
+  String get adminResetPassword => 'পাসওয়ার্ড রিসেট';
+
+  @override
+  String get adminResetNote =>
+      'একটি অস্থায়ী পাসওয়ার্ড তৈরি হবে; পরের লগইনে বদলাতে হবে।';
+
+  @override
+  String get adminTempPassword => 'অস্থায়ী পাসওয়ার্ড';
+
+  @override
+  String get adminCopy => 'কপি';
+
+  @override
+  String get adminDeactivate => 'নিষ্ক্রিয় করুন';
+
+  @override
+  String get adminDeactivateNote =>
+      'তাঁরা সাইন আউট হবেন ও লগইন করতে পারবেন না। জমা কাজ থাকবে।';
+
+  @override
+  String get adminActivate => 'সক্রিয় করুন';
+
+  @override
+  String get adminUnbind => 'ফোন বিচ্ছিন্ন';
+
+  @override
+  String get adminUnbindNote =>
+      'ফোনটি সাইন আউট হবে; আবার ব্যবহারে অনুমোদন লাগবে।';
 }

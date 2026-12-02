@@ -55,12 +55,22 @@ abstract final class Perm {
   static const targetView = 'target.view';
   static const attendanceManage = 'attendance.manage';
 
+  /// Admin phase 3 (FR-M-100).
+  static const payrollView = 'payroll.view';
+  static const settingsManage = 'settings.manage';
+  static const flagManage = 'flag.manage';
+  static const notificationBroadcast = 'notification.broadcast';
+  static const auditView = 'audit.view';
+  static const userManage = 'user.manage';
+  static const erpSync = 'erp.sync';
+
   static const all = [
     customerView, customerLocationPropose, customerLocationApprove, customerPhoneManage, tagView, tagSet, collectionRecord, collectionView, //
     cashView, cashDepositRecord, visitRecord, visitView, noteCreate, noteView, promiseCreate,
     promiseView, attendanceRecord, leaveRequest, handoverRequest, coworkUse, placeView, placeCreate, placeManage,
     prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView,
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
+    payrollView, settingsManage, flagManage, notificationBroadcast, auditView, userManage, erpSync,
   ];
 }
 

@@ -6253,4 +6253,288 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminRuleRefused(String reason) {
     return 'The server refused: $reason';
   }
+
+  @override
+  String get adminSectionOffice => 'Office';
+
+  @override
+  String get adminHrTitle => 'HR and salary';
+
+  @override
+  String get adminHrErpNote =>
+      'These are the ERP\'s own figures for the month.';
+
+  @override
+  String get adminHrAttendance => 'Attendance (ERP)';
+
+  @override
+  String get adminHrPayable => 'Days paid';
+
+  @override
+  String get adminHrDeducted => 'Days deducted';
+
+  @override
+  String get adminHrLocal =>
+      'The ERP has not answered; these are the app\'s own counts.';
+
+  @override
+  String get adminHrPayslip => 'Payslip';
+
+  @override
+  String get adminHrNoPayslip => 'No payslip for this month yet.';
+
+  @override
+  String get adminHrGross => 'Gross';
+
+  @override
+  String get adminHrDeductions => 'Deductions';
+
+  @override
+  String get adminHrNet => 'Net';
+
+  @override
+  String get adminHrPaid => 'Paid';
+
+  @override
+  String get adminHrUnpaid => 'Unpaid';
+
+  @override
+  String get adminHrFinal => 'Final';
+
+  @override
+  String get adminHrDraft => 'Draft — may change';
+
+  @override
+  String get adminHrAdvance => 'Advance still owed';
+
+  @override
+  String get adminHrTarget => 'ERP target';
+
+  @override
+  String get adminHrCollectionTarget => 'Collection target';
+
+  @override
+  String get adminHrCollected => 'Collected';
+
+  @override
+  String get adminHrSalesTarget => 'Sales target';
+
+  @override
+  String get adminHrSales => 'Sales';
+
+  @override
+  String get adminPrevMonth => 'Previous month';
+
+  @override
+  String get adminNextMonth => 'Next month';
+
+  @override
+  String get adminHrQualityTitle => 'HR data problems';
+
+  @override
+  String get adminHrQualityHint =>
+      'Staff without an ERP employee, refused attendance';
+
+  @override
+  String get adminHrSyncOff =>
+      'The ERP HR link is off; nothing is sent to the ERP.';
+
+  @override
+  String get adminHrUnlinked => 'No ERP employee';
+
+  @override
+  String adminHrWaiting(String count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get adminHrProblems => 'Refused by the ERP';
+
+  @override
+  String get adminNoticesTitle => 'Notices';
+
+  @override
+  String get adminNoticesHint => 'Send a notice and see who read it';
+
+  @override
+  String get adminNoticeNew => 'New notice';
+
+  @override
+  String adminNoticeRead(String read, String total) {
+    return '$read of $total read';
+  }
+
+  @override
+  String adminNoticeReadAt(String time) {
+    return 'read $time';
+  }
+
+  @override
+  String get adminNoticeNotRead => 'not read yet';
+
+  @override
+  String get adminNoticeTitleBn => 'Title (Bangla)';
+
+  @override
+  String get adminNoticeBodyBn => 'Message (Bangla)';
+
+  @override
+  String get adminNoticeTitleEn => 'Title (English, optional)';
+
+  @override
+  String get adminNoticeBodyEn => 'Message (English, optional)';
+
+  @override
+  String get adminNoticeRequired => 'Required';
+
+  @override
+  String get adminNoticeAck => 'Ask everyone to confirm they read it';
+
+  @override
+  String get adminNoticeEveryone => 'It goes to everyone in your area.';
+
+  @override
+  String get adminNoticeSend => 'Send';
+
+  @override
+  String get adminNoticeSendTitle => 'Send this notice?';
+
+  @override
+  String get adminNoticeSent => 'Notice sent.';
+
+  @override
+  String get adminAuditTitle => 'Audit log';
+
+  @override
+  String get adminAuditHint => 'Who changed what, day by day';
+
+  @override
+  String get adminFlagsTitle => 'Feature flags';
+
+  @override
+  String get adminFlagsHint => 'Turn modules on or off for everyone';
+
+  @override
+  String get adminFlagsNote =>
+      'The switch is the default for every branch. Branch-level values stay as they are; change them in admin-web.';
+
+  @override
+  String adminFlagBranchesOff(String count) {
+    return 'off in $count branches';
+  }
+
+  @override
+  String adminFlagBranchesOn(String count) {
+    return 'on in $count branches';
+  }
+
+  @override
+  String adminFlagLocked(String reason) {
+    return 'locked: $reason';
+  }
+
+  @override
+  String adminFlagTurnOn(String key) {
+    return 'Turn on $key?';
+  }
+
+  @override
+  String adminFlagTurnOff(String key) {
+    return 'Turn off $key?';
+  }
+
+  @override
+  String get adminFlagEveryone =>
+      'It changes the app and admin-web for everyone at once.';
+
+  @override
+  String get adminOff => 'Off';
+
+  @override
+  String get adminSaved => 'Saved.';
+
+  @override
+  String get adminSettingsTitle => 'Settings';
+
+  @override
+  String get adminSettingsHint => 'Duty hours, rules and limits (view)';
+
+  @override
+  String get adminSettingsReadOnly =>
+      'Read only here. Change settings in admin-web, where each has its own form.';
+
+  @override
+  String get adminSystemTitle => 'ERP and sync';
+
+  @override
+  String get adminSystemHint => 'ERP link, sync from ERP, phones\' sync';
+
+  @override
+  String get adminErpOk => 'ERP link is working';
+
+  @override
+  String get adminErpTrouble => 'ERP link has problems';
+
+  @override
+  String get adminErpMode => 'Mode';
+
+  @override
+  String get adminErpWaiting => 'Waiting to post';
+
+  @override
+  String get adminErpFailedLabel => 'Failed to post';
+
+  @override
+  String get adminErpFailures => 'Failures in a row';
+
+  @override
+  String get adminErpSyncNow => 'Sync from ERP now';
+
+  @override
+  String get adminErpSyncNote =>
+      'Customers changed in the ERP are pulled in the background. Money is never changed.';
+
+  @override
+  String get adminErpSyncQueued => 'ERP sync started.';
+
+  @override
+  String get adminPhonesSync => 'Phones';
+
+  @override
+  String adminPendingItems(String count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get adminAccountTitle => 'Account';
+
+  @override
+  String get adminResetPassword => 'Reset password';
+
+  @override
+  String get adminResetNote =>
+      'A temporary password is made; they must change it at the next login.';
+
+  @override
+  String get adminTempPassword => 'Temporary password';
+
+  @override
+  String get adminCopy => 'Copy';
+
+  @override
+  String get adminDeactivate => 'Deactivate';
+
+  @override
+  String get adminDeactivateNote =>
+      'They are signed out and cannot log in. Their saved work stays.';
+
+  @override
+  String get adminActivate => 'Activate';
+
+  @override
+  String get adminUnbind => 'Unbind phone';
+
+  @override
+  String get adminUnbindNote =>
+      'The phone is signed out; it needs approval to be used again.';
 }

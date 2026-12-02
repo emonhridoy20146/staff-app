@@ -454,4 +454,78 @@ class FieldApi {
         () => _dio.get<dynamic>('/targets', queryParameters: {'branchId': ?branchId, 'date': ?date}),
         (d) => d as Json,
       );
+
+  // ── Admin phase 3: HR, settings, notices, audit, system (FR-M-100) — online only.
+
+  /// `hrUserAttendance` (attendance.view): one staff member's ERP month, shaped as `GET /hr/me/attendance`.
+  Future<Json> hrUserAttendance(String userId, String month) =>
+      _call(() => _dio.get<dynamic>('/hr/users/$userId/attendance', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// `userPayslips` (payroll.view): one staff member's payslips and advances, shaped as `GET /me/payslips`.
+  Future<Json> userPayslips(String userId, String month) =>
+      _call(() => _dio.get<dynamic>('/users/$userId/payslips', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// `hrUserPerformance` (target.view): one staff member's ERP target and achievement.
+  Future<Json> hrUserPerformance(String userId, String month) =>
+      _call(() => _dio.get<dynamic>('/hr/users/$userId/performance', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// `hrDataQuality` (report.view): staff without an ERP employee and attendance the ERP refused.
+  Future<Json> hrDataQuality({String? branchId}) =>
+      _call(() => _dio.get<dynamic>('/hr/data-quality', queryParameters: {'branchId': ?branchId}), (d) => d as Json);
+
+  /// `getSettings`: the organisation settings (or one branch's).
+  Future<Json> settings({String? branchId}) =>
+      _call(() => _dio.get<dynamic>('/settings', queryParameters: {'branchId': ?branchId}), (d) => d as Json);
+
+  /// `listFlags` (flag.manage): every feature flag with its default and branch overrides.
+  Future<List<Json>> featureFlags() => _call(() => _dio.get<dynamic>('/feature-flags'), (d) => (d as List).cast<Json>());
+
+  /// `setFlag` (flag.manage): turn a flag's default on or off with a reason; branch overrides are sent back unchanged.
+  Future<void> setFlag(String key, {required bool defaultEnabled, required List<Json> branchOverrides, required String reason}) => _call(
+        () => _dio.put<dynamic>('/feature-flags/$key', data: {'defaultEnabled': defaultEnabled, 'branchOverrides': branchOverrides, 'reason': reason}),
+        (_) {},
+      );
+
+  /// `listBroadcasts`: notices the caller sent or that went to their branches, newest first.
+  Future<Json> broadcasts({String? cursor, int limit = 30}) =>
+      _call(() => _dio.get<dynamic>('/broadcasts', queryParameters: {'cursor': ?cursor, 'limit': limit}), (d) => d as Json);
+
+  /// `createBroadcast` (notification.broadcast): send a notice to the branches / roles (all when empty).
+  Future<Json> createBroadcast({required Json title, required Json body, List<String>? branchIds, List<String>? roles, bool requireAck = false}) => _call(
+        () => _dio.post<dynamic>('/broadcasts', data: {'title': title, 'body': body, 'branchIds': ?branchIds, 'roles': ?roles, 'requireAck': requireAck}),
+        (d) => d as Json,
+      );
+
+  /// `listBroadcastRecipients` (notification.broadcast): who got a notice and who read it.
+  Future<Json> broadcastRecipients(String id) => _call(() => _dio.get<dynamic>('/broadcasts/$id/recipients'), (d) => d as Json);
+
+  /// `listAudit` (audit.view): the audit log, newest first; [from] / [to] are Dhaka business dates.
+  Future<Json> audit({String? branchId, String? from, String? to, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/audit', queryParameters: {'branchId': ?branchId, 'from': ?from, 'to': ?to, 'cursor': ?cursor, 'limit': limit}),
+        (d) => d as Json,
+      );
+
+  /// `activateUser` / `deactivateUser` (user.manage); deactivating takes a reason.
+  Future<void> setUserActive(String id, {required bool active, String? reason}) => _call(
+        () => active ? _dio.post<dynamic>('/users/$id/activate') : _dio.post<dynamic>('/users/$id/deactivate', data: {'reason': ?reason}),
+        (_) {},
+      );
+
+  /// `resetPassword` (user.manage): answers the temporary password, shown once.
+  Future<String?> resetPassword(String id) =>
+      _call(() => _dio.post<dynamic>('/users/$id/reset-password'), (d) => (d as Json?)?['temporaryPassword'] as String?);
+
+  /// `unbindDevice` (device.manage): free a phone with a reason; its sessions end.
+  Future<void> unbindDevice(String id, {required String reason}) =>
+      _call(() => _dio.post<dynamic>('/devices/$id/unbind', data: {'reason': reason}), (_) {});
+
+  /// `erpStatus`: the ERP link's state (mode, last success, outbox).
+  Future<Json> erpStatus() => _call(() => _dio.get<dynamic>('/system/erp-status'), (d) => d as Json);
+
+  /// `syncHealth`: each phone's last pull / push and what it reports waiting.
+  Future<List<Json>> syncHealth({String? branchId}) =>
+      _call(() => _dio.get<dynamic>('/system/sync-health', queryParameters: {'branchId': ?branchId}), (d) => (d as List).cast<Json>());
+
+  /// `erpSync` (erp.sync, 1.56.0 `wait: false`): queue a pull of what changed in the ERP; answers 202 at once.
+  Future<Json> erpSyncNow() => _call(() => _dio.post<dynamic>('/system/erp-sync', data: {'wait': false}), (d) => (d as Json?) ?? const {});
 }
