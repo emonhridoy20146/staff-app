@@ -21,6 +21,7 @@ import '../../../core/settings/ui_prefs.dart';
 import '../../../core/sync/outbox.dart';
 import '../../../core/sync/sync_handlers.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../cowork/cowork.dart';
@@ -403,7 +404,8 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                       context.pop();
                     }
                   },
-            child: Text(l.actionSave),
+            // FR-M-096: a spinner while the visit waits for the location and is saved.
+            child: BusyLabel(busy: _busy, label: l.actionSave),
           ),
         ),
       ),

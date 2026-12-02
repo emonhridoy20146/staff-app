@@ -13,6 +13,7 @@ import '../../../core/time/clock.dart';
 import '../../../core/settings/duty_settings.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/chips.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/expand_hint.dart';
@@ -33,7 +34,10 @@ DutyState dutyStateOf(AttendanceDay d) => switch (d.status) {
 /// Records an attendance event; opens the front camera first when the
 /// event needs a photo (`attendance.selfieEvents`). Camera only, never the
 /// gallery. Returns false when nothing was recorded.
-Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEventType type) async {
+///
+/// FR-M-096: a blocking overlay covers the wait after the camera; on success a snack says it was saved, unless
+/// [savedSnack] is false (the caller says it together with more, e.g. today's late).
+Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEventType type, {bool savedSnack = true}) async {
   unawaited(HapticFeedback.mediumImpact());
   final service = ref.read(attendanceServiceProvider);
   final l = AppLocalizations.of(context);
@@ -54,23 +58,34 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
       return false;
     }
   }
-  final fix = await fixFuture;
-  if (fix == null) {
-    if (context.mounted) showAppSnack(context, l.attendanceNeedsLocation, icon: Icons.location_off_rounded);
+  if (!context.mounted) return false;
+  // FR-M-096: from here (waiting for the location fix, the photo and the local save) a blocking overlay says
+  // "হাজিরা দেওয়া হচ্ছে…", then a tick; the screen never looks frozen and nothing can be tapped twice.
+  final failure = await runBlocking<({String text, IconData icon})?>(
+    context,
+    message: l.attendanceSaving,
+    doneMessage: l.attendanceSavedTick,
+    succeeded: (f) => f == null,
+    task: () async {
+      final fix = await fixFuture;
+      if (fix == null) return (text: l.attendanceNeedsLocation, icon: Icons.location_off_rounded);
+      // Block fake/mock GPS.
+      if (fix.mock) return (text: l.gpsMockWarning, icon: Icons.gps_off_rounded);
+      try {
+        await service.record(type, fix: fix, selfie: selfie);
+        return null;
+      } on InvalidAttendanceTransition {
+        return (text: l.errorGeneric, icon: Icons.error_rounded);
+      }
+    },
+  );
+  if (!context.mounted) return failure == null;
+  if (failure != null) {
+    showAppSnack(context, failure.text, icon: failure.icon);
     return false;
   }
-  // Block fake/mock GPS.
-  if (fix.mock) {
-    if (context.mounted) showAppSnack(context, l.gpsMockWarning, icon: Icons.gps_off_rounded);
-    return false;
-  }
-  try {
-    await service.record(type, fix: fix, selfie: selfie);
-    return true;
-  } on InvalidAttendanceTransition {
-    if (context.mounted) showAppSnack(context, l.errorGeneric, icon: Icons.error_rounded);
-    return false;
-  }
+  if (savedSnack) showAppSnack(context, type == AttendanceEventType.workOut ? l.attendanceSavedOut : l.attendanceSavedIn, icon: Icons.check_circle_rounded);
+  return true;
 }
 
 /// Duty summary on Today (FR-M-004): one line while closed; tap to open the
@@ -538,25 +553,25 @@ class _WorkInScreenState extends ConsumerState<WorkInScreen> {
                       ? null
                       : () async {
                           setState(() => _busy = true);
-                          final ok = await recordAttendance(context, ref, AttendanceEventType.workIn);
+                          final ok = await recordAttendance(context, ref, AttendanceEventType.workIn, savedSnack: false);
                           if (!context.mounted) return;
                           if (ok) {
-                            // FR-M-087: right after work-in, say how late it was and whether it is a half duty day.
+                            // FR-M-087: right after work-in, say how late it was and whether it is a half duty day,
+                            // in the same snack as "saved" (FR-M-096).
                             final day = await ref.read(todayAttendanceProvider.future);
                             if (!context.mounted) return;
-                            if (day.lateKind != LateKind.none) {
-                              showAppSnack(
-                                context,
-                                lateText(l, ref.read(fmtProvider), lateMin: day.lateMin, kind: day.lateKind, today: true),
-                                icon: day.lateKind == LateKind.big ? Icons.timelapse_rounded : Icons.schedule_rounded,
-                              );
-                            }
+                            final late = day.lateKind != LateKind.none;
+                            showAppSnack(
+                              context,
+                              late ? '${l.attendanceSavedIn} ${lateText(l, ref.read(fmtProvider), lateMin: day.lateMin, kind: day.lateKind, today: true)}' : l.attendanceSavedIn,
+                              icon: !late ? Icons.check_circle_rounded : (day.lateKind == LateKind.big ? Icons.timelapse_rounded : Icons.schedule_rounded),
+                            );
                             context.pop();
                           } else {
                             setState(() => _busy = false);
                           }
                         },
-                  icon: const Icon(Icons.play_arrow_rounded, size: 28),
+                  icon: _busy ? const ButtonSpinner(size: 24) : const Icon(Icons.play_arrow_rounded, size: 28),
                   label: Text(l.dutyStartWork, style: t.titleMedium!.copyWith(color: cs.onPrimary)),
                 ),
               ),
@@ -647,7 +662,7 @@ class _WorkOutScreenState extends ConsumerState<WorkOutScreen> {
                         setState(() => _busy = false);
                       }
                     },
-              icon: const Icon(Icons.stop_circle_rounded, size: 28),
+              icon: _busy ? const ButtonSpinner(size: 24) : const Icon(Icons.stop_circle_rounded, size: 28),
               label: Text(l.dutyEndWork),
             ),
           ),

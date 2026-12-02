@@ -16,6 +16,7 @@ import '../../../../core/settings/ui_prefs.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/busy.dart';
 import '../../../../core/ui/common.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../customer_providers.dart';
@@ -294,7 +295,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
           child: FilledButton.icon(
             icon: Icon(check.appliesAtOnce ? Icons.add_location_alt_rounded : Icons.send_rounded),
             onPressed: !check.canSend || _busy ? null : () => _send(c, p, check),
-            label: Text(check.appliesAtOnce ? l.pinSubmitApply : l.pinSubmit),
+            label: BusyLabel(busy: _busy, label: check.appliesAtOnce ? l.pinSubmitApply : l.pinSubmit),
           ),
         ),
       ),

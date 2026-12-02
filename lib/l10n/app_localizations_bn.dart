@@ -5501,4 +5501,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get hidePin => 'PIN লুকান';
+
+  @override
+  String get attendanceSaving => 'হাজিরা দেওয়া হচ্ছে…';
+
+  @override
+  String get attendanceSavedTick => 'ফোনে সেভ হয়েছে';
+
+  @override
+  String get attendanceSavedIn => 'কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে।';
+
+  @override
+  String get attendanceSavedOut => 'কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।';
 }

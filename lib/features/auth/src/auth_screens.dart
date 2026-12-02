@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/amount_keypad.dart';
 import '../../../core/ui/brand.dart';
 import '../../../core/ui/common.dart';
@@ -213,7 +214,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               InfoBanner(icon: Icons.error_outline_rounded, text: _error!, tone: BannerTone.danger),
             ],
             const SizedBox(height: Space.s24),
-            FilledButton(onPressed: _busy ? null : _submit, child: Text(l.actionContinue)),
+            FilledButton(onPressed: _busy ? null : _submit, child: BusyLabel(busy: _busy, label: l.actionContinue)),
           ],
         ),
       ),

@@ -9601,6 +9601,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide PIN'**
   String get hidePin;
+
+  /// No description provided for @attendanceSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Giving attendance…'**
+  String get attendanceSaving;
+
+  /// No description provided for @attendanceSavedTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the phone'**
+  String get attendanceSavedTick;
+
+  /// No description provided for @attendanceSavedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Work started. It goes to the office when online.'**
+  String get attendanceSavedIn;
+
+  /// No description provided for @attendanceSavedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Work ended. It goes to the office when online.'**
+  String get attendanceSavedOut;
 }
 
 class _AppLocalizationsDelegate

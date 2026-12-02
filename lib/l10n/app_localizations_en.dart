@@ -5543,4 +5543,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePin => 'Hide PIN';
+
+  @override
+  String get attendanceSaving => 'Giving attendance…';
+
+  @override
+  String get attendanceSavedTick => 'Saved on the phone';
+
+  @override
+  String get attendanceSavedIn =>
+      'Work started. It goes to the office when online.';
+
+  @override
+  String get attendanceSavedOut =>
+      'Work ended. It goes to the office when online.';
 }

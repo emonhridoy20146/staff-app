@@ -2947,5 +2947,9 @@
   "@syncProgressLoading": {"placeholders": {"what": {"type": "String"}, "count": {"type": "String"}}},
   "syncProgressDone": "Done",
   "showPin": "Show PIN",
-  "hidePin": "Hide PIN"
+  "hidePin": "Hide PIN",
+  "attendanceSaving": "Giving attendance…",
+  "attendanceSavedTick": "Saved on the phone",
+  "attendanceSavedIn": "Work started. It goes to the office when online.",
+  "attendanceSavedOut": "Work ended. It goes to the office when online."
 }

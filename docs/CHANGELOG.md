@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-02: no wait without feedback; FR-M-096)
+- **Attendance:** after the selfie, a blocking overlay "হাজিরা দেওয়া হচ্ছে…" with a spinner covers the location fix, the photo and the local save (back does nothing, nothing can be tapped twice). It becomes a tick ("ফোনে সেভ হয়েছে"), then a snack ("কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে।", with today's late in the same snack at work-in). The work-in / work-out button spins meanwhile. New `runBlocking`, `ButtonSpinner`, `BusyLabel` (`lib/core/ui/busy.dart`).
+- **Button spinners** (the buttons were already disabled while waiting, now they show it): visit save, promise save, deposit, change password, leave request, co-work send / leave, place add / move, possible customer save, map pin, phone number save, staff request send / comment / reopen. Collection save already had one. Pull-to-refresh already covers every list screen (`docs/pull-to-refresh-audit.md`); handover accept / reject keep their plain disabled state (one shared flag would spin the wrong button).
+- 4 strings (bn, en). Tests: `test/core/busy_test.dart`, `test/flows/attendance_submit_feedback_test.dart`.
+
 ### Changed (owner request 2026-12-02: show / hide passwords and PIN; FR-M-095)
 - Every password field has an eye that shows and hides it: login, the forced password change and the change-password screen (current, new, confirm), through the new `PasswordField`. The PIN pad (set-up and unlock) has an eye that shows the digits instead of the dots. TalkBack: "পাসওয়ার্ড দেখান" / "পাসওয়ার্ড লুকান", "PIN দেখান" / "PIN লুকান" (bn "পাসওয়ার্ড দেখুন" became "দেখান"). 2 strings (bn, en). Tests: `test/core/password_toggle_test.dart`.
 

@@ -13,6 +13,7 @@ import '../../../core/settings/ui_prefs.dart';
 import '../../../core/sync/sync_handlers.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/money_text.dart';
 import '../../../core/ui/status_badge.dart';
@@ -404,7 +405,8 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
           const SizedBox(height: Space.s24),
           FilledButton.icon(
             onPressed: plan == null || plan.isEmpty || _busy || (_needsSlip && _slip == null) ? null : () => _submit(plan),
-            icon: const Icon(Icons.savings_rounded),
+            // FR-M-096: a spinner while the deposit is saved.
+            icon: _busy ? const ButtonSpinner() : const Icon(Icons.savings_rounded),
             label: Text(l.cashDepositSubmit),
           ),
         ]),

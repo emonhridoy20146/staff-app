@@ -10,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../core/ui/status_badge.dart';
@@ -286,7 +287,7 @@ class _ProspectFormState extends ConsumerState<ProspectFormScreen> {
             Text(prospectErrorText(l, _error!), style: t.bodyMedium!.copyWith(color: cs.error)),
           ],
           const SizedBox(height: Space.s16),
-          FilledButton(key: const Key('prospect-save'), onPressed: _busy ? null : _save, child: Text(l.actionSave)),
+          FilledButton(key: const Key('prospect-save'), onPressed: _busy ? null : _save, child: BusyLabel(busy: _busy, label: l.actionSave)),
           const SizedBox(height: Space.s8),
           Text(l.prospectOfflineHint, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
         ],

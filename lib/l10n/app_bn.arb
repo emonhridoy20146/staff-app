@@ -1655,5 +1655,9 @@
   "@syncProgressLoading": {"placeholders": {"what": {"type": "String"}, "count": {"type": "String"}}},
   "syncProgressDone": "সম্পন্ন",
   "showPin": "PIN দেখান",
-  "hidePin": "PIN লুকান"
+  "hidePin": "PIN লুকান",
+  "attendanceSaving": "হাজিরা দেওয়া হচ্ছে…",
+  "attendanceSavedTick": "ফোনে সেভ হয়েছে",
+  "attendanceSavedIn": "কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে।",
+  "attendanceSavedOut": "কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।"
 }

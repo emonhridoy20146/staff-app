@@ -10,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
@@ -275,7 +276,7 @@ class _CoworkGroupCardState extends ConsumerState<CoworkGroupCard> {
             child: OutlinedButton.icon(
               onPressed: _busy ? null : _leave,
               icon: Icon(s.leavingCancels(me) ? Icons.close_rounded : Icons.logout_rounded),
-              label: Text(s.leavingCancels(me) ? l.coworkCancelRequest : l.coworkLeave),
+              label: BusyLabel(busy: _busy, label: s.leavingCancels(me) ? l.coworkCancelRequest : l.coworkLeave),
             ),
           ),
           if (widget.showAdd && seats > 0) ...[
@@ -479,7 +480,7 @@ class _CoworkScreenState extends ConsumerState<CoworkScreen> {
                 child: FilledButton.icon(
                   onPressed: _sending ? null : _send,
                   icon: _sending ? const _Spinner() : const Icon(Icons.send_rounded),
-                  label: Text(l.coworkSend(f.num(_picked.length))),
+                  label: BusyLabel(busy: _sending, label: l.coworkSend(f.num(_picked.length))),
                 ),
               ),
             ),
