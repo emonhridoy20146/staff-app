@@ -5521,4 +5521,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String mapNoPinShort(String count) {
     return 'লোকেশন নেই $count';
   }
+
+  @override
+  String get loginHeroTitle => 'লগইন করুন';
 }

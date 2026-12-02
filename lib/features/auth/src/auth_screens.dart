@@ -69,16 +69,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BrandHero(title: l.appName, subtitle: l.appTagline, height: 300),
+            // The wordmark at the top of the hero already says the company name once; the title says what to do here.
+            BrandHero(title: l.loginHeroTitle, subtitle: l.loginSubtitle, height: 300),
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.s24, Space.s24, Space.s24, Space.s32),
               child: AutofillGroup(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(l.loginTitle, style: t.headlineSmall),
-                    const SizedBox(height: Space.s4),
-                    Text(l.loginSubtitle, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
                     if (s.lockedOut) ...[
                       const SizedBox(height: Space.s16),
                       InfoBanner(icon: Icons.lock_clock_rounded, text: l.pinLockedOut, tone: BannerTone.warning),
