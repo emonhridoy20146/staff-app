@@ -6,10 +6,14 @@ import 'src/admin_dashboard_screen.dart';
 import 'src/admin_data.dart';
 import 'src/admin_day_screen.dart';
 import 'src/admin_live_screen.dart';
+import 'src/admin_ops_screens.dart';
+import 'src/admin_people_screens.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55): the admin-web screens an office user (super admin first) needs on the
 /// phone, under the "Admin" tab of the shell. Phase 1: monitoring — dashboard KPIs, live staff with GPS health,
-/// today's attendance board and the attendance override.
+/// today's attendance board and the attendance override. Phase 2 (FR-M-099): operations — inbox,
+/// collections review with void and conflict decisions, cash, promises, customer and staff lookup, approvals (leave,
+/// pins, tags, phones), staff details and targets.
 ///
 /// Online only (an ADR-M08 exception): every screen reads the contract's admin routes through `FieldApi`, nothing
 /// is queued or stored in the database, and offline shows the last answer with its time or "needs internet".
@@ -27,5 +31,15 @@ final adminManifest = FeatureManifest(
       path: '/admin/attendance/:userId/:date',
       builder: (_, st) => AdminDayScreen(userId: st.pathParameters['userId']!, date: st.pathParameters['date']!, name: st.uri.queryParameters['name']),
     ),
+    // Phase 2, operations (FR-M-099).
+    GoRoute(path: '/admin/inbox', builder: (_, _) => const AdminInboxScreen()),
+    GoRoute(path: '/admin/collections', builder: (_, st) => AdminCollectionsScreen(filter: st.uri.queryParameters['filter'])),
+    GoRoute(path: '/admin/cash', builder: (_, _) => const AdminCashScreen()),
+    GoRoute(path: '/admin/promises', builder: (_, _) => const AdminPromisesScreen()),
+    GoRoute(path: '/admin/lookup', builder: (_, _) => const AdminLookupScreen()),
+    GoRoute(path: '/admin/approvals', builder: (_, _) => const AdminApprovalsScreen()),
+    GoRoute(path: '/admin/staff', builder: (_, _) => const AdminStaffScreen()),
+    GoRoute(path: '/admin/staff/:id', builder: (_, st) => AdminStaffDetailScreen(userId: st.pathParameters['id']!)),
+    GoRoute(path: '/admin/targets', builder: (_, _) => const AdminTargetsScreen()),
   ],
 );

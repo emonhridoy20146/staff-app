@@ -50,6 +50,9 @@ class FakeFieldApi implements HttpClientAdapter {
   Json? customerFreshnessAnswer;
   /// Every answered request as `METHOD /path` (pull-to-refresh tests count `GET /sync/pull`).
   final requestLog = <String>[];
+
+  /// Sees every request that reached the fake server (headers included), e.g. an `Idempotency-Key` (FR-M-099).
+  void Function(RequestOptions o)? onRequest;
   bool upgradeRequired = false;
   bool uploadsFail = false; // the storage host refuses photos (e.g. a misconfigured server)
   String trackingProvider = 'free'; // admin setting location.trackingProvider
@@ -1057,6 +1060,7 @@ class FakeFieldApi implements HttpClientAdapter {
     final body = isStorage ? null : await _readBody(o, requestStream);
     final path = o.uri.path.replaceFirst(RegExp(r'^.*/api/v1'), '');
     requestLog.add('${o.method} $path');
+    onRequest?.call(o);
     if (upgradeRequired && path != '/meta/app-config') {
       return _json(426, _problem(426, 'UPGRADE_REQUIRED', 'Update required'));
     }

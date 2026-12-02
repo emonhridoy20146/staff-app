@@ -12,7 +12,18 @@ class FakeAdmin {
   final denied = <String>{};
 
   /// Office keys a super admin holds by default (master catalog §3.1), as far as the app's admin screens use them.
-  static const keys = ['report.view', 'location.view', 'attendance.view', 'attendance.override', 'user.view'];
+  static const keys = [
+    'report.view', 'location.view', 'attendance.view', 'attendance.override', 'user.view', //
+    // Phase 2 (FR-M-099).
+    'inbox.view', 'collection.void', 'collection.resolve', 'tag.approve', 'device.manage', 'target.view', 'attendance.manage',
+    'customer.location.approve',
+  ];
+
+  /// Every office decision of phase 2 as `what id [extra]`, e.g. `void col-a1 reason`, `resolve col-c1 retry_post key`.
+  final decisions = <String>[];
+
+  /// The next decision answers 503 once (the server was busy), so a retry can be checked.
+  bool failNextDecision = false;
 
   /// Every `PUT …/override` as (userId, date, status, reason).
   final overridePuts = <(String, String, String, String)>[];
@@ -67,7 +78,7 @@ class FakeAdmin {
       ('GET', '/tracking/status') => _can('location.view') ? 'location.view' : 'attendance.view',
       ('GET', '/attendance/days') => 'attendance.view',
       ('GET', '/users') => 'user.view',
-      _ => ov != null ? 'attendance.override' : null,
+      _ => ov != null ? 'attendance.override' : _opsKey(method, path, query),
     };
     if (route == null) return null;
     if (!_can(route)) return _problem(403, 'FORBIDDEN');
@@ -77,7 +88,8 @@ class FakeAdmin {
       ('GET', '/tracking/status') => (200, _tracking()),
       ('GET', '/attendance/days') => (200, _attendanceDays(query)),
       ('GET', '/users') => (200, {'items': staff, 'nextCursor': null}),
-      _ => method == 'PUT' ? _override(ov!.group(1)!, ov.group(2)!, (body as Json?) ?? const {}) : (200, _history(ov!.group(1)!, ov.group(2)!)),
+      _ when ov == null => _ops(method, path, query, (body as Json?) ?? const {}),
+      _ => method == 'PUT' ? _override(ov.group(1)!, ov.group(2)!, (body as Json?) ?? const {}) : (200, _history(ov.group(1)!, ov.group(2)!)),
     };
   }
 
@@ -172,5 +184,175 @@ class FakeAdmin {
     };
     _days['$userId|$date'] = next;
     return (200, next);
+  }
+
+  // ── Phase 2, operations (FR-M-099) ──
+
+  /// Collections in the office list; `conflict` rows also make up the conflicts list.
+  final collections = <Json>[
+    {'id': 'col-a1', 'customer': {'id': 'c-1001', 'name': {'bn': 'আব্দুল করিম', 'en': 'Abdul Karim'}, 'code': 'C-1001'}, 'collector': {'id': 'u-fs-021', 'name': 'সজীব আহমেদ'}, 'amountPoisha': 250000, 'method': 'cash', 'receiptNo': 'BRL01-FS021-000201', 'status': 'received', 'recordedAt': '2026-11-15T03:10:00Z', 'conflict': null, 'flags': <String>[]},
+    {'id': 'col-a2', 'customer': {'id': 'c-1003', 'name': {'bn': 'রহিমা খাতুন', 'en': 'Rahima Khatun'}, 'code': 'C-1003'}, 'collector': {'id': 'u-fs-022', 'name': 'মিতু আক্তার'}, 'amountPoisha': 180000, 'method': 'bkash', 'receiptNo': 'BRL01-FS022-000077', 'status': 'posted', 'recordedAt': '2026-11-15T02:40:00Z', 'conflict': null, 'flags': <String>[]},
+    {'id': 'col-c1', 'customer': {'id': 'c-1008', 'name': {'bn': 'জসিম উদ্দিন', 'en': 'Jasim Uddin'}, 'code': 'C-1008'}, 'collector': {'id': 'u-fs-021', 'name': 'সজীব আহমেদ'}, 'amountPoisha': 120000, 'method': 'cash', 'receiptNo': 'BRL01-FS021-000199', 'status': 'conflict', 'recordedAt': '2026-11-14T09:00:00Z', 'conflict': {'code': 'PLAN_SETTLED', 'message': {'bn': 'ইনভয়েস অফিসে আগেই শোধ হয়েছে', 'en': 'The invoice was already paid at the office'}, 'raisedAt': '2026-11-14T09:05:00Z'}, 'flags': <String>[]},
+  ];
+
+  final leave = <Json>[
+    {'id': 'lv-1', 'userId': 'u-fs-022', 'userName': 'মিতু আক্তার', 'type': 'sick', 'from': '2026-11-17', 'to': '2026-11-18', 'days': 2, 'reason': 'জ্বর', 'status': 'pending'},
+  ];
+  final pins = <Json>[
+    {'id': 'lp-1', 'customer': {'id': 'c-1005', 'name': {'bn': 'নুরুল ইসলাম', 'en': 'Nurul Islam'}, 'code': 'C-1005', 'current': null}, 'lat': 22.16, 'lng': 90.42, 'proposer': {'id': 'u-fs-021', 'name': 'সজীব আহমেদ'}, 'status': 'pending', 'method': 'map', 'deviceDistanceM': 40, 'deviceMock': false, 'createdAt': '2026-11-15T02:00:00Z'},
+  ];
+  final tagReviews = <Json>[
+    {'eventId': 'tg-1', 'kind': 'approval', 'customer': {'id': 'c-1004', 'code': 'C-1004', 'name': {'bn': 'সালমা বেগম', 'en': 'Salma Begum'}, 'totalOutstandingPoisha': 1250000}, 'requested': {'state': 'pending', 'severity': 'bad', 'reason': 'ফোন ধরে না'}, 'requestedBy': {'id': 'u-fs-022', 'name': 'মিতু আক্তার'}, 'createdAt': '2026-11-15T01:00:00Z'},
+  ];
+  final devices = <Json>[
+    {'id': 'dv-1', 'deviceId': 'a1', 'userId': 'u-fs-023', 'model': 'Samsung A15', 'androidVersion': '14', 'appVersion': '0.13.0', 'status': 'pending_approval', 'lastSeenAt': '2026-11-15T03:30:00Z', 'likelyReinstall': true, 'rooted': false, 'emulator': false},
+    {'id': 'dv-2', 'deviceId': 'b2', 'userId': 'u-fs-021', 'model': 'Xiaomi Redmi 12', 'androidVersion': '13', 'appVersion': '0.13.0', 'status': 'active', 'lastSeenAt': '2026-11-15T03:58:00Z'},
+  ];
+  final inbox = <Json>[
+    {'id': 'ib-1', 'type': 'collection.conflict', 'severity': 'high', 'summary': {'bn': 'জসিম উদ্দিনের ৳1,200 কালেকশন ERP নেয়নি', 'en': 'ERP refused ৳1,200 from Jasim Uddin'}, 'status': 'open', 'createdAt': '2026-11-14T09:05:00Z'},
+    {'id': 'ib-2', 'type': 'tracking.gps_off', 'severity': 'medium', 'summary': {'bn': 'মিতু আক্তারের GPS বন্ধ', 'en': 'Mitu Akter has GPS off'}, 'status': 'open', 'createdAt': '2026-11-15T03:43:00Z'},
+  ];
+
+  bool _isAdminPromiseList(Map<String, dynamic> q) => q['customerId'] == null;
+
+  String? _opsKey(String method, String path, Map<String, dynamic> q) => switch ((method, path)) {
+        ('GET', '/collections') || ('GET', '/collections/conflicts') => 'collection.view',
+        ('GET', '/cash/positions') || ('GET', '/cash/deposits') => 'cash.view',
+        ('GET', '/promises') when _isAdminPromiseList(q) => 'promise.view',
+        ('GET', '/inbox') => 'inbox.view',
+        ('GET', '/search') => 'customer.view',
+        ('GET', '/location-proposals') => 'customer.location.approve',
+        ('GET', '/leave-requests') when q['status'] != null => 'attendance.manage',
+        ('GET', '/tags/review-queue') => 'tag.approve',
+        ('GET', '/devices') => 'device.manage',
+        ('GET', '/targets') => 'target.view',
+        ('POST', _) when RegExp(r'^/collections/[^/]+/void$').hasMatch(path) => 'collection.void',
+        ('POST', _) when RegExp(r'^/collections/[^/]+/resolve$').hasMatch(path) => 'collection.resolve',
+        ('POST', _) when RegExp(r'^/inbox/[^/]+/resolve$').hasMatch(path) => 'inbox.view',
+        ('POST', _) when RegExp(r'^/location-proposals/[^/]+/decision$').hasMatch(path) => 'customer.location.approve',
+        ('POST', _) when RegExp(r'^/leave-requests/[^/]+/decision$').hasMatch(path) => 'attendance.manage',
+        ('POST', _) when RegExp(r'^/tags/review-queue/[^/]+/decision$').hasMatch(path) => 'tag.approve',
+        ('POST', _) when RegExp(r'^/devices/[^/]+/approve$').hasMatch(path) => 'device.manage',
+        ('GET', _) when RegExp(r'^/users/[^/]+(/device-health)?$').hasMatch(path) => path.endsWith('/device-health') ? 'attendance.view' : 'user.view',
+        _ => null,
+      };
+
+  (int, Object?) _ops(String method, String path, Map<String, dynamic> q, Json body) {
+    final seg = path.split('/');
+    final id = seg.length > 2 ? seg[2] : '';
+    final reason = ((body['reason'] as String?) ?? '').trim();
+    switch ((method, path)) {
+      case ('GET', '/collections'):
+        final status = q['status'] as String?;
+        final from = q['from'] as String?;
+        return (200, {'items': [for (final c in collections) if ((status == null || c['status'] == status) && (from == null || _dhakaDay(c['recordedAt'] as String) == from)) c], 'nextCursor': null});
+      case ('GET', '/collections/conflicts'):
+        return (200, {'items': [for (final c in collections) if (c['status'] == 'conflict' || c['status'] == 'posting_failed') c], 'nextCursor': null});
+      case ('GET', '/cash/positions'):
+        return (200, [
+          {'userId': 'u-fs-021', 'userName': 'সজীব আহমেদ', 'onHandPoisha': 5200000, 'limitPoisha': 5000000, 'state': 'exceeded', 'oldestUndepositedAt': '2026-11-14T05:00:00Z'},
+          {'userId': 'u-fs-022', 'userName': 'মিতু আক্তার', 'onHandPoisha': 1500000, 'limitPoisha': 5000000, 'state': 'ok', 'oldestUndepositedAt': '2026-11-15T03:00:00Z'},
+        ]);
+      case ('GET', '/cash/deposits'):
+        return (200, {'items': [{'id': 'dp-1', 'userId': 'u-fs-022', 'userName': 'মিতু আক্তার', 'amountPoisha': 3200000, 'nonCashPoisha': 450000, 'status': 'submitted', 'destination': 'branch_cashier', 'depositedAt': '2026-11-14T11:00:00Z'}], 'nextCursor': null});
+      case ('GET', '/promises'):
+        final broken = q['brokenWithoutFollowUp'] == 'true';
+        return (200, {
+          'items': [
+            if (broken) {'id': 'pr-b1', 'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006'}, 'createdByName': 'সজীব আহমেদ', 'promisedDate': '2026-11-12', 'promisedAmountPoisha': 300000, 'paidTowardsPoisha': 100000, 'status': 'partially_kept', 'attempt': 2},
+            if (!broken) {'id': 'pr-d1', 'customer': {'id': 'c-1002', 'name': {'bn': 'ফাতেমা বেগম', 'en': 'Fatema Begum'}, 'code': 'C-1002'}, 'createdByName': 'মিতু আক্তার', 'promisedDate': clock.businessDate(), 'promisedAmountPoisha': 200000, 'paidTowardsPoisha': 0, 'status': 'open', 'attempt': 1},
+          ],
+          'nextCursor': null,
+        });
+      case ('GET', '/inbox'):
+        return (200, {'items': [for (final i in inbox) if (i['status'] == 'open') i], 'counts': {'open': inbox.length}, 'nextCursor': null});
+      case ('GET', '/search'):
+        final t = ((q['q'] as String?) ?? '').toLowerCase();
+        return (200, [
+          if ('করিম'.contains(t) || 'karim'.contains(t)) {'type': 'customer', 'id': 'c-1001', 'title': 'আব্দুল করিম', 'subtitle': 'C-1001 · 01711000001'},
+          for (final u in staff)
+            if (((u['name'] as Json)['bn'] as String).contains(t) || ((u['name'] as Json)['en'] as String).toLowerCase().contains(t)) {'type': 'user', 'id': u['id'], 'title': (u['name'] as Json)['bn'], 'subtitle': 'মাঠকর্মী'},
+        ]);
+      case ('GET', '/location-proposals'):
+        return (200, [for (final p in pins) if (p['status'] == 'pending') p]);
+      case ('GET', '/leave-requests'):
+        return (200, {'items': [for (final r in leave) if (r['status'] == q['status']) r]});
+      case ('GET', '/tags/review-queue'):
+        return (200, {'items': tagReviews});
+      case ('GET', '/devices'):
+        final user = q['userId'] as String?;
+        return (200, [for (final d in devices) if (user == null || d['userId'] == user) d]);
+      case ('GET', '/targets'):
+        return (200, {
+          'branchId': 'br-01',
+          'date': q['date'] ?? clock.businessDate(),
+          'defaults': {'amountPoisha': 4000000, 'visits': 20},
+          'items': [
+            {'userId': 'u-fs-021', 'name': 'সজীব আহমেদ', 'amountPoisha': 5000000, 'visits': 25, 'source': 'personal', 'workingDay': true},
+            {'userId': 'u-fs-022', 'name': 'মিতু আক্তার', 'amountPoisha': 4000000, 'visits': 20, 'source': 'branch', 'workingDay': true},
+            {'userId': 'u-fs-023', 'name': 'নাঈম ইসলাম', 'amountPoisha': 0, 'visits': 0, 'source': 'branch', 'workingDay': false},
+          ],
+        });
+    }
+    if (method == 'GET' && path.startsWith('/users/')) {
+      final u = staff.where((u) => u['id'] == id).firstOrNull;
+      if (u == null) return _problem(404, 'NOT_FOUND');
+      if (path.endsWith('/device-health')) {
+        return (200, {'userId': id, 'deviceId': 'b2', 'appVersion': '0.13.0', 'lastSyncAt': '2026-11-15T03:55:00Z', 'lastSeenAt': '2026-11-15T03:58:00Z', 'outboxPending': 2, 'mediaPending': 1, 'mediaFailed': 0, 'locationPermission': 'always', 'gpsOn': true, 'batteryOptimized': false, 'devices': const <Json>[]});
+      }
+      return (200, {...u, 'phone': '0171100002${id.substring(id.length - 1)}', 'employeeCode': 'FS0${id.substring(id.length - 2)}', 'lastLoginAt': '2026-11-15T02:00:00Z', 'cashLimitPoisha': 5000000});
+    }
+    // ── decisions ──
+    if (failNextDecision) {
+      failNextDecision = false;
+      return _problem(503, 'ERP_UNAVAILABLE');
+    }
+    if (path.endsWith('/void')) {
+      if (reason.length < 5) return _problem(400, 'VALIDATION_FAILED');
+      final c = collections.where((c) => c['id'] == id).firstOrNull;
+      if (c == null) return _problem(404, 'NOT_FOUND');
+      if (c['status'] == 'posted') return _problem(409, 'INVALID_STATE', {'reason': 'ALREADY_POSTED'});
+      decisions.add('void $id $reason');
+      c['status'] = 'voided';
+      return (200, null);
+    }
+    if (path.endsWith('/resolve') && path.startsWith('/collections/')) {
+      if (reason.length < 5) return _problem(400, 'VALIDATION_FAILED');
+      final c = collections.where((c) => c['id'] == id).firstOrNull;
+      if (c == null) return _problem(404, 'NOT_FOUND');
+      decisions.add('resolve $id ${body['action']}');
+      c['status'] = switch (body['action']) { 'refund' => 'resolved_refund', 'void' => 'resolved_voided', _ => 'resolved_posted' };
+      return (200, c);
+    }
+    if (path.startsWith('/inbox/')) {
+      decisions.add('inbox $id');
+      for (final i in inbox) {
+        if (i['id'] == id) i['status'] = 'resolved';
+      }
+      return (200, null);
+    }
+    if (path.endsWith('/decision') || path.endsWith('/approve')) {
+      final approve = path.endsWith('/approve') || body['decision'] == 'approve';
+      if (!approve && reason.length < 5) return _problem(422, 'BUSINESS_RULE', {'rule': 'REASON_REQUIRED'});
+      final kind = seg[1];
+      final key = kind == 'tags' ? seg[3] : id;
+      decisions.add('$kind $key ${approve ? 'approve' : 'reject'}');
+      final list = switch (kind) { 'location-proposals' => pins, 'leave-requests' => leave, 'devices' => devices, _ => tagReviews };
+      if (kind == 'tags') {
+        tagReviews.removeWhere((t) => t['eventId'] == key);
+      } else {
+        for (final r in list) {
+          if (r['id'] == key) r['status'] = kind == 'devices' ? 'active' : (approve ? 'approved' : 'rejected');
+        }
+      }
+      return (200, kind == 'leave-requests' ? list.firstWhere((r) => r['id'] == key) : null);
+    }
+    return _problem(404, 'NOT_FOUND');
+  }
+
+  String _dhakaDay(String iso) {
+    final d = DateTime.parse(iso).toUtc().add(const Duration(hours: 6));
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}';
   }
 }

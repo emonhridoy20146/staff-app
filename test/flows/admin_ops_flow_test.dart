@@ -1,0 +1,217 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:staff_app/app/app.dart';
+import 'package:staff_app/app/router.dart';
+
+import 'helpers.dart';
+
+/// Admin phase 2, operations (FR-M-099): inbox, collections review with void and conflict decisions (amount and
+/// customer named before anything is sent, never optimistic), cash, promises, lookup, approvals, staff, targets.
+void main() {
+  Future<void> settle(WidgetTester t, {int rounds = 12}) async {
+    for (var i = 0; i < rounds; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<Harness> open(WidgetTester t, String route, {void Function(Harness h)? before, bool admin = true}) async {
+    final h = Harness();
+    h.api.admin.enabled = admin;
+    before?.call(h);
+    await t.runAsync(h.signIn);
+    t.view.physicalSize = const Size(412, 1800) * 2;
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
+    await settle(t);
+    h.read(routerProvider).go(route);
+    await settle(t);
+    return h;
+  }
+
+  Future<void> close(WidgetTester t, Harness h) async {
+    await t.pumpWidget(const SizedBox.shrink());
+    h.container.dispose();
+    await t.pump(const Duration(milliseconds: 50));
+  }
+
+  testWidgets('the hub lists the operations and approvals entries', (t) async {
+    final h = await open(t, '/admin');
+    for (final id in ['inbox', 'collections', 'cash', 'promises', 'lookup', 'approvals', 'staff', 'targets']) {
+      await t.scrollUntilVisible(find.byKey(Key('admin-entry-$id')), 200, scrollable: find.byType(Scrollable).last);
+      expect(find.byKey(Key('admin-entry-$id')), findsOneWidget, reason: id);
+    }
+    await close(t, h);
+  });
+
+  testWidgets('without the office keys an operations screen asks nothing and says no permission', (t) async {
+    final h = await open(t, '/admin/approvals', before: (h) => h.api.admin.denied.addAll(['attendance.manage', 'customer.location.approve', 'tag.approve', 'device.manage']));
+    expect(find.byKey(const Key('admin-error-forbidden')), findsOneWidget);
+    expect(h.api.requestLog.where((r) => r.contains('/leave-requests') || r.contains('/devices')), isEmpty);
+    await close(t, h);
+  });
+
+  testWidgets('field staff hold collection.view, but the operations screens stay closed to them', (t) async {
+    final h = await open(t, '/admin/collections', admin: false);
+    expect(find.byKey(const Key('admin-error-forbidden')), findsOneWidget);
+    expect(h.api.requestLog.where((r) => r.startsWith('GET /collections')), isEmpty);
+    await close(t, h);
+  });
+
+  testWidgets('collections: void names the amount and customer, needs a reason, and the list follows the server', (t) async {
+    final h = await open(t, '/admin/collections');
+    expect(find.byKey(const Key('admin-col-col-a1')), findsOneWidget);
+    expect(find.text('৳2,500'), findsOneWidget);
+    await t.tap(find.byKey(const Key('admin-col-col-a1')));
+    await settle(t, rounds: 4);
+    expect(find.text('ERP তে বাকি'), findsWidgets);
+    await t.tap(find.byKey(const Key('admin-void')));
+    await settle(t, rounds: 3);
+    expect(find.text('আব্দুল করিম এর ৳2,500'), findsOneWidget, reason: 'the amount and the customer are named');
+    await t.enterText(find.byKey(const Key('admin-decision-reason')), 'ভুল');
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t, rounds: 3);
+    expect(find.text('কমপক্ষে ৫ অক্ষরের কারণ লিখুন।'), findsOneWidget);
+    expect(h.api.admin.decisions, isEmpty);
+    await t.enterText(find.byKey(const Key('admin-decision-reason')), 'ডাবল এন্ট্রি হয়েছে');
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t);
+    expect(h.api.admin.decisions, ['void col-a1 ডাবল এন্ট্রি হয়েছে']);
+    expect(find.text('কালেকশন বাতিল হয়েছে।'), findsOneWidget);
+    expect(find.textContaining('\nবাতিল'), findsOneWidget, reason: 'the list shows the server state after the answer');
+    await close(t, h);
+  });
+
+  testWidgets('a posted collection cannot be voided; a conflict offers the decisions with one key per decision', (t) async {
+    final h = await open(t, '/admin/collections?filter=conflicts');
+    expect(find.byKey(const Key('admin-col-col-a2')), findsNothing);
+    await t.tap(find.byKey(const Key('admin-col-col-c1')));
+    await settle(t, rounds: 4);
+    expect(find.text('ইনভয়েস অফিসে আগেই শোধ হয়েছে'), findsWidgets);
+    expect(find.byKey(const Key('admin-void')), findsNothing, reason: 'a conflict is decided, not voided');
+    await t.tap(find.byKey(const Key('admin-resolve-retry_post')));
+    await settle(t, rounds: 3);
+    expect(find.text('জসিম উদ্দিন এর ৳1,200'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('admin-decision-reason')), 'ইনভয়েস খোলা হয়েছে');
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t);
+    expect(h.api.admin.decisions, ['resolve col-c1 retry_post']);
+    expect(h.api.requestLog.where((r) => r == 'POST /collections/col-c1/resolve').length, 1);
+    await close(t, h);
+  });
+
+  testWidgets('the resolve idempotency key is made once and sent again on a retry', (t) async {
+    final keys = <String>[];
+    final h = await open(t, '/admin/collections?filter=conflicts');
+    h.api.onRequest = (o) {
+      if (o.path.endsWith('/resolve')) keys.add(o.headers['Idempotency-Key'] as String);
+    };
+    Future<void> attempt() async {
+      await t.tap(find.byKey(const Key('admin-resolve-refund')));
+      await settle(t, rounds: 3);
+      await t.enterText(find.byKey(const Key('admin-decision-reason')), 'গ্রাহককে টাকা ফেরত');
+      await t.tap(find.byKey(const Key('admin-decision-confirm')));
+      await settle(t);
+    }
+
+    await t.tap(find.byKey(const Key('admin-col-col-c1')));
+    await settle(t, rounds: 4);
+    h.api.admin.failNextDecision = true;
+    await attempt();
+    expect(find.textContaining('কিছুই সেভ হয়নি'), findsOneWidget);
+    expect(h.api.admin.decisions, isEmpty);
+    await attempt();
+    expect(h.api.admin.decisions, ['resolve col-c1 refund']);
+    expect(keys.length, 2);
+    expect(keys.first, keys.last, reason: 'the retry carries the same Idempotency-Key');
+    await close(t, h);
+  });
+
+  testWidgets('inbox: most severe first, mark handled after a confirmation', (t) async {
+    final h = await open(t, '/admin/inbox');
+    final high = t.getTopLeft(find.byKey(const Key('admin-inbox-ib-1'))).dy;
+    final medium = t.getTopLeft(find.byKey(const Key('admin-inbox-ib-2'))).dy;
+    expect(high < medium, isTrue);
+    await t.tap(find.byKey(const Key('admin-inbox-resolve-ib-2')));
+    await settle(t, rounds: 3);
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t);
+    expect(h.api.admin.decisions, ['inbox ib-2']);
+    expect(find.byKey(const Key('admin-inbox-ib-2')), findsNothing);
+    await close(t, h);
+  });
+
+  testWidgets('cash and promises: who holds most, broken without follow-up first', (t) async {
+    final h = await open(t, '/admin/cash');
+    expect(find.text('৳52,000'), findsOneWidget);
+    expect(find.text('সাম্প্রতিক জমা'), findsOneWidget);
+    h.read(routerProvider).go('/admin/promises');
+    await settle(t);
+    expect(find.byKey(const Key('admin-promise-pr-b1')), findsOneWidget);
+    expect(find.byKey(const Key('admin-promise-pr-d1')), findsOneWidget);
+    expect(t.getTopLeft(find.byKey(const Key('admin-promise-pr-b1'))).dy < t.getTopLeft(find.byKey(const Key('admin-promise-pr-d1'))).dy, isTrue);
+    await close(t, h);
+  });
+
+  testWidgets('lookup: two letters, then customers and staff; a staff hit opens the staff page', (t) async {
+    final h = await open(t, '/admin/lookup');
+    await t.enterText(find.byKey(const Key('admin-lookup-field')), 'স');
+    await t.tap(find.byKey(const Key('admin-lookup-go')));
+    await settle(t, rounds: 3);
+    expect(h.api.requestLog.where((r) => r.startsWith('GET /search')), isEmpty, reason: 'one letter is not searched');
+    await t.enterText(find.byKey(const Key('admin-lookup-field')), 'সজীব');
+    await t.tap(find.byKey(const Key('admin-lookup-go')));
+    await settle(t);
+    await t.tap(find.byKey(const Key('admin-hit-user-u-fs-021')));
+    await settle(t);
+    expect(find.byKey(const Key('admin-staff-card')), findsOneWidget);
+    expect(find.text('FS021'), findsOneWidget);
+    expect(find.byKey(const Key('admin-staff-health')), findsOneWidget);
+    await close(t, h);
+  });
+
+  testWidgets('approvals: leave reject needs a reason; pin and tag approve; a phone is approved', (t) async {
+    final h = await open(t, '/admin/approvals');
+    await t.tap(find.byKey(const Key('admin-reject-lv-1')));
+    await settle(t, rounds: 3);
+    expect(find.byKey(const Key('admin-decision-reason')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('admin-decision-reason')), 'ওই সপ্তাহে লোক কম');
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t);
+    await t.tap(find.byKey(const Key('admin-approve-lp-1')));
+    await settle(t, rounds: 3);
+    expect(find.byKey(const Key('admin-decision-reason')), findsNothing, reason: 'approving needs no reason');
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t);
+    await t.scrollUntilVisible(find.byKey(const Key('admin-approve-tg-1')), 200, scrollable: find.byType(Scrollable).last);
+    await t.tap(find.byKey(const Key('admin-approve-tg-1')));
+    await settle(t, rounds: 3);
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t);
+    await t.scrollUntilVisible(find.byKey(const Key('admin-approve-dv-1')), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.textContaining('সম্ভবত আবার ইনস্টল'), findsOneWidget);
+    await t.tap(find.byKey(const Key('admin-approve-dv-1')));
+    await settle(t, rounds: 3);
+    await t.tap(find.byKey(const Key('admin-decision-confirm')));
+    await settle(t);
+    expect(h.api.admin.decisions, ['leave-requests lv-1 reject', 'location-proposals lp-1 approve', 'tags tg-1 approve', 'devices dv-1 approve']);
+    expect(find.text('কিছু অপেক্ষায় নেই।'), findsNWidgets(4));
+    await close(t, h);
+  });
+
+  testWidgets('staff list filters on the phone; targets show the day off', (t) async {
+    final h = await open(t, '/admin/staff');
+    expect(find.byKey(const Key('admin-staff-u-fs-024')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('admin-staff-filter')), 'মিতু');
+    await t.pump();
+    expect(find.byKey(const Key('admin-staff-u-fs-024')), findsNothing);
+    expect(find.byKey(const Key('admin-staff-u-fs-022')), findsOneWidget);
+    h.read(routerProvider).go('/admin/targets');
+    await settle(t);
+    expect(find.text('৳50,000'), findsOneWidget);
+    expect(find.text('ছুটির দিন'), findsOneWidget);
+    await close(t, h);
+  });
+}

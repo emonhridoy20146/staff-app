@@ -34,4 +34,14 @@ void main() {
   testWidgets('admin attendance en dark', (t) => shot(t, 'admin/attendance-en-dark', '/admin/attendance', lang: 'en', dark: true));
   testWidgets('admin day bn light', (t) => shot(t, 'admin/day-bn-light', '/admin/attendance/u-fs-022/2026-11-15?name=মিতু আক্তার'));
   testWidgets('admin day bn light, text 1.3', (t) => shot(t, 'admin/day-bn-light-scale130', '/admin/attendance/u-fs-022/2026-11-15?name=মিতু আক্তার', textScale: 1.3, height: 1700));
+
+  // Phase 2, operations (FR-M-099).
+  testWidgets('admin hub full bn light', (t) => shot(t, 'admin/hub-full-bn-light', '/admin', height: 1600));
+  testWidgets('admin collections bn light', (t) => shot(t, 'admin/collections-bn-light', '/admin/collections?filter=pendingInErp', height: 892));
+  testWidgets('admin inbox bn light', (t) => shot(t, 'admin/inbox-bn-light', '/admin/inbox', height: 892));
+  testWidgets('admin approvals bn light', (t) => shot(t, 'admin/approvals-bn-light', '/admin/approvals', height: 1600));
+  testWidgets('admin approvals en dark', (t) => shot(t, 'admin/approvals-en-dark', '/admin/approvals', lang: 'en', dark: true, height: 1600));
+  testWidgets('admin approvals bn light, text 1.3', (t) => shot(t, 'admin/approvals-bn-light-scale130', '/admin/approvals', textScale: 1.3, height: 2200));
+  testWidgets('admin staff detail bn light', (t) => shot(t, 'admin/staff-bn-light', '/admin/staff/u-fs-021', height: 1200));
+  testWidgets('admin cash bn dark', (t) => shot(t, 'admin/cash-bn-dark', '/admin/cash', dark: true, height: 892));
 }
