@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-02: a shorter overlay on the map)
+- "লোকেশন নেই N >" is now a compact amber chip beside "ম্যাপে N জন" on one row, tight under the filter chips (was a full-width banner on a row of its own). Same list on tap, 48 dp targets, text ellipsized and the row wraps at 320 dp / 130 % text; TalkBack still reads "N জনের লোকেশন নেই". 1 string (bn, en). Test: `test/flows/map_counts_row_test.dart`; screenshots 07, 16, 17 regenerated.
+
 ### Added (owner request 2026-12-02: back from the password login to the PIN; FR-M-097)
 - After "পিন ভুলে গেছেন?" the password login shows "PIN দিয়ে লগইন করুন", and Android back also returns to the PIN screen, only when this phone has a PIN for the signed-in user (`SessionState.canReturnToPin`, set by `usePassword()` from the PIN screen). Never on a first login, after logout, after an expired session or after 5 wrong PINs; the wrong-PIN count is kept on the way back, lockouts unchanged. 1 string (bn, en). Test: `test/flows/pin_return_test.dart`.
 

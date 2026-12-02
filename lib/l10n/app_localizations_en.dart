@@ -5560,4 +5560,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginWithPin => 'Sign in with PIN';
+
+  @override
+  String mapNoPinShort(String count) {
+    return 'No location $count';
+  }
 }

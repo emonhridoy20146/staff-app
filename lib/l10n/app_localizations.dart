@@ -9631,6 +9631,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in with PIN'**
   String get loginWithPin;
+
+  /// No description provided for @mapNoPinShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No location {count}'**
+  String mapNoPinShort(String count);
 }
 
 class _AppLocalizationsDelegate

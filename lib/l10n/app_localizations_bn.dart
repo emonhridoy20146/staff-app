@@ -5516,4 +5516,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get loginWithPin => 'PIN দিয়ে লগইন করুন';
+
+  @override
+  String mapNoPinShort(String count) {
+    return 'লোকেশন নেই $count';
+  }
 }
