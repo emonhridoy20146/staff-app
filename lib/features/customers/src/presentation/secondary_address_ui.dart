@@ -313,7 +313,9 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
 
   String? _textError(AppLocalizations l) {
     if (!_hasText || !_tried) return null;
-    if (_mode == AddressSheetMode.requestEdit && normalizeAddressText(_text.text) == widget.customer.secondaryAddress?.text) return l.addrErrSame;
+    if ((_mode == AddressSheetMode.requestEdit || _mode == AddressSheetMode.directEdit) && normalizeAddressText(_text.text) == widget.customer.secondaryAddress?.text) {
+      return l.addrErrSame;
+    }
     return switch (checkAddressText(_text.text)) {
       AddressTextError.empty => l.addrErrEmpty,
       AddressTextError.tooLong => l.addrErrTooLong('$secondaryAddressMax'),
@@ -334,6 +336,10 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
     final l = AppLocalizations.of(context);
     setState(() => _tried = true);
     if (_textError(l) != null || _reasonError(l) != null) return;
+    if (_mode == AddressSheetMode.directEdit && normalizeAddressText(_text.text) == widget.customer.secondaryAddress?.text) {
+      setState(() => _tried = true);
+      return;
+    }
     setState(() => _saving = true);
     final svc = ref.read(secondaryAddressServiceProvider);
     final id = widget.customer.id;
@@ -347,13 +353,14 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
       case AddressSheetMode.requestRemove:
         message = await svc.request(customerId: id, reason: reason!) ? l.addrRequested : l.errorGeneric;
       case AddressSheetMode.directEdit:
-        message = _onlineText(l, await svc.setDirect(customerId: id, text: _text.text, reason: reason), done: l.addrChanged);
+        final adding = widget.customer.secondaryAddress == null;
+        message = await svc.manage(customerId: id, text: _text.text, reason: reason) ? (adding ? l.addrSaved : l.addrChanged) : l.errorGeneric;
       case AddressSheetMode.directRemove:
-        message = _onlineText(l, await svc.removeDirect(customerId: id, reason: reason!), done: l.addrRemoved);
+        message = await svc.manage(customerId: id, reason: reason) ? l.addrRemoved : l.errorGeneric;
     }
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    final failed = message != l.addrSaved && message != l.addrRequested && message != l.addrChanged && message != l.addrRemoved;
+    final failed = message == l.errorGeneric;
     if (failed) {
       setState(() => _saving = false);
     } else {
@@ -361,14 +368,6 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
     }
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
-
-  String _onlineText(AppLocalizations l, AddressOnlineError? e, {required String done}) => switch (e) {
-        null => done,
-        AddressOnlineError.offline => l.addrNeedsInternet,
-        AddressOnlineError.notAllowed => l.addrNotAllowed,
-        AddressOnlineError.alreadyDecided => l.addrAlreadyDecided,
-        AddressOnlineError.failed => l.errorGeneric,
-      };
 
   @override
   Widget build(BuildContext context) {

@@ -7349,10 +7349,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addrRequestRemove => 'Ask to remove';
 
   @override
-  String get addrEditDirect => 'Change address';
+  String get addrEditDirect => 'Edit';
 
   @override
-  String get addrRemoveDirect => 'Remove address';
+  String get addrRemoveDirect => 'Remove';
 
   @override
   String get addrHistory => 'Address history';
@@ -7408,7 +7408,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addrRemoveDirectTitle => 'Remove the second address';
 
   @override
-  String get addrDirectNote => 'Applied at once for everyone. Needs internet.';
+  String get addrDirectNote =>
+      'Applied at once for everyone, no approval needed. Works without internet; it is sent when you are online.';
 
   @override
   String get addrSaved => 'Address added';
@@ -7421,15 +7422,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addrRemoved => 'Address removed';
-
-  @override
-  String get addrNeedsInternet => 'No internet. This change needs internet.';
-
-  @override
-  String get addrNotAllowed => 'You do not have permission for this';
-
-  @override
-  String get addrAlreadyDecided => 'This request was already decided';
 
   @override
   String get addrHistoryEmpty => 'No changes yet';

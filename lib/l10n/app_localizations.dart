@@ -12728,13 +12728,13 @@ abstract class AppLocalizations {
   /// No description provided for @addrEditDirect.
   ///
   /// In en, this message translates to:
-  /// **'Change address'**
+  /// **'Edit'**
   String get addrEditDirect;
 
   /// No description provided for @addrRemoveDirect.
   ///
   /// In en, this message translates to:
-  /// **'Remove address'**
+  /// **'Remove'**
   String get addrRemoveDirect;
 
   /// No description provided for @addrHistory.
@@ -12830,7 +12830,7 @@ abstract class AppLocalizations {
   /// No description provided for @addrDirectNote.
   ///
   /// In en, this message translates to:
-  /// **'Applied at once for everyone. Needs internet.'**
+  /// **'Applied at once for everyone, no approval needed. Works without internet; it is sent when you are online.'**
   String get addrDirectNote;
 
   /// No description provided for @addrSaved.
@@ -12856,24 +12856,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Address removed'**
   String get addrRemoved;
-
-  /// No description provided for @addrNeedsInternet.
-  ///
-  /// In en, this message translates to:
-  /// **'No internet. This change needs internet.'**
-  String get addrNeedsInternet;
-
-  /// No description provided for @addrNotAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'You do not have permission for this'**
-  String get addrNotAllowed;
-
-  /// No description provided for @addrAlreadyDecided.
-  ///
-  /// In en, this message translates to:
-  /// **'This request was already decided'**
-  String get addrAlreadyDecided;
 
   /// No description provided for @addrHistoryEmpty.
   ///

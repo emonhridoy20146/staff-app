@@ -152,6 +152,50 @@ void main() {
     await finish(t, h);
   });
 
+  testWidgets('a super admin adds, edits and removes it directly with a reason; it shows as saved, never pending', (t) async {
+    final h = await start(t, setup: (h) async {
+      h.api.admin.enabled = true;
+      h.api.setSecondaryAddress('c-1005', 'স্টাফের দেওয়া ঠিকানা');
+      h.api.requestSecondaryAddress('c-1005', text: 'স্টাফের অনুরোধ');
+      await h.read(syncEngineProvider).syncNow();
+    });
+    h.read(routerProvider).go('/customers/c-1005');
+    await settle(t);
+    // Office keys: edit and remove, labelled so; no request buttons.
+    final edit = find.byKey(const Key('address-direct-edit'));
+    expect(find.descendant(of: edit, matching: find.text('সম্পাদনা')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('address-direct-remove')), matching: find.text('মুছুন')), findsOneWidget);
+    expect(find.byKey(const Key('address-request-edit')), findsNothing);
+    expect(find.byKey(const Key('address-request-remove')), findsNothing);
+    expect(t.getSize(edit).height, greaterThanOrEqualTo(48));
+
+    await t.tap(edit);
+    await settle(t);
+    expect(find.text('অনুমোদন ছাড়াই সবার জন্য সঙ্গে সঙ্গে কার্যকর হবে। ইন্টারনেট ছাড়াও করা যায়; অনলাইনে এলে পাঠানো হবে।'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('address-text')), 'অফিসের যাচাই করা ঠিকানা');
+    await t.tap(find.byKey(const Key('address-save')));
+    await settle(t);
+    expect(find.textContaining('অন্তত 5 অক্ষরে'), findsOneWidget, reason: 'changing an existing address needs a reason');
+    await t.enterText(find.byKey(const Key('address-reason')), 'অফিস যাচাই করেছে');
+    await t.tap(find.byKey(const Key('address-save')));
+    await settle(t, rounds: 20);
+    expect(find.text('অফিসের যাচাই করা ঠিকানা'), findsOneWidget);
+    expect(find.byKey(const Key('detail-address-pending')), findsNothing, reason: 'no approval step; the staff request is closed');
+    expect(find.text('অনুমোদনের অপেক্ষায়'), findsNothing);
+    expect(h.api.addressChanges.where((r) => r['mode'] == 'direct' && r['status'] == 'applied'), hasLength(1));
+
+    await t.tap(find.byKey(const Key('address-direct-remove')));
+    await settle(t);
+    await t.enterText(find.byKey(const Key('address-reason')), 'গ্রাহক চলে গেছেন');
+    await t.tap(find.byKey(const Key('address-save')));
+    await settle(t, rounds: 20);
+    expect(find.byKey(const Key('detail-secondary-address')), findsNothing);
+    // With none left, the office adds one again without a reason.
+    expect(find.descendant(of: find.byKey(const Key('address-direct-edit')), matching: find.text('ঠিকানা যোগ করুন')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await finish(t, h);
+  });
+
   testWidgets('the decided notification pulls and a tap opens the customer', (t) async {
     final h = await start(t);
     final r = h.read(pushRouterProvider);

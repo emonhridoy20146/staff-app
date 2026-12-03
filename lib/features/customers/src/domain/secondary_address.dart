@@ -62,6 +62,8 @@ class SecondaryAddress {
 
   static SecondaryAddress? fromJson(Object? j) {
     if (j is! Map) return null;
+    // A removal made on this phone and not yet sent: no address to show (the stored marker keeps it from a pull).
+    if (j['removed'] == true) return null;
     final text = j['text'];
     if (text is! String || text.trim().isEmpty) return null;
     return SecondaryAddress(

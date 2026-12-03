@@ -7294,10 +7294,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addrRequestRemove => 'মুছে ফেলার অনুরোধ';
 
   @override
-  String get addrEditDirect => 'ঠিকানা পরিবর্তন';
+  String get addrEditDirect => 'সম্পাদনা';
 
   @override
-  String get addrRemoveDirect => 'ঠিকানা মুছুন';
+  String get addrRemoveDirect => 'মুছুন';
 
   @override
   String get addrHistory => 'ঠিকানার ইতিহাস';
@@ -7354,7 +7354,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get addrDirectNote =>
-      'সবার জন্য সঙ্গে সঙ্গে কার্যকর হবে। ইন্টারনেট লাগবে।';
+      'অনুমোদন ছাড়াই সবার জন্য সঙ্গে সঙ্গে কার্যকর হবে। ইন্টারনেট ছাড়াও করা যায়; অনলাইনে এলে পাঠানো হবে।';
 
   @override
   String get addrSaved => 'ঠিকানা যোগ হয়েছে';
@@ -7367,16 +7367,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get addrRemoved => 'ঠিকানা মুছে ফেলা হয়েছে';
-
-  @override
-  String get addrNeedsInternet =>
-      'ইন্টারনেট নেই। এই পরিবর্তনের জন্য ইন্টারনেট লাগবে।';
-
-  @override
-  String get addrNotAllowed => 'আপনার এই অনুমতি নেই';
-
-  @override
-  String get addrAlreadyDecided => 'এই অনুরোধের সিদ্ধান্ত আগেই হয়ে গেছে';
 
   @override
   String get addrHistoryEmpty => 'এখনো কোনো পরিবর্তন নেই';

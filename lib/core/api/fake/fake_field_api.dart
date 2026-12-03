@@ -1052,12 +1052,15 @@ class FakeFieldApi implements HttpClientAdapter {
       return done('applied', 'added', 'added');
     }
     if (action == 'edit' && cur == text) return done('applied', 'unchanged', 'unchanged');
-    if (othersPending() case final r?) return r;
+    // field-api requestChange: a manager's change applies at once, before the one-pending rule, and closes an open
+    // request as superseded.
     if (_canManageAddress) {
+      _pendingRow(cid)?['status'] = 'superseded';
       _applyAddress(cid, action == 'remove' ? null : text, by: me, source: 'office');
       addressChanges.add(_addrChange(cid, kind: action!, mode: 'direct', text: action == 'remove' ? null : text, reason: reason, by: me, status: 'applied', source: 'office'));
       return done('applied', 'applied', 'applied');
     }
+    if (othersPending() case final r?) return r;
     if (pending != null) pending['status'] = 'superseded';
     final rid = requestSecondaryAddress(cid, text: action == 'remove' ? null : text, reason: reason, userId: me);
     return done('applied', 'requested', 'pending', requestId: rid);

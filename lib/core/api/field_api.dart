@@ -235,19 +235,6 @@ class FieldApi {
   Future<void> removeCustomerPhone(String customerId, String number) =>
       _call(() => _dio.delete<dynamic>('/customers/$customerId/phones/$number'), (_) {});
 
-  /// 1.65.0 (FR-CUS-025, FR-M-101): the office sets the secondary address at once (`customer.address.manage`); a
-  /// reason (5–500) is needed when one exists. Returns `SecondaryAddressResult`.
-  Future<Json> setSecondaryAddress(String customerId, {required String text, String? reason}) => _call(
-        () => _dio.put<dynamic>('/customers/$customerId/secondary-address', data: {'text': text, 'reason': ?reason}),
-        (d) => d as Json,
-      );
-
-  /// 1.65.0: the office removes the secondary address at once; the reason is required.
-  Future<Json> removeSecondaryAddress(String customerId, {required String reason}) => _call(
-        () => _dio.delete<dynamic>('/customers/$customerId/secondary-address', queryParameters: {'reason': reason}),
-        (d) => d as Json,
-      );
-
   /// 1.65.0: every change of a customer's secondary address, newest first (`{items: SecondaryAddressChange[]}`).
   Future<Json> secondaryAddressHistory(String customerId) => _call(
         () => _dio.get<dynamic>('/customers/$customerId/secondary-address/history'),

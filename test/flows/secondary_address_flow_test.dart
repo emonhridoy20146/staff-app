@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/db/app_database.dart';
 import 'package:staff_app/core/providers.dart';
 import 'package:staff_app/features/customers/src/domain/customer.dart';
+import 'package:staff_app/features/admin/src/admin_ops_data.dart' show adminOpsServiceProvider;
+import 'package:staff_app/features/customers/src/domain/secondary_address.dart';
 import 'package:staff_app/features/customers/src/secondary_address_service.dart';
 
 import 'helpers.dart';
@@ -75,11 +77,12 @@ void main() {
 
     // The approver decides (admin-web or the app); the customer comes back changed.
     h.api.admin.enabled = true;
-    final err = await svc().decide(requestId: rid, customerId: 'c-1002', approve: true);
-    expect(err, isNull);
+    final ops = h.read(adminOpsServiceProvider);
+    final req = AddressChange(id: rid, customerId: 'c-1002', kind: 'edit', mode: 'request', status: 'pending', text: 'নতুন বাজার রোড');
+    expect(await ops.decideAddress(req, approve: true), isNull);
     c = await customer('c-1002');
     expect([c.secondaryAddress!.text, c.secondaryAddress!.updatedBy!.name, c.secondaryAddressPending], ['নতুন বাজার রোড', 'রাকিব হাসান', null]);
-    expect(await svc().decide(requestId: rid, customerId: 'c-1002', approve: true), AddressOnlineError.alreadyDecided);
+    expect(await ops.decideAddress(req, approve: true), isNotNull, reason: 'already decided (409)');
   });
 
   test('added offline after a colleague added one: kept as a request (offline conflict), nothing to retry', () async {
@@ -117,25 +120,58 @@ void main() {
     expect(c.secondaryAddressPending?.local ?? false, isFalse);
   });
 
-  test("the office changes and removes it at once, online only; a staff member's open request is superseded", () async {
+  test("an office user adds, edits and removes it at once, offline-first, no approval; a staff request is superseded", () async {
     await h.signIn();
-    h.api.admin.enabled = true;
-    h.api.setSecondaryAddress('c-1005', 'প্রথম ঠিকানা');
+    h.api.admin.enabled = true; // super admin: customer.address.manage
+    h.api.offline = true;
+    expect(await svc().manage(customerId: 'c-1005', text: 'অফিসের প্রথম ঠিকানা'), isTrue, reason: 'adding needs no reason');
+    var c = await customer('c-1005');
+    expect([c.secondaryAddress!.text, c.secondaryAddress!.local, c.secondaryAddress!.fromOffice, c.secondaryAddressPending], ['অফিসের প্রথম ঠিকানা', true, true, null]);
+    h.api.offline = false;
+    await h.read(syncEngineProvider).syncNow();
+    c = await customer('c-1005');
+    expect([c.secondaryAddress!.text, c.secondaryAddress!.local], ['অফিসের প্রথম ঠিকানা', false]);
+
+    // A staff member asks to change it; the office edits it directly instead.
     final rid = h.api.requestSecondaryAddress('c-1005', text: 'চাওয়া ঠিকানা');
     await h.read(syncEngineProvider).syncNow();
-
+    expect((await customer('c-1005')).secondaryAddressPending!.requestId, rid);
+    expect(await svc().manage(customerId: 'c-1005', text: 'অফিসের ঠিকানা'), isFalse, reason: 'changing an address needs a reason');
     h.api.offline = true;
-    expect(await svc().setDirect(customerId: 'c-1005', text: 'অফিসের ঠিকানা', reason: 'অফিস যাচাই করেছে'), AddressOnlineError.offline);
+    expect(await svc().manage(customerId: 'c-1005', text: 'অফিসের ঠিকানা', reason: 'অফিস যাচাই করেছে'), isTrue);
+    c = await customer('c-1005');
+    expect([c.secondaryAddress!.text, c.secondaryAddressPending], ['অফিসের ঠিকানা', null], reason: 'saved at once, no approval step');
+    final m = (await outbox()).last;
+    expect([m.op, (jsonDecode(m.payloadJson) as Map)['action']], ['update', 'edit']);
     h.api.offline = false;
-    expect(await svc().setDirect(customerId: 'c-1005', text: 'অফিসের ঠিকানা', reason: 'অফিস যাচাই করেছে'), isNull);
-    var c = await customer('c-1005');
-    expect([c.secondaryAddress!.text, c.secondaryAddress!.fromOffice, c.secondaryAddressPending], ['অফিসের ঠিকানা', true, null]);
+    await h.read(syncEngineProvider).syncNow();
+    c = await customer('c-1005');
+    expect([c.secondaryAddress!.text, c.secondaryAddress!.local, c.secondaryAddress!.fromOffice, c.secondaryAddressPending], ['অফিসের ঠিকানা', false, true, null]);
+    expect((await outbox()).last.result, 'applied');
     expect(h.api.addressChanges.firstWhere((r) => r['id'] == rid)['status'], 'superseded');
 
-    expect(await svc().removeDirect(customerId: 'c-1005', reason: 'গ্রাহক চলে গেছে'), isNull);
-    c = await customer('c-1005');
-    expect(c.secondaryAddress, isNull);
+    expect(await svc().manage(customerId: 'c-1005', reason: 'গ্রাহক চলে গেছে'), isTrue);
+    expect((await customer('c-1005')).secondaryAddress, isNull, reason: 'gone at once');
+    await h.read(syncEngineProvider).syncNow();
+    expect((await customer('c-1005')).secondaryAddress, isNull);
     final history = await h.read(addressHistoryProvider('c-1005').future);
     expect([for (final x in history) '${x.kind}/${x.mode}/${x.status}'], ['remove/direct/applied', 'edit/direct/applied', 'edit/request/superseded', 'set/add/applied']);
+  });
+
+  test('a refused office change puts back the address it replaced', () async {
+    await h.signIn();
+    h.api.admin.enabled = true;
+    h.api.setSecondaryAddress('c-1006', 'আগের ঠিকানা');
+    await h.read(syncEngineProvider).syncNow();
+    h.api.offline = true;
+    expect(await svc().manage(customerId: 'c-1006', reason: 'ভুল ঠিকানা ছিল'), isTrue);
+    expect((await customer('c-1006')).secondaryAddress, isNull);
+    h.api.admin.denied.add('customer.address.manage'); // the key was taken away meanwhile: a request now…
+    h.api.requestSecondaryAddress('c-1006', text: 'অন্যের অনুরোধ'); // …and someone else's is open: refused
+    h.api.offline = false;
+    await h.read(syncEngineProvider).syncNow();
+    final c = await customer('c-1006');
+    expect(c.secondaryAddress!.text, 'আগের ঠিকানা');
+    expect((await outbox()).single.state, 'failed', reason: 'kept in Problems');
   });
 }

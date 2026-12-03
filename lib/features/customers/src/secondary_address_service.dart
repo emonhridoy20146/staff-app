@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/api/api_models.dart';
-import '../../../core/api/field_api.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/notifications/push_sync.dart';
 import '../../../core/providers.dart';
@@ -20,12 +19,9 @@ import 'domain/secondary_address.dart';
 ///
 /// Staff actions are offline-first: the address (or the request) is written to the customer row at once, marked
 /// `local`, and the `customer_secondary_address` mutation goes to the outbox with a UUIDv7 made once here (the same
-/// id is the payload's `clientId` and is sent on every retry). The office's direct change and the decisions on
-/// requests are online only (ADR-M08 exception, like the rest of the admin screens): the server is asked first.
+/// id is the payload's `clientId` and is sent on every retry). An office user's change goes the same way and the
+/// server applies it at once. Decisions on requests are online only (Admin → Approvals, ADR-M08 exception).
 final secondaryAddressServiceProvider = Provider<SecondaryAddressService>(SecondaryAddressService.new);
-
-/// Why an online address action did not happen.
-enum AddressOnlineError { offline, notAllowed, alreadyDecided, failed }
 
 class SecondaryAddressService {
   SecondaryAddressService(this._ref);
@@ -98,35 +94,57 @@ class SecondaryAddressService {
     return saved;
   }
 
-  /// The office sets the address at once (`customer.address.manage`). Online only.
-  Future<AddressOnlineError?> setDirect({required String customerId, required String text, String? reason}) =>
-      _online(customerId, () => _ref.read(fieldApiProvider).setSecondaryAddress(customerId, text: normalizeAddressText(text), reason: reason?.trim()));
-
-  /// The office removes the address at once, with a reason. Online only.
-  Future<AddressOnlineError?> removeDirect({required String customerId, required String reason}) =>
-      _online(customerId, () => _ref.read(fieldApiProvider).removeSecondaryAddress(customerId, reason: reason.trim()));
-
-  /// An approver decides a request. Online only. The customer row takes the answer's two fields when the phone
-  /// holds the customer.
-  Future<AddressOnlineError?> decide({required String requestId, required String customerId, required bool approve, String? reason}) => _online(
-        customerId,
-        () => approve
-            ? _ref.read(fieldApiProvider).approveAddressRequest(requestId, note: reason)
-            : _ref.read(fieldApiProvider).rejectAddressRequest(requestId, reason: reason!.trim()),
+  /// An office user (`customer.address.manage`) adds, changes ([text]) or removes ([text] null) the address at once,
+  /// offline-first: the change shows now as saved (only "waiting to send" until it is sent) and the server applies
+  /// it without approval (`edit` / `remove` answer `applied`; an add while there is none answers `added`). A reason
+  /// is needed when an address exists. The value it replaced is kept with it, so a refusal puts it back.
+  Future<bool> manage({required String customerId, String? text, String? reason}) async {
+    final remove = text == null;
+    final t = remove ? null : normalizeAddressText(text);
+    final why = reason?.trim();
+    if (t != null && checkAddressText(t) != null) return false;
+    final id = const Uuid().v7();
+    var saved = false;
+    await _db.transaction(() async {
+      final row = await _row(customerId);
+      if (row == null) return;
+      final current = SecondaryAddress.decode(row.secondaryAddressJson);
+      if (current == null && remove) return;
+      if (current != null && (why == null || checkAddressReason(why) != null)) return;
+      if (current != null && current.text == t) return;
+      final now = _ref.read(clockProvider).nowUtc();
+      final me = _me;
+      final Map<String, Object?> local = remove
+          ? {'removed': true}
+          : current == null
+              ? SecondaryAddress(text: t!, addedBy: me, addedAt: now, source: 'office').toJson()
+              : SecondaryAddress(text: t!, addedBy: current.addedBy, addedAt: current.addedAt, updatedBy: me, updatedAt: now, source: 'office').toJson();
+      local
+        ..['local'] = true
+        ..['managed'] = true
+        ..['previous'] = row.secondaryAddressJson;
+      await (_db.update(_db.customers)..where((x) => x.serverId.equals(customerId))).write(CustomersCompanion(
+        secondaryAddressJson: Value(jsonEncode(local)),
+        // The office's change closes an open request (the server supersedes it).
+        secondaryAddressPendingJson: const Value(null),
+        searchText: Value(t == null ? row.searchText : addToSearchText(row.searchText, t)),
+      ));
+      await _ref.read(outboxWriterProvider).enqueue(
+        mutationId: id,
+        entity: 'customer_secondary_address',
+        op: current == null ? 'create' : 'update',
+        payload: {
+          'customerId': customerId,
+          'clientId': id,
+          'action': current == null ? 'set' : (remove ? 'remove' : 'edit'),
+          'text': ?t,
+          if (current != null) 'reason': why,
+        },
       );
-
-  Future<AddressOnlineError?> _online(String customerId, Future<Json> Function() call) async {
-    final Json answer;
-    try {
-      answer = await call();
-    } on ApiException catch (e) {
-      if (e.isNetwork) return AddressOnlineError.offline;
-      if (e.statusCode == 403) return AddressOnlineError.notAllowed;
-      if (e.statusCode == 409) return AddressOnlineError.alreadyDecided;
-      return AddressOnlineError.failed;
-    }
-    await applyAddressAnswer(_db, customerId, answer);
-    return null;
+      saved = true;
+    });
+    if (saved) unawaited(_ref.read(syncEngineProvider).kick(reason: 'address'));
+    return saved;
   }
 
   Future<CustomerRow?> _row(String id) => (_db.select(_db.customers)..where((t) => t.serverId.equals(id))).getSingleOrNull();
@@ -147,11 +165,12 @@ Future<void> applyAddressAnswer(AppDatabase db, String customerId, Json answer) 
 }
 
 /// After the server answered a `customer_secondary_address` mutation (contract 1.65.0):
-/// - added / applied / unchanged / requested: the local value stops being "waiting"; a manager's request applied
-///   at once shows the new text (or none). The next pull brings the server's full value.
+/// - added / applied / unchanged / requested: the local value stops being "waiting"; an office user's change
+///   (manage) stays as saved, a removal leaves none. The next pull brings the server's full value.
 /// - conflict SECONDARY_ADDRESS_EXISTS: someone else added first; this add became an edit request (offline conflict).
 ///   The local address goes; the request shows. Nothing to retry.
-/// - rejected (not retryable): the local value goes; the refusal stays in Problems (CLAUDE.md §2.3).
+/// - rejected (not retryable): the local value goes (an office change puts back what it replaced); the refusal stays
+///   in Problems (CLAUDE.md §2.3).
 class SecondaryAddressPushHandler implements PushResultHandler {
   @override
   Set<String> get mutationTypes => const {'customer_secondary_address'};
@@ -164,17 +183,24 @@ class SecondaryAddressPushHandler implements PushResultHandler {
     if (customerId == null) return;
     final row = await (db.select(db.customers)..where((t) => t.serverId.equals(customerId))).getSingleOrNull();
     if (row == null) return;
-    final action = p['action'] as String?;
     final current = SecondaryAddress.decode(row.secondaryAddressJson);
     final pending = SecondaryAddressPending.decode(row.secondaryAddressPendingJson);
+    final raw = row.secondaryAddressJson == null ? null : jsonDecode(row.secondaryAddressJson!) as Map<String, Object?>;
+    final local = raw?['local'] == true;
+    // An office user's change saved on this phone (manage): applied at once by the server.
+    final managed = local && raw?['managed'] == true;
     String? curJson = row.secondaryAddressJson;
     String? penJson = row.secondaryAddressPendingJson;
 
     if (r.result == 'rejected') {
-      if (current?.local ?? false) curJson = null;
+      if (managed) {
+        curJson = raw?['previous'] as String?; // what it replaced comes back
+      } else if (local) {
+        curJson = null;
+      }
       if (pending?.local ?? false) penJson = null;
     } else if (r.result == 'conflict' && r.conflictCode == 'SECONDARY_ADDRESS_EXISTS') {
-      if (current?.local ?? false) curJson = null;
+      if (local) curJson = managed ? (raw?['previous'] as String?) : null;
       penJson = SecondaryAddressPending(
         requestId: r.requestId,
         kind: 'edit',
@@ -184,17 +210,13 @@ class SecondaryAddressPushHandler implements PushResultHandler {
         requestedAt: current?.addedAt,
         offlineConflict: true,
       ).encode();
+    } else if (managed) {
+      curJson = raw?['removed'] == true ? null : _settled(curJson);
+      penJson = null;
     } else {
       final outcome = r.outcome ?? r.status;
-      if (outcome == 'applied' && action != 'set') {
-        // A manager's own request: applied at once.
-        final text = p['text'] as String?;
-        curJson = action == 'remove' || text == null
-            ? null
-            : SecondaryAddress(text: text, addedBy: current?.addedBy, addedAt: current?.addedAt, updatedBy: pending?.requestedBy, updatedAt: pending?.requestedAt, source: 'office').encode();
-        penJson = null;
-      } else if (outcome == 'unchanged') {
-        if (current?.local ?? false) curJson = _settled(row.secondaryAddressJson);
+      if (outcome == 'unchanged') {
+        if (local) curJson = _settled(row.secondaryAddressJson);
         if (pending?.local ?? false) penJson = null;
       } else {
         curJson = _settled(curJson);
@@ -217,7 +239,10 @@ class SecondaryAddressPushHandler implements PushResultHandler {
   /// The same value without the `local` mark.
   static String? _settled(String? json) {
     if (json == null) return null;
-    final m = Map<String, Object?>.of(jsonDecode(json) as Map<String, Object?>)..remove('local');
+    final m = Map<String, Object?>.of(jsonDecode(json) as Map<String, Object?>)
+      ..remove('local')
+      ..remove('managed')
+      ..remove('previous');
     return jsonEncode(m);
   }
 }
