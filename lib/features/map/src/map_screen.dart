@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/feature/feature_manifest.dart';
+import '../../../core/location/location_engine.dart';
 import '../../../core/map/map_defaults.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
@@ -52,6 +53,38 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
   final _map = MapController();
   String? _selected;
 
+  /// A fresh GPS reading taken on this screen (owner 2026-12-03): the shared position is refreshed only every
+  /// 15 minutes and starts from the phone's last known position, which can be far away; the my-location button
+  /// and opening the map read the phone afresh, like the pin screen does.
+  GeoFix? _fresh;
+  bool _locating = false;
+  bool _ready = false;
+  bool _touched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _locate());
+  }
+
+  Future<void> _locate({bool bringHere = false}) async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    final engine = ref.read(locationEngineProvider);
+    final fix = await engine.currentFix();
+    if (!mounted) return;
+    setState(() {
+      _fresh = fix ?? _fresh;
+      _locating = false;
+    });
+    final here = _fresh;
+    if (here != null && _ready && (bringHere || !_touched)) {
+      _map.move(LatLng(here.lat, here.lng), bringHere ? (_map.camera.zoom < 16 ? 16 : _map.camera.zoom) : 15);
+    } else if (fix == null && bringHere) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(engine.lastFailureReason == 'location_off' ? AppLocalizations.of(context).gpsStatusOff : AppLocalizations.of(context).mapListNoFix)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -65,7 +98,8 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
     final unpinned = everyone.where((c) => !c.hasPin).toList();
     final access = ref.watch(accessProvider);
     final canPropose = access.can(Perm.customerLocationPropose);
-    final fix = ref.watch(currentFixProvider).value;
+    // The reading taken here wins: the shared one may be the phone's old last known position (owner 2026-12-03).
+    final fix = _fresh ?? ref.watch(currentFixProvider).value;
     final tiles = ref.watch(tileConfigProvider);
     final tilesOn = ref.watch(mapTilesEnabledProvider);
     final selected = pinned.where((c) => c.id == _selected && !c.onlyReturned).firstOrNull;
@@ -127,7 +161,9 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
         children: [
           FlutterMap(
             mapController: _map,
-            options: MapOptions(initialCenter: center, initialZoom: zoom, maxZoom: tiles.maxZoom.toDouble(), backgroundColor: cs.surfaceContainer, onTap: (_, _) => setState(() => _selected = null), onLongPress: longPress == null ? null : (_, p) => longPress.onLongPress!(context, ref, p.latitude, p.longitude)),
+            options: MapOptions(initialCenter: center, initialZoom: zoom, onMapReady: () => _ready = true, onPositionChanged: (_, gesture) {
+              if (gesture) _touched = true;
+            }, maxZoom: tiles.maxZoom.toDouble(), backgroundColor: cs.surfaceContainer, onTap: (_, _) => setState(() => _selected = null), onLongPress: longPress == null ? null : (_, p) => longPress.onLongPress!(context, ref, p.latitude, p.longitude)),
             children: [
               if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
               for (final x in layers) x.layer(context, ref, MapLayerMode.interactive),
@@ -179,8 +215,8 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
             child: FloatingActionButton.small(
               heroTag: 'my-location',
               tooltip: l.mapMyLocation,
-              onPressed: fix == null ? null : () => _map.move(LatLng(fix.lat, fix.lng), 15),
-              child: const Icon(Icons.my_location_rounded),
+              onPressed: _locating ? null : () => _locate(bringHere: true),
+              child: _locating ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.my_location_rounded),
             ),
           ),
           if (selected != null)
