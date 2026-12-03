@@ -27,7 +27,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       body: !allowed
           ? AdminErrorView(failure: const AdminFailure(AdminError.forbidden), onRetry: () {})
           : PullToRefresh(
-              onRefresh: () => ref.refresh(adminDashboardProvider.future),
+              onRefresh: () => adminRefresh(ref, adminDashboardProvider),
               child: AdminBody<DashboardKpis>(
                 value: ref.watch(adminDashboardProvider),
                 onRetry: () => ref.invalidate(adminDashboardProvider),

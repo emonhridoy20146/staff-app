@@ -88,7 +88,7 @@ class _AdminAttendanceScreenState extends ConsumerState<AdminAttendanceScreen> {
               ),
               Expanded(
                 child: PullToRefresh(
-                  onRefresh: () => ref.refresh(adminBoardProvider(_date).future),
+                  onRefresh: () => adminRefresh(ref, adminBoardProvider(_date)),
                   child: AdminBody<Board>(
                     value: ref.watch(adminBoardProvider(_date)),
                     onRetry: () => ref.invalidate(adminBoardProvider(_date)),

@@ -3274,5 +3274,11 @@
   "adminServerProblem": "The server or the ERP did not answer. Your internet is fine — try again in a moment.",
   "adminServerShowingLast": "Server or ERP problem — showing what was loaded at {time}. Pull down to try again.",
   "@adminServerShowingLast": {"placeholders": {"time": {"type": "String"}}},
-  "adminServerAction": "The server or the ERP did not answer. Nothing was saved — try again in a moment."
+  "adminServerAction": "The server or the ERP did not answer. Nothing was saved — try again in a moment.",
+  "adminAsOfUpdating": "As of {time} · updating…",
+  "@adminAsOfUpdating": {"placeholders": {"time": {"type": "String"}}},
+  "adminAsOfUpdatingProgress": "As of {time} · updating {done}/{total} · {pct}",
+  "@adminAsOfUpdatingProgress": {"placeholders": {"time": {"type": "String"}, "done": {"type": "String"}, "total": {"type": "String"}, "pct": {"type": "String"}}},
+  "adminLoadingProgress": "Loading {done}/{total} · {pct}",
+  "@adminLoadingProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}, "pct": {"type": "String"}}}
 }

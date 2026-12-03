@@ -125,7 +125,7 @@ class _AdminCollectionsScreenState extends ConsumerState<AdminCollectionsScreen>
           ),
           Expanded(
             child: PullToRefresh(
-              onRefresh: () => ref.refresh(adminCollectionsProvider(_filter).future),
+              onRefresh: () => adminRefresh(ref, adminCollectionsProvider(_filter)),
               child: AdminBody<List<AdminCollection>>(
                 value: ref.watch(adminCollectionsProvider(_filter)),
                 onRetry: () => ref.invalidate(adminCollectionsProvider(_filter)),
@@ -328,7 +328,7 @@ class AdminCashScreen extends ConsumerWidget {
       title: l.adminCashTitle,
       anyOf: const [Perm.cashView],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminCashProvider.future),
+        onRefresh: () => adminRefresh(ref, adminCashProvider),
         child: AdminBody(
           value: ref.watch(adminCashProvider),
           onRetry: () => ref.invalidate(adminCashProvider),
@@ -415,7 +415,7 @@ class AdminPromisesScreen extends ConsumerWidget {
       title: l.adminPromisesTitle,
       anyOf: const [Perm.promiseView],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminPromisesProvider.future),
+        onRefresh: () => adminRefresh(ref, adminPromisesProvider),
         child: AdminBody(
           value: ref.watch(adminPromisesProvider),
           onRetry: () => ref.invalidate(adminPromisesProvider),
@@ -445,7 +445,7 @@ class AdminInboxScreen extends ConsumerWidget {
       title: l.adminInboxTitle,
       anyOf: const [Perm.inboxView],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminInboxProvider.future),
+        onRefresh: () => adminRefresh(ref, adminInboxProvider),
         child: AdminBody<List<InboxRow>>(
           value: ref.watch(adminInboxProvider),
           onRetry: () => ref.invalidate(adminInboxProvider),

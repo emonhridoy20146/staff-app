@@ -32,7 +32,7 @@ class AdminLiveScreen extends ConsumerWidget {
       body: !allowed
           ? AdminErrorView(failure: const AdminFailure(AdminError.forbidden), onRetry: () {})
           : PullToRefresh(
-              onRefresh: () => ref.refresh(adminLiveProvider.future),
+              onRefresh: () => adminRefresh(ref, adminLiveProvider),
               child: AdminBody<LiveStaff>(
                 value: ref.watch(adminLiveProvider),
                 onRetry: () => ref.invalidate(adminLiveProvider),

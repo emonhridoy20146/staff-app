@@ -11323,6 +11323,29 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server or the ERP did not answer. Nothing was saved — try again in a moment.'**
   String get adminServerAction;
+
+  /// No description provided for @adminAsOfUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {time} · updating…'**
+  String adminAsOfUpdating(String time);
+
+  /// No description provided for @adminAsOfUpdatingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {time} · updating {done}/{total} · {pct}'**
+  String adminAsOfUpdatingProgress(
+    String time,
+    String done,
+    String total,
+    String pct,
+  );
+
+  /// No description provided for @adminLoadingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading {done}/{total} · {pct}'**
+  String adminLoadingProgress(String done, String total, String pct);
 }
 
 class _AppLocalizationsDelegate

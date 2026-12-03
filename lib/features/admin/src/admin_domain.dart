@@ -52,13 +52,29 @@ AdminFailure adminFailureOf(Object e) {
   };
 }
 
-/// What a screen shows: the last good answer (kept in memory while the app runs, never in the database), when it
-/// was fetched, and why the latest fetch failed (null = it worked).
+/// Progress of a fetch made of several requests or pages (shown as "লোড হচ্ছে 3/7 · 42 %").
+class AdminProgress {
+  const AdminProgress(this.done, this.total);
+  final int done;
+  final int total;
+
+  /// 0..1; 0 when nothing is known yet.
+  double get ratio => total <= 0 ? 0 : (done / total).clamp(0, 1).toDouble();
+}
+
+/// What a screen shows: the last good answer (from the phone's admin cache, ADR-M55 amended 2026-12-03), when the
+/// server gave it, why the latest fetch failed (null = it worked), and whether a fetch is running now.
 class AdminResult<T> {
-  const AdminResult({this.data, this.at, this.failure});
+  const AdminResult({this.data, this.at, this.failure, this.refreshing = false, this.progress});
   final T? data;
   final DateTime? at;
   final AdminFailure? failure;
+
+  /// A fetch is running; [data] (if any) is the cached answer shown meanwhile.
+  final bool refreshing;
+
+  /// How far the running fetch is, when it is made of several requests.
+  final AdminProgress? progress;
 
   AdminError? get error => failure?.error;
   bool get stale => data != null && failure != null;

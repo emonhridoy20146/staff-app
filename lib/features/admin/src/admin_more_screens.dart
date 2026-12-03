@@ -61,7 +61,7 @@ class _AdminStaffHrScreenState extends ConsumerState<AdminStaffHrScreen> {
         ]),
         Expanded(
           child: PullToRefresh(
-            onRefresh: () => ref.refresh(adminStaffHrProvider(ask).future),
+            onRefresh: () => adminRefresh(ref, adminStaffHrProvider(ask)),
             child: AdminBody<StaffHr>(
               value: ref.watch(adminStaffHrProvider(ask)),
               onRetry: () => ref.invalidate(adminStaffHrProvider(ask)),
@@ -143,7 +143,7 @@ class AdminHrQualityScreen extends ConsumerWidget {
       title: l.adminHrQualityTitle,
       anyOf: const [Perm.reportView],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminHrQualityProvider.future),
+        onRefresh: () => adminRefresh(ref, adminHrQualityProvider),
         child: AdminBody<HrQuality>(
           value: ref.watch(adminHrQualityProvider),
           onRetry: () => ref.invalidate(adminHrQualityProvider),
@@ -188,7 +188,7 @@ class AdminSettingsScreen extends ConsumerWidget {
       title: l.adminSettingsTitle,
       anyOf: const [Perm.settingsManage],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminSettingsProvider.future),
+        onRefresh: () => adminRefresh(ref, adminSettingsProvider),
         child: AdminBody<List<(String, String)>>(
           value: ref.watch(adminSettingsProvider),
           onRetry: () => ref.invalidate(adminSettingsProvider),
@@ -221,7 +221,7 @@ class AdminNoticesScreen extends ConsumerWidget {
         IconButton(key: const Key('admin-notice-new'), tooltip: l.adminNoticeNew, icon: const Icon(Icons.add_rounded), onPressed: () => context.push('/admin/notices/new')),
       ],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminNoticesProvider.future),
+        onRefresh: () => adminRefresh(ref, adminNoticesProvider),
         child: AdminBody<List<NoticeRow>>(
           value: ref.watch(adminNoticesProvider),
           onRetry: () => ref.invalidate(adminNoticesProvider),
@@ -271,7 +271,7 @@ class AdminNoticeRecipientsScreen extends ConsumerWidget {
       title: title ?? l.adminNoticesTitle,
       anyOf: const [Perm.notificationBroadcast],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminRecipientsProvider(id).future),
+        onRefresh: () => adminRefresh(ref, adminRecipientsProvider(id)),
         child: AdminBody<List<RecipientRow>>(
           value: ref.watch(adminRecipientsProvider(id)),
           onRetry: () => ref.invalidate(adminRecipientsProvider(id)),
@@ -403,7 +403,7 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
         ]),
         Expanded(
           child: PullToRefresh(
-            onRefresh: () => ref.refresh(adminAuditProvider(_date).future),
+            onRefresh: () => adminRefresh(ref, adminAuditProvider(_date)),
             child: AdminBody<List<AuditRow>>(
               value: ref.watch(adminAuditProvider(_date)),
               onRetry: () => ref.invalidate(adminAuditProvider(_date)),
@@ -445,7 +445,7 @@ class AdminSystemScreen extends ConsumerWidget {
       title: l.adminSystemTitle,
       anyOf: const [Perm.erpSync, Perm.reportView],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminSystemProvider.future),
+        onRefresh: () => adminRefresh(ref, adminSystemProvider),
         child: AdminBody<SystemState>(
           value: ref.watch(adminSystemProvider),
           onRetry: () => ref.invalidate(adminSystemProvider),

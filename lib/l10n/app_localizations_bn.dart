@@ -6461,4 +6461,24 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminServerAction =>
       'সার্ভার বা ERP উত্তর দেয়নি। কিছুই সেভ হয়নি — একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String adminAsOfUpdating(String time) {
+    return '$time পর্যন্ত · আপডেট হচ্ছে…';
+  }
+
+  @override
+  String adminAsOfUpdatingProgress(
+    String time,
+    String done,
+    String total,
+    String pct,
+  ) {
+    return '$time পর্যন্ত · আপডেট হচ্ছে $done/$total · $pct';
+  }
+
+  @override
+  String adminLoadingProgress(String done, String total, String pct) {
+    return 'লোড হচ্ছে $done/$total · $pct';
+  }
 }

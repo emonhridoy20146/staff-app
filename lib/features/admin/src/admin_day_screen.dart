@@ -74,7 +74,7 @@ class AdminDayScreen extends ConsumerWidget {
       body: !access.can(Perm.attendanceView) && !access.can(Perm.attendanceOverride)
           ? AdminErrorView(failure: const AdminFailure(AdminError.forbidden), onRetry: () {})
           : PullToRefresh(
-              onRefresh: () => ref.refresh(adminDayProvider(ask).future),
+              onRefresh: () => adminRefresh(ref, adminDayProvider(ask)),
               child: AdminBody<AdminDay>(
                 value: ref.watch(adminDayProvider(ask)),
                 onRetry: () => ref.invalidate(adminDayProvider(ask)),

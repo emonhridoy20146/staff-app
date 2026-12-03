@@ -218,7 +218,7 @@ class AdminHubScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.adminTitle)),
       body: PullToRefresh(
-        onRefresh: () async => ref.invalidate(adminDashboardProvider),
+        onRefresh: () => adminRefresh(ref, adminDashboardProvider),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(Space.screen, Space.s8, Space.screen, Space.s32),

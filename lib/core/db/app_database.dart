@@ -51,13 +51,14 @@ part 'app_database.g.dart';
     Prospects,
     StaffRequests,
     RequestComments,
+    AdminCache,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -257,6 +258,11 @@ class AppDatabase extends _$AppDatabase {
             await _ensureColumn(m, attendanceDays, attendanceDays.countedPresent);
             await _ensureColumn(m, attendanceDays, attendanceDays.overrideJson);
           }
+          // v25 (FR-M-098 amended 2026-12-03): the admin screens' last answers, one new table of read-only server
+          // copies. Nothing else changes.
+          if (from < 25) {
+            if (!await _hasTable('admin_cache')) await m.createTable(adminCache);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -373,6 +379,17 @@ class AppDatabase extends _$AppDatabase {
   Stream<String?> kvWatch(String key) => (select(kvSettings)..where((t) => t.key.equals(key)))
       .watchSingleOrNull()
       .map((r) => r?.valueJson);
+
+  // ── admin cache (schema 25) ─────────────────────────────────────────────
+  Future<AdminCacheRow?> adminCacheGet(String userId, String key) =>
+      (select(adminCache)..where((t) => t.userId.equals(userId) & t.key.equals(key))).getSingleOrNull();
+
+  Future<void> adminCachePut(String userId, String key, String json, DateTime fetchedAt, {String? etag}) => into(adminCache)
+      .insertOnConflictUpdate(AdminCacheCompanion.insert(userId: userId, key: key, json: json, fetchedAt: fetchedAt, etag: Value(etag)));
+
+  /// Drops every cached admin answer of [userId] whose key starts with [prefix] (an answer the server took back).
+  Future<int> adminCacheDrop(String userId, String prefix) =>
+      (delete(adminCache)..where((t) => t.userId.equals(userId) & t.key.like('$prefix%'))).go();
 
   /// Wipes everything except unsynced work (logout path decides separately).
   Future<void> wipeAll() => transaction(() async {

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_models.dart';
@@ -5,13 +8,15 @@ import '../../../core/api/field_api.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
 import '../../auth/auth.dart';
-import '../../customers/customers.dart' show selectedBranchIdProvider;
+import '../../customers/customers.dart' show selectedBranchIdProvider, branchListProvider;
 import 'admin_domain.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55). Every read and action here is **online only** (an ADR-M08 exception:
-/// the office works on the server's live figures, and an office decision must not wait in a queue). Nothing is
-/// written to the local database or the outbox; the last good answer of each screen is kept in memory while the
-/// app runs, so a lost network shows it with its time and an "offline" line instead of an empty screen.
+/// the office works on the server's live figures, and an office decision must not wait in a queue); nothing is
+/// queued. Amended 2026-12-03: each screen's last answer (the server's raw JSON) is kept in the `admin_cache`
+/// table for the signed-in user, so a screen opens at once with "as of <time>" and asks the server again in the
+/// background (stale-while-revalidate). The cache holds read-only server copies only, never outbox, collection or
+/// media data, and `wipeAll` empties it on sign-out and when another user signs in.
 
 /// The office keys that open the Admin tab (any one is enough). Checked from the server snapshot, never a role
 /// name (CLAUDE.md §2.8); the server re-checks every call.
@@ -55,56 +60,104 @@ class AdminReachability extends Notifier<bool> {
 
 final adminReachabilityProvider = NotifierProvider<AdminReachability, bool>(AdminReachability.new);
 
-/// The reads and actions of the admin screens. Rebuilt (and its memory cleared) when another user signs in.
+/// Reports how far a fetch made of several requests has got.
+typedef AdminProgressSink = void Function(int done, int total);
+
+/// One admin fetch: the server's raw JSON (a map or list, or a map of several answers), reported as it goes.
+typedef AdminFetch = Future<Object?> Function(FieldApi api, AdminProgressSink progress);
+
+/// The reads and actions of the admin screens. Rebuilt when another user signs in.
 class AdminService {
   AdminService(this._ref);
   final Ref _ref;
-  final _memory = <String, (Object, DateTime)>{};
 
   FieldApi get _api => _ref.read(fieldApiProvider);
   DateTime _now() => _ref.read(clockProvider).nowUtc();
+  String? get _userId => _ref.read(sessionProvider).user?.id;
 
   /// Tells [adminReachabilityProvider] how a call went.
   void report(Object? error) => _ref.read(adminReachabilityProvider.notifier).report(error);
 
-  /// Runs [fetch]; on success remembers the answer under [key]; on failure answers the remembered one with why.
-  /// Never throws.
-  Future<AdminResult<T>> read<T extends Object>(String key, Future<T> Function(FieldApi api) fetch) async {
+  Future<(Object?, DateTime)?> _cached(String key) async {
+    final user = _userId;
+    if (user == null) return null;
     try {
-      final data = await fetch(_api);
+      final row = await _ref.read(databaseProvider).adminCacheGet(user, key);
+      return row == null ? null : (jsonDecode(row.json) as Object?, row.fetchedAt.toUtc());
+    } catch (_) {
+      return null; // an unreadable row is treated as nothing cached
+    }
+  }
+
+  Future<void> _store(String key, Object? raw, DateTime at) async {
+    final user = _userId;
+    if (user == null) return;
+    await _ref.read(databaseProvider).adminCachePut(user, key, jsonEncode(raw), at);
+  }
+
+  /// The cached answer of [key], parsed, or null.
+  Future<AdminResult<T>?> cachedResult<T extends Object>(String key, T Function(Object? raw) parse) async {
+    final c = await _cached(key);
+    if (c == null) return null;
+    try {
+      return AdminResult(data: parse(c.$1), at: c.$2);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Fetches [key] from the server and stores its raw answer; on failure answers the cached one with why. A 403
+  /// drops the cached answer (the user lost the key). Never throws.
+  Future<AdminResult<T>> read<T extends Object>(String key, AdminFetch fetch, T Function(Object? raw) parse, {AdminProgressSink? progress}) async {
+    try {
+      final raw = await fetch(_api, progress ?? (_, _) {});
       final at = _now();
-      _memory[key] = (data, at);
+      final data = parse(raw);
+      await _store(key, raw, at);
       report(null);
       return AdminResult(data: data, at: at);
     } catch (e) {
       report(e);
       final failure = adminFailureOf(e);
-      final kept = _memory[key];
-      // A 403 means the user lost the key: the remembered answer is not shown any more.
-      if (kept == null || failure.error == AdminError.forbidden) return AdminResult(failure: failure);
-      return AdminResult(data: kept.$1 as T, at: kept.$2, failure: failure);
+      if (failure.error == AdminError.forbidden) {
+        final user = _userId;
+        if (user != null) await _ref.read(databaseProvider).adminCacheDrop(user, key);
+        return AdminResult(failure: failure);
+      }
+      final kept = await cachedResult(key, parse);
+      return AdminResult(data: kept?.data, at: kept?.at, failure: failure);
     }
   }
 
-  /// userId → name of every user in scope (`listUsers`, user.view), up to 10 pages; an empty map without the key
-  /// or on failure (the board then shows ids).
-  Future<Map<String, String>> userNames({String? branchId}) async {
+  /// Stale-while-revalidate: the cached answer at once (marked refreshing), progress while the fetch runs, then
+  /// the server's answer (or the cached one with why it failed).
+  Stream<AdminResult<T>> watch<T extends Object>(String key, AdminFetch fetch, T Function(Object? raw) parse) {
+    final out = StreamController<AdminResult<T>>();
+    Future<void> run() async {
+      final cached = await cachedResult(key, parse);
+      if (out.isClosed) return;
+      out.add(AdminResult(data: cached?.data, at: cached?.at, refreshing: true));
+      final result = await read(key, fetch, parse, progress: (done, total) {
+        if (!out.isClosed) out.add(AdminResult(data: cached?.data, at: cached?.at, refreshing: true, progress: AdminProgress(done, total)));
+      });
+      if (!out.isClosed) out.add(result);
+      await out.close();
+    }
+
+    unawaited(run());
+    return out.stream;
+  }
+
+  /// userId → name (raw `I18nText`) of every user in scope (`listUsers`, user.view). Without a picked branch, the
+  /// branches the phone knows are fetched in parallel (each paged), so a large organisation loads in one round
+  /// trip per page instead of one long chain. Empty without the key or on failure (the board then shows ids).
+  Future<Map<String, Object?>> userNamesRaw({String? branchId, AdminProgressSink? progress}) async {
     if (!_ref.read(accessProvider).can(Perm.userView)) return const {};
-    final lang = _ref.read(languageCodeProvider);
-    final key = 'names.$branchId.$lang';
-    final r = await read<Map<String, String>>(key, (api) async {
-      final out = <String, String>{};
-      String? cursor;
-      for (var page = 0; page < 10; page++) {
-        final p = await api.listUsers(branchId: branchId, cursor: cursor);
-        for (final u in (p['items'] as List?) ?? const []) {
-          if (u is Json && u['id'] is String) out[u['id'] as String] = userName(u, lang);
-        }
-        cursor = p['nextCursor'] as String?;
-        if (cursor == null) break;
-      }
-      return out;
-    });
+    final r = await read<Map<String, Object?>>(
+      'names.$branchId',
+      (api, p) => fetchUsersRaw(api, branchId: branchId, branches: _ref.read(adminKnownBranchesProvider), progress: progress ?? p),
+      (raw) => {for (final e in ((raw as Map?) ?? const {}).entries) '${e.key}': (e.value as Map?)?['name']},
+    );
     return r.data ?? const {};
   }
 
@@ -122,6 +175,45 @@ class AdminService {
   }
 }
 
+/// Every user in scope, keyed by id (raw `User` JSON). With [branchId] null and more than one known branch, each
+/// branch is paged in parallel and the answers are merged (a user of two branches appears once). [progress]
+/// counts branches (or pages, for one branch).
+Future<Map<String, Object?>> fetchUsersRaw(FieldApi api, {String? branchId, List<String> branches = const [], AdminProgressSink? progress}) async {
+  Future<List<Json>> pages(String? branch, {void Function(int page)? onPage}) async {
+    final out = <Json>[];
+    String? cursor;
+    for (var page = 0; page < 20; page++) {
+      final p = await api.listUsers(branchId: branch, cursor: cursor);
+      out.addAll([for (final u in (p['items'] as List?) ?? const []) if (u is Json) u]);
+      onPage?.call(page + 1);
+      cursor = p['nextCursor'] as String?;
+      if (cursor == null) break;
+    }
+    return out;
+  }
+
+  final List<List<Json>> parts;
+  if (branchId == null && branches.length > 1) {
+    var done = 0;
+    progress?.call(0, branches.length);
+    final futures = [
+      for (final b in branches)
+        pages(b).then((v) {
+          progress?.call(++done, branches.length);
+          return v;
+        }),
+    ];
+    parts = await Future.wait(futures);
+  } else {
+    parts = [await pages(branchId, onPage: (n) => progress?.call(n, n + 1))];
+  }
+  return {
+    for (final part in parts)
+      for (final u in part)
+        if (u['id'] is String) u['id'] as String: u,
+  };
+}
+
 final adminServiceProvider = Provider<AdminService>((ref) {
   ref.watch(sessionProvider.select((s) => s.user?.id));
   return AdminService(ref);
@@ -130,57 +222,103 @@ final adminServiceProvider = Provider<AdminService>((ref) {
 /// The branch picked in the top bar (null = all in scope).
 final adminBranchProvider = Provider<String?>((ref) => ref.watch(selectedBranchIdProvider));
 
+/// The branches the phone knows (from the synced customers): the units the staff list is fetched by in parallel.
+final adminKnownBranchesProvider = Provider<List<String>>((ref) => ref.watch(branchListProvider).keys.toList()..sort());
+
+/// How long an admin answer stays after its screen closes (owner request 2026-12-03, ~60 s).
+final adminKeepAliveProvider = Provider<Duration>((ref) => const Duration(seconds: 60));
+
+/// Keeps an admin answer for [adminKeepAliveProvider] after its screen closes, so going back and forth does not
+/// ask the server again.
+void keepAdminAlive(Ref ref) {
+  final d = ref.read(adminKeepAliveProvider);
+  final link = ref.keepAlive();
+  Timer? timer;
+  ref.onCancel(() => timer = Timer(d, link.close));
+  ref.onResume(() => timer?.cancel());
+  ref.onDispose(() => timer?.cancel());
+}
+
+/// A screen's stream of answers from [AdminService.watch], kept alive briefly.
+Stream<AdminResult<T>> adminStream<T extends Object>(Ref ref, String key, AdminFetch fetch, T Function(Object? raw) parse) {
+  keepAdminAlive(ref);
+  return ref.watch(adminServiceProvider).watch(key, fetch, parse);
+}
+
 // ── Monitoring (phase 1) ─────────────────────────────────────────────────────
 
 /// The dashboard figures of today for the picked branch.
-final adminDashboardProvider = FutureProvider.autoDispose<AdminResult<DashboardKpis>>((ref) {
+final adminDashboardProvider = StreamProvider.autoDispose<AdminResult<DashboardKpis>>((ref) {
   final branch = ref.watch(adminBranchProvider);
-  final svc = ref.watch(adminServiceProvider);
-  return svc.read('dashboard.$branch', (api) async => DashboardKpis.fromJson(await api.dashboardOverview(branchId: branch)));
+  return adminStream(ref, 'dashboard.$branch', (api, _) => api.dashboardOverview(branchId: branch), (raw) => DashboardKpis.fromJson(raw as Json));
 });
 
 /// The live staff screen: last positions (location.view) and tracking health (location.view or attendance.view).
 typedef LiveStaff = ({List<StaffLocation> locations, List<TrackingRow> tracking});
 
-final adminLiveProvider = FutureProvider.autoDispose<AdminResult<LiveStaff>>((ref) {
+final adminLiveProvider = StreamProvider.autoDispose<AdminResult<LiveStaff>>((ref) {
   final branch = ref.watch(adminBranchProvider);
-  final access = ref.watch(accessProvider);
-  final svc = ref.watch(adminServiceProvider);
-  return svc.read<LiveStaff>('live.$branch', (api) async {
-    final canMap = access.can(Perm.locationView);
-    final locations = canMap ? api.latestLocations(branchId: branch) : Future.value(const <Json>[]);
-    final tracking = api.trackingStatus(branchId: branch);
-    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
-    await Future.wait<Object?>([locations, tracking]);
-    return (
-      locations: [for (final j in await locations) StaffLocation.fromJson(j)],
-      tracking: sortTracking([for (final j in await tracking) TrackingRow.fromJson(j)]),
-    );
-  });
+  final canMap = ref.watch(accessProvider).can(Perm.locationView);
+  return adminStream<LiveStaff>(
+    ref,
+    'live.$branch.$canMap',
+    (api, p) async {
+      final locations = canMap ? api.latestLocations(branchId: branch) : Future.value(const <Json>[]);
+      final tracking = api.trackingStatus(branchId: branch);
+      // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+      await Future.wait<Object?>([locations, tracking]);
+      return {'locations': await locations, 'tracking': await tracking};
+    },
+    (raw) {
+      final m = raw as Json;
+      return (
+        locations: [for (final j in (m['locations'] as List?) ?? const []) if (j is Json) StaffLocation.fromJson(j)],
+        tracking: sortTracking([for (final j in (m['tracking'] as List?) ?? const []) if (j is Json) TrackingRow.fromJson(j)]),
+      );
+    },
+  );
 });
 
 /// The attendance board of one Dhaka date: every day in scope with the staff names.
 typedef Board = ({List<AdminDay> days, Map<String, String> names});
 
-final adminBoardProvider = FutureProvider.autoDispose.family<AdminResult<Board>, String>((ref, date) async {
+final adminBoardProvider = StreamProvider.autoDispose.family<AdminResult<Board>, String>((ref, date) {
   final branch = ref.watch(adminBranchProvider);
+  final lang = ref.watch(languageCodeProvider);
   final svc = ref.watch(adminServiceProvider);
-  final names = svc.userNames(branchId: branch);
-  return svc.read<Board>('board.$branch.$date', (api) async {
-    final days = [for (final j in await api.attendanceDays(from: date, to: date, branchId: branch)) AdminDay.fromJson(j)];
-    return (days: days, names: await names);
-  });
+  return adminStream<Board>(
+    ref,
+    'board.$branch.$date',
+    (api, p) async {
+      var steps = 0;
+      p(0, 2);
+      final names = svc.userNamesRaw(branchId: branch).whenComplete(() => p(++steps, 2));
+      final days = api.attendanceDays(from: date, to: date, branchId: branch).whenComplete(() => p(++steps, 2));
+      await Future.wait<Object?>([names, days]);
+      return {'days': await days, 'names': await names};
+    },
+    (raw) {
+      final m = raw as Json;
+      return (
+        days: [for (final j in (m['days'] as List?) ?? const []) if (j is Json) AdminDay.fromJson(j)],
+        names: {for (final e in ((m['names'] as Map?) ?? const {}).entries) '${e.key}': userName({'name': e.value, 'id': e.key}, lang)},
+      );
+    },
+  );
 });
 
 /// One staff member's day, for the day screen and the override.
 typedef DayAsk = ({String userId, String date});
 
-final adminDayProvider = FutureProvider.autoDispose.family<AdminResult<AdminDay>, DayAsk>((ref, ask) {
-  final svc = ref.watch(adminServiceProvider);
-  return svc.read<AdminDay>('day.${ask.userId}.${ask.date}', (api) async {
-    final days = await api.attendanceDays(from: ask.date, to: ask.date, userId: ask.userId);
-    final j = days.where((d) => d['userId'] == ask.userId).firstOrNull;
-    // No row: the server has no day for this person yet (not started); the override still applies to it.
-    return j == null ? AdminDay(userId: ask.userId, date: ask.date, status: 'not_started') : AdminDay.fromJson(j);
-  });
+final adminDayProvider = StreamProvider.autoDispose.family<AdminResult<AdminDay>, DayAsk>((ref, ask) {
+  return adminStream<AdminDay>(
+    ref,
+    'day.${ask.userId}.${ask.date}',
+    (api, _) => api.attendanceDays(from: ask.date, to: ask.date, userId: ask.userId),
+    (raw) {
+      final j = [for (final d in (raw as List?) ?? const []) if (d is Json && d['userId'] == ask.userId) d].firstOrNull;
+      // No row: the server has no day for this person yet (not started); the override still applies to it.
+      return j == null ? AdminDay(userId: ask.userId, date: ask.date, status: 'not_started') : AdminDay.fromJson(j);
+    },
+  );
 });

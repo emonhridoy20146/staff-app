@@ -754,6 +754,26 @@ class Notifications extends Table {
   Set<Column> get primaryKey => {serverId};
 }
 
+/// The last answer of each admin screen (schema 25, FR-M-098 amended 2026-12-03, ADR-M55): the server's raw JSON,
+/// per signed-in user, so an office user sees the last figures at once (with "as of") while the screen asks the
+/// server again. Read-only copies of server data: never outbox, collections or media; emptied by `wipeAll` on
+/// sign-out and on a different user's sign-in.
+@DataClassName('AdminCacheRow')
+class AdminCache extends Table {
+  @override
+  String get tableName => 'admin_cache';
+  TextColumn get userId => text()();
+  TextColumn get key => text()();
+  TextColumn get json => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  /// The server's ETag when it sends one (kept for conditional reads; field-api does not send it yet).
+  TextColumn get etag => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {userId, key};
+}
+
 @DataClassName('KvRow')
 class KvSettings extends Table {
   TextColumn get key => text()();

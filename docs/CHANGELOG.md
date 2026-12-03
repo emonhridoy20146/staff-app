@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: admin screens open at once; FR-M-098 amended, ADR-M55, schema 25)
+- **Admin cache:** new table `admin_cache` (`user_id`, `key`, `json`, `fetched_at`, `etag`; schema 25, migration test from 24). Each admin screen's last answer is stored as the server's raw JSON for the signed-in user; a screen shows it at once with "{time} পর্যন্ত · আপডেট হচ্ছে…" and a thin bar while it asks the server again, then the fresh answer. A failure keeps the cached answer with its time and why; a 403 drops it. `wipeAll` empties it on sign-out and when another user signs in; it holds read-only server copies only (no outbox, collections or media). Search results are not cached.
+- **Kept ~60 s:** a closed admin screen keeps its answer for a minute (`keepAdminAlive`), so going back and forth asks nothing.
+- **Progress:** a fetch of several parts shows "লোড হচ্ছে 3/7 · 42 %" (first load) or "আপডেট হচ্ছে 3/7" (with cached data). The staff list and the names on the board, phones and devices are fetched per known branch in parallel (each paged) and merged once per user.
+- Pull to refresh on an admin screen waits for the server's answer, not the cached one.
+- 3 strings (bn, en). Tests: `test/flows/admin_cache_test.dart` (8), migration 24 → 25.
+
 ### Fixed (owner report 2026-12-03: "Admin screens need internet" on mobile data; FR-M-098)
 - **Offline only means offline.** `ApiException.kind` tells a missing connection (`offline`) from a timeout (`timeout`), a 5xx such as 503 `ERP_UNAVAILABLE` (`server`) and a 4xx (`client`); `isNetwork` still means "retryable" for the outbox. The sync engine marks the phone offline only for a missing connection, so a slow or failing server no longer turns the dot grey until a full sync succeeds.
 - **Admin screens:** a server or ERP problem is `AdminError.server` ("সার্ভার বা ERP তে সমস্যা — {time} এ লোড করা তথ্য দেখানো হচ্ছে", "সার্ভারে সমস্যা" with a retry), never "no internet". The hub's offline banner follows the last admin call and the phone's own connectivity (`adminReachabilityProvider`). An optional part that answers 5xx (e.g. a staff member's phone health) is left out instead of failing the screen.
