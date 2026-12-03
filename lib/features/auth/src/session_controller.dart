@@ -13,6 +13,7 @@ import '../../../core/auth/pin.dart';
 import '../../../core/db/colleague_activity.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
+import '../../../core/sync/sync_engine.dart' show SyncEngine;
 
 /// Where the user is in the auth / first-run flow. The router maps each
 /// stage to a screen (FR-M-001).
@@ -171,7 +172,10 @@ class SessionController extends Notifier<SessionState> {
     if (await db.kvGet('consent_version') != jsonEncode(currentConsentVersion)) return SessionStage.needsConsent;
     if (await db.kvGet('primer_done') == null) return SessionStage.needsPrimer;
     final meta = await (db.select(db.syncMeta)..where((t) => t.id.equals(1))).getSingleOrNull();
-    if (meta == null || !meta.bootstrapDone) return SessionStage.needsBootstrap;
+    if (meta == null || !meta.bootstrapDone) {
+      // A snapshot whose first page is in continues in the background (owner report 2026-12-03).
+      return await db.kvGet(SyncEngine.snapshotEssentialsKey) == 'true' ? SessionStage.ready : SessionStage.needsBootstrap;
+    }
     return SessionStage.ready;
   }
 
@@ -272,10 +276,24 @@ class SessionController extends Notifier<SessionState> {
 
   /// [beforeAdvance] (FR-M-094): runs after a download that ended well, before the app moves on (the screen's
   /// "সম্পন্ন" moment).
+  /// The first download. The app opens as soon as the snapshot's first page is in (permissions, flags, settings,
+  /// today's attendance); the rest keeps downloading in the background with its progress on Home. When the run
+  /// fails before that, the screen stays with why and a retry that continues from the saved page.
   Future<void> runBootstrap({Future<void> Function()? beforeAdvance}) async {
     final engine = ref.read(syncEngineProvider);
-    await engine.kick(reason: 'bootstrap');
-    if (beforeAdvance != null && engine.current.lastErrorCode == null) await beforeAdvance();
+    final essentials = Completer<bool>();
+    final sub = engine.watchSnapshotUnderWay().listen((v) {
+      if (v && !essentials.isCompleted) essentials.complete(true);
+    });
+    final run = engine.kick(reason: 'bootstrap');
+    unawaited(run.then((_) {
+      if (!essentials.isCompleted) essentials.complete(false);
+    }, onError: (Object _) {
+      if (!essentials.isCompleted) essentials.complete(false);
+    }));
+    final early = await essentials.future;
+    await sub.cancel();
+    if (beforeAdvance != null && (early || engine.current.lastErrorCode == null)) await beforeAdvance();
     await _advance();
   }
 

@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tag_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/sync_progress.dart';
 import '../../../core/ui/chips.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/erp_freshness.dart';
@@ -382,27 +383,31 @@ class _HomeHeader extends ConsumerWidget {
     final name = user?.name.of(lang).split(' ').first ?? '';
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.screen, Space.s20, Space.s12, Space.s16),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(
-              header: true,
-              child: Text(greetingFor(l, now.hour, name), style: t.headlineSmall!.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
-            ),
-            const SizedBox(height: Space.s2),
-            Row(children: [
-              Icon(Icons.calendar_today_rounded, size: 16, color: cs.onSurfaceVariant),
-              const SizedBox(width: Space.s4),
-              Flexible(
-                child: Text(f.date(ref.watch(todayProvider), withYear: true), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Semantics(
+                header: true,
+                child: Text(greetingFor(l, now.hour, name), style: t.headlineSmall!.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
               ),
+              const SizedBox(height: Space.s2),
+              Row(children: [
+                Icon(Icons.calendar_today_rounded, size: 16, color: cs.onSurfaceVariant),
+                const SizedBox(width: Space.s4),
+                Flexible(
+                  child: Text(f.date(ref.watch(todayProvider), withYear: true), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ]),
+              // FR-M-088: when the office last read the ERP, quietly under the date.
+              ErpUpdatedLine(now: ref.watch(clockProvider).nowUtc()),
             ]),
-            // FR-M-088: when the office last read the ERP, quietly under the date.
-            ErpUpdatedLine(now: ref.watch(clockProvider).nowUtc()),
-          ]),
-        ),
-        const SizedBox(width: Space.s8),
-        SyncChip(onTap: () => context.push('/sync')),
+          ),
+          const SizedBox(width: Space.s8),
+          SyncChip(onTap: () => context.push('/sync')),
+        ]),
+        // Owner report 2026-12-03: the first download continues here after its first page.
+        const Padding(padding: EdgeInsets.only(right: Space.s4), child: SnapshotDownloadChip()),
       ]),
     );
   }

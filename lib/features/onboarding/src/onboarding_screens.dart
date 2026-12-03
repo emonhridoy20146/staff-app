@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api/field_api.dart' show ApiFailureKind;
 import '../../../core/providers.dart';
+import '../../../core/settings/ui_prefs.dart';
 import '../../../core/sync/sync_engine.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -311,7 +313,18 @@ class _BootstrapScreenState extends ConsumerState<BootstrapScreen> {
               Text(l.bootstrapBody, style: t.bodyLarge!.copyWith(color: cs.onSurfaceVariant), textAlign: TextAlign.center),
               const SizedBox(height: Space.s32),
               if (_failed) ...[
-                InfoBanner(icon: Icons.wifi_off_rounded, text: l.bootstrapFailed, tone: BannerTone.warning),
+                // Owner report 2026-12-03: why it stopped (no internet / the server slow / a server problem), and
+                // that a retry continues from what is already downloaded.
+                InfoBanner(
+                  key: const Key('bootstrap-failed'),
+                  icon: status.lastErrorKind == ApiFailureKind.offline ? Icons.wifi_off_rounded : Icons.cloud_off_rounded,
+                  text: bootstrapFailureText(l, status),
+                  tone: BannerTone.warning,
+                ),
+                if ((ref.watch(snapshotProgressProvider).value?.total ?? 0) > 0) ...[
+                  const SizedBox(height: Space.s8),
+                  Text(l.bootstrapResumeNote(ref.watch(fmtProvider).count(ref.watch(snapshotProgressProvider).value!.total)), key: const Key('bootstrap-resume'), style: t.bodyMedium, textAlign: TextAlign.center),
+                ],
                 const SizedBox(height: Space.s16),
                 FilledButton(onPressed: _run, child: Text(l.actionRetry)),
               ] else
