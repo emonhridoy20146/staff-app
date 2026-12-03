@@ -12108,6 +12108,24 @@ abstract class AppLocalizations {
   /// **'Only the 500 largest are shown.'**
   String get adminBrokenTruncated;
 
+  /// No description provided for @promiseByMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get promiseByMe;
+
+  /// No description provided for @detailInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get detailInvoices;
+
+  /// No description provided for @detailInvoiceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {no}'**
+  String detailInvoiceNo(String no);
+
   /// No description provided for @adminTargetsMonthly.
   ///
   /// In en, this message translates to:

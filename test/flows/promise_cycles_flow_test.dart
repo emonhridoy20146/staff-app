@@ -101,7 +101,8 @@ void main() {
     expect(find.descendant(of: c13, matching: find.text('ভেঙেছে ×2 · 9 দিন')), findsOneWidget);
     expect(find.descendant(of: c17, matching: find.textContaining('আংশিক')), findsOneWidget);
     expect(find.descendant(of: c17, matching: find.textContaining('4 দিন')), findsOneWidget);
-    expect(find.descendant(of: c13, matching: find.textContaining('রাকিব হাসান')), findsOneWidget);
+    // Owner request 2026-12-03: the signed-in user's own promise says "আমি".
+    expect(find.descendant(of: c13, matching: find.textContaining('আমি')), findsOneWidget);
 
     await t.tap(find.byKey(const ValueKey('promise-tab-today')));
     await settle(t);

@@ -21,6 +21,8 @@ class PromiseHistoryItem {
     this.createdDate,
     this.paidTowardsPoisha = 0,
     this.createdByName,
+    this.createdBy,
+    this.mine = false,
     this.attempt = 1,
     this.followUpOf,
     this.note,
@@ -36,6 +38,12 @@ class PromiseHistoryItem {
   final int amountPoisha;
   final int paidTowardsPoisha;
   final String? createdByName;
+
+  /// The maker's user id (the server's `createdBy`), when sent.
+  final String? createdBy;
+
+  /// Made on this phone by the signed-in user.
+  final bool mine;
   final int attempt;
   final String? followUpOf;
   final String? note;
@@ -58,6 +66,7 @@ class PromiseHistoryItem {
       amountPoisha: (j['promisedAmountPoisha'] as num?)?.toInt() ?? 0,
       paidTowardsPoisha: (j['paidTowardsPoisha'] as num?)?.toInt() ?? 0,
       createdByName: j['createdByName'] as String?,
+      createdBy: j['createdBy'] as String?,
       attempt: (j['attempt'] as num?)?.toInt() ?? 1,
       followUpOf: j['followUpOf'] as String?,
       note: j['note'] as String?,
@@ -74,6 +83,8 @@ class PromiseHistoryItem {
         amountPoisha: p.promisedAmountPoisha,
         paidTowardsPoisha: p.paidTowardsPoisha,
         createdByName: p.createdByName ?? myName,
+        // A row without a maker's name is the user's own (a colleague's keeps their name, contract 1.31.0).
+        mine: p.createdByName == null,
         attempt: p.attempt,
         followUpOf: p.followUpOf,
         note: p.note,
@@ -88,6 +99,7 @@ class PromiseHistoryItem {
         promisedDate: a.promisedDate ?? '',
         amountPoisha: a.amountPoisha ?? 0,
         createdByName: a.staffName,
+        createdBy: a.staffId,
         note: a.note,
         sortKey: a.at.toIso8601String(),
       );

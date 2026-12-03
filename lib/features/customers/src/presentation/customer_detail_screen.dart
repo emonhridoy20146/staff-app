@@ -352,6 +352,16 @@ class _Header extends ConsumerWidget {
             ],
           ),
           if (customer.row.nameEn != null) Text(customer.row.nameEn!, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
+          // Owner request 2026-12-03: the open invoices' numbers near the top, in a highlight colour.
+          if (customer.invoiceNos.isNotEmpty) ...[
+            const SizedBox(height: Space.s8),
+            Wrap(
+              key: const Key('header-invoices'),
+              spacing: Space.s8,
+              runSpacing: Space.s8,
+              children: [for (final no in customer.invoiceNos) InvoiceNoChip(no: no)],
+            ),
+          ],
           const SizedBox(height: Space.s12),
           Wrap(
             spacing: Space.s8,
@@ -1413,6 +1423,34 @@ class _ErpRiskChip extends StatelessWidget {
           Icon(Icons.speed_rounded, size: 16, color: fg),
           const SizedBox(width: Space.s4),
           Text(shown, style: t.labelMedium!.copyWith(color: fg, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// One open invoice's number, highlighted (owner request 2026-12-03): the theme's primary container with its
+/// on-colour and a primary outline, in the mono face so the digits line up; readable in light and dark.
+class InvoiceNoChip extends StatelessWidget {
+  const InvoiceNoChip({super.key, required this.no});
+  final String no;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return Semantics(
+      label: l.detailInvoiceNo(no),
+      excludeSemantics: true,
+      child: Container(
+        key: Key('header-invoice-$no'),
+        padding: const EdgeInsets.symmetric(horizontal: Space.s8, vertical: Space.s4),
+        decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: Radii.brSm, border: Border.all(color: cs.primary)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.receipt_long_rounded, size: 16, color: cs.onPrimaryContainer),
+          const SizedBox(width: Space.s4),
+          Text(no, style: AppTheme.mono(t.titleSmall!).copyWith(color: cs.onPrimaryContainer, fontWeight: FontWeight.w700)),
         ]),
       ),
     );

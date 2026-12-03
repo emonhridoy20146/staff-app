@@ -6978,6 +6978,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminBrokenTruncated => 'Only the 500 largest are shown.';
 
   @override
+  String get promiseByMe => 'Me';
+
+  @override
+  String get detailInvoices => 'Invoice';
+
+  @override
+  String detailInvoiceNo(String no) {
+    return 'Invoice $no';
+  }
+
+  @override
   String get adminTargetsMonthly => 'Monthly (ERP)';
 
   @override
