@@ -279,7 +279,7 @@ String shiftMonth(String ym, int delta) {
 
 /// The admin's decision on a day.
 class DayOverride {
-  const DayOverride({required this.status, required this.reason, this.byName, this.at, this.halfDay = false});
+  const DayOverride({required this.status, required this.reason, this.byName, this.at, this.halfDay = false, this.fromErp = false});
 
   /// The `override` of an `AttendanceDay` (null, or not an object: no override). [halfDay] is the day's own flag.
   static DayOverride? fromJson(Object? j, {bool halfDay = false}) {
@@ -290,6 +290,7 @@ class DayOverride {
       byName: j['byName'] as String?,
       at: DateTime.tryParse((j['at'] as String?) ?? '')?.toUtc(),
       halfDay: halfDay || j['halfDay'] == true,
+      fromErp: j['source'] == 'erp',
     );
   }
 
@@ -312,9 +313,12 @@ class DayOverride {
   /// Present for half a day.
   final bool halfDay;
 
+  /// Corrected by an ERP user in the ERP (contract 1.63.0 `source: erp`); [byName] is then the ERP user.
+  final bool fromErp;
+
   bool get isHalfDay => halfDay && status == 'present';
 
-  Map<String, dynamic> toJson() => {'status': status, 'reason': reason, 'byName': byName, 'at': at?.toIso8601String(), 'halfDay': halfDay};
+  Map<String, dynamic> toJson() => {'status': status, 'reason': reason, 'byName': byName, 'at': at?.toIso8601String(), 'halfDay': halfDay, if (fromErp) 'source': 'erp'};
 }
 
 /// How much of a present day a stored day counts: the server's `countedPresent` when it sent one (1.60.0), otherwise

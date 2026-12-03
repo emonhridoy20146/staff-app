@@ -5460,7 +5460,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get attOverrideWeeklyOff => 'সাপ্তাহিক ছুটি';
 
   @override
-  String get attOverrideLate => 'late';
+  String get attOverrideLate => 'লেট';
 
   @override
   String attMonthPresent(String days) {
@@ -7065,6 +7065,19 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String adminErpAsOf(String time) {
     return 'ERP, $time পর্যন্ত';
+  }
+
+  @override
+  String adminErpSource(String name) {
+    return 'ERP: $name';
+  }
+
+  @override
+  String get adminErpCorrectionTitle => 'ERP তে সংশোধন';
+
+  @override
+  String attOverrideStatusErp(String status) {
+    return 'ERP তে সংশোধন করা হয়েছে: $status';
   }
 
   @override

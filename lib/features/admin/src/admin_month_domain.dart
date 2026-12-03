@@ -97,6 +97,12 @@ MonthTally tallyMonth(String month, Map<String, AdminDay> days, String today) {
   return (present: present, late: late, halfDay: half, absent: absent, leave: leave, off: off, overridden: overridden);
 }
 
+/// The month's changes from `GET /attendance/overrides` (1.63.0), newest first, as the log shows them.
+List<({String date, OverrideChange change})> overrideLogOf(Object? raw) => [
+      for (final i in ((raw as Map?)?['items'] as List?) ?? const [])
+        if (i is Map<String, dynamic> && i['businessDate'] is String) (date: i['businessDate'] as String, change: OverrideChange.fromJson(i)),
+    ];
+
 /// Every override change in the month, newest first, with its day.
 List<({String date, OverrideChange change})> monthOverrideLog(Map<String, AdminDay> days) {
   final out = [

@@ -125,6 +125,10 @@ class _AdminDayScreenState extends ConsumerState<AdminDayScreen> {
                         const SizedBox(height: Space.cardGap),
                         _OverrideCard(day: d),
                       ],
+                      if (d.erpCorrection != null) ...[
+                        const SizedBox(height: Space.cardGap),
+                        _ErpCorrectionCard(c: d.erpCorrection!),
+                      ],
                       SectionHeader(l.adminOverrideTitle),
                       if (access.can(Perm.attendanceOverride)) ...[
                         OverrideForm(key: ValueKey('override-$_date'), day: d, name: who),
@@ -183,7 +187,12 @@ class _OverrideCard extends ConsumerWidget {
       key: const Key('admin-override-card'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (o != null) ...[
-          Text(l.attOverrideStatus(overrideRawLabel(l, o.rawStatus)), style: t.titleSmall),
+          // 1.63.0: a day corrected by an ERP user says so ("ERP: name"), apart from an admin's change in FOS.
+          if (o.fromErp) ...[
+            ErpSourceBadge(name: o.byName),
+            const SizedBox(height: Space.s4),
+          ],
+          Text(o.fromErp ? l.attOverrideStatusErp(overrideRawLabel(l, o.rawStatus)) : l.attOverrideStatus(overrideRawLabel(l, o.rawStatus)), style: t.titleSmall),
           Text(l.attOverrideReason(o.reason)),
           Text(l.attOverrideBy(o.byName, o.at == null ? '' : f.dateTime(o.at!)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
         ],
@@ -198,11 +207,39 @@ class _OverrideCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: Space.s4),
               child: Text(
-                '${c.at == null ? '' : f.dateTime(c.at!)} · ${c.byName}: ${overrideRawLabel(l, c.from)} → ${overrideRawLabel(l, c.to)} · ${c.reason}',
+                '${c.at == null ? '' : f.dateTime(c.at!)} · ${c.fromErp ? l.adminErpSource(c.byName) : c.byName}: ${overrideRawLabel(l, c.from)} → ${overrideRawLabel(l, c.to)} · ${c.reason}',
                 style: t.bodySmall,
               ),
             ),
         ],
+      ]),
+    );
+  }
+}
+
+/// What an ERP user corrected on this day in the ERP (1.63.0): the status FOS made of it, the ERP's times, the
+/// reason, who and when. FOS keeps its own punches as evidence (the card above).
+class _ErpCorrectionCard extends ConsumerWidget {
+  const _ErpCorrectionCard({required this.c});
+  final ErpCorrection c;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return AppCard(
+      key: const Key('admin-erp-correction'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ErpSourceBadge(name: c.byName),
+        const SizedBox(height: Space.s4),
+        Text(l.adminErpCorrectionTitle, style: t.titleSmall),
+        if (c.status != null) KeyValueRow(label: l.adminDayStatus, value: Text(overrideRawLabel(l, c.status))),
+        if (c.firstIn != null) KeyValueRow(label: l.adminFirstInLabel, value: Text(f.time(c.firstIn!))),
+        if (c.lastOut != null) KeyValueRow(label: l.adminLastOutLabel, value: Text(f.time(c.lastOut!))),
+        if (c.reason.trim().isNotEmpty) Text(l.attOverrideReason(c.reason.trim())),
+        if (c.at != null) Text(f.dateTime(c.at!), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
       ]),
     );
   }

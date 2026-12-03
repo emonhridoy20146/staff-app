@@ -112,10 +112,10 @@ final adminBrokenByCustomerProvider = StreamProvider.autoDispose<AdminResult<Bro
   final lang = _lang(ref);
   final today = ref.read(clockProvider).businessDate();
   final from = shiftDate(today, -29);
-  return adminStream<BrokenReport>(
+  return adminStreamEtag<BrokenReport>(
     ref,
     'broken.$branch.$today',
-    (api, _) => api.brokenPromises(branchId: branch, from: from, to: today),
+    (api, etag) => api.getEtag('/reports/broken-promises', query: {'branchId': ?branch, 'from': from, 'to': today, 'groupBy': 'customer'}, ifNoneMatch: etag),
     (raw) => brokenReportOf(raw as Json, lang),
   );
 });
@@ -252,7 +252,12 @@ final adminTargetsProvider = StreamProvider.autoDispose.family<AdminResult<Rows<
 final adminTeamPerfProvider = StreamProvider.autoDispose.family<AdminResult<TeamPerf>, String>((ref, month) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
-  return adminStream<TeamPerf>(ref, 'teamperf.$branch.$month', (api, _) => api.hrTeamPerformance(branchId: branch, month: month), (raw) => TeamPerf.fromJson(raw as Json, lang));
+  return adminStreamEtag<TeamPerf>(
+    ref,
+    'teamperf.$branch.$month',
+    (api, etag) => api.getEtag('/hr/performance', query: {'branchId': ?branch, 'month': month}, ifNoneMatch: etag),
+    (raw) => TeamPerf.fromJson(raw as Json, lang),
+  );
 });
 
 typedef StatsAsk = ({StatsPeriod period, String date});
@@ -262,10 +267,10 @@ typedef StatsAsk = ({StatsPeriod period, String date});
 final adminStaffActivityProvider = StreamProvider.autoDispose.family<AdminResult<StaffActivityReport>, StatsAsk>((ref, ask) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
-  return adminStream<StaffActivityReport>(
+  return adminStreamEtag<StaffActivityReport>(
     ref,
     'activity.$branch.${ask.period.name}.${ask.date}',
-    (api, _) => api.staffActivity(branchId: branch, period: ask.period.name, date: ask.date),
+    (api, etag) => api.getEtag('/reports/staff-activity', query: {'branchId': ?branch, 'period': ask.period.name, 'date': ask.date}, ifNoneMatch: etag),
     (raw) => StaffActivityReport.fromJson(raw as Json, lang),
   );
 });

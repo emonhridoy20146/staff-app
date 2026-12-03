@@ -376,16 +376,44 @@ bool overrideDateAllowed(String date, String today) => date.compareTo(today) <= 
 
 /// The admin override in force on a day.
 class DayOverride {
-  const DayOverride({required this.status, required this.rawStatus, required this.reason, required this.byName, this.at});
+  const DayOverride({required this.status, required this.rawStatus, required this.reason, required this.byName, this.at, this.fromErp = false});
   factory DayOverride.fromJson(Json j) => DayOverride(
         status: overrideStatusOf(j['status'] as String?),
         rawStatus: (j['status'] as String?) ?? '',
         reason: (j['reason'] as String?) ?? '',
         byName: (j['byName'] as String?) ?? '',
         at: _time(j['at']),
+        fromErp: j['source'] == 'erp',
       );
+
+  /// Set by an ERP user in the ERP and imported (1.63.0 `source: erp`); [byName] is then the ERP user.
   final OverrideStatus? status;
   final String rawStatus;
+  final String reason;
+  final String byName;
+  final DateTime? at;
+  final bool fromErp;
+}
+
+/// What an ERP user corrected on a day in the ERP (1.63.0 `AttendanceErpCorrection`): the status FOS made of it
+/// (null = only the times), the ERP's times, the reason, who and when.
+class ErpCorrection {
+  const ErpCorrection({required this.byName, required this.reason, this.status, this.firstIn, this.lastOut, this.at});
+  static ErpCorrection? fromJson(Object? j) {
+    if (j is! Map) return null;
+    return ErpCorrection(
+      status: j['status'] as String?,
+      firstIn: _time(j['firstIn']),
+      lastOut: _time(j['lastOut']),
+      reason: (j['reason'] as String?) ?? '',
+      byName: (j['byName'] as String?) ?? '',
+      at: _time(j['at']),
+    );
+  }
+
+  final String? status;
+  final DateTime? firstIn;
+  final DateTime? lastOut;
   final String reason;
   final String byName;
   final DateTime? at;
@@ -393,14 +421,18 @@ class DayOverride {
 
 /// One change of a day's override (oldest first in the history).
 class OverrideChange {
-  const OverrideChange({required this.at, required this.byName, required this.from, required this.to, required this.reason});
+  const OverrideChange({required this.at, required this.byName, required this.from, required this.to, required this.reason, this.fromErp = false});
   factory OverrideChange.fromJson(Json j) => OverrideChange(
         at: _time(j['at']),
         byName: (j['byName'] as String?) ?? '',
         from: j['from'] as String?,
         to: (j['to'] as String?) ?? '',
         reason: (j['reason'] as String?) ?? '',
+        fromErp: j['source'] == 'erp',
       );
+
+  /// Made by an ERP user in the ERP (1.63.0 `source: erp`).
+  final bool fromErp;
   final DateTime? at;
   final String byName;
   final String? from;
@@ -438,6 +470,7 @@ class AdminDay {
     this.history = const [],
     this.erpSync,
     this.flags = const [],
+    this.erpCorrection,
   });
 
   factory AdminDay.fromJson(Json j) => AdminDay(
@@ -459,6 +492,7 @@ class AdminDay {
         history: [for (final c in (j['overrideHistory'] as List?) ?? const []) if (c is Json) OverrideChange.fromJson(c)],
         erpSync: ErpSyncState.fromJson(j['erpSync']),
         flags: [for (final f in (j['flags'] as List?) ?? const []) '$f'],
+        erpCorrection: ErpCorrection.fromJson(j['erpCorrection']),
       );
 
   final String userId;
@@ -481,6 +515,9 @@ class AdminDay {
   final List<OverrideChange> history;
   final ErpSyncState? erpSync;
   final List<String> flags;
+
+  /// The latest correction an ERP user made to this day in the ERP (1.63.0); null when none.
+  final ErpCorrection? erpCorrection;
 
   bool get isLate => lateMin > 0 && lateKind != 'none';
 }
@@ -660,3 +697,44 @@ String initialsOf(String name) {
   return first(words[0]) + first(words[1]);
 }
 
+/// The counts behind the hub (`GET /admin/summary`, 1.63.0, report.view): one cheap call, FOS activity only. A part
+/// whose module is off is null, and its tile shows no count.
+class AdminSummary {
+  const AdminSummary({this.absent, this.late, this.approvals, this.attentionOpen, this.overLimitStaff, this.promisesDue, this.erpTrouble = false});
+
+  factory AdminSummary.fromJson(Json j) {
+    final a = j['attendance'] as Json?;
+    final ap = (j['approvals'] as Json?) ?? const {};
+    final parts = [for (final k in const ['pins', 'leave', 'devices', 'requests']) ap[k]].whereType<num>().toList();
+    final erp = (j['erp'] as Json?) ?? const {};
+    return AdminSummary(
+      absent: a == null ? null : _int(a['absent']),
+      late: a == null ? null : _int(a['late']),
+      approvals: parts.isEmpty ? null : parts.fold<int>(0, (x, y) => x + y.toInt()),
+      attentionOpen: (j['attention'] as Json?) == null ? null : _int((j['attention'] as Json)['open']),
+      overLimitStaff: (j['cash'] as Json?) == null ? null : _int((j['cash'] as Json)['overLimitStaff']),
+      promisesDue: (j['promises'] as Json?) == null ? null : _int((j['promises'] as Json)['dueToday']),
+      erpTrouble: erp['circuit'] == 'open',
+    );
+  }
+
+  final int? absent;
+  final int? late;
+
+  /// Pins, leave, new phones and requests waiting (deposits are final since 1.35.0 and not counted).
+  final int? approvals;
+  final int? attentionOpen;
+  final int? overLimitStaff;
+  final int? promisesDue;
+  final bool erpTrouble;
+
+  /// The count a hub entry shows (null or 0 = none), by the entry's id.
+  int? countFor(String entry) => switch (entry) {
+        'approvals' => approvals,
+        'inbox' => attentionOpen,
+        'cash' => overLimitStaff,
+        'promises' => promisesDue,
+        'attendance' => absent,
+        _ => null,
+      };
+}

@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: hub counts, ERP corrections, the override log, ETags; FR-M-098 / FR-M-093 amended, contract 1.63.0)
+- **Fixed:** the sync engine stops when its provider is disposed (sign-out, a test's teardown): no new run starts, the background first download stops before its next page without being marked done (its saved page stays for the next run), and nothing more is reported; the snapshot callback also checks `ref.mounted`. CI saw the race once in `tracking_health_ui_test`. Test: `first_run_test` (a disposed engine stops part-way).
+- **Hub counts** from `GET /admin/summary` (report.view): Approvals (pins, leave, new phones, requests), Needs attention (open items), Cash (over the limit), Promises (due today) and Attendance (absent) show a count pill; TalkBack reads it as the tile's value. An older server (404) shows no counts.
+- **If-None-Match on the routes with an ETag:**
+  - dashboard, an attendance day, a staff member's month, broken promises by customer, team performance, staff activity, the hub summary and the override log
+  - the cached answer's ETag (stored in `admin_cache.etag`) goes out, and a 304 keeps the cached answer, marked fresh, without sending it again
+  - `FieldApi.getEtag`, `adminStreamEtag`
+- **The ERP as a source of a day** (`AttendanceOverride.source`, `AttendanceDay.erpCorrection`):
+  - an override an ERP user made carries an **"ERP: name"** badge and reads "ERP তে সংশোধন করা হয়েছে"
+  - changes in the history and in the month log are tagged "ERP: name"
+  - the calendar marks such a day with its own icon and says so to TalkBack
+  - a new card shows the ERP's correction (status, the ERP's times, reason, who, when)
+  - staff side: My month's note reads "ERP তে সংশোধন করা হয়েছে: …"
+- **The month's change log** comes from `GET /attendance/overrides` (FOS admins' and ERP users' changes); an older server falls back to the days' own history.
+- The Bangla "late" status was untranslated ("late"); it now reads "লেট".
+- 3 strings (bn, en). Tests: `test/flows/admin_summary_test.dart` (8); `admin_month_test` counts two changed days (an admin's and an ERP user's). Goldens: hub, staff month and day shots regenerated; `day-erp-bn-light` added.
+
 ### Fixed (owner report 2026-12-03: the map's my-location button did not go to the phone, and the blue dot sat in the wrong place)
 - **Map → my-location button reads the phone afresh** (like the pin screen's GPS button), shows a spinner while it searches and then moves the map there. It used to move to the shared position, which starts from the phone's *last known* location (it can be hours old and far away) and is refreshed only every 15 minutes, on duty; with no such position the button did nothing.
 - **Opening the map reads the phone once** and moves there unless the staff has already moved the map. The blue dot uses this fresh reading.

@@ -167,6 +167,9 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     deviceState: ref.watch(deviceStateReaderProvider).read,
     snapshotRetryDelays: ref.watch(snapshotRetryDelaysProvider),
     onSnapshot: (s) {
+      // The first download runs on in the background (ADR-M56): a page can land after the container was disposed
+      // (sign-out, a test's teardown). Nothing is left to update then.
+      if (!ref.mounted) return;
       if (s.permissions != null || s.flags != null) {
         ref.read(accessProvider.notifier).set(permissions: s.permissions, flags: s.flags);
         unawaited(db.kvSet('access', jsonEncode({

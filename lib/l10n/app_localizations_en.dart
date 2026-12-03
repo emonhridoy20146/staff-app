@@ -7120,6 +7120,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String adminErpSource(String name) {
+    return 'ERP: $name';
+  }
+
+  @override
+  String get adminErpCorrectionTitle => 'Corrected in the ERP';
+
+  @override
+  String attOverrideStatusErp(String status) {
+    return 'Corrected in the ERP: $status';
+  }
+
+  @override
   String get adminStatsTitle => 'Work and ranking';
 
   @override

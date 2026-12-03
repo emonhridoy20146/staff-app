@@ -58,6 +58,24 @@ void main() {
     await h.dispose();
   });
 
+  test('a disposed engine stops the background download part-way: never marked done, the saved page stays', () async {
+    final h = harness();
+    await upToDownload(h);
+    h.api.latency = const Duration(milliseconds: 15);
+    await h.read(sessionProvider.notifier).runBootstrap();
+    final engine = h.read(syncEngineProvider);
+    expect(await engine.snapshotEssentialsIn(), isTrue, reason: 'in the app; the rest is downloading');
+    await engine.dispose(); // sign-out or a test's teardown while pages are still coming
+    await engine.idle;
+    final asked = h.api.bootstrapQueries.length;
+    final meta = (await h.read(databaseProvider).select(h.read(databaseProvider).syncMeta).get()).single;
+    expect(meta.bootstrapDone, isFalse, reason: 'a stopped download is not a finished one');
+    expect(await engine.snapshotEssentialsIn(), isTrue, reason: 'the saved page is kept for the next run');
+    await engine.kick();
+    expect(h.api.bootstrapQueries.length, asked, reason: 'a disposed engine starts nothing');
+    await h.dispose();
+  });
+
   test('a failure after the first page lets the user in; the next run continues from the saved page', () async {
     final h = harness();
     h.api.bootstrapFailFrom = 6;
