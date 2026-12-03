@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-03: my ERP HR screens never came back after the office turned the link on; FR-M-092)
+- The phone remembered "off" for good: once it had seen `erp.hrSync` off, the Me entry and the Settings row were hidden, so no screen opened and nothing asked the server again. Now `hr.feature` keeps when the server said it (`{"v", "at"}`; an older app's bare value counts as old), and while it says off (or nothing) the phone asks again with one `GET /hr/me/schedule` at start and after every successful sync, at most once an hour (`hrRecheckProvider`, `hrNeedsRecheck`). Any HR change on the sync feed (`hr_month`, `hr_schedule`, `payslip`, `hr_performance`) turns it on at once. A known "on" is never re-asked in the background.
+- `reason: erp_hr_off` no longer hides the screens: they stay with "HR off in the ERP" (like `not_linked` and `erp_unavailable`); only `hr_sync_off` and 403 `FEATURE_DISABLED` hide them.
+- No new strings, no schema change. Tests: 7 in `test/flows/hr_flow_test.dart` (frozen clock: stale off, legacy value, the hour, sync trigger, feed, erp_hr_off, the rule).
+
 ### Added (owner request 2026-12-02: admin features in the app; FR-M-100, ADR-M55) — phase 3 HR and office
 - Hub section **অফিস**: notices, HR data problems, audit log, feature flags, settings (read only), ERP and sync.
 - Staff page: **HR and salary** (the ERP's attendance month, payslip, advance, target; each part with its own key), reset password (temporary password shown once), deactivate with a reason / activate, unbind a phone with a reason.

@@ -166,6 +166,96 @@ void main() {
       expect(h.read(hrShownProvider), isFalse);
     });
 
+    // ── Owner report 2026-12-03: the screens stayed hidden after the office turned `erp.hrSync` on. ──
+
+    int scheduleCalls() => h.api.requestLog.where((r) => r == 'GET /hr/me/schedule').length;
+
+    test('a stored "off" older than an hour is asked again, and the screens come back once the office turned the link on', () async {
+      await h.signIn();
+      final db = h.read(databaseProvider);
+      await db.kvSet('hr.feature', HrFeatureState.encode(HrAvailability.off, h.clock.nowUtc().subtract(const Duration(hours: 2))));
+      h.api.hrSync = true;
+      watch(hrShownProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(scheduleCalls(), 1, reason: 'one cheap re-check');
+      expect(h.read(hrAvailabilityProvider).value, HrAvailability.on);
+      expect(h.read(hrShownProvider), isTrue);
+    });
+
+    test('an older app\'s bare "off" (no time) is asked again at once', () async {
+      await h.signIn();
+      await h.read(databaseProvider).kvSet('hr.feature', '"off"');
+      h.api.hrSync = true;
+      watch(hrShownProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(h.read(hrShownProvider), isTrue);
+    });
+
+    test('a fresh "off" is trusted for an hour; after it, the next successful sync asks again', () async {
+      await h.signIn();
+      h.api.hrSync = false;
+      watch(hrShownProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(h.read(hrShownProvider), isFalse);
+      final asked = scheduleCalls();
+
+      // Within the hour: a sync does not ask again.
+      h.clock.advance(const Duration(minutes: 30));
+      await h.read(syncEngineProvider).syncNow();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(scheduleCalls(), asked);
+
+      // The office turns the link on; after the hour the next sync finds it.
+      h.api.hrSync = true;
+      h.clock.advance(const Duration(minutes: 31));
+      await h.read(syncEngineProvider).syncNow();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(scheduleCalls(), asked + 1);
+      expect(h.read(hrShownProvider), isTrue);
+    });
+
+    test('a known "on" is never re-checked in the background', () async {
+      await h.signIn();
+      await h.read(databaseProvider).kvSet('hr.feature', HrFeatureState.encode(HrAvailability.on, DateTime.utc(2020)));
+      watch(hrShownProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(scheduleCalls(), 0);
+    });
+
+    test('an HR change on the sync feed turns a stored "off" on at once', () async {
+      await h.signIn();
+      await h.read(databaseProvider).kvSet('hr.feature', HrFeatureState.encode(HrAvailability.off, h.clock.nowUtc()));
+      watch(hrShownProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(h.read(hrShownProvider), isFalse);
+      h.api.serverChange('hr_month', 'u-fs-014:2026-11', {'month': '2026-11', ...novemberErpMonth()});
+      await h.read(syncEngineProvider).syncNow();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(h.read(hrShownProvider), isTrue);
+    });
+
+    test('"HR off in the ERP" keeps the screens, with its reason, instead of hiding them', () async {
+      await h.signIn();
+      h.api.hrSync = true;
+      h.api.hrMonths['2026-11'] = {...novemberErpMonth(), 'source': 'local', 'reason': 'erp_hr_off'};
+      watch(hrMonthViewProvider('2026-11'));
+      watch(hrShownProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(h.read(hrMonthViewProvider('2026-11')).data!.reason, HrLocalReason.erpHrOff);
+      expect(h.read(hrShownProvider), isTrue);
+    });
+
+    test('the re-check rule: off or unknown and an hour old', () {
+      final now = DateTime.utc(2026, 12, 3, 6);
+      expect(hrNeedsRecheck(HrFeatureState.unknown, now), isTrue);
+      expect(hrNeedsRecheck(HrFeatureState(HrAvailability.off, now.subtract(const Duration(minutes: 59))), now), isFalse);
+      expect(hrNeedsRecheck(HrFeatureState(HrAvailability.off, now.subtract(const Duration(hours: 1))), now), isTrue);
+      expect(hrNeedsRecheck(const HrFeatureState(HrAvailability.on, null), now), isFalse);
+      expect(HrFeatureState.decode('"on"').availability, HrAvailability.on);
+      expect(HrFeatureState.decode('{"v":"off","at":"2026-12-03T05:00:00Z"}').checkedAt, DateTime.utc(2026, 12, 3, 5));
+      expect(HrFeatureState.decode('garbage').availability, HrAvailability.unknown);
+    });
+
     test('an account not joined to an ERP employee keeps the feature, with the message', () async {
       await h.signIn();
       h.api.hrSync = true;
