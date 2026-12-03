@@ -12330,6 +12330,24 @@ abstract class AppLocalizations {
   /// **'ERP as of {time}'**
   String adminErpAsOf(String time);
 
+  /// No description provided for @adminErpSource.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP: {name}'**
+  String adminErpSource(String name);
+
+  /// No description provided for @adminErpCorrectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected in the ERP'**
+  String get adminErpCorrectionTitle;
+
+  /// No description provided for @attOverrideStatusErp.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected in the ERP: {status}'**
+  String attOverrideStatusErp(String status);
+
   /// No description provided for @adminStatsTitle.
   ///
   /// In en, this message translates to:

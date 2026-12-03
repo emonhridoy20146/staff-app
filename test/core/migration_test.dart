@@ -780,7 +780,7 @@ void main() {
     await v25.close();
     await dir.delete(recursive: true);
   });
-  test('migrates a schema 25 database: the secondary address columns are added (null), customers and the outbox stay', () async {
+  test('migrates a schema 25 database: the secondary address columns and admin_cache.etag are added, customers, the cache and the outbox stay', () async {
     final dir = await Directory.systemTemp.createTemp('mig25');
     final file = File('${dir.path}/app.db');
     final v25 = AppDatabase(NativeDatabase(file));
@@ -788,7 +788,7 @@ void main() {
     await _dropV26(v25);
     await v25.customStatement("INSERT INTO customers (server_id, code, name_bn, address, search_text) VALUES ('c-25', 'C-25', 'করিম', 'ERP ঠিকানা', 'karim')");
     await v25.customStatement("INSERT INTO outbox (mutation_id, entity, op, payload_json, created_at, state) VALUES ('ph-25', 'customer_phone', 'create', '{\"customerId\":\"c-25\"}', 0, 'failed')");
-    await v25.adminCachePut('u-1', 'summary', '{"a":1}', DateTime.utc(2026, 12, 3));
+    await v25.customStatement("INSERT INTO admin_cache (user_id, key, json, fetched_at) VALUES ('u-1', 'summary', '{\"a\":1}', 0)");
     await v25.customStatement('PRAGMA user_version = 25');
     await v25.close();
 
@@ -798,7 +798,10 @@ void main() {
     expect([c.serverId, c.address, c.searchText, c.secondaryAddressJson, c.secondaryAddressPendingJson], ['c-25', 'ERP ঠিকানা', 'karim', null, null]);
     final ob = (await v26.select(v26.outbox).get()).single;
     expect([ob.mutationId, ob.state], ['ph-25', 'failed']);
-    expect((await v26.adminCacheGet('u-1', 'summary'))!.json, '{"a":1}');
+    final cached = (await v26.adminCacheGet('u-1', 'summary'))!;
+    expect([cached.json, cached.etag], ['{"a":1}', null]);
+    await v26.adminCachePut('u-1', 'summary', '{"a":2}', DateTime.utc(2026, 12, 3), etag: 'W/"7"');
+    expect((await v26.adminCacheGet('u-1', 'summary'))!.etag, 'W/"7"', reason: 'a phone at 25 can store ETags now');
     await v26.close();
     await dir.delete(recursive: true);
   });
@@ -944,4 +947,8 @@ Future<void> _dropV25(AppDatabase db) async {
 Future<void> _dropV26(AppDatabase db) async {
   await db.customStatement('ALTER TABLE customers DROP COLUMN secondary_address_json');
   await db.customStatement('ALTER TABLE customers DROP COLUMN secondary_address_pending_json');
+  // Schema 25 as released (#85) made `admin_cache` without `etag`; #91 added it to the table later.
+  if ((await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'admin_cache'").get()).isNotEmpty) {
+    await db.customStatement('ALTER TABLE admin_cache DROP COLUMN etag');
+  }
 }

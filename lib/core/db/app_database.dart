@@ -264,10 +264,13 @@ class AppDatabase extends _$AppDatabase {
             if (!await _hasTable('admin_cache')) await m.createTable(adminCache);
           }
           // v26 (contract 1.65.0, FR-CUS-025, FR-M-101): a customer's secondary address and its open request, two
-          // nullable columns of the customer cache; the next pull fills them. Nothing unsynced is touched.
+          // nullable columns of the customer cache; the next pull fills them. Also `admin_cache.etag` (FR-M-098
+          // amended, ETags): it was added to the table after schema 25 shipped, so a phone already at 25 lacks it.
+          // Nothing unsynced is touched.
           if (from < 26) {
             await _ensureColumn(m, customers, customers.secondaryAddressJson);
             await _ensureColumn(m, customers, customers.secondaryAddressPendingJson);
+            await _ensureColumn(m, adminCache, adminCache.etag);
           }
         },
         beforeOpen: (details) async {

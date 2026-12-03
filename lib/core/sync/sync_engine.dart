@@ -202,6 +202,7 @@ class SyncEngine {
 
   /// Request a sync. Coalesces concurrent requests into one run (+1 rerun).
   Future<void> kick({String reason = 'manual'}) {
+    if (_disposed) return Future<void>.value();
     if (_running != null) {
       _again = true;
       return _running!;
@@ -228,6 +229,7 @@ class SyncEngine {
         await pushAll();
         _emit(_current.copyWith(phase: SyncPhase.pulling));
         await pullAll();
+        if (_disposed) return;
         final now = _clock.nowUtc();
         await _updateMeta(SyncMetaCompanion(lastSuccessAt: Value(now), lastError: const Value(null)));
         _emit(_current.copyWith(phase: SyncPhase.idle, online: true, lastSuccessAt: now, clearError: true));
@@ -238,7 +240,7 @@ class SyncEngine {
         _emit(_current.copyWith(phase: SyncPhase.idle, online: !e.isOffline, lastErrorCode: e.code, lastErrorKind: e.kind));
         return;
       }
-    } while (_again);
+    } while (_again && !_disposed);
   }
 
   Future<SyncMetaRow> _meta() async {
@@ -448,7 +450,7 @@ class SyncEngine {
     var fresh = _freshWanted;
     _freshWanted = false;
     final state = (await _readDeviceState())?.toQuery() ?? const <String, String>{};
-    while (true) {
+    while (!_disposed) {
       SyncPullResponse page;
       try {
         page = await _api.syncPull(cursor!, fresh: fresh, deviceState: state);
@@ -485,7 +487,7 @@ class SyncEngine {
     var progress = cursor == null ? const BootstrapProgress() : BootstrapProgress.fromJson(_decode(await _db.kvGet(_snapshotProgressKey)));
     _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: progress.fraction, bootstrap: progress));
     var resumed = cursor != null;
-    while (true) {
+    while (!_disposed) {
       SyncPullResponse page;
       try {
         page = await _snapshotPage(cursor);
@@ -513,6 +515,8 @@ class SyncEngine {
       _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: progress.fraction, bootstrap: progress));
       if (last) break;
     }
+    // Stopped part-way (disposed): the saved cursor stays, so the next run continues; never marked done here.
+    if (_disposed) return;
     await _updateMeta(const SyncMetaCompanion(bootstrapDone: Value(true)));
     await _db.kvSet(_snapshotKey, _snapshotFormat);
     await _clearSnapshotResume();
@@ -590,6 +594,7 @@ class SyncEngine {
         ),
       );
     });
+    if (_disposed) return;
     if (page.permissions != null || page.flags != null || page.settings != null || page.cash != null || page.target != null || page.attendanceRequired != null) {
       _onSnapshot(ServerSnapshot(permissions: page.permissions, flags: page.flags, settings: page.settings, cash: page.cash, target: page.target, attendanceRequired: page.attendanceRequired));
     }
@@ -602,5 +607,12 @@ class SyncEngine {
 
   void markOffline() => _emit(_current.copyWith(online: false));
 
-  Future<void> dispose() => _status.close();
+  /// Stops the engine: no new run starts, a run under way stops before its next page and nothing more is reported
+  /// (the first download goes on in the background, ADR-M56, and may outlive the provider that made the engine).
+  Future<void> dispose() {
+    _disposed = true;
+    return _status.close();
+  }
+
+  bool _disposed = false;
 }

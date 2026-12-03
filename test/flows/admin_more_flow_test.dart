@@ -111,19 +111,19 @@ void main() {
 
   testWidgets('staff account: reset password shows the temporary one; deactivate needs a reason; unbind a phone', (t) async {
     final h = await open(t, '/admin/staff/u-fs-021');
-    await t.ensureVisible(find.byKey(const Key('admin-reset-password')));
+    await t.scrollUntilVisible(find.byKey(const Key('admin-reset-password')), 300);
     await t.tap(find.byKey(const Key('admin-reset-password')));
     await confirm(t);
     expect(find.byKey(const Key('admin-temp-password')), findsOneWidget);
     expect(find.text('Temp-4821'), findsOneWidget);
     await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
     await settle(t, rounds: 3);
-    await t.ensureVisible(find.byKey(const Key('admin-deactivate')));
+    await t.scrollUntilVisible(find.byKey(const Key('admin-deactivate')), 200);
     await t.tap(find.byKey(const Key('admin-deactivate')));
     await confirm(t, reason: 'চাকরি ছেড়েছেন');
-    await t.ensureVisible(find.byKey(const Key('admin-activate')));
+    await t.scrollUntilVisible(find.byKey(const Key('admin-activate')), 200);
     expect(find.byKey(const Key('admin-activate')), findsOneWidget, reason: 'the page follows the server');
-    await t.ensureVisible(find.byKey(const Key('admin-unbind-dv-2')));
+    await t.scrollUntilVisible(find.byKey(const Key('admin-unbind-dv-2')), 300);
     await t.tap(find.byKey(const Key('admin-unbind-dv-2')));
     await confirm(t, reason: 'ফোন হারিয়েছে');
     expect(h.api.admin.decisions, ['reset u-fs-021', 'deactivate u-fs-021', 'unbind dv-2']);

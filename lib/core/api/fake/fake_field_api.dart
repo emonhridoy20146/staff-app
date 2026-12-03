@@ -1320,8 +1320,33 @@ class FakeFieldApi implements HttpClientAdapter {
         'summary': {'customers': 18, 'outstandingPoisha': 61250000, 'overdue': 7, 'openPromises': 3, 'openConflicts': 0},
       });
 
+  /// Routes that send a weak ETag and answer 304 to a matching If-None-Match (contract 1.61.0–1.63.0).
+  static const etagRoutes = {'/dashboard/overview', '/attendance/days', '/reports/broken-promises', '/hr/performance', '/reports/staff-activity', '/admin/summary', '/attendance/overrides'};
+
+  /// Every 304 answered, as the path.
+  final notModified = <String>[];
+
+  /// False: the server sends no ETags (older than 1.61.0).
+  bool sendEtags = true;
+
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    final r = await _fetch(o, requestStream, cancelFuture);
+    final path = o.uri.path.replaceFirst(RegExp(r'^.*/api/v1'), '');
+    if (!sendEtags || o.method != 'GET' || r.statusCode != 200 || !etagRoutes.contains(path)) return r;
+    final bytes = <int>[];
+    await for (final chunk in r.stream) {
+      bytes.addAll(chunk);
+    }
+    final etag = 'W/"${crypto.md5.convert(bytes)}"';
+    if (o.headers['If-None-Match'] == etag) {
+      notModified.add(path);
+      return ResponseBody.fromString('', 304, headers: {'etag': [etag]});
+    }
+    return ResponseBody.fromBytes(bytes, 200, headers: {...r.headers, 'etag': [etag]});
+  }
+
+  Future<ResponseBody> _fetch(RequestOptions o, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     await Future<void>.delayed(latency);
     if (offline) {
       throw DioException.connectionError(requestOptions: o, reason: 'offline (fake)');

@@ -107,7 +107,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'^12 নভেম্বর: উপস্থিত\. অ্যাডমিন বদলেছেন$')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'^3 নভেম্বর: অনুপস্থিত$')), findsOneWidget);
     expect(find.byKey(const Key('admin-month-tally')), findsOneWidget);
-    expect(find.text('অ্যাডমিন বদলেছেন 1'), findsOneWidget);
+    expect(find.text('অ্যাডমিন বদলেছেন 2'), findsOneWidget, reason: 'an admin and an ERP user');
     expect(find.byKey(const Key('admin-month-log')), findsOneWidget);
     expect(find.textContaining('ব্রাঞ্চ মিটিংয়ে ছিলেন'), findsOneWidget);
     // No later month than this one; an earlier month asks its whole range.

@@ -176,8 +176,12 @@ Future<void> adminRefresh(WidgetRef ref, ProviderBase<AsyncValue<AdminResult<Obj
 /// A row of the admin hub: icon in its tonal square, title, one line, and where a tap goes. [grouped] rows sit
 /// inside an [AdminTileGroup] card (no card of their own); otherwise the row is its own card.
 class AdminTile extends StatelessWidget {
-  const AdminTile({super.key, required this.icon, required this.tone, required this.title, required this.hint, required this.route, this.grouped = false});
+  const AdminTile({super.key, required this.icon, required this.tone, required this.title, required this.hint, required this.route, this.grouped = false, this.count, this.countTone});
   final IconData icon;
+
+  /// What waits there (from `GET /admin/summary`); nothing shown when null or 0.
+  final int? count;
+  final StatusStyle? countTone;
   final ActionTone tone;
   final String title;
   final String hint;
@@ -210,13 +214,17 @@ class AdminTile extends StatelessWidget {
                 Text(hint, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
               ]),
             ),
+            if (count != null && count! > 0) ...[
+              const SizedBox(width: Space.s8),
+              _CountPill(count: count!, tone: countTone ?? context.semanticColors.danger),
+            ],
             const SizedBox(width: Space.s8),
             Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
           ]),
         ),
       ),
     );
-    if (grouped) return Semantics(button: true, child: row);
+    if (grouped) return Semantics(button: true, value: count != null && count! > 0 ? '$count' : null, child: row);
     return Card(margin: const EdgeInsets.only(bottom: Space.s8), clipBehavior: Clip.antiAlias, child: row);
   }
 }
@@ -314,3 +322,40 @@ String timeOrDash(Fmt f, DateTime? t) => t == null ? '—' : f.time(t);
 
 /// The online state the admin screens care about (the sync engine's last answer).
 final adminOnlineProvider = Provider<bool>((ref) => ref.watch(adminReachabilityProvider));
+
+/// "ERP: Rahim" — a day (or a change) made by an ERP user in the ERP, not by an admin in FOS (contract 1.63.0
+/// `source: erp`). Icon and words in the info tone.
+class ErpSourceBadge extends StatelessWidget {
+  const ErpSourceBadge({super.key, required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final tone = context.semanticColors.info;
+    return Container(
+      key: const Key('admin-erp-source'),
+      padding: const EdgeInsets.symmetric(horizontal: Space.s8, vertical: Space.s2),
+      decoration: BoxDecoration(color: tone.bg, borderRadius: Radii.brXs, border: Border.all(color: tone.fg)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.cloud_sync_rounded, size: 14, color: tone.fg),
+        const SizedBox(width: Space.s4),
+        Text(l.adminErpSource(name), style: Theme.of(context).textTheme.labelMedium!.copyWith(color: tone.fg, fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+}
+
+class _CountPill extends ConsumerWidget {
+  const _CountPill({required this.count, required this.tone});
+  final int count;
+  final StatusStyle tone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Container(
+        constraints: const BoxConstraints(minWidth: 28),
+        padding: const EdgeInsets.symmetric(horizontal: Space.s8, vertical: Space.s2),
+        decoration: BoxDecoration(color: tone.bg, borderRadius: Radii.brXl, border: Border.all(color: tone.fg)),
+        child: Text(ref.watch(fmtProvider).num(count), textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge!.copyWith(color: tone.fg, fontWeight: FontWeight.w700)),
+      );
+}

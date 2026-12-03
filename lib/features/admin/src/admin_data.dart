@@ -81,6 +81,17 @@ class AdminService {
   /// Tells [adminReachabilityProvider] how a call went.
   void report(Object? error) => _ref.read(adminReachabilityProvider.notifier).report(error);
 
+  /// The ETag the server sent with the cached answer of [key], if any.
+  Future<String?> cachedEtag(String key) async {
+    final user = _userId;
+    if (user == null) return null;
+    try {
+      return (await _ref.read(databaseProvider).adminCacheGet(user, key))?.etag;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<(Object?, DateTime)?> _cached(String key) async {
     final user = _userId;
     if (user == null) return null;
@@ -92,10 +103,10 @@ class AdminService {
     }
   }
 
-  Future<void> _store(String key, Object? raw, DateTime at) async {
+  Future<void> _store(String key, Object? raw, DateTime at, {String? etag}) async {
     final user = _userId;
     if (user == null) return;
-    await _ref.read(databaseProvider).adminCachePut(user, key, jsonEncode(raw), at);
+    await _ref.read(databaseProvider).adminCachePut(user, key, jsonEncode(raw), at, etag: etag);
   }
 
   /// The cached answer of [key], parsed, or null.
@@ -113,10 +124,22 @@ class AdminService {
   /// drops the cached answer (the user lost the key). Never throws.
   Future<AdminResult<T>> read<T extends Object>(String key, AdminFetch fetch, T Function(Object? raw) parse, {AdminProgressSink? progress}) async {
     try {
-      final raw = await fetch(_api, progress ?? (_, _) {});
+      var raw = await fetch(_api, progress ?? (_, _) {});
+      String? etag;
+      if (raw is EtagAnswer) {
+        // Owner request 2026-12-03 (contract 1.63.0): 304 = the cached answer is still the server's.
+        etag = raw.etag;
+        if (raw.notModified) {
+          final kept = await _cached(key);
+          if (kept == null) throw StateError('304 without a cached answer');
+          raw = kept.$1;
+        } else {
+          raw = raw.data;
+        }
+      }
       final at = _now();
       final data = parse(raw);
-      await _store(key, raw, at);
+      await _store(key, raw, at, etag: etag);
       report(null);
       return AdminResult(data: data, at: at);
     } catch (e) {
@@ -301,12 +324,31 @@ Stream<AdminResult<T>> adminStream<T extends Object>(Ref ref, String key, AdminF
   return ref.watch(adminServiceProvider).watch(key, fetch, parse);
 }
 
+/// [adminStream] for a route with an ETag: the cached answer's ETag goes out as `If-None-Match`, and a 304 keeps the
+/// cached answer (marked fresh) without sending it again.
+Stream<AdminResult<T>> adminStreamEtag<T extends Object>(Ref ref, String key, Future<EtagAnswer> Function(FieldApi api, String? etag) fetch, T Function(Object? raw) parse) {
+  final svc = ref.watch(adminServiceProvider);
+  return adminStream<T>(ref, key, (api, _) async => fetch(api, await svc.cachedEtag(key)), parse);
+}
+
 // ── Monitoring (phase 1) ─────────────────────────────────────────────────────
+
+/// The hub's counts (`GET /admin/summary`, 1.63.0, report.view, ETag): asked with If-None-Match, so an unchanged
+/// answer costs a 304. An older server answers 404 and the hub shows no counts.
+final adminSummaryProvider = StreamProvider.autoDispose<AdminResult<AdminSummary>>((ref) {
+  final branch = ref.watch(adminBranchProvider);
+  return adminStreamEtag<AdminSummary>(
+    ref,
+    'summary.$branch',
+    (api, etag) => api.getEtag('/admin/summary', query: {'branchId': ?branch}, ifNoneMatch: etag),
+    (raw) => AdminSummary.fromJson(raw as Json),
+  );
+});
 
 /// The dashboard figures of today for the picked branch.
 final adminDashboardProvider = StreamProvider.autoDispose<AdminResult<DashboardKpis>>((ref) {
   final branch = ref.watch(adminBranchProvider);
-  return adminStream(ref, 'dashboard.$branch', (api, _) => api.dashboardOverview(branchId: branch), (raw) => DashboardKpis.fromJson(raw as Json));
+  return adminStreamEtag(ref, 'dashboard.$branch', (api, etag) => api.getEtag('/dashboard/overview', query: {'branchId': ?branch}, ifNoneMatch: etag), (raw) => DashboardKpis.fromJson(raw as Json));
 });
 
 /// The live staff screen: last positions (location.view) and tracking health (location.view or attendance.view).
@@ -367,10 +409,10 @@ final adminBoardProvider = StreamProvider.autoDispose.family<AdminResult<Board>,
 typedef DayAsk = ({String userId, String date});
 
 final adminDayProvider = StreamProvider.autoDispose.family<AdminResult<AdminDay>, DayAsk>((ref, ask) {
-  return adminStream<AdminDay>(
+  return adminStreamEtag<AdminDay>(
     ref,
     'day.${ask.userId}.${ask.date}',
-    (api, _) => api.attendanceDays(from: ask.date, to: ask.date, userId: ask.userId),
+    (api, etag) => api.getEtag('/attendance/days', query: {'from': ask.date, 'to': ask.date, 'userId': ask.userId}, ifNoneMatch: etag),
     (raw) {
       final j = [for (final d in (raw as List?) ?? const []) if (d is Json && d['userId'] == ask.userId) d].firstOrNull;
       // No row: the server has no day for this person yet (not started); the override still applies to it.
@@ -387,14 +429,30 @@ final adminStaffMonthProvider = StreamProvider.autoDispose.family<AdminResult<Ma
   final today = ref.read(clockProvider).businessDate();
   final (from, end) = monthRange(ask.month);
   final to = end.compareTo(today) > 0 ? today : end;
-  return adminStream<Map<String, AdminDay>>(
+  return adminStreamEtag<Map<String, AdminDay>>(
     ref,
     'month.${ask.userId}.${ask.month}',
-    (api, _) async => from.compareTo(to) > 0 ? const <Json>[] : await api.attendanceDays(from: from, to: to, userId: ask.userId),
+    (api, etag) async => from.compareTo(to) > 0
+        ? const EtagAnswer(data: <Json>[])
+        : await api.getEtag('/attendance/days', query: {'from': from, 'to': to, 'userId': ask.userId}, ifNoneMatch: etag),
     (raw) => {
       for (final d in (raw as List?) ?? const [])
         if (d is Json && d['userId'] == ask.userId && d['businessDate'] is String) d['businessDate'] as String: AdminDay.fromJson(d),
     },
+  );
+});
+
+typedef OverrideLog = List<({String date, OverrideChange change})>;
+
+/// One staff member's override changes of a month, FOS admins' and (imported) ERP users' (`GET /attendance/overrides`,
+/// 1.63.0, attendance.view, ETag). An older server answers 404; the month screen then reads the days' own history.
+final adminOverrideLogProvider = StreamProvider.autoDispose.family<AdminResult<OverrideLog>, MonthAsk>((ref, ask) {
+  final (from, to) = monthRange(ask.month);
+  return adminStreamEtag<OverrideLog>(
+    ref,
+    'overrides.${ask.userId}.${ask.month}',
+    (api, etag) => api.getEtag('/attendance/overrides', query: {'userId': ask.userId, 'from': from, 'to': to}, ifNoneMatch: etag),
+    overrideLogOf,
   );
 });
 

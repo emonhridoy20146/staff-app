@@ -90,7 +90,7 @@ class _AdminStaffMonthState extends ConsumerState<AdminStaffMonth> {
       ),
       if (days != null) ...[
         SectionHeader(l.adminMonthLog),
-        _MonthLog(days: days, userId: widget.userId, name: widget.name),
+        _MonthLog(days: days, userId: widget.userId, name: widget.name, month: _month),
       ],
     ]);
   }
@@ -181,7 +181,7 @@ class _DayCell extends StatelessWidget {
     final future = kind == CalKind.future;
     final label = [
       if (!future) l.adminCalDay(f.date(date), calLabel(l, kind)) else f.date(date),
-      if (overridden) l.adminCalOverridden,
+      if (overridden) day!.override!.fromErp ? l.adminErpSource(day!.override!.byName) : l.adminCalOverridden,
     ].join('. ');
     return Semantics(
       button: !future,
@@ -213,7 +213,7 @@ class _DayCell extends StatelessWidget {
                   key: Key('admin-cal-mark-$date'),
                   right: 2,
                   top: 2,
-                  child: Icon(Icons.admin_panel_settings_rounded, size: 13, color: Theme.of(context).colorScheme.primary),
+                  child: Icon(day!.override!.fromErp ? Icons.cloud_sync_rounded : Icons.admin_panel_settings_rounded, size: 13, color: Theme.of(context).colorScheme.primary),
                 ),
             ]),
           ),
@@ -260,8 +260,9 @@ class _Tally extends ConsumerWidget {
 }
 
 class _MonthLog extends ConsumerWidget {
-  const _MonthLog({required this.days, required this.userId, required this.name});
+  const _MonthLog({required this.days, required this.userId, required this.name, required this.month});
   final Map<String, AdminDay> days;
+  final String month;
   final String userId;
   final String name;
 
@@ -269,7 +270,9 @@ class _MonthLog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
-    final log = monthOverrideLog(days);
+    // 1.63.0: the server's log of the month (with ERP users' corrections); the days' own history on an older server.
+    final served = ref.watch(adminOverrideLogProvider((userId: userId, month: month))).value;
+    final log = served?.data ?? monthOverrideLog(days);
     if (log.isEmpty) {
       return AppCard(key: const Key('admin-month-log-empty'), child: Text(l.adminMonthLogEmpty));
     }
@@ -277,11 +280,14 @@ class _MonthLog extends ConsumerWidget {
       for (final e in log)
         ListTile(
           key: Key('admin-month-log-${e.date}-${e.change.at?.millisecondsSinceEpoch ?? 0}'),
-          leading: const Icon(Icons.admin_panel_settings_rounded),
+          leading: Icon(e.change.fromErp ? Icons.cloud_sync_rounded : Icons.admin_panel_settings_rounded),
           title: Text(l.adminMonthLogLine(f.date(e.date), overrideRawLabel(l, e.change.from), overrideRawLabel(l, e.change.to))),
           subtitle: Text([
             if (e.change.reason.trim().isNotEmpty) e.change.reason.trim(),
-            [if (e.change.byName.isNotEmpty) e.change.byName, if (e.change.at != null) f.dateTime(e.change.at!)].join(' · '),
+            [
+              if (e.change.byName.isNotEmpty) e.change.fromErp ? l.adminErpSource(e.change.byName) : e.change.byName,
+              if (e.change.at != null) f.dateTime(e.change.at!),
+            ].join(' · '),
           ].join('\n')),
           isThreeLine: e.change.reason.trim().isNotEmpty,
           onTap: () => context.push(Uri(path: '/admin/attendance/$userId/${e.date}', queryParameters: {'name': name}).toString()),

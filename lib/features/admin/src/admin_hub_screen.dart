@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/tag_colors.dart' show ActionTone;
+import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
@@ -212,13 +213,18 @@ class AdminHubScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final access = ref.watch(accessProvider);
     final online = ref.watch(adminOnlineProvider);
+    // 1.63.0: what waits behind each entry, from one cheap call (a 304 while nothing changed).
+    final summary = access.can(Perm.reportView) ? ref.watch(adminSummaryProvider).value?.data : null;
     // Keys field staff also hold (collection.view, cash.view, …) list entries only once an office key opened the tab.
     final visible = ref.watch(adminVisibleProvider) ? [for (final e in adminEntries) if (e.anyOf.any(access.can)) e] : const <AdminEntry>[];
 
     return Scaffold(
       appBar: AppBar(title: Text(l.adminTitle)),
       body: PullToRefresh(
-        onRefresh: () => adminRefresh(ref, adminDashboardProvider),
+        onRefresh: () async {
+          if (access.can(Perm.reportView)) ref.invalidate(adminSummaryProvider);
+          await adminRefresh(ref, adminDashboardProvider);
+        },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(Space.screen, Space.s8, Space.screen, Space.s32),
@@ -237,7 +243,17 @@ class AdminHubScreen extends ConsumerWidget {
                   SectionHeader(adminSectionTitle(l, s)),
                   AdminTileGroup(tiles: [
                     for (final e in visible.where((e) => e.section == s))
-                      AdminTile(key: Key('admin-entry-${e.id}'), icon: e.icon, tone: e.tone, title: e.title(l), hint: e.hint(l), route: e.route, grouped: true),
+                      AdminTile(
+                        key: Key('admin-entry-${e.id}'),
+                        icon: e.icon,
+                        tone: e.tone,
+                        title: e.title(l),
+                        hint: e.hint(l),
+                        route: e.route,
+                        grouped: true,
+                        count: summary?.countFor(e.id),
+                        countTone: e.id == 'promises' ? context.semanticColors.info : null,
+                      ),
                   ]),
                 ],
             ],
