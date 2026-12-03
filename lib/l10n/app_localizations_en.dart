@@ -7118,4 +7118,172 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminErpAsOf(String time) {
     return 'ERP as of $time';
   }
+
+  @override
+  String get adminStatsTitle => 'Work and ranking';
+
+  @override
+  String get adminStatsDay => 'Day';
+
+  @override
+  String get adminStatsMonth => 'Month';
+
+  @override
+  String get adminStatsNone =>
+      'No work recorded for this person in this period.';
+
+  @override
+  String adminStatsPlace(String what, String place, String count) {
+    return '$what: $place of $count';
+  }
+
+  @override
+  String get adminStatsVisits => 'Visits';
+
+  @override
+  String get adminStatsVisitsCount => 'Visits';
+
+  @override
+  String get adminStatsUnique => 'Customers visited';
+
+  @override
+  String get adminStatsCowork => 'Joint visits';
+
+  @override
+  String get adminStatsDistance => 'Distance';
+
+  @override
+  String adminStatsKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get adminStatsCollections => 'Collections';
+
+  @override
+  String adminStatsCollected(String count) {
+    return 'Collected ($count)';
+  }
+
+  @override
+  String get adminStatsInErp => 'In the ERP';
+
+  @override
+  String get adminStatsErpTitle => 'The ERP\'s own figure';
+
+  @override
+  String get adminStatsErpCollected => 'Collected';
+
+  @override
+  String get adminStatsErpField => 'From the field app';
+
+  @override
+  String get adminStatsErpOffice => 'At the office';
+
+  @override
+  String adminStatsErpSales(String count) {
+    return 'Sales ($count)';
+  }
+
+  @override
+  String get adminStatsErpNote => 'Not added to field money';
+
+  @override
+  String get adminStatsNotLinked =>
+      'Not linked to an ERP employee: no ERP figure.';
+
+  @override
+  String get adminStatsErpNone =>
+      'The ERP did not answer; its figure is not shown.';
+
+  @override
+  String get adminStatsPromises => 'Promises';
+
+  @override
+  String get adminStatsMade => 'Made';
+
+  @override
+  String get adminStatsKept => 'Kept';
+
+  @override
+  String get adminStatsBroken => 'Broken';
+
+  @override
+  String get adminStatsPartial => 'Partly kept';
+
+  @override
+  String adminStatsRepeat(String count) {
+    return 'Promised again and again: $count customers';
+  }
+
+  @override
+  String adminStatsRepeatLine(String count, String broken) {
+    return '$count promises · $broken broken';
+  }
+
+  @override
+  String get adminStatsRepeatTitle => 'Promised again and again';
+
+  @override
+  String get adminStatsSeeAll => 'See all';
+
+  @override
+  String get adminStatsFieldWork => 'Field work';
+
+  @override
+  String get adminStatsPins => 'Pins';
+
+  @override
+  String adminStatsPinsLine(
+    String approved,
+    String rejected,
+    String pending,
+    String set,
+  ) {
+    return '$approved approved · $rejected rejected · $pending waiting · $set set directly';
+  }
+
+  @override
+  String get adminStatsPlaces => 'Places created';
+
+  @override
+  String get adminStatsPhones => 'Phone numbers';
+
+  @override
+  String adminStatsPhonesLine(String added, String removed) {
+    return '$added added · $removed removed';
+  }
+
+  @override
+  String get adminStatsTags => 'Tag requests';
+
+  @override
+  String get adminStatsNotes => 'Notes';
+
+  @override
+  String get adminStatsAttendance => 'Attendance';
+
+  @override
+  String get adminStatsPresent => 'Present days';
+
+  @override
+  String get adminStatsLate => 'Late days';
+
+  @override
+  String get adminStatsRanking => 'Ranking';
+
+  @override
+  String get adminStatsPinPending => 'Waiting';
+
+  @override
+  String get adminStatsPinApproved => 'Approved';
+
+  @override
+  String get adminStatsPinRejected => 'Rejected';
+
+  @override
+  String get adminStatsPinAuto => 'Applied automatically';
+
+  @override
+  String get adminStatsPinSet => 'Set directly';
 }

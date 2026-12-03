@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import 'admin_data.dart';
 import 'admin_domain.dart';
 import 'admin_ops_domain.dart';
+import 'admin_stats_domain.dart';
 import 'admin_targets_domain.dart';
 
 /// Admin phase 2, operations (FR-M-099, ADR-M55): reads and office decisions, online only like phase 1. Every
@@ -252,6 +253,34 @@ final adminTeamPerfProvider = StreamProvider.autoDispose.family<AdminResult<Team
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
   return adminStream<TeamPerf>(ref, 'teamperf.$branch.$month', (api, _) => api.hrTeamPerformance(branchId: branch, month: month), (raw) => TeamPerf.fromJson(raw as Json, lang));
+});
+
+typedef StatsAsk = ({StatsPeriod period, String date});
+
+/// Everyone's work in a day or a month (`GET /reports/staff-activity`, report.view): one call gives the person's
+/// figures and where they stand.
+final adminStaffActivityProvider = StreamProvider.autoDispose.family<AdminResult<StaffActivityReport>, StatsAsk>((ref, ask) {
+  final branch = ref.watch(adminBranchProvider);
+  final lang = _lang(ref);
+  return adminStream<StaffActivityReport>(
+    ref,
+    'activity.$branch.${ask.period.name}.${ask.date}',
+    (api, _) => api.staffActivity(branchId: branch, period: ask.period.name, date: ask.date),
+    (raw) => StaffActivityReport.fromJson(raw as Json, lang),
+  );
+});
+
+typedef StatsItemsAsk = ({String userId, StatsPeriod period, String date, StatsKind kind});
+
+/// The rows behind one counter (`GET /reports/staff-activity/items`), first page.
+final adminStatsItemsProvider = StreamProvider.autoDispose.family<AdminResult<List<StatsItem>>, StatsItemsAsk>((ref, ask) {
+  final lang = _lang(ref);
+  return adminStream<List<StatsItem>>(
+    ref,
+    'activity.items.${ask.userId}.${ask.period.name}.${ask.date}.${statsKindKey(ask.kind)}',
+    (api, _) => api.staffActivityItems(userId: ask.userId, period: ask.period.name, date: ask.date, kind: statsKindKey(ask.kind)),
+    (raw) => [for (final j in _items(raw)) StatsItem.fromJson(j, lang)],
+  );
 });
 
 /// The office decisions of phase 2. Each returns null when the server accepted it, else why not. Never throws.

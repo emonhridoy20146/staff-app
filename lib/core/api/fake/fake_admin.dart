@@ -22,6 +22,66 @@ class FakeAdmin {
     'target.manage',
   ];
 
+  /// Every `GET /reports/staff-activity` query.
+  final activityAsks = <Map<String, dynamic>>[];
+
+  Json _activity(Map<String, dynamic> q) {
+    final month = q['period'] == 'month';
+    final k = month ? 20 : 1;
+    Json row(String id, {required int visits, required int collected, required int kept, int broken = 0, bool linked = true}) {
+      final u = staff.firstWhere((x) => x['id'] == id);
+      return {
+        'user': {'id': id, 'name': u['name'], 'employeeCode': 'FS${id.substring(5)}', 'branchCode': branchCodes[(u['branchIds'] as List).first]}, //
+        'visits': visits * k, 'uniqueCustomers': (visits * k * 0.8).round(), 'coworkVisits': k > 1 ? 3 : 0,
+        'promises': {'made': (kept + broken + 2) * k, 'kept': kept * k, 'broken': broken * k, 'partiallyKept': k > 1 ? 2 : 0},
+        'repeatPromises': [
+          if (id == 'u-fs-021') {'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006'}, 'count': 3, 'broken': 2},
+        ],
+        'repeatCustomers': id == 'u-fs-021' ? 1 : 0,
+        'collections': {'count': 5 * k, 'amountPoisha': collected * k, 'postedPoisha': collected * k - 290000, 'pendingInErpPoisha': 290000},
+        'erpLinked': linked,
+        'erpPosted': linked ? {'amountPoisha': collected * k - 100000, 'fieldAppPoisha': collected * k - 290000, 'officePoisha': 190000, 'salesPoisha': 2500000 * k, 'salesCount': 2 * k} : null,
+        'pins': {'proposed': 3, 'approved': 1, 'rejected': 1, 'pending': 1, 'autoApplied': 0, 'setDirectly': 1},
+        'placesCreated': 1, 'customerEdits': {'phonesAdded': 2, 'phonesRemoved': 0, 'tagRequests': 1, 'notes': 4},
+        'distanceKm': 18.4 * k, 'presentDays': month ? 12 : 1, 'lateDays': month ? 2 : 0,
+      };
+    }
+
+    final all = [
+      row('u-fs-021', visits: 9, collected: 4200000, kept: 3, broken: 1),
+      row('u-fs-022', visits: 4, collected: 1500000, kept: 1),
+      row('u-fs-023', visits: 0, collected: 0, kept: 0, linked: false),
+      row('u-fs-024', visits: 2, collected: 1500000, kept: 2),
+    ];
+    final user = q['userId'] as String?;
+    return {
+      'period': q['period'], 'date': q['date'], 'from': '2026-11-01', 'to': clock.businessDate(), 'branchId': q['branchId'], //
+      'erp': {'available': true, 'stale': false, 'erpFetchedAt': _iso(const Duration(minutes: 15))},
+      'items': [for (final r in all) if (user == null || (r['user'] as Json)['id'] == user) r],
+    };
+  }
+
+  Json _activityItems(Map<String, dynamic> q) {
+    final kind = q['kind'] as String;
+    Json cust(String id, String bn, String en) => {'id': id, 'name': {'bn': bn, 'en': en}, 'code': 'C-${id.substring(2)}'};
+    final items = switch (kind) {
+      'pins' => [
+          {'id': 'lp-1', 'at': _iso(const Duration(hours: 2)), 'status': 'pending', 'customer': cust('c-1001', 'আব্দুল করিম', 'Abdul Karim')},
+          {'id': 'lp-9', 'at': _iso(const Duration(days: 2)), 'status': 'approved', 'customer': cust('c-1003', 'রহিমা খাতুন', 'Rahima Khatun')},
+        ],
+      'notes' => [
+          {'id': 'n-1', 'at': _iso(const Duration(hours: 5)), 'category': 'follow_up', 'text': 'বৃহস্পতিবার আবার আসতে বলেছেন', 'customer': cust('c-1002', 'ফাতেমা বেগম', 'Fatema Begum')},
+        ],
+      'repeat_promises' => [
+          {'id': 'c-1006', 'customer': cust('c-1006', 'হাসান আলী', 'Hasan Ali'), 'count': 3, 'broken': 2},
+        ],
+      _ => [
+          {'id': 'a-1', 'at': _iso(const Duration(hours: 3)), 'action': 'customer.phone_added', 'label': {'bn': 'ফোন নম্বর যোগ', 'en': 'Phone added'}, 'summary': {'bn': 'আব্দুল করিম: 017…', 'en': 'Abdul Karim: 017…'}},
+        ],
+    };
+    return {'kind': kind, 'userId': q['userId'], 'from': '2026-11-01', 'to': clock.businessDate(), 'items': items, 'nextCursor': null};
+  }
+
   /// `erp.hrSync` off: the ERP HR routes answer 403 FEATURE_DISABLED.
   bool hrOff = false;
 
@@ -602,6 +662,7 @@ class FakeAdmin {
         ('GET', _) when RegExp(r'^/users/[^/]+/payslips$').hasMatch(path) => 'payroll.view',
         ('GET', '/hr/data-quality') => 'report.view',
         ('GET', '/hr/performance') => 'target.view',
+        ('GET', '/reports/staff-activity') || ('GET', '/reports/staff-activity/items') => 'report.view',
         ('PUT', '/hr/targets') => 'target.manage',
         ('GET', '/settings') || ('GET', '/settings/catalog') => 'settings.manage',
         ('GET', '/audit/catalog') => 'audit.view',
@@ -652,6 +713,11 @@ class FakeAdmin {
     }
     if (hrOff && (path == '/hr/performance' || path == '/hr/targets')) return _problem(403, 'FEATURE_DISABLED');
     switch ((method, path)) {
+      case ('GET', '/reports/staff-activity'):
+        activityAsks.add(Map.of(q));
+        return (200, _activity(q));
+      case ('GET', '/reports/staff-activity/items'):
+        return (200, _activityItems(q));
       case ('GET', '/hr/performance'):
         return (200, _teamPerf(month));
       case ('PUT', '/hr/targets'):
