@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Changed (owner request 2026-12-03: hub counts, ERP corrections, the override log, ETags; FR-M-098 / FR-M-093 amended, contract 1.63.0)
-- **Fixed:** a snapshot page that lands after the app's providers were disposed (sign-out, a test's teardown) no longer touches them (`ref.mounted`); CI saw it once in `tracking_health_ui_test`.
+- **Fixed:** the sync engine stops when its provider is disposed (sign-out, a test's teardown): no new run starts, the background first download stops before its next page without being marked done (its saved page stays for the next run), and nothing more is reported; the snapshot callback also checks `ref.mounted`. CI saw the race once in `tracking_health_ui_test`. Test: `first_run_test` (a disposed engine stops part-way).
 - **Hub counts** from `GET /admin/summary` (report.view): Approvals (pins, leave, new phones, requests), Needs attention (open items), Cash (over the limit), Promises (due today) and Attendance (absent) show a count pill; TalkBack reads it as the tile's value. An older server (404) shows no counts.
 - **If-None-Match on the routes with an ETag:**
   - dashboard, an attendance day, a staff member's month, broken promises by customer, team performance, staff activity, the hub summary and the override log
