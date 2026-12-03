@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../api/field_api.dart' show ApiFailureKind;
+import '../providers.dart';
 import '../settings/ui_prefs.dart';
 import '../sync/sync_engine.dart';
 import '../theme/status_colors.dart';
@@ -77,3 +79,68 @@ class SyncProgressView extends ConsumerWidget {
     );
   }
 }
+
+/// Home while the first download continues in the background (owner report 2026-12-03): "ডাউনলোড চলছে 1,240"
+/// with a small spinner, or — when it stopped (no internet, the server slow) — "ডাউনলোড থেমে আছে · 1,240" and a
+/// tap that continues from the saved page. Nothing once the download is complete.
+class SnapshotDownloadChip extends ConsumerWidget {
+  const SnapshotDownloadChip({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(snapshotUnderWayProvider).value != true) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final status = ref.watch(syncStatusProvider).value ?? const SyncStatus();
+    final saved = ref.watch(snapshotProgressProvider).value ?? const BootstrapProgress();
+    final running = status.phase == SyncPhase.bootstrapping;
+    final n = running && status.bootstrap != null ? status.bootstrap!.total : saved.total;
+    final stopped = !running;
+    final tone = stopped ? context.semanticColors.warning : context.semanticColors.info;
+    final text = stopped ? l.snapshotStopped(f.count(n)) : l.snapshotRunning(f.count(n));
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s8),
+      child: Semantics(
+        button: stopped,
+        label: stopped ? '$text. ${l.actionRetry}' : text,
+        excludeSemantics: true,
+        child: Material(
+          color: tone.bg,
+          borderRadius: Radii.brMd,
+          child: InkWell(
+            key: const Key('snapshot-chip'),
+            borderRadius: Radii.brMd,
+            onTap: stopped ? () => ref.read(syncEngineProvider).syncNow() : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
+                child: Row(children: [
+                  if (running)
+                    SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: tone.fg))
+                  else
+                    Icon(stopped ? Icons.cloud_off_rounded : Icons.cloud_download_rounded, size: 18, color: tone.fg),
+                  const SizedBox(width: Space.s8),
+                  Expanded(child: Text(text, style: t.labelLarge!.copyWith(color: tone.fg))),
+                  if (stopped) ...[
+                    const SizedBox(width: Space.s8),
+                    Text(l.actionRetry, style: t.labelLarge!.copyWith(color: tone.fg, decoration: TextDecoration.underline)),
+                  ],
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Why the first download stopped, in words: no connection, the server too slow, a server problem, or anything else.
+String bootstrapFailureText(AppLocalizations l, SyncStatus s) => switch (s.lastErrorKind) {
+      ApiFailureKind.offline => l.bootstrapFailedOffline,
+      ApiFailureKind.timeout => l.bootstrapFailedSlow,
+      ApiFailureKind.server => l.bootstrapFailedServer,
+      _ => l.bootstrapFailedOther(s.lastErrorCode ?? '—'),
+    };

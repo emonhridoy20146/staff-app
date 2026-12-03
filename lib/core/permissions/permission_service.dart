@@ -56,6 +56,7 @@ abstract final class Perm {
   static const tagApprove = 'tag.approve';
   static const deviceManage = 'device.manage';
   static const targetView = 'target.view';
+  static const targetManage = 'target.manage';
   static const attendanceManage = 'attendance.manage';
 
   /// Admin phase 3 (FR-M-100).
@@ -72,7 +73,7 @@ abstract final class Perm {
     promiseView, attendanceRecord, leaveRequest, handoverRequest, coworkUse, placeView, placeCreate, placeManage,
     prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView, locationHistoryView,
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
-    payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync,
+    payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync, targetManage,
   ];
 }
 

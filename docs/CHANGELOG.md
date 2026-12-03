@@ -20,6 +20,39 @@
 - **Invoice numbers on the customer page:** the open invoices' numbers sit under the name as highlighted chips (primary container, primary outline, mono digits, a receipt icon; TalkBack "ইনভয়েস INV-30101"), readable in light and dark.
 - 3 strings (bn, en). Tests: `test/flows/promise_owner_test.dart` (4); `promise_cycles_flow_test` now expects "আমি" for the user's own promise. Goldens regenerated: home full pages, promises (screen, customer section, full history), customer detail, without a pin, ERP details, promise sheet, returned customer page, tag header and sheet, bad-tag filter.
 
+### Changed (owner request 2026-12-03: targets with progress and set / clear; FR-M-099 amended, contract 1.62.0)
+- **Targets has two tabs.**
+  - **Monthly (ERP)**, from `GET /hr/performance` (target.view):
+    - a summary: the share of the month gone, linked count, how many are behind
+    - each person's collection and sales target as a bar with the "expected by today" line and the pace in words (এগিয়ে / ঠিক পথে / পিছিয়ে / টার্গেট নেই); TalkBack reads the figures and the pace
+    - the furthest behind on top; people without an ERP employee say so
+    - month arrows (up to next month, since targets are set ahead)
+    - a stale ERP answer is labelled with its time; ERP HR switched off says so, and the Daily tab still works
+  - **Daily (field)**: today's FOS daily target per person, with the field month to date as a bar (`fos` of the same answer). ERP and field money are never added together.
+- **Set / remove a target** (new `Perm.targetManage`, `target.manage`):
+  - tapping a linked person opens a sheet with collection and sales targets in taka (Bangla or Latin digits) and a note
+  - a confirmation names the person, the month and both amounts; then `PUT /hr/targets` (one person)
+  - "remove target" sends both as null
+  - an empty form, `not_linked`, `ERP_REJECTED` and HR off are said in words; nothing is optimistic
+- **HR & salary target card:** the ERP target as the same bars with the share of the month gone, "not linked" when there is no ERP employee, and the ERP time (stale in warning colour).
+- `FieldApi.hrTeamPerformance`, `hrSetTargets`; `admin_targets_domain.dart` (`paceOf`, `barOf`, `monthSharePct`, `TeamPerf`).
+- 27 strings (bn, en). Tests: `test/flows/admin_targets_test.dart` (10). Goldens: `staff-hr-*` regenerated; `targets-*` (bn/en, light/dark, 1.3), `target-sheet-bn-light` and `targets-daily-bn-light` added.
+
+### Fixed (owner report 2026-12-03: first login stayed on "connecting", then a network error; FR-M-094 amended, ADR-M56)
+- **Cause:** field-api fills a `/sync/bootstrap` page within a 15 s work budget and a Vercel call may run 60 s, but the app gave up after 30 s (`receiveTimeout`). The snapshot never retried a page and kept its cursor only in memory, so one slow page (a cold start, a branch's customers) failed the whole first download, Retry began again at page 1, and the screen said "check internet" for any error.
+- **Fix:**
+  - snapshot (and pull) pages wait 75 s (`syncLongTimeout`) and ask for `limit=50`
+  - each page is retried on a timeout, a 5xx or a lost connection (2 s, 5 s, 10 s)
+  - the cursor and counts are saved after every page (`sync.snapshotCursor`, `sync.snapshotProgress`), so Retry, the next kick, a killed app and a restart continue where it stopped; a saved cursor the server refuses (400) starts over once; a 410 starts over
+  - the failure says which kind it was: no internet / the server slow / a server problem / the code, with "N records are already saved"
+- **Progressive first download:**
+  - the app opens after the snapshot's first page (permissions, flags, settings, today's attendance; `sync.snapshotEssentials`)
+  - the rest continues in the background through the same engine (periodic, foreground and background sync), with "ডাউনলোড চলছে · এ পর্যন্ত 1,240" under the Home header, or "ডাউনলোড থেমে আছে" with a tap to continue
+  - the outbox is pushed before a background snapshot continues
+  - the server sends no totals, so the chip shows the count so far (a total needs field-api first)
+- `syncStatusProvider` now starts with the engine's current status, so a screen opened after a run sees how it ended; the HR re-check skips that first value.
+- 7 strings (bn, en). Tests: `test/flows/first_run_test.dart` (8): limit and timeout; a page timing out twice; failing after the first page lets the user in and the next run resumes at the saved cursor; the first page failing (offline / timeout / server) keeps the screen with the right words; a refused saved cursor; push before a background snapshot; the Home chip; the download screen's words.
+
 ### Changed (owner request 2026-12-03: needs attention with context, promises by customer; FR-M-099 amended, contract 1.62.0)
 - **Needs attention:**
   - each item shows its `typeLabel` ("কথা রাখেননি", not `promise.broken`) and a context line: "সজীব আহমেদ · BRL01 · হাসান আলী (C-1006) · ৳3,000, 12 নভেম্বর এ দেওয়ার কথা · 3 বার কথা রাখেননি", then the summary and the time; the severity icon is coloured and read out in words

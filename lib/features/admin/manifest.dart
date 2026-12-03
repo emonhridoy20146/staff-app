@@ -12,6 +12,7 @@ import 'src/admin_more_screens.dart';
 import 'src/admin_ops_screens.dart';
 import 'src/admin_people_screens.dart';
 import 'src/admin_pin_screens.dart';
+import 'src/admin_targets_screens.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55): the admin-web screens an office user (super admin first) needs on the
 /// phone, under the "Admin" tab of the shell. Phase 1: monitoring — dashboard KPIs, live staff with GPS health,

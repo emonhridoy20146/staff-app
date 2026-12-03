@@ -119,6 +119,24 @@ void main() {
       await settleShot(t);
     });
   });
+  // Targets: monthly ERP with progress and pace, the set sheet, the daily field tab (contract 1.62.0).
+  testWidgets('admin targets bn light', (t) => shot(t, 'admin/targets-bn-light', '/admin/targets', height: 1500));
+  testWidgets('admin targets en dark', (t) => shot(t, 'admin/targets-en-dark', '/admin/targets', lang: 'en', dark: true, height: 1500));
+  testWidgets('admin targets bn light, text 1.3', (t) => shot(t, 'admin/targets-bn-light-scale130', '/admin/targets', textScale: 1.3, height: 2000));
+  testWidgets('admin target sheet bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 1000), workIn: false, collect: false, setup: asAdmin);
+    await takeShot(t, h, 'admin/target-sheet-bn-light', go: '/admin/targets', then: () async {
+      await t.tap(find.byKey(const Key('admin-teamperf-u-fs-022')));
+      await settleShot(t);
+    });
+  });
+  testWidgets('admin targets daily bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 1200), workIn: false, collect: false, setup: asAdmin);
+    await takeShot(t, h, 'admin/targets-daily-bn-light', go: '/admin/targets', then: () async {
+      await t.tap(find.text('দৈনিক (মাঠ)'));
+      await settleShot(t);
+    });
+  });
   testWidgets('admin day without override bn light', (t) async {
     final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: (h) async {
       h.api.admin.denied.add('attendance.override');

@@ -19,7 +19,48 @@ class FakeAdmin {
     'customer.location.approve', 'location.history.view',
     // Phase 3 (FR-M-100).
     'payroll.view', 'settings.manage', 'notification.broadcast', 'audit.view', 'user.manage', 'erp.sync',
+    'target.manage',
   ];
+
+  /// `erp.hrSync` off: the ERP HR routes answer 403 FEATURE_DISABLED.
+  bool hrOff = false;
+
+  /// Every `PUT /hr/targets` body.
+  final targetPuts = <Json>[];
+
+  /// The monthly ERP targets by user id: (sales, collection) in poisha.
+  final erpTargets = <String, (int?, int?)>{'u-fs-021': (5000000, 3000000), 'u-fs-022': (4000000, 2500000)};
+
+  Json _teamPerf(String month) {
+    final today = clock.businessDate();
+    final cur = today.substring(0, 7);
+    final p = month.split('-').map(int.parse).toList();
+    final days = DateTime.utc(p[0], p[1] + 1, 0).day;
+    final expected = month.compareTo(cur) < 0 ? 100.0 : (month.compareTo(cur) > 0 ? 0.0 : int.parse(today.substring(8)) / days * 100);
+    Json row(String id, bool linked, int sales, int coll, {int? fosTarget, int? fosDone}) {
+      final u = staff.firstWhere((x) => x['id'] == id);
+      final t = erpTargets[id];
+      double? pct(int done, int? target) => target == null || target == 0 ? null : (done * 1000 ~/ target) / 10;
+      return {
+        'user': {'id': id, 'name': u['name'], 'employeeCode': 'FS${id.substring(5)}', 'role': 'field_staff', 'branchCode': branchCodes[(u['branchIds'] as List).first]}, //
+        'linked': linked,
+        'salesTargetPoisha': linked ? t?.$1 : null, 'collectionTargetPoisha': linked ? t?.$2 : null,
+        'salesPoisha': linked ? sales : 0, 'collectionsPoisha': linked ? coll : 0,
+        'salesAchievementPct': linked ? pct(sales, t?.$1) : null, 'collectionAchievementPct': linked ? pct(coll, t?.$2) : null,
+        'fos': fosTarget == null ? null : {'targetToDatePoisha': fosTarget, 'collectedPoisha': fosDone, 'amountAchievement': fosDone! / fosTarget, 'visitAchievement': 0.8},
+      };
+    }
+
+    return {
+      'month': month, 'branchId': null, 'expectedToDatePct': expected, 'erpFetchedAt': _iso(const Duration(minutes: 20)), 'stale': false, 'linked': 3, //
+      'items': [
+        row('u-fs-021', true, 2600000, 1800000, fosTarget: 1400000, fosDone: 1500000),
+        row('u-fs-022', true, 900000, 600000, fosTarget: 1400000, fosDone: 700000),
+        row('u-fs-023', false, 0, 0),
+        row('u-fs-024', true, 0, 0, fosTarget: 1400000, fosDone: 1300000),
+      ],
+    };
+  }
 
   /// Every office decision of phase 2 as `what id [extra]`, e.g. `void col-a1 reason`, `resolve col-c1 retry_post key`.
   final decisions = <String>[];
@@ -560,6 +601,8 @@ class FakeAdmin {
         ('GET', _) when RegExp(r'^/hr/users/[^/]+/(attendance|performance)$').hasMatch(path) => path.endsWith('/attendance') ? 'attendance.view' : 'target.view',
         ('GET', _) when RegExp(r'^/users/[^/]+/payslips$').hasMatch(path) => 'payroll.view',
         ('GET', '/hr/data-quality') => 'report.view',
+        ('GET', '/hr/performance') => 'target.view',
+        ('PUT', '/hr/targets') => 'target.manage',
         ('GET', '/settings') || ('GET', '/settings/catalog') => 'settings.manage',
         ('GET', '/audit/catalog') => 'audit.view',
         ('GET', '/broadcasts') || ('POST', '/broadcasts') => 'notification.broadcast',
@@ -600,14 +643,38 @@ class FakeAdmin {
         'advances': {'outstandingPoisha': 200000, 'advancedPoisha': 300000, 'recoveredPoisha': 100000, 'plannedNextDeductionPoisha': 50000, 'items': const <Json>[]},
       });
     }
-    if (path.endsWith('/performance')) {
+    if (path.startsWith('/hr/users/') && path.endsWith('/performance')) {
       return (200, {
         'userId': seg[3], 'month': month, 'linked': true, 'erpFetchedAt': _iso(const Duration(minutes: 30)), 'stale': false, //
         'salesTargetPoisha': 50000000, 'collectionTargetPoisha': 30000000, 'notes': null, 'salesPoisha': 21000000, 'collectionsPoisha': 18000000,
         'salesAchievementPct': 42, 'collectionAchievementPct': 60, 'branches': const <Json>[],
       });
     }
+    if (hrOff && (path == '/hr/performance' || path == '/hr/targets')) return _problem(403, 'FEATURE_DISABLED');
     switch ((method, path)) {
+      case ('GET', '/hr/performance'):
+        return (200, _teamPerf(month));
+      case ('PUT', '/hr/targets'):
+        targetPuts.add(body);
+        final results = <Json>[];
+        for (final i in (body['items'] as List).cast<Json>()) {
+          final id = i['userId'] as String;
+          if (!staff.any((u) => u['id'] == id)) {
+            results.add({'userId': id, 'status': 'not_found'});
+          } else if (id == 'u-fs-023') {
+            results.add({'userId': id, 'status': 'not_linked'});
+          } else {
+            final sales = i['salesTargetPoisha'] as int?;
+            final coll = i['collectionTargetPoisha'] as int?;
+            if (sales == null && coll == null) {
+              erpTargets.remove(id);
+            } else {
+              erpTargets[id] = (sales, coll);
+            }
+            results.add({'userId': id, 'status': 'saved'});
+          }
+        }
+        return (200, {'month': body['month'], 'saved': results.where((r) => r['status'] == 'saved').length, 'results': results});
       case ('GET', '/hr/data-quality'):
         return (200, {
           'hrSync': true,

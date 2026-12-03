@@ -51,7 +51,7 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('admin-hr-net')), matching: find.text('৳13,500')), findsOneWidget, reason: 'net');
     expect(find.text('খসড়া — বদলাতে পারে'), findsOneWidget);
     expect(find.byKey(const Key('admin-hr-target')), findsOneWidget);
-    expect(find.text('৳1,80,000 (60%)'), findsOneWidget);
+    expect(find.textContaining('৳1,80,000 · 60%'), findsOneWidget, reason: 'the collection target as a bar with its figures');
     expect(t.widget<IconButton>(find.byKey(const Key('admin-month-next'))).onPressed, isNull, reason: 'no future month');
     await close(t, h);
   });

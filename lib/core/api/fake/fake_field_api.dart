@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 
 import '../../time/clock.dart';
 import '../api_models.dart';
+import '../field_api.dart' show syncLongTimeout;
 import 'fake_admin.dart';
 import 'seed.dart';
 
@@ -47,6 +48,20 @@ class FakeFieldApi implements HttpClientAdapter {
 
   /// `outcome` of a promise by id on the 1.64.0 history (who paid towards it).
   final promiseOutcomes = <String, Json>{};
+
+  /// The next this many `GET /sync/bootstrap` calls fail with [bootstrapFailKind] (`timeout`, `server`, `offline`),
+  /// then the snapshot answers again: a slow or failing page in the middle of a first download.
+  int bootstrapFailures = 0;
+  String bootstrapFailKind = 'timeout';
+
+  /// Only snapshot pages at or after this cursor fail (0 = from the first page).
+  int bootstrapFailFrom = 0;
+
+  /// The next snapshot call with a cursor answers 400 (a saved cursor the server no longer takes).
+  bool rejectBootstrapCursor = false;
+
+  /// Every `GET /sync/bootstrap` query as sent (cursor, limit).
+  final bootstrapQueries = <Map<String, dynamic>>[];
   /// A refusal `POST /auth/login` answers with a right password (status + problem body), e.g. 403 DEVICE_NOT_APPROVED.
   ({int status, Json body})? loginRefusal;
   bool expireCursor = false;
@@ -1127,6 +1142,23 @@ class FakeFieldApi implements HttpClientAdapter {
         _tokens.remove(auth?.replaceFirst('Bearer ', ''));
         return _json(204, null);
       case ('GET', '/sync/bootstrap'):
+        bootstrapQueries.add(Map.of(o.queryParameters));
+        final at = int.tryParse((o.queryParameters['cursor'] ?? '').toString().replaceFirst('b', '')) ?? 0;
+        if (rejectBootstrapCursor && o.queryParameters['cursor'] != null) {
+          rejectBootstrapCursor = false;
+          return _json(400, _problem(400, 'VALIDATION_FAILED', 'Bad cursor'));
+        }
+        if (bootstrapFailures > 0 && at >= bootstrapFailFrom) {
+          bootstrapFailures--;
+          switch (bootstrapFailKind) {
+            case 'offline':
+              throw DioException.connectionError(requestOptions: o, reason: 'offline (fake)');
+            case 'server':
+              return _json(504, _problem(504, 'INTERNAL', 'Gateway timeout'));
+            default:
+              throw DioException.receiveTimeout(timeout: syncLongTimeout, requestOptions: o);
+          }
+        }
         // The real shape (contract SyncBootstrapResponse): `items`, a paging `nextCursor` (null on the last page)
         // and `pullCursor` on the last page only. Before 0.12.4 the fake answered like /sync/pull and hid a bug.
         final from = int.tryParse((o.queryParameters['cursor'] ?? '').toString().replaceFirst('b', '')) ?? 0;

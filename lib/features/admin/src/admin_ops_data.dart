@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import 'admin_data.dart';
 import 'admin_domain.dart';
 import 'admin_ops_domain.dart';
+import 'admin_targets_domain.dart';
 
 /// Admin phase 2, operations (FR-M-099, ADR-M55): reads and office decisions, online only like phase 1. Every
 /// action answers the server's result; nothing is optimistic or queued. A money action (void, resolve) is only
@@ -246,6 +247,13 @@ final adminTargetsProvider = StreamProvider.autoDispose.family<AdminResult<Rows<
   );
 });
 
+/// The monthly ERP targets and achievement of everyone in scope, with the field month (`GET /hr/performance`).
+final adminTeamPerfProvider = StreamProvider.autoDispose.family<AdminResult<TeamPerf>, String>((ref, month) {
+  final branch = ref.watch(adminBranchProvider);
+  final lang = _lang(ref);
+  return adminStream<TeamPerf>(ref, 'teamperf.$branch.$month', (api, _) => api.hrTeamPerformance(branchId: branch, month: month), (raw) => TeamPerf.fromJson(raw as Json, lang));
+});
+
 /// The office decisions of phase 2. Each returns null when the server accepted it, else why not. Never throws.
 class AdminOpsService {
   AdminOpsService(this._ref);
@@ -271,6 +279,20 @@ class AdminOpsService {
 
   Future<AdminFailure?> resolveCollection(String id, ResolveAction action, String reason, {required String key}) =>
       _run((api) => api.resolveCollection(id, action: resolveActionKey(action), reason: reason.trim(), idempotencyKey: key));
+
+  /// Sets (or with both null removes) one person's monthly ERP target (`PUT /hr/targets`, target.manage). Answers
+  /// the person's result (`saved`, `not_linked`, `not_found`) or why the call failed. Not optimistic.
+  Future<(String?, AdminFailure?)> setMonthlyTarget({required String month, required String userId, int? salesPoisha, int? collectionPoisha, String? notes}) async {
+    final svc = _ref.read(adminServiceProvider);
+    try {
+      final answer = await _api.hrSetTargets(month: month, items: [targetItem(userId, salesPoisha: salesPoisha, collectionPoisha: collectionPoisha, notes: notes)]);
+      svc.report(null);
+      return (targetResultOf(answer, userId) ?? 'saved', null);
+    } catch (e) {
+      svc.report(e);
+      return (null, adminFailureOf(e));
+    }
+  }
 
   Future<AdminFailure?> resolveInbox(String id) => _run((api) => api.resolveInbox(id));
 
