@@ -120,7 +120,7 @@ void main() {
     expect(c.secondaryAddressPending?.local ?? false, isFalse);
   });
 
-  test("an office user adds, edits and removes it at once, offline-first, no approval; a staff request is superseded", () async {
+  test('an office user adds, edits and removes it at once, offline-first, no approval; a staff request is superseded', () async {
     await h.signIn();
     h.api.admin.enabled = true; // super admin: customer.address.manage
     h.api.offline = true;
