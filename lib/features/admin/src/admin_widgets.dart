@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,12 +61,21 @@ class AdminStateLine extends ConsumerWidget {
     }
     if (at == null) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
+    final p = result.progress;
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s8),
       child: Row(children: [
-        Icon(Icons.schedule_rounded, size: 16, color: cs.onSurfaceVariant),
+        Icon(result.refreshing ? Icons.sync_rounded : Icons.schedule_rounded, size: 16, color: cs.onSurfaceVariant),
         const SizedBox(width: Space.s4),
-        Expanded(child: Text(l.adminAsOf(f.time(at)), key: const Key('admin-as-of'), style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: cs.onSurfaceVariant))),
+        Expanded(
+          child: Text(
+            result.refreshing
+                ? (p == null ? l.adminAsOfUpdating(f.time(at)) : l.adminAsOfUpdatingProgress(f.time(at), f.num(p.done), f.num(p.total), f.pct(p.ratio)))
+                : l.adminAsOf(f.time(at)),
+            key: Key(result.refreshing ? 'admin-updating' : 'admin-as-of'),
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ),
       ]),
     );
   }
@@ -103,11 +115,12 @@ class AdminBody<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = value.value;
     final children = <Widget>[
-      if (r == null)
-        const Padding(padding: EdgeInsets.all(Space.s48), child: Center(child: CircularProgressIndicator()))
+      if (r == null || (r.data == null && r.failure == null))
+        AdminLoading(progress: r?.progress)
       else if (r.data == null)
         AdminErrorView(failure: r.failure ?? const AdminFailure(AdminError.failed), onRetry: onRetry)
       else ...[
+        if (r.refreshing) Padding(padding: const EdgeInsets.only(bottom: Space.s8), child: LinearProgressIndicator(key: const Key('admin-refreshing'), value: r.progress?.ratio)),
         AdminStateLine(result: r),
         ...builder(r.data as T),
       ],
@@ -117,6 +130,46 @@ class AdminBody<T extends Object> extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Space.screen, Space.s8, Space.screen, Space.s32),
       children: children,
     );
+  }
+}
+
+/// First load with nothing cached: a spinner, and "লোড হচ্ছে 3/7 · 42 %" when the fetch has several parts.
+class AdminLoading extends ConsumerWidget {
+  const AdminLoading({super.key, this.progress});
+  final AdminProgress? progress;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final p = progress;
+    return Padding(
+      key: const Key('admin-loading'),
+      padding: const EdgeInsets.all(Space.s48),
+      child: Column(children: [
+        CircularProgressIndicator(value: p == null || p.total == 0 ? null : p.ratio),
+        if (p != null && p.total > 0) ...[
+          const SizedBox(height: Space.s12),
+          Text(l.adminLoadingProgress(f.num(p.done), f.num(p.total), f.pct(p.ratio)), key: const Key('admin-progress'), textAlign: TextAlign.center),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Pull to refresh on an admin screen: asks the server again and waits for its answer (the cached one the screen
+/// shows meanwhile does not end the gesture). Gives up waiting after [timeout].
+Future<void> adminRefresh(WidgetRef ref, ProviderBase<AsyncValue<AdminResult<Object?>>> provider, {Duration timeout = const Duration(seconds: 45)}) async {
+  final done = Completer<void>();
+  ref.invalidate(provider);
+  final sub = ref.listenManual<AsyncValue<AdminResult<Object?>>>(provider, (_, next) {
+    final r = next.value;
+    if (r != null && !r.refreshing && !done.isCompleted) done.complete();
+  });
+  try {
+    await done.future.timeout(timeout, onTimeout: () {});
+  } finally {
+    sub.close();
   }
 }
 

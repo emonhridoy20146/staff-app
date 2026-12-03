@@ -398,7 +398,7 @@ class _AdminStaffScreenState extends ConsumerState<AdminStaffScreen> {
         ),
         Expanded(
           child: PullToRefresh(
-            onRefresh: () => ref.refresh(adminStaffProvider.future),
+            onRefresh: () => adminRefresh(ref, adminStaffProvider),
             child: AdminBody<List<StaffUser>>(
               value: ref.watch(adminStaffProvider),
               onRetry: () => ref.invalidate(adminStaffProvider),
@@ -442,7 +442,7 @@ class AdminStaffDetailScreen extends ConsumerWidget {
       title: l.adminStaffTitle,
       anyOf: const [Perm.userView],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminStaffDetailProvider(userId).future),
+        onRefresh: () => adminRefresh(ref, adminStaffDetailProvider(userId)),
         child: AdminBody<StaffDetail>(
           value: ref.watch(adminStaffDetailProvider(userId)),
           onRetry: () => ref.invalidate(adminStaffDetailProvider(userId)),
@@ -554,7 +554,7 @@ class AdminTargetsScreen extends ConsumerWidget {
       title: l.adminTargetsTitle,
       anyOf: const [Perm.targetView],
       builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminTargetsProvider(today).future),
+        onRefresh: () => adminRefresh(ref, adminTargetsProvider(today)),
         child: AdminBody<List<TargetRow>>(
           value: ref.watch(adminTargetsProvider(today)),
           onRetry: () => ref.invalidate(adminTargetsProvider(today)),

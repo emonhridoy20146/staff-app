@@ -1982,5 +1982,11 @@
   "adminServerProblem": "সার্ভার বা ERP উত্তর দেয়নি। আপনার ইন্টারনেট ঠিক আছে — একটু পরে আবার চেষ্টা করুন।",
   "adminServerShowingLast": "সার্ভার বা ERP তে সমস্যা — {time} এ লোড করা তথ্য দেখানো হচ্ছে। আবার চেষ্টা করতে নিচে টানুন।",
   "@adminServerShowingLast": {"placeholders": {"time": {"type": "String"}}},
-  "adminServerAction": "সার্ভার বা ERP উত্তর দেয়নি। কিছুই সেভ হয়নি — একটু পরে আবার চেষ্টা করুন।"
+  "adminServerAction": "সার্ভার বা ERP উত্তর দেয়নি। কিছুই সেভ হয়নি — একটু পরে আবার চেষ্টা করুন।",
+  "adminAsOfUpdating": "{time} পর্যন্ত · আপডেট হচ্ছে…",
+  "@adminAsOfUpdating": {"placeholders": {"time": {"type": "String"}}},
+  "adminAsOfUpdatingProgress": "{time} পর্যন্ত · আপডেট হচ্ছে {done}/{total} · {pct}",
+  "@adminAsOfUpdatingProgress": {"placeholders": {"time": {"type": "String"}, "done": {"type": "String"}, "total": {"type": "String"}, "pct": {"type": "String"}}},
+  "adminLoadingProgress": "লোড হচ্ছে {done}/{total} · {pct}",
+  "@adminLoadingProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}, "pct": {"type": "String"}}}
 }

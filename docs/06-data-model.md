@@ -56,3 +56,14 @@ drift `schemaVersion` integer; each feature contributes `MigrationStep`s registe
 - 5 failed PINs → lock; requires online password login of the **same** user to unlock (data kept encrypted).
 
 **0.13.1 (FR-M-037), no schema change:** `customers.phones_json` is a JSON array. An ERP number is a plain string (as before); a number added in the field is `{ "n": "01XXXXXXXXX", "s": "f", "l": label?, "p": true? }` where `p` marks one saved on this phone and not yet on the server. Read through `decodePhones` (`customers/src/domain/phones.dart`), never by hand.
+
+### admin_cache (schema 25, FR-M-098 amended 2026-12-03, ADR-M55)
+| Column | Type | Notes |
+|---|---|---|
+| user_id | text, PK | the signed-in user the answer belongs to |
+| key | text, PK | screen + scope, e.g. `dashboard.br-01`, `board.null.2026-12-03` |
+| json | text | the server's raw answer (one call, or a map of several) |
+| fetched_at | datetime | when the server gave it ("as of") |
+| etag | text, nullable | the server's ETag when sent (not yet) |
+
+Read-only copies of server data for the admin screens; never outbox, collections or media. Emptied by `wipeAll` (sign-out, another user's sign-in); a 403 drops the key.

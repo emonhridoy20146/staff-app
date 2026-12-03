@@ -19,109 +19,154 @@ typedef Rows<T> = List<T>;
 
 String _lang(Ref ref) => ref.watch(languageCodeProvider);
 
+List<Json> _items(Object? page) => [for (final j in ((page as Map?)?['items'] as List?) ?? const []) if (j is Json) j];
+List<Json> _list(Object? raw) => [for (final j in (raw as List?) ?? const []) if (j is Json) j];
+
 /// Which collections the review shows.
 enum CollectionFilter { today, pendingInErp, conflicts }
 
-final adminCollectionsProvider = FutureProvider.autoDispose.family<AdminResult<Rows<AdminCollection>>, CollectionFilter>((ref, filter) {
+final adminCollectionsProvider = StreamProvider.autoDispose.family<AdminResult<Rows<AdminCollection>>, CollectionFilter>((ref, filter) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
   final today = ref.read(clockProvider).businessDate();
-  return ref.watch(adminServiceProvider).read<Rows<AdminCollection>>('collections.$branch.${filter.name}.$lang', (api) async {
-    final Json page = switch (filter) {
-      CollectionFilter.today => await api.listCollections(branchId: branch, from: today, to: today),
-      CollectionFilter.pendingInErp => await api.listCollections(branchId: branch, status: 'received'),
-      CollectionFilter.conflicts => await api.listConflicts(branchId: branch),
-    };
-    return [for (final j in (page['items'] as List?) ?? const []) if (j is Json) AdminCollection.fromJson(j, lang)];
-  });
+  return adminStream<Rows<AdminCollection>>(
+    ref,
+    'collections.$branch.${filter.name}.${filter == CollectionFilter.today ? today : ''}',
+    (api, _) => switch (filter) {
+      CollectionFilter.today => api.listCollections(branchId: branch, from: today, to: today),
+      CollectionFilter.pendingInErp => api.listCollections(branchId: branch, status: 'received'),
+      CollectionFilter.conflicts => api.listConflicts(branchId: branch),
+    },
+    (raw) => [for (final j in _items(raw)) AdminCollection.fromJson(j, lang)],
+  );
 });
 
-final adminCashProvider = FutureProvider.autoDispose<AdminResult<({Rows<CashPositionRow> positions, Rows<DepositRow> deposits})>>((ref) {
+typedef CashView = ({Rows<CashPositionRow> positions, Rows<DepositRow> deposits});
+
+final adminCashProvider = StreamProvider.autoDispose<AdminResult<CashView>>((ref) {
   final branch = ref.watch(adminBranchProvider);
-  return ref.watch(adminServiceProvider).read('cash.$branch', (api) async {
-    final positions = api.cashPositions(branchId: branch);
-    final deposits = api.listDeposits(branchId: branch, limit: 20);
-    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
-    await Future.wait<Object?>([positions, deposits]);
-    return (
-      positions: sortCash([for (final j in await positions) CashPositionRow.fromJson(j)]),
-      deposits: [for (final j in ((await deposits)['items'] as List?) ?? const []) if (j is Json) DepositRow.fromJson(j)],
-    );
-  });
+  return adminStream<CashView>(
+    ref,
+    'cash.$branch',
+    (api, _) async {
+      final positions = api.cashPositions(branchId: branch);
+      final deposits = api.listDeposits(branchId: branch, limit: 20);
+      // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+      await Future.wait<Object?>([positions, deposits]);
+      return {'positions': await positions, 'deposits': await deposits};
+    },
+    (raw) {
+      final m = raw as Json;
+      return (
+        positions: sortCash([for (final j in _list(m['positions'])) CashPositionRow.fromJson(j)]),
+        deposits: [for (final j in _items(m['deposits'])) DepositRow.fromJson(j)],
+      );
+    },
+  );
 });
+
+typedef PromisesView = ({Rows<PromiseRow> dueToday, Rows<PromiseRow> brokenNoFollowUp});
 
 /// Promises due today and the broken ones nobody followed up.
-final adminPromisesProvider = FutureProvider.autoDispose<AdminResult<({Rows<PromiseRow> dueToday, Rows<PromiseRow> brokenNoFollowUp})>>((ref) {
+final adminPromisesProvider = StreamProvider.autoDispose<AdminResult<PromisesView>>((ref) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
   final today = ref.read(clockProvider).businessDate();
-  return ref.watch(adminServiceProvider).read('promises.$branch.$lang', (api) async {
-    final due = api.listPromises(branchId: branch, from: today, to: today, status: 'open');
-    final broken = api.listPromises(branchId: branch, brokenWithoutFollowUp: true);
-    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
-    await Future.wait<Object?>([due, broken]);
-    List<PromiseRow> rows(Json p) => [for (final j in (p['items'] as List?) ?? const []) if (j is Json) PromiseRow.fromJson(j, lang)];
-    return (dueToday: rows(await due), brokenNoFollowUp: rows(await broken));
-  });
+  return adminStream<PromisesView>(
+    ref,
+    'promises.$branch.$today',
+    (api, _) async {
+      final due = api.listPromises(branchId: branch, from: today, to: today, status: 'open');
+      final broken = api.listPromises(branchId: branch, brokenWithoutFollowUp: true);
+      // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+      await Future.wait<Object?>([due, broken]);
+      return {'due': await due, 'broken': await broken};
+    },
+    (raw) {
+      final m = raw as Json;
+      return (
+        dueToday: [for (final j in _items(m['due'])) PromiseRow.fromJson(j, lang)],
+        brokenNoFollowUp: [for (final j in _items(m['broken'])) PromiseRow.fromJson(j, lang)],
+      );
+    },
+  );
 });
 
-final adminInboxProvider = FutureProvider.autoDispose<AdminResult<Rows<InboxRow>>>((ref) {
+final adminInboxProvider = StreamProvider.autoDispose<AdminResult<Rows<InboxRow>>>((ref) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
-  return ref.watch(adminServiceProvider).read('inbox.$branch.$lang', (api) async {
-    final p = await api.listInbox(branchId: branch);
-    return sortInbox([for (final j in (p['items'] as List?) ?? const []) if (j is Json) InboxRow.fromJson(j, lang)]);
-  });
+  return adminStream<Rows<InboxRow>>(ref, 'inbox.$branch', (api, _) => api.listInbox(branchId: branch), (raw) => sortInbox([for (final j in _items(raw)) InboxRow.fromJson(j, lang)]));
 });
 
-/// Search hits for a query of at least two characters (customers and users).
-final adminSearchProvider = FutureProvider.autoDispose.family<AdminResult<Rows<SearchHit>>, String>((ref, q) {
-  return ref.watch(adminServiceProvider).read('search.$q', (api) async => [for (final j in await api.search(q.trim(), types: 'customer,user')) SearchHit.fromJson(j)]);
+/// Search hits for a query of at least two characters (customers and users). Not cached: a search is asked fresh.
+final adminSearchProvider = FutureProvider.autoDispose.family<AdminResult<Rows<SearchHit>>, String>((ref, q) async {
+  final svc = ref.watch(adminServiceProvider);
+  try {
+    final hits = [for (final j in await ref.read(fieldApiProvider).search(q.trim(), types: 'customer,user')) SearchHit.fromJson(j)];
+    svc.report(null);
+    return AdminResult(data: hits, at: ref.read(clockProvider).nowUtc());
+  } catch (e) {
+    svc.report(e);
+    return AdminResult(failure: adminFailureOf(e));
+  }
 });
 
-final adminPinsProvider = FutureProvider.autoDispose<AdminResult<Rows<PinProposal>>>((ref) {
+final adminPinsProvider = StreamProvider.autoDispose<AdminResult<Rows<PinProposal>>>((ref) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
-  return ref.watch(adminServiceProvider).read('pins.$branch.$lang', (api) async => [for (final j in await api.locationProposals(branchId: branch)) PinProposal.fromJson(j, lang)]);
+  return adminStream<Rows<PinProposal>>(ref, 'pins.$branch', (api, _) => api.locationProposals(branchId: branch), (raw) => [for (final j in _list(raw)) PinProposal.fromJson(j, lang)]);
 });
 
-final adminLeaveProvider = FutureProvider.autoDispose<AdminResult<Rows<LeaveRow>>>((ref) {
+final adminLeaveProvider = StreamProvider.autoDispose<AdminResult<Rows<LeaveRow>>>((ref) {
   final branch = ref.watch(adminBranchProvider);
-  return ref.watch(adminServiceProvider).read('leave.$branch', (api) async => [for (final j in await api.leaveRequests(branchId: branch)) LeaveRow.fromJson(j)]);
+  return adminStream<Rows<LeaveRow>>(ref, 'leave.$branch', (api, _) => api.leaveRequests(branchId: branch), (raw) => [for (final j in _list(raw)) LeaveRow.fromJson(j)]);
 });
 
-final adminTagReviewProvider = FutureProvider.autoDispose<AdminResult<Rows<TagReview>>>((ref) {
+final adminTagReviewProvider = StreamProvider.autoDispose<AdminResult<Rows<TagReview>>>((ref) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
-  return ref.watch(adminServiceProvider).read('tags.$branch.$lang', (api) async => [for (final j in await api.tagReviewQueue(branchId: branch)) TagReview.fromJson(j, lang)]);
+  return adminStream<Rows<TagReview>>(ref, 'tags.$branch', (api, _) => api.tagReviewQueue(branchId: branch), (raw) => [for (final j in _list(raw)) TagReview.fromJson(j, lang)]);
 });
+
+typedef DevicesView = ({Rows<DeviceRow> pending, Map<String, String> names});
 
 /// Phones waiting for approval, with their owners' names.
-final adminDevicesProvider = FutureProvider.autoDispose<AdminResult<({Rows<DeviceRow> pending, Map<String, String> names})>>((ref) async {
-  final branch = ref.watch(adminBranchProvider);
-  final svc = ref.watch(adminServiceProvider);
-  final names = svc.userNames(branchId: branch);
-  return svc.read('devices.$branch', (api) async {
-    final all = [for (final j in await api.devices(branchId: branch)) DeviceRow.fromJson(j)];
-    return (pending: [for (final d in all) if (d.pending) d], names: await names);
-  });
-});
-
-/// The staff list, filtered on the phone by name, phone or code.
-final adminStaffProvider = FutureProvider.autoDispose<AdminResult<Rows<StaffUser>>>((ref) {
+final adminDevicesProvider = StreamProvider.autoDispose<AdminResult<DevicesView>>((ref) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
-  return ref.watch(adminServiceProvider).read('staff.$branch.$lang', (api) async {
-    final out = <StaffUser>[];
-    String? cursor;
-    for (var page = 0; page < 10; page++) {
-      final p = await api.listUsers(branchId: branch, cursor: cursor);
-      out.addAll([for (final j in (p['items'] as List?) ?? const []) if (j is Json) StaffUser.fromJson(j, lang)]);
-      cursor = p['nextCursor'] as String?;
-      if (cursor == null) break;
-    }
-    return out..sort((a, b) => a.name.compareTo(b.name));
-  });
+  final svc = ref.watch(adminServiceProvider);
+  return adminStream<DevicesView>(
+    ref,
+    'devices.$branch',
+    (api, _) async {
+      final names = svc.userNamesRaw(branchId: branch);
+      final devices = api.devices(branchId: branch);
+      await Future.wait<Object?>([names, devices]);
+      return {'devices': await devices, 'names': await names};
+    },
+    (raw) {
+      final m = raw as Json;
+      final all = [for (final j in _list(m['devices'])) DeviceRow.fromJson(j)];
+      return (
+        pending: [for (final d in all) if (d.pending) d],
+        names: {for (final e in ((m['names'] as Map?) ?? const {}).entries) '${e.key}': userName({'name': e.value, 'id': e.key}, lang)},
+      );
+    },
+  );
+});
+
+/// The staff list, filtered on the phone by name, phone or code. Without a picked branch, the known branches are
+/// fetched in parallel and the progress is shown ("লোড হচ্ছে 3/7").
+final adminStaffProvider = StreamProvider.autoDispose<AdminResult<Rows<StaffUser>>>((ref) {
+  final branch = ref.watch(adminBranchProvider);
+  final lang = _lang(ref);
+  final branches = ref.watch(adminKnownBranchesProvider);
+  return adminStream<Rows<StaffUser>>(
+    ref,
+    'staff.$branch',
+    (api, p) => fetchUsersRaw(api, branchId: branch, branches: branches, progress: p),
+    (raw) => [for (final u in ((raw as Map?) ?? const {}).values) if (u is Json) StaffUser.fromJson(u, lang)]..sort((a, b) => a.name.compareTo(b.name)),
+  );
 });
 
 List<StaffUser> filterStaff(List<StaffUser> all, String q) {
@@ -133,40 +178,52 @@ List<StaffUser> filterStaff(List<StaffUser> all, String q) {
 /// One staff member: the user, and (when the keys allow) the phone's health and devices.
 typedef StaffDetail = ({StaffUser user, DeviceHealthInfo? health, Rows<DeviceRow> devices});
 
-final adminStaffDetailProvider = FutureProvider.autoDispose.family<AdminResult<StaffDetail>, String>((ref, id) {
+final adminStaffDetailProvider = StreamProvider.autoDispose.family<AdminResult<StaffDetail>, String>((ref, id) {
   final lang = _lang(ref);
   final access = ref.watch(accessProvider);
-  return ref.watch(adminServiceProvider).read('staff.$id.$lang', (api) async {
-    final user = api.getUser(id);
-    // Optional parts: a refusal there leaves the part out, never the screen.
-    Future<T?> soft<T>(bool allowed, Future<T> Function() f) async {
-      if (!allowed) return null;
-      try {
-        return await f();
-      } on ApiException catch (e) {
-        if (e.isOffline) rethrow; // a 5xx or timeout (e.g. 503 ERP_UNAVAILABLE) leaves only this part out
-        return null;
+  final canHealth = access.can(Perm.attendanceView);
+  final canDevices = access.can(Perm.deviceManage);
+  return adminStream<StaffDetail>(
+    ref,
+    'staff.$id.$canHealth.$canDevices',
+    (api, p) async {
+      // Optional parts: a refusal there leaves the part out, never the screen.
+      Future<Object?> soft(bool allowed, Future<Object?> Function() f) async {
+        if (!allowed) return null;
+        try {
+          return await f();
+        } on ApiException catch (e) {
+          if (e.isOffline) rethrow; // a 5xx or timeout (e.g. 503 ERP_UNAVAILABLE) leaves only this part out
+          return null;
+        }
       }
-    }
 
-    final health = soft(access.can(Perm.attendanceView), () => api.userDeviceHealth(id));
-    final devices = soft(access.can(Perm.deviceManage), () => api.devices(userId: id));
-    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
-    await Future.wait<Object?>([user, health, devices]);
-    return (
-      user: StaffUser.fromJson(await user, lang),
-      health: switch (await health) { final Json h => DeviceHealthInfo.fromJson(h), _ => null },
-      devices: [for (final j in (await devices) ?? const <Json>[]) DeviceRow.fromJson(j)],
-    );
-  });
+      final user = api.getUser(id);
+      final health = soft(canHealth, () => api.userDeviceHealth(id));
+      final devices = soft(canDevices, () => api.devices(userId: id));
+      // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+      await Future.wait<Object?>([user, health, devices]);
+      return {'user': await user, 'health': await health, 'devices': await devices};
+    },
+    (raw) {
+      final m = raw as Json;
+      return (
+        user: StaffUser.fromJson(m['user'] as Json, lang),
+        health: switch (m['health']) { final Json h => DeviceHealthInfo.fromJson(h), _ => null },
+        devices: [for (final j in _list(m['devices'])) DeviceRow.fromJson(j)],
+      );
+    },
+  );
 });
 
-final adminTargetsProvider = FutureProvider.autoDispose.family<AdminResult<Rows<TargetRow>>, String>((ref, date) {
+final adminTargetsProvider = StreamProvider.autoDispose.family<AdminResult<Rows<TargetRow>>, String>((ref, date) {
   final branch = ref.watch(adminBranchProvider);
-  return ref.watch(adminServiceProvider).read('targets.$branch.$date', (api) async {
-    final j = await api.branchTargets(branchId: branch, date: date);
-    return [for (final t in (j['items'] as List?) ?? const []) if (t is Json) TargetRow.fromJson(t)]..sort((a, b) => a.name.compareTo(b.name));
-  });
+  return adminStream<Rows<TargetRow>>(
+    ref,
+    'targets.$branch.$date',
+    (api, _) => api.branchTargets(branchId: branch, date: date),
+    (raw) => [for (final t in _items(raw)) TargetRow.fromJson(t)]..sort((a, b) => a.name.compareTo(b.name)),
+  );
 });
 
 /// The office decisions of phase 2. Each returns null when the server accepted it, else why not. Never throws.

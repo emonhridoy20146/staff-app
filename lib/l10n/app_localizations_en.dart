@@ -6514,4 +6514,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminServerAction =>
       'The server or the ERP did not answer. Nothing was saved — try again in a moment.';
+
+  @override
+  String adminAsOfUpdating(String time) {
+    return 'As of $time · updating…';
+  }
+
+  @override
+  String adminAsOfUpdatingProgress(
+    String time,
+    String done,
+    String total,
+    String pct,
+  ) {
+    return 'As of $time · updating $done/$total · $pct';
+  }
+
+  @override
+  String adminLoadingProgress(String done, String total, String pct) {
+    return 'Loading $done/$total · $pct';
+  }
 }
