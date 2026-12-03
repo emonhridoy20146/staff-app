@@ -140,6 +140,7 @@ My performance, targets progress, day route suggestion.
 | Phase 3 HR and salary per staff member, HR data problems, notices (send, who read), audit log, feature flags, settings (read only), ERP and sync, staff account actions (FR-M-100) | ✅ 2026-12-02 unit (`test/features/admin_more_rules_test.dart`), flow (`test/flows/admin_more_flow_test.dart`) tests + screenshots; ☐ against the live server; ☐ real phone check |
 | Offline vs server problem told apart (mobile data no longer "needs internet"), feature flags removed, hub regrouped (owner report 2026-12-03) | ✅ 2026-12-03 unit + flow tests, goldens; ☐ real phone on mobile data |
 | Admin cache (schema 25): screens open at once with "as of", revalidate, ~60 s keep-alive, parallel user paging with progress (owner request 2026-12-03) | ✅ 2026-12-03 cache + migration tests; ☐ real phone with a large staff list |
+| Pin approvals with a map preview and a full review (photo, method, mock, accuracy, move) (owner request 2026-12-03) | ✅ 2026-12-03 flow tests + goldens; ☐ satellite view (needs a satellite tile provider in app config); ☐ real phone |
 
 ## Phase 4 — Premium (as approved)
 Voice notes, offline map packs, Bluetooth printing, staff-initiated handover. (Broadcasts with acknowledgement and leave requests were brought forward to 0.9.0, owner request 2026-11-17.)

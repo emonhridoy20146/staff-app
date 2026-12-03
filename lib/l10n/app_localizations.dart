@@ -11346,6 +11346,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading {done}/{total} · {pct}'**
   String adminLoadingProgress(String done, String total, String pct);
+
+  /// No description provided for @adminPinReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin correction'**
+  String get adminPinReviewTitle;
+
+  /// No description provided for @adminPinCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current pin'**
+  String get adminPinCurrent;
+
+  /// No description provided for @adminPinProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed'**
+  String get adminPinProposed;
+
+  /// No description provided for @adminPinMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves {distance}'**
+  String adminPinMove(String distance);
+
+  /// No description provided for @adminPinMoveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin moves'**
+  String get adminPinMoveLabel;
+
+  /// No description provided for @adminPinAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'accuracy ±{distance}'**
+  String adminPinAccuracy(String distance);
+
+  /// No description provided for @adminPinAccuracyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS accuracy'**
+  String get adminPinAccuracyLabel;
+
+  /// No description provided for @adminPinPhoneAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone was away'**
+  String get adminPinPhoneAway;
+
+  /// No description provided for @adminPinMethodGps.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS at the door'**
+  String get adminPinMethodGps;
+
+  /// No description provided for @adminPinMethodMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked on the map'**
+  String get adminPinMethodMap;
+
+  /// No description provided for @adminPinHasPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'photo'**
+  String get adminPinHasPhoto;
+
+  /// No description provided for @adminPinPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get adminPinPhoto;
+
+  /// No description provided for @adminPinPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be loaded.'**
+  String get adminPinPhotoFailed;
+
+  /// No description provided for @adminPinMockWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone reported a fake location when this pin was picked. Check before approving.'**
+  String get adminPinMockWarn;
+
+  /// No description provided for @adminPinAutoApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Already applied: the customer had no pin.'**
+  String get adminPinAutoApplied;
+
+  /// No description provided for @adminPinOpenCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open customer'**
+  String get adminPinOpenCustomer;
+
+  /// No description provided for @adminPinNoPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'No position was sent with this correction.'**
+  String get adminPinNoPoint;
+
+  /// No description provided for @adminPinBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed by'**
+  String get adminPinBy;
+
+  /// No description provided for @adminPinDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'This correction has been decided.'**
+  String get adminPinDecided;
 }
 
 class _AppLocalizationsDelegate

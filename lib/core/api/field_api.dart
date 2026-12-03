@@ -477,6 +477,10 @@ class FieldApi {
         (d) => (d as List).cast<Json>(),
       );
 
+  /// `mediaUrl`: a link to a photo that works for 5 minutes ([thumb] for the small version).
+  Future<String> mediaUrl(String id, {bool thumb = false}) =>
+      _call(() => _dio.get<dynamic>('/media/$id/url', queryParameters: {if (thumb) 'variant': 'thumb'}), (d) => (d as Json)['url'] as String);
+
   /// `approveDevice` (device.manage): bind a phone waiting for approval.
   Future<void> approveDevice(String id) => _call(() => _dio.post<dynamic>('/devices/$id/approve'), (_) {});
 

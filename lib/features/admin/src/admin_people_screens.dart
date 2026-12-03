@@ -11,6 +11,7 @@ import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
 import 'admin_actions.dart';
 import 'admin_more_screens.dart';
+import 'admin_pin_screens.dart';
 import 'admin_domain.dart';
 import 'admin_ops_data.dart';
 import 'admin_ops_domain.dart';
@@ -166,44 +167,6 @@ class _Part<T extends Object> extends ConsumerWidget {
   }
 }
 
-/// Approve / reject buttons of one row (48 dp).
-class _DecideButtons extends StatelessWidget {
-  const _DecideButtons({required this.id, required this.onApprove, this.onReject});
-  final String id;
-  final VoidCallback onApprove;
-  final VoidCallback? onReject;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.s16, 0, Space.s16, Space.s8),
-      child: Row(children: [
-        if (onReject != null) ...[
-          Expanded(child: SizedBox(height: 48, child: OutlinedButton(key: Key('admin-reject-$id'), onPressed: onReject, child: Text(l.actionReject)))),
-          const SizedBox(width: Space.s8),
-        ],
-        Expanded(child: SizedBox(height: 48, child: FilledButton(key: Key('admin-approve-$id'), onPressed: onApprove, child: Text(l.adminApprove)))),
-      ]),
-    );
-  }
-}
-
-Future<void> _decide(
-  BuildContext context,
-  WidgetRef ref, {
-  required bool approve,
-  required String title,
-  required List<String> details,
-  required Future<AdminFailure?> Function(String? reason) send,
-  required VoidCallback refresh,
-}) async {
-  final l = AppLocalizations.of(context);
-  final reason = await askDecision(context, title: title, details: details, confirmLabel: approve ? l.adminApprove : l.actionReject, reasonRequired: !approve, danger: !approve);
-  if (reason == null || !context.mounted) return;
-  if (await runDecision(context, ref, () => send(approve ? null : reason), done: approve ? l.adminApproved : l.adminRejected)) refresh();
-}
-
 class _LeavePart extends ConsumerWidget {
   const _LeavePart();
 
@@ -224,10 +187,10 @@ class _LeavePart extends ConsumerWidget {
               title: Text(r.userName),
               subtitle: Text([l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days)), leaveTypeLabel(l, r.type), if (r.reason != null && r.reason!.isNotEmpty) r.reason!].join(' · ')),
             ),
-            _DecideButtons(
+            AdminDecideButtons(
                 id: r.id,
-                onApprove: () => _decide(context, ref, approve: true, title: l.adminLeaveTitle, details: [r.userName, l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (_) => svc.decideLeave(r.id, approve: true), refresh: () => ref.invalidate(adminLeaveProvider)),
-                onReject: () => _decide(context, ref, approve: false, title: l.adminLeaveTitle, details: [r.userName, l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (why) => svc.decideLeave(r.id, approve: false, reason: why), refresh: () => ref.invalidate(adminLeaveProvider)),
+                onApprove: () => adminDecide(context, ref, approve: true, title: l.adminLeaveTitle, details: [r.userName, l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (_) => svc.decideLeave(r.id, approve: true), refresh: () => ref.invalidate(adminLeaveProvider)),
+                onReject: () => adminDecide(context, ref, approve: false, title: l.adminLeaveTitle, details: [r.userName, l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (why) => svc.decideLeave(r.id, approve: false, reason: why), refresh: () => ref.invalidate(adminLeaveProvider)),
               ),
           ]),
       ],
@@ -247,35 +210,12 @@ class _PinsPart extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    final svc = ref.read(adminOpsServiceProvider);
     return _Part<List<PinProposal>>(
       title: l.adminPinApprovals,
       value: ref.watch(adminPinsProvider),
       onRetry: () => ref.invalidate(adminPinsProvider),
       count: (r) => r.length,
-      rows: (rows) => [
-        for (final p in rows)
-          Column(key: Key('admin-pin-${p.id}'), children: [
-            ListTile(
-              title: Text(p.customerName),
-              subtitle: Text([
-                p.proposerName,
-                if (p.deviceDistanceM != null) l.adminPinDistance(f.distance(p.deviceDistanceM!)),
-                if (p.deviceMock) l.adminMock,
-                if (!p.hasCurrentPin) l.adminPinFirst,
-                if (p.note != null && p.note!.isNotEmpty) p.note!,
-              ].join(' · ')),
-              trailing: const Icon(Icons.map_rounded),
-              onTap: p.customerId.isEmpty ? null : () => context.push('/customers/${p.customerId}'),
-            ),
-            _DecideButtons(
-              id: p.id,
-              onApprove: () => _decide(context, ref, approve: true, title: l.adminPinApprovals, details: [p.customerName, p.proposerName], send: (_) => svc.decidePin(p.id, approve: true), refresh: () => ref.invalidate(adminPinsProvider)),
-              onReject: () => _decide(context, ref, approve: false, title: l.adminPinApprovals, details: [p.customerName, p.proposerName], send: (why) => svc.decidePin(p.id, approve: false, reason: why), refresh: () => ref.invalidate(adminPinsProvider)),
-            ),
-          ]),
-      ],
+      rows: (rows) => [for (final p in rows) PinProposalCard(key: Key('admin-pin-${p.id}'), p: p)],
     );
   }
 }
@@ -305,10 +245,10 @@ class _TagsPart extends ConsumerWidget {
               ].join(' · ')),
               onTap: t.customerId.isEmpty ? null : () => context.push('/customers/${t.customerId}'),
             ),
-            _DecideButtons(
+            AdminDecideButtons(
               id: t.eventId,
-              onApprove: () => _decide(context, ref, approve: true, title: l.adminTagsTitle, details: [t.customerName], send: (_) => svc.decideTag(t.eventId, approve: true), refresh: () => ref.invalidate(adminTagReviewProvider)),
-              onReject: () => _decide(context, ref, approve: false, title: l.adminTagsTitle, details: [t.customerName], send: (why) => svc.decideTag(t.eventId, approve: false, reason: why), refresh: () => ref.invalidate(adminTagReviewProvider)),
+              onApprove: () => adminDecide(context, ref, approve: true, title: l.adminTagsTitle, details: [t.customerName], send: (_) => svc.decideTag(t.eventId, approve: true), refresh: () => ref.invalidate(adminTagReviewProvider)),
+              onReject: () => adminDecide(context, ref, approve: false, title: l.adminTagsTitle, details: [t.customerName], send: (why) => svc.decideTag(t.eventId, approve: false, reason: why), refresh: () => ref.invalidate(adminTagReviewProvider)),
             ),
           ]),
       ],
@@ -342,9 +282,9 @@ class _DevicesPart extends ConsumerWidget {
                 if (dev.lastSeenAt != null) f.dateTime(dev.lastSeenAt!),
               ].join(' · ')),
             ),
-            _DecideButtons(
+            AdminDecideButtons(
               id: dev.id,
-              onApprove: () => _decide(
+              onApprove: () => adminDecide(
                 context,
                 ref,
                 approve: true,

@@ -1,4 +1,5 @@
 import '../../../core/api/api_models.dart';
+import '../../../core/location/location_engine.dart' show distanceMeters;
 
 /// Admin phase 2, operations (FR-M-099): the server's rows as the office screens read them. Money stays in
 /// poisha; nothing is recomputed. Unknown enum values are kept as their raw key.
@@ -212,11 +213,33 @@ class SearchHit {
 /// The search box needs two characters (the contract's `minLength`).
 bool searchQueryValid(String q) => q.trim().length >= 2;
 
-/// A pin correction waiting for a decision (`LocationProposal`, customer.location.approve).
+/// A pin correction waiting for a decision (`LocationProposal`, customer.location.approve): where staff say the
+/// customer is, where the customer's pin is now (if any), how it was picked and how sure the phone was.
 class PinProposal {
-  const PinProposal({required this.id, required this.customerId, required this.customerName, required this.customerCode, required this.proposerName, required this.method, this.note, this.deviceDistanceM, this.deviceMock = false, this.hasCurrentPin = false, this.createdAt});
+  const PinProposal({
+    required this.id,
+    required this.customerId,
+    required this.customerName,
+    required this.customerCode,
+    required this.proposerName,
+    required this.method,
+    required this.lat,
+    required this.lng,
+    this.note,
+    this.deviceDistanceM,
+    this.deviceMock = false,
+    this.currentLat,
+    this.currentLng,
+    this.accuracyM,
+    this.photoMediaId,
+    this.autoApplied = false,
+    this.createdAt,
+  });
+
   factory PinProposal.fromJson(Json j, String lang) {
     final c = _obj(j['customer']);
+    final cur = c['current'] is Json ? c['current'] as Json : null;
+    double? dbl(Object? v) => (v as num?)?.toDouble();
     return PinProposal(
       id: _str(j['id']),
       customerId: _str(c['id']),
@@ -224,24 +247,52 @@ class PinProposal {
       customerCode: _str(c['code']),
       proposerName: _str(_obj(j['proposer'])['name']),
       method: _str(j['method']),
+      lat: dbl(j['lat']) ?? 0,
+      lng: dbl(j['lng']) ?? 0,
       note: j['note'] as String?,
       deviceDistanceM: _intOrNull(j['deviceDistanceM']),
       deviceMock: j['deviceMock'] == true,
-      hasCurrentPin: c['current'] != null,
+      currentLat: dbl(cur?['lat']),
+      currentLng: dbl(cur?['lng']),
+      accuracyM: dbl(j['accuracyM']),
+      photoMediaId: (j['photoMediaId'] as String?)?.trim().isEmpty ?? true ? null : j['photoMediaId'] as String,
+      autoApplied: j['autoApplied'] == true,
       createdAt: _time(j['createdAt']),
     );
   }
+
   final String id;
   final String customerId;
   final String customerName;
   final String customerCode;
   final String proposerName;
+
+  /// `gps` (stood at the door) or `map` (picked on the map); unknown values as sent.
   final String method;
+  final double lat;
+  final double lng;
   final String? note;
+
+  /// Metres between a map pin and where the phone was when it was picked.
   final int? deviceDistanceM;
   final bool deviceMock;
-  final bool hasCurrentPin;
+  final double? currentLat;
+  final double? currentLng;
+
+  /// GPS accuracy of a `gps` proposal; 0 for a map pin.
+  final double? accuracyM;
+  final String? photoMediaId;
+  final bool autoApplied;
   final DateTime? createdAt;
+
+  bool get hasCurrentPin => currentLat != null && currentLng != null;
+  bool get hasPoint => lat != 0 || lng != 0;
+
+  /// Metres the pin would move (null without a current pin).
+  int? get moveM => hasCurrentPin && hasPoint ? distanceMeters(currentLat!, currentLng!, lat, lng) : null;
+
+  /// An accuracy worth drawing (a GPS fix; a map pin reports 0).
+  double? get accuracyCircleM => accuracyM != null && accuracyM! > 0 ? accuracyM : null;
 }
 
 /// A leave request (`LeaveRequest`, attendance.manage).
