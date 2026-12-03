@@ -37,6 +37,25 @@ String? promiseMakerLabel(AppLocalizations l, {bool mine = false, String? makerI
   return '$name · $code';
 }
 
+/// "promised by" for a customer's latest promise (contract 1.64.0: `latest.maker`, never the older open promise),
+/// falling back to `createdBy` / `createdByName` from an older server.
+String? latestMakerLabel(AppLocalizations l, PromiseCycleLatest? latest, {String? myId, String? customerBranchCode}) => latest == null
+    ? null
+    : promiseMakerLabel(
+        l,
+        makerId: latest.maker?.id ?? latest.createdBy,
+        makerName: (latest.maker?.name.isNotEmpty ?? false) ? latest.maker!.name : latest.createdByName,
+        myId: myId,
+        branchCode: latest.maker?.branchCode ?? customerBranchCode,
+      );
+
+/// The promise's owner (the customer's assignee then) when someone else made it: "Rakib · BRL01" (1.64.0).
+String? latestOwnerLabel(PromiseCycleLatest? latest) {
+  final o = latest?.owner, m = latest?.maker;
+  if (o == null || o.name.isEmpty || (m != null && o.id == m.id)) return null;
+  return o.branchCode == null ? o.name : '${o.name} · ${o.branchCode}';
+}
+
 /// Max days ahead a promise may be set (spec default, FR-PRM-001).
 const promiseMaxDaysAhead = 30;
 
@@ -572,13 +591,7 @@ class _BrokenRow extends ConsumerWidget {
     final latest = customer.promiseCycle.latest;
     final marker = workMarksFor(ref, customer).marker;
     final mark = promiseMarkerText(l, f, customer, marker, ref.watch(todayProvider));
-    final by = promiseMakerLabel(
-      l,
-      makerId: latest?.createdBy,
-      makerName: latest?.createdByName,
-      myId: ref.watch(myCustomerUserIdProvider),
-      branchCode: customer.row.branchCode,
-    );
+    final by = latestMakerLabel(l, latest, myId: ref.watch(myCustomerUserIdProvider), customerBranchCode: customer.row.branchCode);
     // Text on top, the action below at the end: the action's words do not fit beside a name at 360 dp.
     return Padding(
       padding: const EdgeInsets.only(top: Space.s8),

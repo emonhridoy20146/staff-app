@@ -7,6 +7,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/providers.dart';
 import '../../../core/time/clock.dart';
 import '../../auth/auth.dart';
+import '../../customers/customers.dart' show PersonRef;
 
 /// One promise in a customer's history (FR-M-086, contract 1.54.0 `GET /promises?customerId=`): from the server's
 /// page, or from this phone (my own promises, a colleague's that came with the change feed, one not sent yet).
@@ -23,6 +24,10 @@ class PromiseHistoryItem {
     this.createdByName,
     this.createdBy,
     this.mine = false,
+    this.maker,
+    this.owner,
+    this.collections = const [],
+    this.erpPayments = const [],
     this.attempt = 1,
     this.followUpOf,
     this.note,
@@ -44,6 +49,14 @@ class PromiseHistoryItem {
 
   /// Made on this phone by the signed-in user.
   final bool mine;
+
+  /// Who made it and the customer's assignee then (1.64.0).
+  final PersonRef? maker;
+  final PersonRef? owner;
+
+  /// Who paid towards it (1.64.0 `outcome`), shown, never summed.
+  final List<PaidByCollection> collections;
+  final List<PaidByErp> erpPayments;
   final int attempt;
   final String? followUpOf;
   final String? note;
@@ -67,6 +80,10 @@ class PromiseHistoryItem {
       paidTowardsPoisha: (j['paidTowardsPoisha'] as num?)?.toInt() ?? 0,
       createdByName: j['createdByName'] as String?,
       createdBy: j['createdBy'] as String?,
+      maker: PersonRef.fromJson(j['maker']),
+      owner: PersonRef.fromJson(j['owner']),
+      collections: [for (final c in (((j['outcome'] as Json?)?['collections'] as List?) ?? const [])) if (c is Json) PaidByCollection.fromJson(c)],
+      erpPayments: [for (final c in (((j['outcome'] as Json?)?['erpPayments'] as List?) ?? const [])) if (c is Json) PaidByErp.fromJson(c)],
       attempt: (j['attempt'] as num?)?.toInt() ?? 1,
       followUpOf: j['followUpOf'] as String?,
       note: j['note'] as String?,
@@ -135,6 +152,47 @@ final localPromiseHistoryProvider = StreamProvider.family<List<PromiseHistoryIte
   });
 });
 
+/// A field collection towards a promise (1.64.0 `outcome.collections`): who collected it and whether the ERP has it.
+class PaidByCollection {
+  const PaidByCollection({required this.amountPoisha, required this.date, required this.inErp, this.collector});
+  factory PaidByCollection.fromJson(Json j) => PaidByCollection(
+        amountPoisha: (j['amountPoisha'] as num?)?.toInt() ?? 0,
+        date: (j['date'] as String?) ?? '',
+        inErp: j['inErp'] == true,
+        collector: PersonRef.fromJson(j['collector']),
+      );
+  final int amountPoisha;
+  final String date;
+  final bool inErp;
+  final PersonRef? collector;
+}
+
+/// An ERP payment counted towards a promise (1.64.0 `outcome.erpPayments`): the field collector when it came from the
+/// field, and the ERP employee on the payment (`registeredBy`).
+class PaidByErp {
+  const PaidByErp({required this.amountPoisha, required this.date, required this.office, this.receiptNo, this.collector, this.registeredBy, this.registeredByCode});
+  factory PaidByErp.fromJson(Json j) {
+    final r = j['registeredBy'] as Json?;
+    final name = (r?['name'] as String?)?.trim();
+    return PaidByErp(
+      amountPoisha: (j['amountPoisha'] as num?)?.toInt() ?? 0,
+      date: (j['date'] as String?) ?? '',
+      office: j['source'] == 'office',
+      receiptNo: j['receiptNo'] as String?,
+      collector: PersonRef.fromJson(j['collector']),
+      registeredBy: name == null || name.isEmpty ? null : name,
+      registeredByCode: (r?['branchCode'] as String?) ?? (r?['employeeCode'] as String?),
+    );
+  }
+  final int amountPoisha;
+  final String date;
+  final bool office;
+  final String? receiptNo;
+  final PersonRef? collector;
+  final String? registeredBy;
+  final String? registeredByCode;
+}
+
 enum HistoryError { offline, notFound, failed }
 
 /// One page of the server's history (online read, ADR-M08 exception: the full history is not kept on the phone).
@@ -150,7 +208,16 @@ class PromiseHistoryService {
 
   Future<(PromiseHistoryPage?, HistoryError?)> page(String customerId, {String? cursor}) async {
     try {
-      final j = await _ref.read(fieldApiProvider).promiseHistory(customerId, cursor: cursor);
+      final api = _ref.read(fieldApiProvider);
+      Json j;
+      try {
+        // 1.64.0: with who made each promise and who paid towards it.
+        j = await api.customerPromiseHistory(customerId, cursor: cursor);
+      } on ApiException catch (e) {
+        // An older server (the live one may lag) has no such route: the 1.54.0 list.
+        if (e.statusCode != 404) rethrow;
+        j = await api.promiseHistory(customerId, cursor: cursor);
+      }
       final items = [for (final x in ((j['items'] as List?) ?? const []).whereType<Json>()) if (x['id'] is String) PromiseHistoryItem.fromServer(x)];
       return (PromiseHistoryPage(items, j['nextCursor'] as String?), null);
     } on ApiException catch (e) {

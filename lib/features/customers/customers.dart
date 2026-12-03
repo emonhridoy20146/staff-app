@@ -16,6 +16,6 @@ export 'src/presentation/invoice_kind_label.dart' show InvoiceKindLabel;
 export 'src/pin_correction.dart' show openPinCorrection, submitLocationProposal;
 export 'src/presentation/map_pin_screen.dart' show MapPinScreen;
 export 'src/domain/phones.dart' show normalizeMobile;
-export 'src/domain/promise_cycle.dart' show PromiseCycle, PromiseCycleLatest, PromiseMonth, PromiseState, PromiseMarker, promiseMarkerOf;
+export 'src/domain/promise_cycle.dart' show PersonRef, PromiseCycle, PromiseCycleLatest, PromiseMonth, PromiseState, PromiseMarker, promiseMarkerOf;
 export 'src/domain/work_marks.dart' show WorkMarks;
 export 'src/presentation/promise_cycle_mark.dart' show PromiseCycleMark, PromiseMarkerChip, promiseMarkerText, promiseMarkerStyle, promiseMarkerIcon;

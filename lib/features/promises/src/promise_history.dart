@@ -45,6 +45,8 @@ List<PromiseHistoryItem> knownPromises(List<PromiseHistoryItem> local, PromiseCy
     paidTowardsPoisha: l.paidTowardsPoisha,
     createdByName: l.createdByName,
     createdBy: l.createdBy,
+    maker: l.maker,
+    owner: l.owner,
     sortKey: l.createdDate,
   );
   return [...local, item]..sort((a, b) => b.sortKey.compareTo(a.sortKey));
@@ -136,9 +138,28 @@ class PromiseHistoryTile extends ConsumerWidget {
     final title = l.promiseHistoryRow(f.money(item.amountPoisha), item.promisedDate.isEmpty ? '—' : f.date(item.promisedDate));
     final lines = [
       [
-        ?promiseMakerLabel(l, mine: item.mine, makerId: item.createdBy, makerName: item.createdByName, myId: ref.watch(myCustomerUserIdProvider), branchCode: branchCode),
+        ?promiseMakerLabel(
+          l,
+          mine: item.mine,
+          makerId: item.maker?.id ?? item.createdBy,
+          makerName: (item.maker?.name.isNotEmpty ?? false) ? item.maker!.name : item.createdByName,
+          myId: ref.watch(myCustomerUserIdProvider),
+          branchCode: item.maker?.branchCode ?? branchCode,
+        ),
         if (item.createdDate != null) l.promiseHistoryMadeOn(f.date(item.createdDate!)),
       ].join(' · '),
+      // 1.64.0: the customer's assignee then, when someone else made the promise.
+      if (item.owner != null && item.owner!.name.isNotEmpty && (item.maker?.id ?? item.createdBy) != null && item.owner!.id != (item.maker?.id ?? item.createdBy))
+        l.promiseOwnerIs(_person(item.owner!)),
+      // Who paid towards it: field collections (with "pending in ERP" until the ERP has them) and ERP payments.
+      for (final c in item.collections)
+        l.promisePaidByCollection(f.money(c.amountPoisha), c.date.isEmpty ? '—' : f.date(c.date), c.collector == null ? '—' : _person(c.collector!)) + (c.inErp ? '' : ' · ${l.promisePendingInErp}'),
+      for (final p in item.erpPayments)
+        [
+          l.promisePaidByErp(f.money(p.amountPoisha), p.date.isEmpty ? '—' : f.date(p.date)),
+          if (p.collector != null) l.promiseCollectedBy(_person(p.collector!)) else if (p.office) l.promisePaidAtOffice,
+          if (p.registeredBy != null) l.promiseRegisteredBy(p.registeredByCode == null ? p.registeredBy! : '${p.registeredBy} · ${p.registeredByCode}'),
+        ].join(' · '),
       if (item.paidTowardsPoisha > 0 || item.status == 'partially_kept')
         l.promiseHistoryPaidTowards(f.money(item.paidTowardsPoisha), f.money(item.amountPoisha)),
       if (item.note != null && item.note!.trim().isNotEmpty) item.note!.trim(),
@@ -298,3 +319,5 @@ class _PromiseHistoryScreenState extends ConsumerState<PromiseHistoryScreen> {
     );
   }
 }
+
+String _person(PersonRef p) => p.branchCode == null ? p.name : '${p.name} · ${p.branchCode}';

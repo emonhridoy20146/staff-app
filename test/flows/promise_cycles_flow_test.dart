@@ -154,7 +154,7 @@ void main() {
     await t.tap(all);
     await settle(t);
     expect(location(h), '/promises/history/c-1013');
-    expect(h.api.requestLog, contains(startsWith('GET /promises')));
+    expect(h.api.requestLog, contains('GET /customers/c-1013/promise-history'), reason: 'the 1.64.0 history with who paid');
     expect(find.byKey(const ValueKey('promise-history-srv-p1')), findsOneWidget);
     expect(find.byKey(const ValueKey('promise-history-srv-p0')), findsOneWidget);
     expect(find.textContaining('চেষ্টা 2'), findsOneWidget);

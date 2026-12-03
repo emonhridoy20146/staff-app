@@ -6989,6 +6989,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String promiseOwnerIs(String name) {
+    return 'customer of $name';
+  }
+
+  @override
+  String promisePaidByCollection(String amount, String date, String name) {
+    return 'Paid $amount on $date, collected by $name';
+  }
+
+  @override
+  String promisePaidByErp(String amount, String date) {
+    return 'ERP payment $amount on $date';
+  }
+
+  @override
+  String promiseCollectedBy(String name) {
+    return 'collected by $name';
+  }
+
+  @override
+  String get promisePaidAtOffice => 'paid at the office';
+
+  @override
+  String promiseRegisteredBy(String name) {
+    return 'in the ERP by $name';
+  }
+
+  @override
+  String get promisePendingInErp => 'pending in ERP';
+
+  @override
   String get adminTargetsMonthly => 'Monthly (ERP)';
 
   @override
