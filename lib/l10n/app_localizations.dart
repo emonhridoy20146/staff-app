@@ -12065,6 +12065,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the 500 largest are shown.'**
   String get adminBrokenTruncated;
+
+  /// No description provided for @adminTargetsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly (ERP)'**
+  String get adminTargetsMonthly;
+
+  /// No description provided for @adminTargetsDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily (field)'**
+  String get adminTargetsDaily;
+
+  /// No description provided for @adminPaceAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahead'**
+  String get adminPaceAhead;
+
+  /// No description provided for @adminPaceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On pace'**
+  String get adminPaceOn;
+
+  /// No description provided for @adminPaceBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get adminPaceBehind;
+
+  /// No description provided for @adminPaceNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get adminPaceNoTarget;
+
+  /// No description provided for @adminTargetProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} · {pct}'**
+  String adminTargetProgress(String done, String target, String pct);
+
+  /// No description provided for @adminTargetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}, no target set'**
+  String adminTargetNone(String done);
+
+  /// No description provided for @adminTargetsExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'By today about {pct}% of the month is gone (the line on each bar).'**
+  String adminTargetsExpected(String pct);
+
+  /// No description provided for @adminTargetsCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{linked} of {all} linked to the ERP · {behind} behind on collection'**
+  String adminTargetsCounts(String linked, String all, String behind);
+
+  /// No description provided for @adminTargetsErpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP figures, as the ERP sent them. Field collections are shown on the Daily tab, never added to these.'**
+  String get adminTargetsErpNote;
+
+  /// No description provided for @adminTargetsStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP could not be reached. Showing its answer from {time}.'**
+  String adminTargetsStale(String time);
+
+  /// No description provided for @adminTargetsHrOff.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP HR sync is off, so monthly ERP targets cannot be shown here. Daily field targets still work.'**
+  String get adminTargetsHrOff;
+
+  /// No description provided for @adminTargetNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked to an ERP employee: no ERP target.'**
+  String get adminTargetNotLinked;
+
+  /// No description provided for @adminTargetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set target'**
+  String get adminTargetEdit;
+
+  /// No description provided for @adminTargetFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly ERP target for {month}'**
+  String adminTargetFor(String month);
+
+  /// No description provided for @adminTargetNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get adminTargetNotes;
+
+  /// No description provided for @adminTargetAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one amount in taka.'**
+  String get adminTargetAmountError;
+
+  /// No description provided for @adminTargetSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set this target?'**
+  String get adminTargetSetTitle;
+
+  /// No description provided for @adminTargetRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this target?'**
+  String get adminTargetRemoveTitle;
+
+  /// No description provided for @adminTargetRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove target'**
+  String get adminTargetRemove;
+
+  /// No description provided for @adminTargetErpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in the ERP at once.'**
+  String get adminTargetErpNote;
+
+  /// No description provided for @adminTargetSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Target saved in the ERP.'**
+  String get adminTargetSaved;
+
+  /// No description provided for @adminTargetRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Target removed.'**
+  String get adminTargetRemoved;
+
+  /// No description provided for @adminTargetErpRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP refused it: {message}'**
+  String adminTargetErpRejected(String message);
+
+  /// No description provided for @adminFieldMonthToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Field, month to date'**
+  String get adminFieldMonthToDate;
+
+  /// No description provided for @adminErpAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP as of {time}'**
+  String adminErpAsOf(String time);
 }
 
 class _AppLocalizationsDelegate

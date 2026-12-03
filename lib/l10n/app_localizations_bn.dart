@@ -6892,4 +6892,104 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminBrokenTruncated => 'শুধু বড় 500টি দেখানো হচ্ছে।';
+
+  @override
+  String get adminTargetsMonthly => 'মাসিক (ERP)';
+
+  @override
+  String get adminTargetsDaily => 'দৈনিক (মাঠ)';
+
+  @override
+  String get adminPaceAhead => 'এগিয়ে';
+
+  @override
+  String get adminPaceOn => 'ঠিক পথে';
+
+  @override
+  String get adminPaceBehind => 'পিছিয়ে';
+
+  @override
+  String get adminPaceNoTarget => 'টার্গেট নেই';
+
+  @override
+  String adminTargetProgress(String done, String target, String pct) {
+    return '$target এর মধ্যে $done · $pct';
+  }
+
+  @override
+  String adminTargetNone(String done) {
+    return '$done, টার্গেট দেওয়া নেই';
+  }
+
+  @override
+  String adminTargetsExpected(String pct) {
+    return 'আজ পর্যন্ত মাসের প্রায় $pct% পার হয়েছে (প্রতিটি বারের দাগ)।';
+  }
+
+  @override
+  String adminTargetsCounts(String linked, String all, String behind) {
+    return '$all জনের মধ্যে $linked জন ERP তে যুক্ত · কালেকশনে পিছিয়ে $behind জন';
+  }
+
+  @override
+  String get adminTargetsErpNote =>
+      'ERP যা পাঠিয়েছে সেই হিসাব। মাঠের কালেকশন দৈনিক ট্যাবে, এর সাথে যোগ করা হয় না।';
+
+  @override
+  String adminTargetsStale(String time) {
+    return 'ERP পাওয়া যায়নি। $time এর তথ্য দেখানো হচ্ছে।';
+  }
+
+  @override
+  String get adminTargetsHrOff =>
+      'ERP HR সিঙ্ক বন্ধ, তাই মাসিক ERP টার্গেট এখানে দেখানো যাচ্ছে না। দৈনিক মাঠের টার্গেট চলছে।';
+
+  @override
+  String get adminTargetNotLinked =>
+      'ERP কর্মীর সাথে যুক্ত নন: ERP টার্গেট নেই।';
+
+  @override
+  String get adminTargetEdit => 'টার্গেট দিন';
+
+  @override
+  String adminTargetFor(String month) {
+    return '$month মাসের ERP টার্গেট';
+  }
+
+  @override
+  String get adminTargetNotes => 'নোট (ইচ্ছা হলে)';
+
+  @override
+  String get adminTargetAmountError => 'অন্তত একটি টাকার অঙ্ক লিখুন।';
+
+  @override
+  String get adminTargetSetTitle => 'এই টার্গেট দেবেন?';
+
+  @override
+  String get adminTargetRemoveTitle => 'এই টার্গেট মুছবেন?';
+
+  @override
+  String get adminTargetRemove => 'টার্গেট মুছুন';
+
+  @override
+  String get adminTargetErpNote => 'সাথে সাথে ERP তে সেভ হবে।';
+
+  @override
+  String get adminTargetSaved => 'টার্গেট ERP তে সেভ হয়েছে।';
+
+  @override
+  String get adminTargetRemoved => 'টার্গেট মুছে ফেলা হয়েছে।';
+
+  @override
+  String adminTargetErpRejected(String message) {
+    return 'ERP নেয়নি: $message';
+  }
+
+  @override
+  String get adminFieldMonthToDate => 'মাঠ, মাসের এ পর্যন্ত';
+
+  @override
+  String adminErpAsOf(String time) {
+    return 'ERP, $time পর্যন্ত';
+  }
 }
