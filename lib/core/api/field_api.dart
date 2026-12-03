@@ -337,6 +337,15 @@ class FieldApi {
         (d) => (d as List).cast<Json>(),
       );
 
+  /// `locationHistory` (location.history.view): one staff member's route of a Dhaka day as a Google encoded
+  /// polyline (precision 5), with moving / gap segments, stops and events.
+  Future<Json> locationHistory({required String userId, required String date}) =>
+      _call(() => _dio.get<dynamic>('/location/history', queryParameters: {'userId': userId, 'date': date}), (d) => d as Json);
+
+  /// `locationStops` (location.history.view): where the staff member stayed that day, with the customer when known.
+  Future<List<Json>> locationStops({required String userId, required String date}) =>
+      _call(() => _dio.get<dynamic>('/location/stops', queryParameters: {'userId': userId, 'date': date}), (d) => (d as List).cast<Json>());
+
   /// `trackingStatus` (location.view or attendance.view, 1.58.0): tracking health of everyone on duty now.
   Future<List<Json>> trackingStatus({String? branchId}) => _call(
         () => _dio.get<dynamic>('/tracking/status', queryParameters: {'branchId': ?branchId}),

@@ -6596,4 +6596,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminPinDecided => 'This correction has been decided.';
+
+  @override
+  String get adminLiveAutoRefresh =>
+      'Updates every minute while this screen is open.';
+
+  @override
+  String get adminLiveShowAll => 'Show everyone';
+
+  @override
+  String adminLiveCluster(String count) {
+    return '$count staff here — tap to zoom in';
+  }
+
+  @override
+  String adminLastSeen(String time) {
+    return 'seen $time';
+  }
+
+  @override
+  String get adminBatteryLabel => 'Battery';
+
+  @override
+  String get adminLiveMockWarn => 'This phone reports a fake location.';
+
+  @override
+  String get adminCall => 'Call';
+
+  @override
+  String get adminRouteToday => 'Today\'s route';
+
+  @override
+  String get adminRouteEmpty => 'No route on this day.';
+
+  @override
+  String get adminRouteStops => 'Stops';
+
+  @override
+  String get adminRouteStopUnknown => 'No customer nearby';
+
+  @override
+  String adminRouteFromPin(String distance) {
+    return '$distance from the pin';
+  }
+
+  @override
+  String get adminRouteVisited => 'visit recorded';
 }

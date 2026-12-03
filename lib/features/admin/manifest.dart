@@ -29,6 +29,7 @@ final adminManifest = FeatureManifest(
   routes: [
     GoRoute(path: '/admin/dashboard', builder: (_, _) => const AdminDashboardScreen()),
     GoRoute(path: '/admin/live', builder: (_, _) => const AdminLiveScreen()),
+    GoRoute(path: '/admin/live/:userId/route', builder: (_, st) => AdminRouteScreen(userId: st.pathParameters['userId']!, name: st.uri.queryParameters['name'], date: st.uri.queryParameters['date'])),
     GoRoute(path: '/admin/attendance', builder: (_, st) => AdminAttendanceScreen(date: st.uri.queryParameters['date'])),
     GoRoute(
       path: '/admin/attendance/:userId/:date',

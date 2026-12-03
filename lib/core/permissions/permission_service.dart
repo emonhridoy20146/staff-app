@@ -46,6 +46,9 @@ abstract final class Perm {
   static const attendanceOverride = 'attendance.override';
   static const userView = 'user.view';
 
+  /// Route history and stops of a staff member (owner request 2026-12-03, live staff sheet).
+  static const locationHistoryView = 'location.history.view';
+
   /// Admin phase 2, operations (FR-M-099).
   static const collectionVoid = 'collection.void';
   static const collectionResolve = 'collection.resolve';
@@ -67,7 +70,7 @@ abstract final class Perm {
     customerView, customerLocationPropose, customerLocationApprove, customerPhoneManage, tagView, tagSet, collectionRecord, collectionView, //
     cashView, cashDepositRecord, visitRecord, visitView, noteCreate, noteView, promiseCreate,
     promiseView, attendanceRecord, leaveRequest, handoverRequest, coworkUse, placeView, placeCreate, placeManage,
-    prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView,
+    prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView, locationHistoryView,
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
     payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync,
   ];
