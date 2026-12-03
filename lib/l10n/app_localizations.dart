@@ -12269,6 +12269,299 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ERP as of {time}'**
   String adminErpAsOf(String time);
+
+  /// No description provided for @adminStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work and ranking'**
+  String get adminStatsTitle;
+
+  /// No description provided for @adminStatsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get adminStatsDay;
+
+  /// No description provided for @adminStatsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get adminStatsMonth;
+
+  /// No description provided for @adminStatsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No work recorded for this person in this period.'**
+  String get adminStatsNone;
+
+  /// No description provided for @adminStatsPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}: {place} of {count}'**
+  String adminStatsPlace(String what, String place, String count);
+
+  /// No description provided for @adminStatsVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get adminStatsVisits;
+
+  /// No description provided for @adminStatsVisitsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get adminStatsVisitsCount;
+
+  /// No description provided for @adminStatsUnique.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers visited'**
+  String get adminStatsUnique;
+
+  /// No description provided for @adminStatsCowork.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint visits'**
+  String get adminStatsCowork;
+
+  /// No description provided for @adminStatsDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get adminStatsDistance;
+
+  /// No description provided for @adminStatsKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String adminStatsKm(String km);
+
+  /// No description provided for @adminStatsCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get adminStatsCollections;
+
+  /// No description provided for @adminStatsCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected ({count})'**
+  String adminStatsCollected(String count);
+
+  /// No description provided for @adminStatsInErp.
+  ///
+  /// In en, this message translates to:
+  /// **'In the ERP'**
+  String get adminStatsInErp;
+
+  /// No description provided for @adminStatsErpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP\'s own figure'**
+  String get adminStatsErpTitle;
+
+  /// No description provided for @adminStatsErpCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get adminStatsErpCollected;
+
+  /// No description provided for @adminStatsErpField.
+  ///
+  /// In en, this message translates to:
+  /// **'From the field app'**
+  String get adminStatsErpField;
+
+  /// No description provided for @adminStatsErpOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'At the office'**
+  String get adminStatsErpOffice;
+
+  /// No description provided for @adminStatsErpSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales ({count})'**
+  String adminStatsErpSales(String count);
+
+  /// No description provided for @adminStatsErpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added to field money'**
+  String get adminStatsErpNote;
+
+  /// No description provided for @adminStatsNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked to an ERP employee: no ERP figure.'**
+  String get adminStatsNotLinked;
+
+  /// No description provided for @adminStatsErpNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP did not answer; its figure is not shown.'**
+  String get adminStatsErpNone;
+
+  /// No description provided for @adminStatsPromises.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises'**
+  String get adminStatsPromises;
+
+  /// No description provided for @adminStatsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Made'**
+  String get adminStatsMade;
+
+  /// No description provided for @adminStatsKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get adminStatsKept;
+
+  /// No description provided for @adminStatsBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken'**
+  String get adminStatsBroken;
+
+  /// No description provided for @adminStatsPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly kept'**
+  String get adminStatsPartial;
+
+  /// No description provided for @adminStatsRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised again and again: {count} customers'**
+  String adminStatsRepeat(String count);
+
+  /// No description provided for @adminStatsRepeatLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} promises · {broken} broken'**
+  String adminStatsRepeatLine(String count, String broken);
+
+  /// No description provided for @adminStatsRepeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised again and again'**
+  String get adminStatsRepeatTitle;
+
+  /// No description provided for @adminStatsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get adminStatsSeeAll;
+
+  /// No description provided for @adminStatsFieldWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Field work'**
+  String get adminStatsFieldWork;
+
+  /// No description provided for @adminStatsPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Pins'**
+  String get adminStatsPins;
+
+  /// No description provided for @adminStatsPinsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{approved} approved · {rejected} rejected · {pending} waiting · {set} set directly'**
+  String adminStatsPinsLine(
+    String approved,
+    String rejected,
+    String pending,
+    String set,
+  );
+
+  /// No description provided for @adminStatsPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places created'**
+  String get adminStatsPlaces;
+
+  /// No description provided for @adminStatsPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone numbers'**
+  String get adminStatsPhones;
+
+  /// No description provided for @adminStatsPhonesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} added · {removed} removed'**
+  String adminStatsPhonesLine(String added, String removed);
+
+  /// No description provided for @adminStatsTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag requests'**
+  String get adminStatsTags;
+
+  /// No description provided for @adminStatsNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get adminStatsNotes;
+
+  /// No description provided for @adminStatsAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get adminStatsAttendance;
+
+  /// No description provided for @adminStatsPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present days'**
+  String get adminStatsPresent;
+
+  /// No description provided for @adminStatsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late days'**
+  String get adminStatsLate;
+
+  /// No description provided for @adminStatsRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get adminStatsRanking;
+
+  /// No description provided for @adminStatsPinPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get adminStatsPinPending;
+
+  /// No description provided for @adminStatsPinApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get adminStatsPinApproved;
+
+  /// No description provided for @adminStatsPinRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get adminStatsPinRejected;
+
+  /// No description provided for @adminStatsPinAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied automatically'**
+  String get adminStatsPinAuto;
+
+  /// No description provided for @adminStatsPinSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set directly'**
+  String get adminStatsPinSet;
 }
 
 class _AppLocalizationsDelegate

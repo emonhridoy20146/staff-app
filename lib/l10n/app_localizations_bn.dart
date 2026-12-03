@@ -7024,4 +7024,170 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminErpAsOf(String time) {
     return 'ERP, $time পর্যন্ত';
   }
+
+  @override
+  String get adminStatsTitle => 'কাজের হিসাব ও অবস্থান';
+
+  @override
+  String get adminStatsDay => 'দিন';
+
+  @override
+  String get adminStatsMonth => 'মাস';
+
+  @override
+  String get adminStatsNone => 'এই সময়ে এই স্টাফের কোনো কাজ নেই।';
+
+  @override
+  String adminStatsPlace(String what, String place, String count) {
+    return '$what: $count জনের মধ্যে $place';
+  }
+
+  @override
+  String get adminStatsVisits => 'ভিজিট';
+
+  @override
+  String get adminStatsVisitsCount => 'ভিজিট';
+
+  @override
+  String get adminStatsUnique => 'যত গ্রাহক';
+
+  @override
+  String get adminStatsCowork => 'একসাথে ভিজিট';
+
+  @override
+  String get adminStatsDistance => 'দূরত্ব';
+
+  @override
+  String adminStatsKm(String km) {
+    return '$km কিমি';
+  }
+
+  @override
+  String get adminStatsCollections => 'কালেকশন';
+
+  @override
+  String adminStatsCollected(String count) {
+    return 'আদায় ($countটি)';
+  }
+
+  @override
+  String get adminStatsInErp => 'ERP তে উঠেছে';
+
+  @override
+  String get adminStatsErpTitle => 'ERP এর নিজের হিসাব';
+
+  @override
+  String get adminStatsErpCollected => 'আদায়';
+
+  @override
+  String get adminStatsErpField => 'ফিল্ড অ্যাপ থেকে';
+
+  @override
+  String get adminStatsErpOffice => 'অফিসে';
+
+  @override
+  String adminStatsErpSales(String count) {
+    return 'বিক্রি ($countটি)';
+  }
+
+  @override
+  String get adminStatsErpNote => 'মাঠের টাকার সাথে যোগ হয় না';
+
+  @override
+  String get adminStatsNotLinked => 'ERP কর্মীর সাথে যুক্ত নন: ERP হিসাব নেই।';
+
+  @override
+  String get adminStatsErpNone =>
+      'ERP উত্তর দেয়নি; তার হিসাব দেখানো যাচ্ছে না।';
+
+  @override
+  String get adminStatsPromises => 'প্রতিশ্রুতি';
+
+  @override
+  String get adminStatsMade => 'নেওয়া';
+
+  @override
+  String get adminStatsKept => 'রেখেছেন';
+
+  @override
+  String get adminStatsBroken => 'ভাঙা';
+
+  @override
+  String get adminStatsPartial => 'আংশিক';
+
+  @override
+  String adminStatsRepeat(String count) {
+    return 'বারবার প্রতিশ্রুতি: $count জন গ্রাহক';
+  }
+
+  @override
+  String adminStatsRepeatLine(String count, String broken) {
+    return '$countটি প্রতিশ্রুতি · $brokenটি ভাঙা';
+  }
+
+  @override
+  String get adminStatsRepeatTitle => 'বারবার প্রতিশ্রুতি';
+
+  @override
+  String get adminStatsSeeAll => 'সব দেখুন';
+
+  @override
+  String get adminStatsFieldWork => 'মাঠের কাজ';
+
+  @override
+  String get adminStatsPins => 'পিন';
+
+  @override
+  String adminStatsPinsLine(
+    String approved,
+    String rejected,
+    String pending,
+    String set,
+  ) {
+    return '$approved অনুমোদিত · $rejected বাতিল · $pending অপেক্ষায় · $set সরাসরি';
+  }
+
+  @override
+  String get adminStatsPlaces => 'নতুন জায়গা';
+
+  @override
+  String get adminStatsPhones => 'ফোন নম্বর';
+
+  @override
+  String adminStatsPhonesLine(String added, String removed) {
+    return '$added যোগ · $removed বাদ';
+  }
+
+  @override
+  String get adminStatsTags => 'ট্যাগের অনুরোধ';
+
+  @override
+  String get adminStatsNotes => 'নোট';
+
+  @override
+  String get adminStatsAttendance => 'হাজিরা';
+
+  @override
+  String get adminStatsPresent => 'উপস্থিত দিন';
+
+  @override
+  String get adminStatsLate => 'লেট দিন';
+
+  @override
+  String get adminStatsRanking => 'অবস্থান';
+
+  @override
+  String get adminStatsPinPending => 'অপেক্ষায়';
+
+  @override
+  String get adminStatsPinApproved => 'অনুমোদিত';
+
+  @override
+  String get adminStatsPinRejected => 'বাতিল';
+
+  @override
+  String get adminStatsPinAuto => 'নিজে থেকে বসেছে';
+
+  @override
+  String get adminStatsPinSet => 'সরাসরি বসানো';
 }

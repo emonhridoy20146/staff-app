@@ -137,6 +137,11 @@ void main() {
       await settleShot(t);
     });
   });
+  // A staff member's work and ranking (contract 1.62.0).
+  testWidgets('admin stats bn light', (t) => shot(t, 'admin/stats-bn-light', '/admin/staff/u-fs-021/stats?name=সজীব আহমেদ', height: 2600));
+  testWidgets('admin stats en dark', (t) => shot(t, 'admin/stats-en-dark', '/admin/staff/u-fs-021/stats?name=Sajib Ahmed', lang: 'en', dark: true, height: 2600));
+  testWidgets('admin stats bn light, text 1.3', (t) => shot(t, 'admin/stats-bn-light-scale130', '/admin/staff/u-fs-021/stats?name=সজীব আহমেদ', textScale: 1.3, height: 3400));
+  testWidgets('admin stats pins bn light', (t) => shot(t, 'admin/stats-pins-bn-light', '/admin/staff/u-fs-021/stats/pins?period=month&date=2026-11&name=সজীব আহমেদ', height: 892));
   testWidgets('admin day without override bn light', (t) async {
     final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: (h) async {
       h.api.admin.denied.add('attendance.override');

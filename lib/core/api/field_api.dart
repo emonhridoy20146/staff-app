@@ -551,6 +551,19 @@ class FieldApi {
   Future<Json> hrSetTargets({required String month, required List<Json> items}) =>
       _call(() => _dio.put<dynamic>('/hr/targets', data: {'month': month, 'items': items}), (d) => d as Json);
 
+  /// `staffActivity` (report.view, 1.62.0): one row per field staff member for a day (`YYYY-MM-DD`) or a month
+  /// (`YYYY-MM`); without [userId] everyone in scope (the ranking).
+  Future<Json> staffActivity({String? branchId, String? userId, required String period, required String date}) => _call(
+        () => _dio.get<dynamic>('/reports/staff-activity', queryParameters: {'branchId': ?branchId, 'userId': ?userId, 'period': period, 'date': date}),
+        (d) => d as Json,
+      );
+
+  /// `staffActivityItems` (report.view, 1.62.0): the rows behind one counter of one person, newest first.
+  Future<Json> staffActivityItems({required String userId, required String period, required String date, required String kind, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/reports/staff-activity/items', queryParameters: {'userId': userId, 'period': period, 'date': date, 'kind': kind, 'cursor': ?cursor, 'limit': limit}),
+        (d) => d as Json,
+      );
+
   /// `hrDataQuality` (report.view): staff without an ERP employee and attendance the ERP refused.
   Future<Json> hrDataQuality({String? branchId}) =>
       _call(() => _dio.get<dynamic>('/hr/data-quality', queryParameters: {'branchId': ?branchId}), (d) => d as Json);

@@ -170,6 +170,7 @@ void main() {
     await settle(t);
     expect(find.byKey(const Key('admin-staff-card')), findsOneWidget);
     expect(find.text('FS021'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('admin-staff-health')), 300);
     expect(find.byKey(const Key('admin-staff-health')), findsOneWidget);
     await close(t, h);
   });
