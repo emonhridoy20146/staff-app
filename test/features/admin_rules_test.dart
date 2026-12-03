@@ -14,9 +14,12 @@ void main() {
       );
 
   group('failures', () {
-    test('no response is offline; 5xx is offline too (try again later)', () {
+    test('only a missing connection is offline; a 5xx or a timeout is a server problem (owner report 2026-12-03)', () {
       expect(adminFailureOf(ApiException(isNetwork: true)).error, AdminError.offline);
-      expect(adminFailureOf(http(503)).error, AdminError.offline);
+      expect(adminFailureOf(ApiException.from(DioException.connectionError(requestOptions: RequestOptions(), reason: 'x'))).error, AdminError.offline);
+      expect(adminFailureOf(http(503, code: 'ERP_UNAVAILABLE')).error, AdminError.server);
+      expect(adminFailureOf(http(500)).error, AdminError.server);
+      expect(adminFailureOf(ApiException.from(DioException.receiveTimeout(timeout: const Duration(seconds: 30), requestOptions: RequestOptions()))).error, AdminError.server);
     });
 
     test('403 is forbidden, 404 not found, 422 / 409 refused with the rule', () {

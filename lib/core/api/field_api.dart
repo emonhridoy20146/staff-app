@@ -2,22 +2,59 @@ import 'package:dio/dio.dart';
 
 import 'api_models.dart';
 
+/// What kind of failure an [ApiException] is (owner report 2026-12-03: a slow or failing server on mobile data
+/// was shown as "no internet").
+enum ApiFailureKind {
+  /// No connection at all: no network, DNS, refused, reset. Only this means "offline".
+  offline,
+
+  /// A connection was made or attempted but nothing came back in time (slow mobile data, a busy server).
+  timeout,
+
+  /// The server answered 5xx (including 503 ERP_UNAVAILABLE): it is reachable but could not do it now.
+  server,
+
+  /// The server answered 4xx: the request itself was refused.
+  client,
+}
+
 /// Thrown for any API failure. [isNetwork] means "try again later" (offline,
-/// timeout, 5xx); otherwise [problem] carries the server's RFC 9457 body.
+/// timeout, 5xx) and keeps the outbox retrying; [kind] says which of them it
+/// is, so only a real [ApiFailureKind.offline] is shown as "no internet";
+/// otherwise [problem] carries the server's RFC 9457 body.
 class ApiException implements Exception {
-  ApiException({this.problem, this.statusCode, this.isNetwork = false, this.cause});
+  ApiException({this.problem, this.statusCode, this.isNetwork = false, this.cause, ApiFailureKind? kind}) : _kind = kind;
   final Problem? problem;
   final int? statusCode;
   final bool isNetwork;
   final Object? cause;
+  final ApiFailureKind? _kind;
+
+  ApiFailureKind get kind =>
+      _kind ??
+      switch (statusCode) {
+        null => isNetwork ? ApiFailureKind.offline : ApiFailureKind.client,
+        final int c when c >= 500 => ApiFailureKind.server,
+        _ => ApiFailureKind.client,
+      };
+
+  /// No connection at all (not a slow or failing server).
+  bool get isOffline => kind == ApiFailureKind.offline;
 
   String get code => problem?.code ?? (isNetwork ? 'NETWORK' : 'HTTP_$statusCode');
 
   bool get isRetryable => isNetwork || (statusCode != null && statusCode! >= 500) || statusCode == 429;
 
+  /// Dio's failure kinds: the timeouts are [ApiFailureKind.timeout]; a connection that could not be made (or any
+  /// other failure without a response) is [ApiFailureKind.offline].
+  static ApiFailureKind kindOf(DioExceptionType t) => switch (t) {
+        DioExceptionType.connectionTimeout || DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout => ApiFailureKind.timeout,
+        _ => ApiFailureKind.offline,
+      };
+
   static ApiException from(DioException e) {
     final res = e.response;
-    if (res == null) return ApiException(isNetwork: true, cause: e);
+    if (res == null) return ApiException(isNetwork: true, cause: e, kind: kindOf(e.type));
     final data = res.data;
     final problem = data is Map<String, dynamic> && data['code'] != null ? Problem.fromJson(data) : null;
     final code = res.statusCode ?? 0;
@@ -476,15 +513,6 @@ class FieldApi {
   /// `getSettings`: the organisation settings (or one branch's).
   Future<Json> settings({String? branchId}) =>
       _call(() => _dio.get<dynamic>('/settings', queryParameters: {'branchId': ?branchId}), (d) => d as Json);
-
-  /// `listFlags` (flag.manage): every feature flag with its default and branch overrides.
-  Future<List<Json>> featureFlags() => _call(() => _dio.get<dynamic>('/feature-flags'), (d) => (d as List).cast<Json>());
-
-  /// `setFlag` (flag.manage): turn a flag's default on or off with a reason; branch overrides are sent back unchanged.
-  Future<void> setFlag(String key, {required bool defaultEnabled, required List<Json> branchOverrides, required String reason}) => _call(
-        () => _dio.put<dynamic>('/feature-flags/$key', data: {'defaultEnabled': defaultEnabled, 'branchOverrides': branchOverrides, 'reason': reason}),
-        (_) {},
-      );
 
   /// `listBroadcasts`: notices the caller sent or that went to their branches, newest first.
   Future<Json> broadcasts({String? cursor, int limit = 30}) =>

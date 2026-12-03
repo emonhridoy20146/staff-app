@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-03: "Admin screens need internet" on mobile data; FR-M-098)
+- **Offline only means offline.** `ApiException.kind` tells a missing connection (`offline`) from a timeout (`timeout`), a 5xx such as 503 `ERP_UNAVAILABLE` (`server`) and a 4xx (`client`); `isNetwork` still means "retryable" for the outbox. The sync engine marks the phone offline only for a missing connection, so a slow or failing server no longer turns the dot grey until a full sync succeeds.
+- **Admin screens:** a server or ERP problem is `AdminError.server` ("সার্ভার বা ERP তে সমস্যা — {time} এ লোড করা তথ্য দেখানো হচ্ছে", "সার্ভারে সমস্যা" with a retry), never "no internet". The hub's offline banner follows the last admin call and the phone's own connectivity (`adminReachabilityProvider`). An optional part that answers 5xx (e.g. a staff member's phone health) is left out instead of failing the screen.
+- Parallel admin reads (live staff, cash, promises, ERP and sync, staff details, HR) now wait for all their requests together; before, a second failure could go unhandled.
+### Changed (owner request 2026-12-03)
+- **Feature flags are no longer in the app** (admin-web keeps them): screen, route, hub entry, `flag.manage` in the tab's keys and the flag calls are gone.
+- **Admin hub groups:** আজ (dashboard, live staff, attendance, needs attention, find) · অনুমোদন · স্টাফ (staff, targets) · টাকা (collections, cash, promises) · অফিস (notices, audit, settings) · অফিস · টেকনিক্যাল (ERP and sync, HR data problems); each group is one card with divided rows.
+- 9 strings added, 14 removed (bn, en). Tests: `test/core/api_failure_kind_test.dart` (4), 3 new admin flow tests; hub goldens regenerated, `server-problem-bn-light` added, `flags-bn-light` removed.
+
 ### Fixed (owner report 2026-12-03: my ERP HR screens never came back after the office turned the link on; FR-M-092)
 - The phone remembered "off" for good: once it had seen `erp.hrSync` off, the Me entry and the Settings row were hidden, so no screen opened and nothing asked the server again. Now `hr.feature` keeps when the server said it (`{"v", "at"}`; an older app's bare value counts as old), and while it says off (or nothing) the phone asks again with one `GET /hr/me/schedule` at start and after every successful sync, at most once an hour (`hrRecheckProvider`, `hrNeedsRecheck`). Any HR change on the sync feed (`hr_month`, `hr_schedule`, `payslip`, `hr_performance`) turns it on at once. A known "on" is never re-asked in the background.
 - `reason: erp_hr_off` no longer hides the screens: they stay with "HR off in the ERP" (like `not_linked` and `erp_unavailable`); only `hr_sync_off` and 403 `FEATURE_DISABLED` hide them.

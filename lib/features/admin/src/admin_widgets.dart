@@ -2,19 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tag_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
+import 'admin_data.dart';
 import 'admin_domain.dart';
 
 /// Shared pieces of the admin screens (FR-M-098): the online-only state line, the error views, tiles and KPI cells.
 
 String adminErrorText(AppLocalizations l, AdminFailure f) => switch (f.error) {
       AdminError.offline => l.adminOfflineNoData,
+      AdminError.server => l.adminServerProblem,
       AdminError.forbidden => l.adminForbidden,
       AdminError.notFound => l.adminNotFound,
       AdminError.refused => l.adminFailed,
@@ -23,6 +24,7 @@ String adminErrorText(AppLocalizations l, AdminFailure f) => switch (f.error) {
 
 IconData adminErrorIcon(AdminError e) => switch (e) {
       AdminError.offline => Icons.cloud_off_rounded,
+      AdminError.server => Icons.dns_rounded,
       AdminError.forbidden => Icons.lock_rounded,
       AdminError.notFound => Icons.search_off_rounded,
       _ => Icons.error_outline_rounded,
@@ -46,7 +48,11 @@ class AdminStateLine extends ConsumerWidget {
           key: const Key('admin-stale'),
           icon: adminErrorIcon(failure.error),
           tone: BannerTone.warning,
-          text: failure.error == AdminError.offline ? l.adminOfflineShowingLast(f.time(at)) : '${adminErrorText(l, failure)} ${l.adminAsOf(f.time(at))}',
+          text: switch (failure.error) {
+            AdminError.offline => l.adminOfflineShowingLast(f.time(at)),
+            AdminError.server => l.adminServerShowingLast(f.time(at)),
+            _ => '${adminErrorText(l, failure)} ${l.adminAsOf(f.time(at))}',
+          },
         ),
       );
     }
@@ -75,7 +81,11 @@ class AdminErrorView extends StatelessWidget {
     return EmptyState(
       key: Key('admin-error-${failure.error.name}'),
       icon: adminErrorIcon(failure.error),
-      title: failure.error == AdminError.offline ? l.adminOnlineOnly : l.adminTitle,
+      title: switch (failure.error) {
+        AdminError.offline => l.adminNoInternet,
+        AdminError.server => l.adminServerTitle,
+        _ => l.adminTitle,
+      },
       body: adminErrorText(l, failure),
       action: failure.error == AdminError.forbidden ? null : OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(l.actionRetry)),
     );
@@ -110,50 +120,70 @@ class AdminBody<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A row of the admin hub: icon, title, one line, and where a tap goes.
+/// A row of the admin hub: icon in its tonal square, title, one line, and where a tap goes. [grouped] rows sit
+/// inside an [AdminTileGroup] card (no card of their own); otherwise the row is its own card.
 class AdminTile extends StatelessWidget {
-  const AdminTile({super.key, required this.icon, required this.tone, required this.title, required this.hint, required this.route});
+  const AdminTile({super.key, required this.icon, required this.tone, required this.title, required this.hint, required this.route, this.grouped = false});
   final IconData icon;
   final ActionTone tone;
   final String title;
   final String hint;
   final String route;
+  final bool grouped;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final c = context.actionColors.of(tone);
-    return Card(
-      margin: const EdgeInsets.only(bottom: Space.s8),
-      child: InkWell(
-        borderRadius: Radii.brMd,
-        onTap: () => context.push(route),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s12),
-            child: Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: c.bg, borderRadius: Radii.brMd),
-                child: Icon(icon, color: c.fg, size: 22),
-              ),
-              const SizedBox(width: Space.s12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: t.titleSmall),
-                  Text(hint, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-                ]),
-              ),
-              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-            ]),
-          ),
+    final row = InkWell(
+      onTap: () => context.push(route),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s12),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: c.bg, borderRadius: Radii.brMd),
+              child: Icon(icon, color: c.fg, size: 22),
+            ),
+            const SizedBox(width: Space.s12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: t.titleSmall),
+                const SizedBox(height: 2),
+                Text(hint, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
+              ]),
+            ),
+            const SizedBox(width: Space.s8),
+            Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+          ]),
         ),
       ),
     );
+    if (grouped) return Semantics(button: true, child: row);
+    return Card(margin: const EdgeInsets.only(bottom: Space.s8), clipBehavior: Clip.antiAlias, child: row);
   }
+}
+
+/// One section of the hub: its rows in a single card, divided after the icon column (settings-list style).
+class AdminTileGroup extends StatelessWidget {
+  const AdminTileGroup({super.key, required this.tiles});
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: [
+          for (var i = 0; i < tiles.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: Space.s16 + 40 + Space.s12),
+            tiles[i],
+          ],
+        ]),
+      );
 }
 
 /// One figure: label, value, an optional second line, and a tone for figures that need attention.
@@ -230,4 +260,4 @@ class PendingInErpChip extends StatelessWidget {
 String timeOrDash(Fmt f, DateTime? t) => t == null ? '—' : f.time(t);
 
 /// The online state the admin screens care about (the sync engine's last answer).
-final adminOnlineProvider = Provider<bool>((ref) => (ref.watch(syncStatusProvider).value ?? ref.read(syncEngineProvider).current).online);
+final adminOnlineProvider = Provider<bool>((ref) => ref.watch(adminReachabilityProvider));

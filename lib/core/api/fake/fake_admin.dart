@@ -18,7 +18,7 @@ class FakeAdmin {
     'inbox.view', 'collection.void', 'collection.resolve', 'tag.approve', 'device.manage', 'target.view', 'attendance.manage',
     'customer.location.approve',
     // Phase 3 (FR-M-100).
-    'payroll.view', 'settings.manage', 'flag.manage', 'notification.broadcast', 'audit.view', 'user.manage', 'erp.sync',
+    'payroll.view', 'settings.manage', 'notification.broadcast', 'audit.view', 'user.manage', 'erp.sync',
   ];
 
   /// Every office decision of phase 2 as `what id [extra]`, e.g. `void col-a1 reason`, `resolve col-c1 retry_post key`.
@@ -361,11 +361,6 @@ class FakeAdmin {
 
   // ── Phase 3, HR and office (FR-M-100) ──
 
-  final flags = <Json>[
-    {'key': 'module.collections', 'defaultEnabled': true, 'branchOverrides': <Json>[], 'description': 'Field collections'},
-    {'key': 'module.prospects', 'defaultEnabled': false, 'branchOverrides': [{'branchId': 'br-02', 'enabled': true}], 'description': 'Possible customers'},
-    {'key': 'module.microfinance', 'defaultEnabled': false, 'branchOverrides': <Json>[], 'lockedReason': 'reserved'},
-  ];
   final notices = <Json>[
     {'id': 'bc-1', 'title': {'bn': 'শুক্রবার অফিস বন্ধ', 'en': 'Office closed on Friday'}, 'body': {'bn': 'শুক্রবার অফিস বন্ধ থাকবে।', 'en': 'The office is closed on Friday.'}, 'requireAck': true, 'createdBy': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন'}, 'createdAt': '2026-11-14T04:00:00Z', 'recipientCount': 4, 'ackCount': 3},
   ];
@@ -376,8 +371,6 @@ class FakeAdmin {
         ('GET', _) when RegExp(r'^/users/[^/]+/payslips$').hasMatch(path) => 'payroll.view',
         ('GET', '/hr/data-quality') => 'report.view',
         ('GET', '/settings') => 'settings.manage',
-        ('GET', '/feature-flags') => 'flag.manage',
-        ('PUT', _) when path.startsWith('/feature-flags/') => 'flag.manage',
         ('GET', '/broadcasts') || ('POST', '/broadcasts') => 'notification.broadcast',
         ('GET', _) when RegExp(r'^/broadcasts/[^/]+/recipients$').hasMatch(path) => 'notification.broadcast',
         ('GET', '/audit') => 'audit.view',
@@ -432,8 +425,6 @@ class FakeAdmin {
         });
       case ('GET', '/settings'):
         return (200, {'attendance': {'lateGraceMin': 10, 'selfieRequired': true}, 'cash': {'defaultLimitPoisha': 5000000}, 'tracking': {'silentAlertMin': 15}});
-      case ('GET', '/feature-flags'):
-        return (200, flags);
       case ('GET', '/broadcasts'):
         return (200, {'items': notices, 'nextCursor': null});
       case ('POST', '/broadcasts'):
@@ -462,15 +453,6 @@ class FakeAdmin {
       case ('POST', '/system/erp-sync'):
         decisions.add('erp-sync');
         return (202, {'queued': true, 'scope': 'all'});
-    }
-    if (path.startsWith('/feature-flags/')) {
-      if (reason.length < 5) return _problem(422, 'BUSINESS_RULE', {'rule': 'REASON_REQUIRED'});
-      final f = flags.where((f) => f['key'] == seg[2]).firstOrNull;
-      if (f == null) return _problem(404, 'NOT_FOUND');
-      if (f['lockedReason'] != null) return _problem(422, 'BUSINESS_RULE', {'rule': 'FLAG_LOCKED'});
-      f['defaultEnabled'] = body['defaultEnabled'] == true;
-      decisions.add('flag ${seg[2]} ${f['defaultEnabled']}');
-      return (200, null);
     }
     if (path.startsWith('/broadcasts/')) {
       return (200, {

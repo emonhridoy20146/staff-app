@@ -6,7 +6,7 @@ import 'package:staff_app/app/router.dart';
 
 import 'helpers.dart';
 
-/// Admin phase 3 (FR-M-100): HR per staff member, HR data problems, notices, audit, flags, settings (read only),
+/// Admin phase 3 (FR-M-100): HR per staff member, HR data problems, notices, audit, settings (read only),
 /// the ERP link with "sync now", and staff account actions. Every action is confirmed first and follows the server.
 void main() {
   Future<void> settle(WidgetTester t, {int rounds = 12}) async {
@@ -84,17 +84,6 @@ void main() {
     await close(t, h);
   });
 
-  testWidgets('flags: switching needs a reason; a locked flag cannot be switched', (t) async {
-    final h = await open(t, '/admin/flags');
-    final locked = t.widget<SwitchListTile>(find.byKey(const Key('admin-flag-module.microfinance')));
-    expect(locked.onChanged, isNull);
-    await t.tap(find.byKey(const Key('admin-flag-module.prospects')));
-    await confirm(t, reason: 'সব ব্রাঞ্চে চালু');
-    expect(h.api.admin.decisions, ['flag module.prospects true']);
-    expect(t.widget<SwitchListTile>(find.byKey(const Key('admin-flag-module.prospects'))).value, isTrue);
-    await close(t, h);
-  });
-
   testWidgets('settings are read only; audit and HR data problems list', (t) async {
     final h = await open(t, '/admin/settings');
     expect(find.byKey(const Key('admin-setting-attendance.lateGraceMin')), findsOneWidget);
@@ -143,7 +132,7 @@ void main() {
 
   testWidgets('the hub lists the office entries', (t) async {
     final h = await open(t, '/admin');
-    for (final id in ['notices', 'hr-quality', 'audit', 'flags', 'settings', 'system']) {
+    for (final id in ['notices', 'hr-quality', 'audit', 'settings', 'system']) {
       await t.scrollUntilVisible(find.byKey(Key('admin-entry-$id')), 200, scrollable: find.byType(Scrollable).last);
       expect(find.byKey(Key('admin-entry-$id')), findsOneWidget, reason: id);
     }

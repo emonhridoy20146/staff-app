@@ -5532,13 +5532,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminTitle => 'অ্যাডমিন';
 
   @override
-  String get adminSectionMonitoring => 'মনিটরিং';
-
-  @override
-  String get adminOnlineOnly =>
-      'অ্যাডমিন স্ক্রিনে ইন্টারনেট লাগে। এখানের কিছুই ফোনে সেভ হয় না।';
-
-  @override
   String get adminOfflineNoData =>
       'ইন্টারনেট নেই। নেট চালু করে নিচে টেনে লোড করুন।';
 
@@ -5875,12 +5868,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminRuleLocked =>
       'এই দিনের বেতন ERP তে চূড়ান্ত হয়েছে; পরিবর্তন করা যাবে না।';
-
-  @override
-  String get adminSectionOperations => 'অপারেশন';
-
-  @override
-  String get adminSectionPeople => 'স্টাফ ও অনুমোদন';
 
   @override
   String get adminInboxTitle => 'মনোযোগ দরকার';
@@ -6356,47 +6343,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminAuditHint => 'কে কী বদলেছেন, দিন অনুযায়ী';
 
   @override
-  String get adminFlagsTitle => 'ফিচার চালু/বন্ধ';
-
-  @override
-  String get adminFlagsHint => 'সবার জন্য মডিউল চালু বা বন্ধ';
-
-  @override
-  String get adminFlagsNote =>
-      'সুইচটি সব ব্রাঞ্চের ডিফল্ট। ব্রাঞ্চভিত্তিক মান যেমন আছে থাকবে; সেগুলো admin-web এ বদলান।';
-
-  @override
-  String adminFlagBranchesOff(String count) {
-    return '$countটি ব্রাঞ্চে বন্ধ';
-  }
-
-  @override
-  String adminFlagBranchesOn(String count) {
-    return '$countটি ব্রাঞ্চে চালু';
-  }
-
-  @override
-  String adminFlagLocked(String reason) {
-    return 'লক: $reason';
-  }
-
-  @override
-  String adminFlagTurnOn(String key) {
-    return '$key চালু করবেন?';
-  }
-
-  @override
-  String adminFlagTurnOff(String key) {
-    return '$key বন্ধ করবেন?';
-  }
-
-  @override
-  String get adminFlagEveryone => 'এটি সবার অ্যাপ ও admin-web একসাথে বদলাবে।';
-
-  @override
-  String get adminOff => 'বন্ধ';
-
-  @override
   String get adminSaved => 'সেভ হয়েছে।';
 
   @override
@@ -6483,4 +6429,36 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminUnbindNote =>
       'ফোনটি সাইন আউট হবে; আবার ব্যবহারে অনুমোদন লাগবে।';
+
+  @override
+  String get adminSectionToday => 'আজ';
+
+  @override
+  String get adminSectionMoney => 'টাকা';
+
+  @override
+  String get adminSectionTechnical => 'অফিস · টেকনিক্যাল';
+
+  @override
+  String get adminNoInternet => 'ইন্টারনেট নেই';
+
+  @override
+  String get adminNoInternetBanner =>
+      'ইন্টারনেট নেই। ফোন আবার অনলাইনে না আসা পর্যন্ত শেষ লোড করা তথ্য দেখানো হবে।';
+
+  @override
+  String get adminServerTitle => 'সার্ভারে সমস্যা';
+
+  @override
+  String get adminServerProblem =>
+      'সার্ভার বা ERP উত্তর দেয়নি। আপনার ইন্টারনেট ঠিক আছে — একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String adminServerShowingLast(String time) {
+    return 'সার্ভার বা ERP তে সমস্যা — $time এ লোড করা তথ্য দেখানো হচ্ছে। আবার চেষ্টা করতে নিচে টানুন।';
+  }
+
+  @override
+  String get adminServerAction =>
+      'সার্ভার বা ERP উত্তর দেয়নি। কিছুই সেভ হয়নি — একটু পরে আবার চেষ্টা করুন।';
 }

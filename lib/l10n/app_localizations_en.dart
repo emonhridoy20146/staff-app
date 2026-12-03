@@ -5576,13 +5576,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTitle => 'Admin';
 
   @override
-  String get adminSectionMonitoring => 'Monitoring';
-
-  @override
-  String get adminOnlineOnly =>
-      'Admin screens need internet. Nothing here is saved on the phone.';
-
-  @override
   String get adminOfflineNoData =>
       'No internet. Connect and pull down to load.';
 
@@ -5922,12 +5915,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminRuleLocked =>
       'The ERP has finalised payroll for this day; it cannot be changed.';
-
-  @override
-  String get adminSectionOperations => 'Operations';
-
-  @override
-  String get adminSectionPeople => 'Staff & approvals';
 
   @override
   String get adminInboxTitle => 'Needs attention';
@@ -6409,48 +6396,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAuditHint => 'Who changed what, day by day';
 
   @override
-  String get adminFlagsTitle => 'Feature flags';
-
-  @override
-  String get adminFlagsHint => 'Turn modules on or off for everyone';
-
-  @override
-  String get adminFlagsNote =>
-      'The switch is the default for every branch. Branch-level values stay as they are; change them in admin-web.';
-
-  @override
-  String adminFlagBranchesOff(String count) {
-    return 'off in $count branches';
-  }
-
-  @override
-  String adminFlagBranchesOn(String count) {
-    return 'on in $count branches';
-  }
-
-  @override
-  String adminFlagLocked(String reason) {
-    return 'locked: $reason';
-  }
-
-  @override
-  String adminFlagTurnOn(String key) {
-    return 'Turn on $key?';
-  }
-
-  @override
-  String adminFlagTurnOff(String key) {
-    return 'Turn off $key?';
-  }
-
-  @override
-  String get adminFlagEveryone =>
-      'It changes the app and admin-web for everyone at once.';
-
-  @override
-  String get adminOff => 'Off';
-
-  @override
   String get adminSaved => 'Saved.';
 
   @override
@@ -6537,4 +6482,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminUnbindNote =>
       'The phone is signed out; it needs approval to be used again.';
+
+  @override
+  String get adminSectionToday => 'Today';
+
+  @override
+  String get adminSectionMoney => 'Money';
+
+  @override
+  String get adminSectionTechnical => 'Office · technical';
+
+  @override
+  String get adminNoInternet => 'No internet';
+
+  @override
+  String get adminNoInternetBanner =>
+      'No internet. Admin screens show the last loaded data until the phone is online again.';
+
+  @override
+  String get adminServerTitle => 'Server problem';
+
+  @override
+  String get adminServerProblem =>
+      'The server or the ERP did not answer. Your internet is fine — try again in a moment.';
+
+  @override
+  String adminServerShowingLast(String time) {
+    return 'Server or ERP problem — showing what was loaded at $time. Pull down to try again.';
+  }
+
+  @override
+  String get adminServerAction =>
+      'The server or the ERP did not answer. Nothing was saved — try again in a moment.';
 }

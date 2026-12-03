@@ -22,7 +22,7 @@ const adminKeys = [
   Perm.userView, Perm.inboxView, Perm.collectionVoid, Perm.collectionResolve, Perm.tagApprove, Perm.deviceManage,
   Perm.targetView, Perm.attendanceManage,
   // Phase 3 (FR-M-100).
-  Perm.payrollView, Perm.settingsManage, Perm.flagManage, Perm.notificationBroadcast, Perm.auditView, Perm.userManage,
+  Perm.payrollView, Perm.settingsManage, Perm.notificationBroadcast, Perm.auditView, Perm.userManage,
   Perm.erpSync,
 ];
 
@@ -31,6 +31,29 @@ final adminVisibleProvider = Provider<bool>((ref) {
   final a = ref.watch(accessProvider);
   return adminKeys.any(a.can);
 });
+
+/// Whether the server can be reached, as the admin screens last learned it: the latest of the last admin call (a
+/// success, a 4xx or a 5xx all mean reachable; only a missing connection means not) and a change of the sync
+/// engine's state (no network on the phone, network back). Mobile data that is slow or a server that fails is
+/// therefore never shown as "no internet" (owner report 2026-12-03).
+class AdminReachability extends Notifier<bool> {
+  @override
+  bool build() {
+    ref.listen(syncStatusProvider, (prev, next) {
+      final now = next.value?.online;
+      if (now != null && now != prev?.value?.online) state = now;
+    });
+    return ref.read(syncEngineProvider).current.online;
+  }
+
+  /// One admin call ended; [error] is what it threw (null = it worked).
+  void report(Object? error) {
+    final offline = error is ApiException && error.isOffline;
+    if (state == offline) state = !offline;
+  }
+}
+
+final adminReachabilityProvider = NotifierProvider<AdminReachability, bool>(AdminReachability.new);
 
 /// The reads and actions of the admin screens. Rebuilt (and its memory cleared) when another user signs in.
 class AdminService {
@@ -41,6 +64,9 @@ class AdminService {
   FieldApi get _api => _ref.read(fieldApiProvider);
   DateTime _now() => _ref.read(clockProvider).nowUtc();
 
+  /// Tells [adminReachabilityProvider] how a call went.
+  void report(Object? error) => _ref.read(adminReachabilityProvider.notifier).report(error);
+
   /// Runs [fetch]; on success remembers the answer under [key]; on failure answers the remembered one with why.
   /// Never throws.
   Future<AdminResult<T>> read<T extends Object>(String key, Future<T> Function(FieldApi api) fetch) async {
@@ -48,8 +74,10 @@ class AdminService {
       final data = await fetch(_api);
       final at = _now();
       _memory[key] = (data, at);
+      report(null);
       return AdminResult(data: data, at: at);
     } catch (e) {
+      report(e);
       final failure = adminFailureOf(e);
       final kept = _memory[key];
       // A 403 means the user lost the key: the remembered answer is not shown any more.
@@ -85,8 +113,10 @@ class AdminService {
   Future<(AdminDay?, AdminFailure?)> overrideDay({required String userId, required String date, required OverrideStatus status, required String reason}) async {
     try {
       final j = await _api.overrideAttendanceDay(userId: userId, date: date, status: overrideStatusKey(status), reason: reason.trim());
+      report(null);
       return (AdminDay.fromJson(j), null);
     } catch (e) {
+      report(e);
       return (null, adminFailureOf(e));
     }
   }
@@ -120,6 +150,8 @@ final adminLiveProvider = FutureProvider.autoDispose<AdminResult<LiveStaff>>((re
     final canMap = access.can(Perm.locationView);
     final locations = canMap ? api.latestLocations(branchId: branch) : Future.value(const <Json>[]);
     final tracking = api.trackingStatus(branchId: branch);
+    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+    await Future.wait<Object?>([locations, tracking]);
     return (
       locations: [for (final j in await locations) StaffLocation.fromJson(j)],
       tracking: sortTracking([for (final j in await tracking) TrackingRow.fromJson(j)]),

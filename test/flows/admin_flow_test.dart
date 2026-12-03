@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:staff_app/app/app.dart';
 import 'package:staff_app/app/router.dart';
 import 'package:staff_app/core/settings/ui_prefs.dart';
+import 'package:staff_app/core/ui/common.dart';
 import 'package:staff_app/features/admin/src/admin_data.dart';
 
 import 'helpers.dart';
@@ -219,6 +220,73 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('mobile data with a failing server or ERP: "server problem" with the last data, never "no internet"', (t) async {
+    final h = await open(t, '/admin/dashboard');
+    expect(find.text('৳1,85,000'), findsOneWidget);
+    h.api.serverDown = true;
+    h.container.invalidate(adminDashboardProvider);
+    await settle(t);
+    expect(find.byKey(const Key('admin-stale')), findsOneWidget);
+    expect(find.textContaining('সার্ভার বা ERP তে সমস্যা'), findsOneWidget);
+    expect(find.textContaining('ইন্টারনেট নেই'), findsNothing);
+    expect(find.text('৳1,85,000'), findsOneWidget, reason: 'the last answer stays');
+
+    // A screen never loaded: the server problem, with a retry, and still not "no internet".
+    h.read(routerProvider).go('/admin/attendance');
+    await settle(t);
+    expect(find.byKey(const Key('admin-error-server')), findsOneWidget);
+    expect(find.text('সার্ভারে সমস্যা'), findsOneWidget);
+
+    // The hub shows no offline banner: the phone is online.
+    h.read(routerProvider).go('/admin');
+    await settle(t);
+    expect(find.byKey(const Key('admin-offline')), findsNothing);
+    await close(t, h);
+  });
+
+  testWidgets('slow mobile data (timeouts) is a server problem too; real offline shows the banner', (t) async {
+    final h = await open(t, '/admin');
+    h.api.slow = true;
+    h.read(routerProvider).go('/admin/live');
+    await settle(t);
+    expect(find.byKey(const Key('admin-error-server')), findsOneWidget);
+    h.read(routerProvider).go('/admin');
+    await settle(t);
+    expect(find.byKey(const Key('admin-offline')), findsNothing);
+
+    h.api.slow = false;
+    h.api.offline = true;
+    h.read(routerProvider).go('/admin/attendance');
+    await settle(t);
+    expect(find.byKey(const Key('admin-error-offline')), findsOneWidget);
+    h.read(routerProvider).go('/admin');
+    await settle(t);
+    expect(find.byKey(const Key('admin-offline')), findsOneWidget);
+
+    // Back online: the next admin answer clears the banner.
+    h.api.offline = false;
+    h.container.invalidate(adminDashboardProvider);
+    await settle(t);
+    expect(find.byKey(const Key('admin-offline')), findsNothing);
+    await close(t, h);
+  });
+
+  testWidgets('the hub is grouped: Today, Approvals, Staff, Money, Office, Office · technical; no feature flags', (t) async {
+    final h = await open(t, '/admin');
+    final titles = ['আজ', 'অনুমোদন', 'স্টাফ', 'টাকা', 'অফিস', 'অফিস · টেকনিক্যাল'];
+    double y(String s) => t.getTopLeft(find.descendant(of: find.byType(SectionHeader), matching: find.text(s))).dy;
+    for (var i = 0; i < titles.length; i++) {
+      await t.scrollUntilVisible(find.descendant(of: find.byType(SectionHeader), matching: find.text(titles[i])), 200, scrollable: find.byType(Scrollable).last);
+      if (i > 0) {
+        await t.scrollUntilVisible(find.descendant(of: find.byType(SectionHeader), matching: find.text(titles[i - 1])), -200, scrollable: find.byType(Scrollable).last);
+        await t.scrollUntilVisible(find.descendant(of: find.byType(SectionHeader), matching: find.text(titles[i])), 200, scrollable: find.byType(Scrollable).last);
+        expect(y(titles[i - 1]) < y(titles[i]), isTrue, reason: '${titles[i - 1]} before ${titles[i]}');
+      }
+    }
+    expect(find.byKey(const Key('admin-entry-flags')), findsNothing);
+    await close(t, h);
+  });
+
   testWidgets('a key the server took away after the snapshot: 403 is shown as no permission', (t) async {
     final h = await open(t, '/today');
     h.api.admin.denied.add('attendance.view');
@@ -234,7 +302,7 @@ void main() {
     expect(find.text('Pending in ERP'), findsOneWidget);
     h.read(routerProvider).go('/admin');
     await settle(t);
-    expect(find.text('Monitoring'), findsOneWidget);
+    expect(find.descendant(of: find.byType(SectionHeader), matching: find.text('Today')), findsOneWidget);
     expect(find.text('Live staff'), findsOneWidget);
     await close(t, h);
   });

@@ -34,6 +34,12 @@ class FakeFieldApi implements HttpClientAdapter {
 
   /// Test hooks.
   bool offline = false;
+
+  /// The network is there but nothing comes back in time (slow mobile data): every call times out.
+  bool slow = false;
+
+  /// The server is reachable but failing: every call except sign-in answers 503 ERP_UNAVAILABLE.
+  bool serverDown = false;
   /// A refusal `POST /auth/login` answers with a right password (status + problem body), e.g. 403 DEVICE_NOT_APPROVED.
   ({int status, Json body})? loginRefusal;
   bool expireCursor = false;
@@ -1056,6 +1062,9 @@ class FakeFieldApi implements HttpClientAdapter {
     if (offline) {
       throw DioException.connectionError(requestOptions: o, reason: 'offline (fake)');
     }
+    if (slow) {
+      throw DioException.receiveTimeout(timeout: const Duration(seconds: 30), requestOptions: o);
+    }
     final isStorage = o.uri.path.endsWith('/storage/o');
     final body = isStorage ? null : await _readBody(o, requestStream);
     final path = o.uri.path.replaceFirst(RegExp(r'^.*/api/v1'), '');
@@ -1068,6 +1077,9 @@ class FakeFieldApi implements HttpClientAdapter {
     final authed = auth != null && _tokens.contains(auth.replaceFirst('Bearer ', ''));
     final public = {'/meta/app-config', '/auth/login', '/auth/refresh', '/system/health'};
     if (isStorage) return _storagePut(o, requestStream);
+    if (serverDown && !public.contains(path)) {
+      return _json(503, {..._problem(503, 'ERP_UNAVAILABLE', 'The ERP did not answer'), 'details': {'reason': 'TIMEOUT'}});
+    }
     if (!public.contains(path) && !authed) {
       return _json(401, _problem(401, 'TOKEN_EXPIRED', 'Unauthorized'));
     }

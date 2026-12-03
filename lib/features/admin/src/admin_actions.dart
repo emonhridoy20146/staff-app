@@ -106,6 +106,7 @@ Future<bool> runDecision(BuildContext context, WidgetRef ref, Future<AdminFailur
 /// Why an office action was refused, in words.
 String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.error, f.rule)) {
       (AdminError.offline, _) => l.adminOfflineAction,
+      (AdminError.server, _) => l.adminServerAction,
       (AdminError.refused, 'ALREADY_DECIDED') => l.adminRuleAlreadyDecided,
       (AdminError.refused, 'CANNOT_DECIDE_OWN_LEAVE') => l.adminRuleOwnLeave,
       (AdminError.refused, final String rule) => l.adminRuleRefused(f.message ?? rule),

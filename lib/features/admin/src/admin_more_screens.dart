@@ -18,7 +18,7 @@ import 'admin_more_domain.dart';
 import 'admin_ops_screens.dart';
 import 'admin_widgets.dart';
 
-/// Admin phase 3 (FR-M-100): HR per staff member, HR data quality, feature flags, settings, notices, audit, the
+/// Admin phase 3 (FR-M-100): HR per staff member, HR data quality, settings, notices, audit, the
 /// ERP link. Online only (ADR-M55).
 
 KeyValueRow kv(String label, String value, {Key? key}) => KeyValueRow(key: key, label: label, value: Text(value));
@@ -174,64 +174,7 @@ class AdminHrQualityScreen extends ConsumerWidget {
   }
 }
 
-// ── Flags and settings ──────────────────────────────────────────────────────
-
-/// Feature flags (flag.manage): the default of each, switched with a reason after a confirmation. Branch-level
-/// values are shown as counts and left as they are (admin-web edits them).
-class AdminFlagsScreen extends ConsumerWidget {
-  const AdminFlagsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    return AdminGate(
-      title: l.adminFlagsTitle,
-      anyOf: const [Perm.flagManage],
-      builder: (context) => PullToRefresh(
-        onRefresh: () => ref.refresh(adminFlagsProvider.future),
-        child: AdminBody<List<FlagRow>>(
-          value: ref.watch(adminFlagsProvider),
-          onRetry: () => ref.invalidate(adminFlagsProvider),
-          builder: (flags) => [
-            Text(l.adminFlagsNote, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: Space.s8),
-            RowsCard(children: [
-              for (final flag in flags)
-                SwitchListTile(
-                  key: Key('admin-flag-${flag.key}'),
-                  title: Text(flag.key),
-                  subtitle: Text([
-                    ?flag.description,
-                    if (flag.branchesOff > 0) l.adminFlagBranchesOff(f.num(flag.branchesOff)),
-                    if (flag.branchesOn > 0) l.adminFlagBranchesOn(f.num(flag.branchesOn)),
-                    if (flag.locked) l.adminFlagLocked(flag.lockedReason!),
-                  ].join(' · ')),
-                  value: flag.defaultEnabled,
-                  onChanged: flag.locked
-                      ? null
-                      : (on) async {
-                          final reason = await askDecision(
-                            context,
-                            title: on ? l.adminFlagTurnOn(flag.key) : l.adminFlagTurnOff(flag.key),
-                            details: [l.adminFlagEveryone],
-                            confirmLabel: on ? l.adminOn : l.adminOff,
-                            reasonRequired: true,
-                            danger: !on,
-                          );
-                          if (reason == null || !context.mounted) return;
-                          if (await runDecision(context, ref, () => ref.read(adminMoreServiceProvider).setFlag(flag, on: on, reason: reason), done: l.adminSaved)) {
-                            ref.invalidate(adminFlagsProvider);
-                          }
-                        },
-                ),
-            ]),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// ── Settings ────────────────────────────────────────────────────────────────
 
 /// The organisation settings, read only on the phone (settings.manage). Changes stay on admin-web, where every
 /// setting has its own form and validation.
