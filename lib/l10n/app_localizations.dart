@@ -11538,6 +11538,173 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'visit recorded'**
   String get adminRouteVisited;
+
+  /// No description provided for @adminMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance by month'**
+  String get adminMonthTitle;
+
+  /// No description provided for @adminWdSat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get adminWdSat;
+
+  /// No description provided for @adminWdSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get adminWdSun;
+
+  /// No description provided for @adminWdMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get adminWdMon;
+
+  /// No description provided for @adminWdTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get adminWdTue;
+
+  /// No description provided for @adminWdWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get adminWdWed;
+
+  /// No description provided for @adminWdThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get adminWdThu;
+
+  /// No description provided for @adminWdFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get adminWdFri;
+
+  /// No description provided for @adminCalPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get adminCalPresent;
+
+  /// No description provided for @adminCalLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get adminCalLate;
+
+  /// No description provided for @adminCalHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half day'**
+  String get adminCalHalfDay;
+
+  /// No description provided for @adminCalAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get adminCalAbsent;
+
+  /// No description provided for @adminCalLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get adminCalLeave;
+
+  /// No description provided for @adminCalOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off / holiday'**
+  String get adminCalOff;
+
+  /// No description provided for @adminCalOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, still open'**
+  String get adminCalOpen;
+
+  /// No description provided for @adminCalNoRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'No record'**
+  String get adminCalNoRecord;
+
+  /// No description provided for @adminCalOverridden.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by admin'**
+  String get adminCalOverridden;
+
+  /// No description provided for @adminCalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {status}'**
+  String adminCalDay(String date, String status);
+
+  /// No description provided for @adminCalTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to see it or change it.'**
+  String get adminCalTapHint;
+
+  /// No description provided for @adminMonthLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin changes this month'**
+  String get adminMonthLog;
+
+  /// No description provided for @adminMonthLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No admin changes this month.'**
+  String get adminMonthLogEmpty;
+
+  /// No description provided for @adminMonthLogLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {from} → {to}'**
+  String adminMonthLogLine(String date, String from, String to);
+
+  /// No description provided for @adminOverrideMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see this day, but changing it needs the \"attendance.override\" permission. Ask the owner to add it to your role on admin-web.'**
+  String get adminOverrideMissing;
+
+  /// No description provided for @adminOverrideAnyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Any earlier day can be changed with the arrows above; a later day cannot.'**
+  String get adminOverrideAnyDay;
+
+  /// No description provided for @attOverrideSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your attendance on {date} was marked \"{status}\" by {admin}: {reason}'**
+  String attOverrideSentence(
+    String date,
+    String status,
+    String admin,
+    String reason,
+  );
+
+  /// No description provided for @attOverrideAnAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'an admin'**
+  String get attOverrideAnAdmin;
+
+  /// No description provided for @adminOverrideAsRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'As recorded'**
+  String get adminOverrideAsRecorded;
 }
 
 class _AppLocalizationsDelegate

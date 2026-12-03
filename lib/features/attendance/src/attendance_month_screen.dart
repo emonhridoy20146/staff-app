@@ -63,10 +63,17 @@ class _AttendanceMonthScreenState extends ConsumerState<AttendanceMonthScreen> {
     ref.watch(attendanceMonthRefreshProvider(_month));
     final view = ref.watch(attendanceMonthProvider(_month));
     if (widget.day != null && view != null && view.days.any((d) => d.date == widget.day)) _scrollToDay();
+    // FR-M-093 (owner request 2026-12-03): the day a tapped "attendance changed" push opened, in one sentence, pinned
+    // above the list so scrolling to the day never hides it.
+    final opened = widget.day == null ? null : view?.days.where((d) => d.date == widget.day).firstOrNull?.override;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.attMonthTitle)),
-      body: PullToRefresh(
+      body: Column(children: [
+        if (opened != null)
+          Padding(padding: const EdgeInsets.fromLTRB(Space.screen, Space.s8, Space.screen, 0), child: OverrideSentence(date: widget.day!, change: opened)),
+        Expanded(
+          child: PullToRefresh(
         onRefresh: () => ref.refresh(attendanceMonthRefreshProvider(_month).future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -121,6 +128,8 @@ class _AttendanceMonthScreenState extends ConsumerState<AttendanceMonthScreen> {
           ],
         ),
       ),
+        ),
+      ]),
     );
   }
 }

@@ -13,6 +13,7 @@ import 'admin_actions.dart';
 import 'admin_more_screens.dart';
 import 'admin_pin_screens.dart';
 import 'admin_domain.dart';
+import 'admin_month_widgets.dart';
 import 'admin_ops_data.dart';
 import 'admin_ops_domain.dart';
 import 'admin_ops_screens.dart';
@@ -426,6 +427,7 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                     onPressed: () => context.push(Uri(path: '/admin/attendance/${u.id}/$today', queryParameters: {'name': u.name}).toString()),
                   ),
                 ),
+                AdminStaffMonth(userId: u.id, name: u.name),
               ],
               if (a.can(Perm.userManage)) ...[
                 SectionHeader(l.adminAccountTitle),

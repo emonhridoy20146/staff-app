@@ -6642,4 +6642,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRouteVisited => 'visit recorded';
+
+  @override
+  String get adminMonthTitle => 'Attendance by month';
+
+  @override
+  String get adminWdSat => 'Sat';
+
+  @override
+  String get adminWdSun => 'Sun';
+
+  @override
+  String get adminWdMon => 'Mon';
+
+  @override
+  String get adminWdTue => 'Tue';
+
+  @override
+  String get adminWdWed => 'Wed';
+
+  @override
+  String get adminWdThu => 'Thu';
+
+  @override
+  String get adminWdFri => 'Fri';
+
+  @override
+  String get adminCalPresent => 'Present';
+
+  @override
+  String get adminCalLate => 'Late';
+
+  @override
+  String get adminCalHalfDay => 'Half day';
+
+  @override
+  String get adminCalAbsent => 'Absent';
+
+  @override
+  String get adminCalLeave => 'Leave';
+
+  @override
+  String get adminCalOff => 'Off / holiday';
+
+  @override
+  String get adminCalOpen => 'Today, still open';
+
+  @override
+  String get adminCalNoRecord => 'No record';
+
+  @override
+  String get adminCalOverridden => 'Changed by admin';
+
+  @override
+  String adminCalDay(String date, String status) {
+    return '$date: $status';
+  }
+
+  @override
+  String get adminCalTapHint => 'Tap a day to see it or change it.';
+
+  @override
+  String get adminMonthLog => 'Admin changes this month';
+
+  @override
+  String get adminMonthLogEmpty => 'No admin changes this month.';
+
+  @override
+  String adminMonthLogLine(String date, String from, String to) {
+    return '$date: $from → $to';
+  }
+
+  @override
+  String get adminOverrideMissing =>
+      'You can see this day, but changing it needs the \"attendance.override\" permission. Ask the owner to add it to your role on admin-web.';
+
+  @override
+  String get adminOverrideAnyDay =>
+      'Any earlier day can be changed with the arrows above; a later day cannot.';
+
+  @override
+  String attOverrideSentence(
+    String date,
+    String status,
+    String admin,
+    String reason,
+  ) {
+    return 'Your attendance on $date was marked \"$status\" by $admin: $reason';
+  }
+
+  @override
+  String get attOverrideAnAdmin => 'an admin';
+
+  @override
+  String get adminOverrideAsRecorded => 'As recorded';
 }

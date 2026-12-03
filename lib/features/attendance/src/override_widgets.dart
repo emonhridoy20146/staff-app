@@ -64,3 +64,35 @@ class OverrideNote extends ConsumerWidget {
     );
   }
 }
+
+/// "Your attendance on 12 Nov was marked "present" by Office Admin: reason" — the day a tapped "attendance changed"
+/// notification opened, at the top of My month (owner request 2026-12-03).
+class OverrideSentence extends ConsumerWidget {
+  const OverrideSentence({super.key, required this.date, required this.change});
+  final String date;
+  final DayOverride change;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final tone = context.semanticColors.info;
+    final admin = change.byName?.trim().isNotEmpty ?? false ? change.byName!.trim() : l.attOverrideAnAdmin;
+    final text = l.attOverrideSentence(f.date(date), overrideStatusText(l, change), admin, change.reason.trim());
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        key: const Key('att-override-sentence'),
+        width: double.infinity,
+        padding: const EdgeInsets.all(Space.s12),
+        decoration: BoxDecoration(color: tone.bg, borderRadius: Radii.brMd, border: Border.all(color: tone.fg)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.admin_panel_settings_rounded, color: tone.fg),
+          const SizedBox(width: Space.s8),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: tone.fg))),
+        ]),
+      ),
+    );
+  }
+}

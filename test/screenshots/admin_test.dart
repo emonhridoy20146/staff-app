@@ -42,7 +42,7 @@ void main() {
   testWidgets('admin approvals bn light', (t) => shot(t, 'admin/approvals-bn-light', '/admin/approvals', height: 1600));
   testWidgets('admin approvals en dark', (t) => shot(t, 'admin/approvals-en-dark', '/admin/approvals', lang: 'en', dark: true, height: 1600));
   testWidgets('admin approvals bn light, text 1.3', (t) => shot(t, 'admin/approvals-bn-light-scale130', '/admin/approvals', textScale: 1.3, height: 2200));
-  testWidgets('admin staff detail bn light', (t) => shot(t, 'admin/staff-bn-light', '/admin/staff/u-fs-021', height: 1200));
+  testWidgets('admin staff detail bn light', (t) => shot(t, 'admin/staff-bn-light', '/admin/staff/u-fs-021', height: 2000));
   testWidgets('admin cash bn dark', (t) => shot(t, 'admin/cash-bn-dark', '/admin/cash', dark: true, height: 892));
 
   // Phase 3, HR and office (FR-M-100).
@@ -78,4 +78,16 @@ void main() {
   testWidgets('admin route bn light', (t) => shot(t, 'admin/route-bn-light', '/admin/live/u-fs-021/route?name=সজীব আহমেদ', height: 1200));
   testWidgets('admin route en dark', (t) => shot(t, 'admin/route-en-dark', '/admin/live/u-fs-021/route?name=Sajib Ahmed', lang: 'en', dark: true, height: 1200));
   testWidgets('admin route bn light, text 1.3', (t) => shot(t, 'admin/route-bn-light-scale130', '/admin/live/u-fs-021/route?name=সজীব আহমেদ', textScale: 1.3, height: 1500));
+
+  // Attendance by month on the staff page and the day arrows (FR-M-098 amendment).
+  testWidgets('admin staff month en dark', (t) => shot(t, 'admin/staff-month-en-dark', '/admin/staff/u-fs-021', lang: 'en', dark: true, height: 2000));
+  testWidgets('admin staff month bn light, text 1.3', (t) => shot(t, 'admin/staff-month-bn-light-scale130', '/admin/staff/u-fs-021', textScale: 1.3, height: 2600));
+  testWidgets('admin past day bn light', (t) => shot(t, 'admin/day-past-bn-light', '/admin/attendance/u-fs-021/2026-11-12?name=সজীব আহমেদ', height: 1700));
+  testWidgets('admin day without override bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: (h) async {
+      h.api.admin.denied.add('attendance.override');
+      await asAdmin(h);
+    });
+    await takeShot(t, h, 'admin/day-no-override-bn-light', go: '/admin/attendance/u-fs-022/2026-11-15?name=মিতু আক্তার');
+  });
 }
