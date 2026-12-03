@@ -25,6 +25,18 @@ import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../customers/customers.dart';
 
+/// Who made a promise, as the lists show it (owner request 2026-12-03): "আমি" for my own, else "Name · branch code".
+/// [mine] is a promise this phone made; [makerId] the server's `createdBy`. The branch code is [branchCode] (the
+/// customer's branch: a field staff member has no staff directory); it is not added twice. Null when nobody is known.
+String? promiseMakerLabel(AppLocalizations l, {bool mine = false, String? makerId, String? makerName, String? myId, String? branchCode}) {
+  if (mine || (makerId != null && makerId == myId)) return l.promiseByMe;
+  final name = makerName?.trim();
+  if (name == null || name.isEmpty) return null;
+  final code = branchCode?.trim();
+  if (code == null || code.isEmpty || name.endsWith(' · $code')) return name;
+  return '$name · $code';
+}
+
 /// Max days ahead a promise may be set (spec default, FR-PRM-001).
 const promiseMaxDaysAhead = 30;
 
@@ -560,7 +572,13 @@ class _BrokenRow extends ConsumerWidget {
     final latest = customer.promiseCycle.latest;
     final marker = workMarksFor(ref, customer).marker;
     final mark = promiseMarkerText(l, f, customer, marker, ref.watch(todayProvider));
-    final by = latest?.createdByName;
+    final by = promiseMakerLabel(
+      l,
+      makerId: latest?.createdBy,
+      makerName: latest?.createdByName,
+      myId: ref.watch(myCustomerUserIdProvider),
+      branchCode: customer.row.branchCode,
+    );
     // Text on top, the action below at the end: the action's words do not fit beside a name at 360 dp.
     return Padding(
       padding: const EdgeInsets.only(top: Space.s8),

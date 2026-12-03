@@ -6892,4 +6892,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminBrokenTruncated => 'শুধু বড় 500টি দেখানো হচ্ছে।';
+
+  @override
+  String get promiseByMe => 'আমি';
+
+  @override
+  String get detailInvoices => 'ইনভয়েস';
+
+  @override
+  String detailInvoiceNo(String no) {
+    return 'ইনভয়েস $no';
+  }
 }

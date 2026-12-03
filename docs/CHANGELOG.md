@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03, staff side: who made a promise, the whole branch's broken list, invoice numbers; FR-M-086 amended)
+- **Who made it:** the Promise screen rows (every tab), the Home broken card and the customer's promise history (section and full screen) say who made each promise: **"আমি"** for my own (the server's `createdBy` is me, or it was made on this phone), otherwise **"Name · branch code"** (`promiseMakerLabel`). A field staff member holds no staff directory (`user.view`), so the code is the customer's branch.
+- **The broken list covers the branch:** it was limited to customers assigned to me (or unassigned). It now lists every customer of the branch the phone holds whose latest promise broke or was partly kept, a colleague's too, each naming who made it (`brokenPromiseCustomersProvider` from `branchCustomersProvider`). The other promise tabs are unchanged.
+- **Invoice numbers on the customer page:** the open invoices' numbers sit under the name as highlighted chips (primary container, primary outline, mono digits, a receipt icon; TalkBack "ইনভয়েস INV-30101"), readable in light and dark.
+- 3 strings (bn, en). Tests: `test/flows/promise_owner_test.dart` (4); `promise_cycles_flow_test` now expects "আমি" for the user's own promise. Goldens regenerated: home full pages, promises (screen, customer section, full history), customer detail, without a pin, ERP details, promise sheet, returned customer page, tag header and sheet, bad-tag filter.
+
 ### Changed (owner request 2026-12-03: needs attention with context, promises by customer; FR-M-099 amended, contract 1.62.0)
 - **Needs attention:**
   - each item shows its `typeLabel` ("কথা রাখেননি", not `promise.broken`) and a context line: "সজীব আহমেদ · BRL01 · হাসান আলী (C-1006) · ৳3,000, 12 নভেম্বর এ দেওয়ার কথা · 3 বার কথা রাখেননি", then the summary and the time; the severity icon is coloured and read out in words

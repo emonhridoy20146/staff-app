@@ -3420,5 +3420,9 @@
   "@adminBrokenAllTime": {"placeholders": {"n": {"type": "String"}}},
   "adminLastPromise": "last {date}",
   "@adminLastPromise": {"placeholders": {"date": {"type": "String"}}},
-  "adminBrokenTruncated": "Only the 500 largest are shown."
+  "adminBrokenTruncated": "Only the 500 largest are shown.",
+  "promiseByMe": "Me",
+  "detailInvoices": "Invoice",
+  "detailInvoiceNo": "Invoice {no}",
+  "@detailInvoiceNo": {"placeholders": {"no": {"type": "String"}}}
 }

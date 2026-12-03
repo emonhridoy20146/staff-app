@@ -2128,5 +2128,9 @@
   "@adminBrokenAllTime": {"placeholders": {"n": {"type": "String"}}},
   "adminLastPromise": "শেষ {date}",
   "@adminLastPromise": {"placeholders": {"date": {"type": "String"}}},
-  "adminBrokenTruncated": "শুধু বড় 500টি দেখানো হচ্ছে।"
+  "adminBrokenTruncated": "শুধু বড় 500টি দেখানো হচ্ছে।",
+  "promiseByMe": "আমি",
+  "detailInvoices": "ইনভয়েস",
+  "detailInvoiceNo": "ইনভয়েস {no}",
+  "@detailInvoiceNo": {"placeholders": {"no": {"type": "String"}}}
 }
