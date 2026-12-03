@@ -7,23 +7,6 @@ int _int(Object? v) => (v as num?)?.toInt() ?? 0;
 String _str(Object? v) => v is String ? v : '';
 DateTime? _time(Object? v) => v is String ? DateTime.tryParse(v)?.toUtc() : null;
 
-/// The settings as `key → value` lines, nested objects flattened with dots and sorted (read only on the phone).
-List<(String, String)> flattenSettings(Json j, [String prefix = '']) {
-  final out = <(String, String)>[];
-  for (final e in j.entries) {
-    final k = prefix.isEmpty ? e.key : '$prefix.${e.key}';
-    final v = e.value;
-    if (v is Json) {
-      out.addAll(flattenSettings(v, k));
-    } else if (v is List) {
-      out.add((k, v.join(', ')));
-    } else {
-      out.add((k, '$v'));
-    }
-  }
-  return out..sort((a, b) => a.$1.compareTo(b.$1));
-}
-
 /// A notice (`Broadcast`).
 class NoticeRow {
   const NoticeRow({required this.id, required this.title, required this.body, required this.byName, required this.requireAck, required this.recipientCount, required this.ackCount, this.createdAt});
@@ -66,27 +49,6 @@ class RecipientRow {
     title: {'bn': tb, 'en': titleEn.trim().isEmpty ? tb : titleEn.trim()},
     body: {'bn': bb, 'en': bodyEn.trim().isEmpty ? bb : bodyEn.trim()},
   );
-}
-
-/// One audit entry (`AuditEntry`, audit.view).
-class AuditRow {
-  const AuditRow({required this.id, required this.action, required this.actorName, required this.entity, required this.entityId, this.at, this.reason});
-  factory AuditRow.fromJson(Json j) => AuditRow(
-        id: _str(j['id']),
-        action: _str(j['action']),
-        actorName: _str((j['actor'] as Json?)?['name']),
-        entity: _str(j['entity']),
-        entityId: _str(j['entityId']),
-        at: _time(j['at']),
-        reason: (j['reason'] as String?)?.trim().isEmpty ?? true ? null : j['reason'] as String,
-      );
-  final String id;
-  final String action;
-  final String actorName;
-  final String entity;
-  final String entityId;
-  final DateTime? at;
-  final String? reason;
 }
 
 /// HR data quality (`GET /hr/data-quality`, report.view).

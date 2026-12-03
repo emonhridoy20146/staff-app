@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: readable settings and audit; FR-M-100 amended; contract 1.63.0 pinned)
+- **Contract 1.63.0** pinned (`docs/contract/openapi.yaml` from field-api main 3a7b042). The app's client is still the hand-written `FieldApi` facade (ADR-M04 interim), so "regenerate" means the new calls are added by hand: `settingsCatalog`, `auditCatalog`, and `audit(group:)`. The other 1.61–1.63 additions (users directory, inbox context, HR targets, staff activity, ERP override source, admin summary, ETag) come in the next PRs.
+- **Settings** now come from `GET /settings/catalog`:
+  - grouped in the server's order, each with its bn/en label and the value in force in words ("৳60,000", "15 মিনিট", "চালু")
+  - where the value comes from (ডিফল্ট / সব ব্রাঞ্চে / এই ব্রাঞ্চে); a sensitive value stays "লুকানো"; a deprecated one is greyed with "আর ব্যবহার হয় না" and listed last in its group
+  - a search over label, help, key and value, and "শুধু বদলানোগুলো" (changed from default only)
+  - a sheet with the help, default, allowed range, options, per-branch, last change, and the key in small type
+  - still read only (admin-web has the forms); no raw key on the list
+- **Audit log:**
+  - group chips from `GET /audit/catalog` (`GET /audit?group=`)
+  - each entry shows the action in words, "actor · branch code → target (code)" (a setting's raw key is not shown as its code), the server's one-line summary and the time, with an icon per group
+  - a tap opens the entry: who, about whom, when, reason, and the before / after with changed fields first (old struck in red, new in green; TalkBack reads "field: old to new")
+- `flattenSettings` and `AuditRow` were removed.
+- 28 strings (bn, en). Tests: `test/flows/admin_catalog_test.dart` (5). Goldens: `audit-en-light` regenerated; `settings-*` (bn/en, light/dark, 1.3), `setting-sheet-en-dark`, `audit-bn-light` and `audit-sheet-bn-light` added.
+
 ### Changed (owner request 2026-12-03: attendance by month and the override of any day; FR-M-098, FR-M-093 amended)
 - **Staff page → মাসের হাজিরা:** a Saturday-first month calendar from `GET /attendance/days?userId&from&to` (up to today). Each day is coloured by what it counts as (the override wins): present, late, half day (with a mark), absent, leave, off / holiday, today still open, no record. Days an admin changed carry a mark. Every cell has a TalkBack label ("3 নভেম্বর: অনুপস্থিত. অ্যাডমিন বদলেছেন"). Below the calendar are the month's counts as a legend and "এই মাসে অ্যাডমিনের পরিবর্তন", every override change newest first with from → to, reason, who and when. Month arrows go back, never past this month. A day or a log line opens that day.
 - **Day screen:** arrows move to any earlier day (never past today), so a past day can be changed with a reason in place; the form says so. Without `attendance.override` the screen explains that changing needs that permission on the role (admin-web) instead of showing nothing. A change also refreshes the staff member's month.

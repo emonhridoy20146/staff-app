@@ -6684,4 +6684,99 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminOverrideAsRecorded => 'রেকর্ড অনুযায়ী';
+
+  @override
+  String get actionClear => 'মুছুন';
+
+  @override
+  String get adminYes => 'হ্যাঁ';
+
+  @override
+  String get adminNo => 'না';
+
+  @override
+  String get adminReasonLabel => 'কারণ';
+
+  @override
+  String get adminSettingsSearch => 'সেটিং খুঁজুন';
+
+  @override
+  String get adminSettingsChangedOnly => 'শুধু বদলানোগুলো';
+
+  @override
+  String get adminSettingDefault => 'ডিফল্ট';
+
+  @override
+  String get adminSettingGlobal => 'সব ব্রাঞ্চে';
+
+  @override
+  String get adminSettingBranch => 'এই ব্রাঞ্চে';
+
+  @override
+  String get adminSettingDeprecated => 'আর ব্যবহার হয় না';
+
+  @override
+  String get adminSettingDeprecatedNote =>
+      'সার্ভার এই সেটিং আর পড়ে না; পুরনো অ্যাপের জন্য রাখা আছে।';
+
+  @override
+  String adminSettingBetween(String min, String max) {
+    return '$min থেকে $max';
+  }
+
+  @override
+  String adminSettingAtLeast(String min) {
+    return 'কমপক্ষে $min';
+  }
+
+  @override
+  String adminSettingAtMost(String max) {
+    return 'সর্বোচ্চ $max';
+  }
+
+  @override
+  String get adminSettingNow => 'এখন';
+
+  @override
+  String get adminSettingFrom => 'কোথায় ঠিক করা';
+
+  @override
+  String get adminSettingDefaultValue => 'ডিফল্ট মান';
+
+  @override
+  String get adminSettingAllowed => 'অনুমোদিত সীমা';
+
+  @override
+  String get adminSettingOptions => 'অপশন';
+
+  @override
+  String get adminSettingPerBranch => 'ব্রাঞ্চভেদে আলাদা হতে পারে';
+
+  @override
+  String get adminSettingUpdated => 'শেষ পরিবর্তন';
+
+  @override
+  String get adminAuditAll => 'সব';
+
+  @override
+  String adminAuditWhoTarget(String actor, String target) {
+    return '$actor → $target';
+  }
+
+  @override
+  String get adminAuditBy => 'যিনি করেছেন';
+
+  @override
+  String get adminAuditAbout => 'যার বিষয়ে';
+
+  @override
+  String get adminAuditWhen => 'কখন';
+
+  @override
+  String get adminAuditChanges => 'কী বদলেছে';
+
+  @override
+  String adminAuditDiffLine(String field, String before, String after) {
+    return '$field: $before থেকে $after';
+  }
 }

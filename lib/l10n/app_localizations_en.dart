@@ -6736,4 +6736,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminOverrideAsRecorded => 'As recorded';
+
+  @override
+  String get actionClear => 'Clear';
+
+  @override
+  String get adminYes => 'Yes';
+
+  @override
+  String get adminNo => 'No';
+
+  @override
+  String get adminReasonLabel => 'Reason';
+
+  @override
+  String get adminSettingsSearch => 'Search settings';
+
+  @override
+  String get adminSettingsChangedOnly => 'Changed from default only';
+
+  @override
+  String get adminSettingDefault => 'Default';
+
+  @override
+  String get adminSettingGlobal => 'All branches';
+
+  @override
+  String get adminSettingBranch => 'This branch';
+
+  @override
+  String get adminSettingDeprecated => 'Not used any more';
+
+  @override
+  String get adminSettingDeprecatedNote =>
+      'The server no longer reads this setting; it is kept for older apps.';
+
+  @override
+  String adminSettingBetween(String min, String max) {
+    return '$min to $max';
+  }
+
+  @override
+  String adminSettingAtLeast(String min) {
+    return 'At least $min';
+  }
+
+  @override
+  String adminSettingAtMost(String max) {
+    return 'At most $max';
+  }
+
+  @override
+  String get adminSettingNow => 'Now';
+
+  @override
+  String get adminSettingFrom => 'Set for';
+
+  @override
+  String get adminSettingDefaultValue => 'Default value';
+
+  @override
+  String get adminSettingAllowed => 'Allowed';
+
+  @override
+  String get adminSettingOptions => 'Options';
+
+  @override
+  String get adminSettingPerBranch => 'Can differ by branch';
+
+  @override
+  String get adminSettingUpdated => 'Last changed';
+
+  @override
+  String get adminAuditAll => 'All';
+
+  @override
+  String adminAuditWhoTarget(String actor, String target) {
+    return '$actor → $target';
+  }
+
+  @override
+  String get adminAuditBy => 'By';
+
+  @override
+  String get adminAuditAbout => 'About';
+
+  @override
+  String get adminAuditWhen => 'When';
+
+  @override
+  String get adminAuditChanges => 'What changed';
+
+  @override
+  String adminAuditDiffLine(String field, String before, String after) {
+    return '$field: $before to $after';
+  }
 }

@@ -12,7 +12,6 @@ import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
 import 'admin_actions.dart';
-import 'admin_domain.dart';
 import 'admin_more_data.dart';
 import 'admin_more_domain.dart';
 import 'admin_ops_screens.dart';
@@ -167,37 +166,6 @@ class AdminHrQualityScreen extends ConsumerWidget {
               RowsCard(children: [
                 for (final p in q.problems) ListTile(title: Text('${f.date(p.date)} · ${p.code}'), subtitle: Text([p.kind, p.message].where((s) => s.isNotEmpty).join(' · '))),
               ]),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Settings ────────────────────────────────────────────────────────────────
-
-/// The organisation settings, read only on the phone (settings.manage). Changes stay on admin-web, where every
-/// setting has its own form and validation.
-class AdminSettingsScreen extends ConsumerWidget {
-  const AdminSettingsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return AdminGate(
-      title: l.adminSettingsTitle,
-      anyOf: const [Perm.settingsManage],
-      builder: (context) => PullToRefresh(
-        onRefresh: () => adminRefresh(ref, adminSettingsProvider),
-        child: AdminBody<List<(String, String)>>(
-          value: ref.watch(adminSettingsProvider),
-          onRetry: () => ref.invalidate(adminSettingsProvider),
-          builder: (rows) => [
-            InfoBanner(icon: Icons.computer_rounded, tone: BannerTone.info, text: l.adminSettingsReadOnly),
-            const SizedBox(height: Space.s8),
-            RowsCard(children: [
-              for (final (k, v) in rows) ListTile(key: Key('admin-setting-$k'), dense: false, title: Text(k), subtitle: Text(v)),
-            ]),
           ],
         ),
       ),
@@ -366,64 +334,6 @@ class _AdminNoticeComposeScreenState extends ConsumerState<AdminNoticeComposeScr
           SizedBox(height: 48, child: FilledButton(key: const Key('admin-notice-send'), onPressed: _busy ? null : _send, child: Text(l.adminNoticeSend))),
         ],
       ),
-    );
-  }
-}
-
-// ── Audit ───────────────────────────────────────────────────────────────────
-
-class AdminAuditScreen extends ConsumerStatefulWidget {
-  const AdminAuditScreen({super.key});
-
-  @override
-  ConsumerState<AdminAuditScreen> createState() => _AdminAuditScreenState();
-}
-
-class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
-  late String _date = ref.read(clockProvider).businessDate();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    final today = ref.read(clockProvider).businessDate();
-    return AdminGate(
-      title: l.adminAuditTitle,
-      anyOf: const [Perm.auditView],
-      builder: (context) => Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          IconButton(key: const Key('admin-day-prev'), tooltip: l.adminPrevDay, icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _date = shiftDate(_date, -1))),
-          Text(f.date(_date, withYear: true), style: Theme.of(context).textTheme.titleSmall),
-          IconButton(
-            key: const Key('admin-day-next'),
-            tooltip: l.adminNextDay,
-            icon: const Icon(Icons.chevron_right_rounded),
-            onPressed: _date.compareTo(today) >= 0 ? null : () => setState(() => _date = shiftDate(_date, 1)),
-          ),
-        ]),
-        Expanded(
-          child: PullToRefresh(
-            onRefresh: () => adminRefresh(ref, adminAuditProvider(_date)),
-            child: AdminBody<List<AuditRow>>(
-              value: ref.watch(adminAuditProvider(_date)),
-              onRetry: () => ref.invalidate(adminAuditProvider(_date)),
-              builder: (rows) => [
-                if (rows.isEmpty)
-                  emptyLine(l.adminNothingHere)
-                else
-                  RowsCard(children: [
-                    for (final a in rows)
-                      ListTile(
-                        key: Key('admin-audit-${a.id}'),
-                        title: Text(a.action),
-                        subtitle: Text([if (a.at != null) f.time(a.at!), a.actorName, '${a.entity} ${a.entityId}'.trim(), ?a.reason].where((s) => s.isNotEmpty).join(' · ')),
-                      ),
-                  ]),
-              ],
-            ),
-          ),
-        ),
-      ]),
     );
   }
 }

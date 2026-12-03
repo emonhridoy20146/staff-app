@@ -3,10 +3,6 @@ import 'package:staff_app/features/admin/src/admin_more_domain.dart';
 
 /// Admin phase 3 (FR-M-100): the pure rules of the HR, flags, settings, notices, audit and ERP screens.
 void main() {
-  test('settings are flattened with dots and sorted', () {
-    expect(flattenSettings({'b': 1, 'a': {'y': true, 'x': [1, 2]}}), [('a.x', '1, 2'), ('a.y', 'true'), ('b', '1')]);
-  });
-
   test('a notice needs the Bangla title and body; English falls back to them', () {
     expect(noticeDraft(titleBn: ' ', bodyBn: 'x'), isNull);
     final d = noticeDraft(titleBn: 'শিরোনাম', bodyBn: 'বার্তা', titleEn: 'Title')!;
@@ -31,10 +27,8 @@ void main() {
     expect(shiftMonth('2026-12', 1), '2027-01');
   });
 
-  test('HR quality and audit rows', () {
+  test('HR quality', () {
     final q = HrQuality.fromJson({'hrSync': false, 'unlinked': [{'userId': 'u', 'name': {'bn': 'নাঈম'}, 'employeeCode': 'FS', 'waitingEvents': 3}], 'problems': []}, 'bn');
     expect((q.hrSync, q.unlinked.single.name, q.unlinked.single.waiting), (false, 'নাঈম', 3));
-    final a = AuditRow.fromJson({'id': '1', 'action': 'flag.set', 'actor': {'name': 'A'}, 'reason': ''});
-    expect((a.actorName, a.reason), ('A', null));
   });
 }

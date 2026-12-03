@@ -87,7 +87,7 @@ void main() {
   testWidgets('settings are read only; audit and HR data problems list', (t) async {
     final h = await open(t, '/admin/settings');
     expect(find.byKey(const Key('admin-setting-attendance.lateGraceMin')), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField), findsOneWidget, reason: 'only the search; nothing is edited here');
     h.read(routerProvider).go('/admin/audit');
     await settle(t);
     expect(find.byKey(const Key('admin-audit-au-1')), findsOneWidget);
