@@ -12640,6 +12640,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set directly'**
   String get adminStatsPinSet;
+
+  /// No description provided for @addrErpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP'**
+  String get addrErpLabel;
+
+  /// No description provided for @addrErpLabelLong.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP address'**
+  String get addrErpLabelLong;
+
+  /// No description provided for @addrSecondaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Second address'**
+  String get addrSecondaryLabel;
+
+  /// No description provided for @addrAddedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by {who}'**
+  String addrAddedBy(String who);
+
+  /// No description provided for @addrChangedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by {who}'**
+  String addrChangedBy(String who);
+
+  /// No description provided for @addrOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get addrOffice;
+
+  /// No description provided for @addrWaitingSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get addrWaitingSend;
+
+  /// No description provided for @addrPendingChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get addrPendingChip;
+
+  /// No description provided for @addrRequestWaitingSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Request waiting to send'**
+  String get addrRequestWaitingSend;
+
+  /// No description provided for @addrPendingEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked to change it to: {text}'**
+  String addrPendingEdit(String text);
+
+  /// No description provided for @addrPendingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked to remove it'**
+  String get addrPendingRemove;
+
+  /// No description provided for @addrReasonIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String addrReasonIs(String reason);
+
+  /// No description provided for @addrOfflineConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else added an address first, so yours was sent for approval. Nothing to retry.'**
+  String get addrOfflineConflict;
+
+  /// No description provided for @addrOfflineConflictShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Added offline while another address existed'**
+  String get addrOfflineConflictShort;
+
+  /// No description provided for @addrAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get addrAdd;
+
+  /// No description provided for @addrRequestEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to change'**
+  String get addrRequestEdit;
+
+  /// No description provided for @addrRequestRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to remove'**
+  String get addrRequestRemove;
+
+  /// No description provided for @addrEditDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get addrEditDirect;
+
+  /// No description provided for @addrRemoveDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get addrRemoveDirect;
+
+  /// No description provided for @addrHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Address history'**
+  String get addrHistory;
+
+  /// No description provided for @addrReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get addrReasonLabel;
+
+  /// No description provided for @addrErrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the address'**
+  String get addrErrEmpty;
+
+  /// No description provided for @addrErrSame.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the address already saved'**
+  String get addrErrSame;
+
+  /// No description provided for @addrErrTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the address within {max} characters'**
+  String addrErrTooLong(String max);
+
+  /// No description provided for @addrErrReasonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason of at least {min} characters'**
+  String addrErrReasonShort(String min);
+
+  /// No description provided for @addrErrReasonLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the reason within {max} characters'**
+  String addrErrReasonLong(String max);
+
+  /// No description provided for @addrSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get addrSendRequest;
+
+  /// No description provided for @addrAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second address'**
+  String get addrAddTitle;
+
+  /// No description provided for @addrAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP address stays as it is. Once added, changing or removing this address needs approval.'**
+  String get addrAddNote;
+
+  /// No description provided for @addrRequestEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to change the second address'**
+  String get addrRequestEditTitle;
+
+  /// No description provided for @addrRequestRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to remove the second address'**
+  String get addrRequestRemoveTitle;
+
+  /// No description provided for @addrRequestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The current address stays until a manager decides. Works without internet; it is sent when you are online.'**
+  String get addrRequestNote;
+
+  /// No description provided for @addrEditDirectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the second address'**
+  String get addrEditDirectTitle;
+
+  /// No description provided for @addrRemoveDirectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the second address'**
+  String get addrRemoveDirectTitle;
+
+  /// No description provided for @addrDirectNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied at once for everyone, no approval needed. Works without internet; it is sent when you are online.'**
+  String get addrDirectNote;
+
+  /// No description provided for @addrSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Address added'**
+  String get addrSaved;
+
+  /// No description provided for @addrRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent for approval'**
+  String get addrRequested;
+
+  /// No description provided for @addrChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Address changed'**
+  String get addrChanged;
+
+  /// No description provided for @addrRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Address removed'**
+  String get addrRemoved;
+
+  /// No description provided for @addrHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet'**
+  String get addrHistoryEmpty;
+
+  /// No description provided for @addrHistoryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Address history needs internet.'**
+  String get addrHistoryOffline;
+
+  /// No description provided for @addrStatusApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get addrStatusApplied;
+
+  /// No description provided for @addrStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get addrStatusPending;
+
+  /// No description provided for @addrStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get addrStatusApproved;
+
+  /// No description provided for @addrStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get addrStatusRejected;
+
+  /// No description provided for @addrStatusSuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced'**
+  String get addrStatusSuperseded;
+
+  /// No description provided for @addrKindAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get addrKindAdded;
+
+  /// No description provided for @addrKindSetByOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by the office'**
+  String get addrKindSetByOffice;
+
+  /// No description provided for @addrKindRemovedByOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by the office'**
+  String get addrKindRemovedByOffice;
+
+  /// No description provided for @addrKindEditRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to change'**
+  String get addrKindEditRequest;
+
+  /// No description provided for @addrKindConflictRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Added offline, sent for approval'**
+  String get addrKindConflictRequest;
+
+  /// No description provided for @addrKindRemoveRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to remove'**
+  String get addrKindRemoveRequest;
+
+  /// No description provided for @addrDecidedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Decided by {who}'**
+  String addrDecidedBy(String who);
+
+  /// No description provided for @addrPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {text}'**
+  String addrPrevious(String text);
+
+  /// No description provided for @adminAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Address requests'**
+  String get adminAddressTitle;
+
+  /// No description provided for @adminAddressNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {text}'**
+  String adminAddressNow(String text);
+
+  /// No description provided for @adminAddressErp.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP: {text}'**
+  String adminAddressErp(String text);
+
+  /// No description provided for @syncEntityAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Second address'**
+  String get syncEntityAddress;
+
+  /// No description provided for @addrDecidedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your address request was decided'**
+  String get addrDecidedNotice;
 }
 
 class _AppLocalizationsDelegate

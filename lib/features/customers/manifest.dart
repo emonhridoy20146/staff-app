@@ -11,23 +11,27 @@ import '../auth/auth.dart' show sessionProvider;
 import 'src/contact_attempts.dart';
 import 'src/phone_numbers.dart';
 import 'src/pin_correction.dart';
+import 'src/secondary_address_service.dart';
 import 'src/work_log.dart';
 import 'src/data/customer_repository.dart';
 import 'src/presentation/customer_detail_screen.dart';
 import 'src/presentation/map_pin_screen.dart';
+import 'src/presentation/secondary_address_ui.dart';
 
 /// Customers: list, search, filters, detail, plans, schedule, ERP payments
 /// (FR-CUS-001…008, 010). Read-only mirror of the ERP via field-api.
 FeatureManifest customersManifest(SyncHandlerRegistry Function() registry) => FeatureManifest(
       name: 'customers',
       flag: 'module.customers',
-      permissions: const [Perm.customerView, Perm.customerLocationPropose, Perm.customerPhoneManage],
+      permissions: const [Perm.customerView, Perm.customerLocationPropose, Perm.customerPhoneManage, Perm.customerAddressRequest, Perm.customerAddressManage],
       routes: [
+        GoRoute(path: '/customers/:id/address-history', builder: (_, s) => AddressHistoryScreen(customerId: s.pathParameters['id']!)),
         GoRoute(path: '/customers/:id/pin', builder: (_, s) => MapPinScreen(customerId: s.pathParameters['id']!)),
         GoRoute(path: '/customers/:id', builder: (_, s) => CustomerDetailScreen(customerId: s.pathParameters['id']!, initialAction: s.uri.queryParameters['action'])),
       ],
       pullHandlers: [CustomerPullHandler(registry), ContactAttemptPullHandler(), LocationProposalPullHandler()],
-      pushHandlers: [ContactAttemptPushHandler(), LocationProposalPushHandler(), CustomerPhonePushHandler()],
+      pushHandlers: [ContactAttemptPushHandler(), LocationProposalPushHandler(), CustomerPhonePushHandler(), SecondaryAddressPushHandler()],
+      pushMessages: const [PushMessageDef(id: addressDecidedType, handle: handleAddressDecidedPush, openRoute: addressDecidedRoute)],
       customerActions: [
         CustomerActionDef(
           id: 'pin',

@@ -7,6 +7,7 @@ import '../../../../core/theme/status_colors.dart';
 import 'bad_tag.dart';
 import 'phones.dart';
 import 'promise_cycle.dart';
+import 'secondary_address.dart';
 
 export '../../../../core/text/search_text.dart' show normalizeSearch, SearchQuery;
 
@@ -43,6 +44,11 @@ class Customer {
   /// (owner 2026-11-23: a blank ERP address showed the pin icon with nothing beside it). Null when none is known.
   String? get address => _text(row.address) ?? _text(row.detailedAddress) ?? _text(row.areaName);
   String? get areaName => row.areaName;
+
+  /// FR-CUS-025, FR-M-101 (contract 1.65.0): the one address added in the field system next to the ERP one, and
+  /// the open request to change or remove it. Null when none.
+  late final SecondaryAddress? secondaryAddress = SecondaryAddress.decode(row.secondaryAddressJson);
+  late final SecondaryAddressPending? secondaryAddressPending = SecondaryAddressPending.decode(row.secondaryAddressPendingJson);
   bool get hasPin => row.lat != null && row.lng != null && row.locationStatus != 'missing' && row.locationStatus != 'invalid';
 
   /// A pin the server trusts (`ok` or set by a manager / approved). A swapped

@@ -32,6 +32,7 @@ String syncEntityLabel(AppLocalizations l, String e) => switch (e) {
       'attendance_event' => l.syncEntityAttendance,
       'tag' => l.syncEntityTag,
       'place' || 'place_edit' || 'place_move_request' => l.syncEntityPlace,
+      'customer_secondary_address' => l.syncEntityAddress,
       _ => l.syncEntityOther,
     };
 
@@ -44,6 +45,7 @@ IconData syncEntityIcon(String e) => switch (e) {
       'attendance_event' => Icons.badge_rounded,
       'tag' => Icons.flag_rounded,
       'place' || 'place_edit' || 'place_move_request' => Icons.add_location_alt_rounded,
+      'customer_secondary_address' => Icons.home_work_rounded,
       _ => Icons.inventory_2_rounded,
     };
 

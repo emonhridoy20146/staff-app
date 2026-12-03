@@ -7245,4 +7245,208 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminStatsPinSet => 'সরাসরি বসানো';
+
+  @override
+  String get addrErpLabel => 'ERP';
+
+  @override
+  String get addrErpLabelLong => 'ERP ঠিকানা';
+
+  @override
+  String get addrSecondaryLabel => 'দ্বিতীয় ঠিকানা';
+
+  @override
+  String addrAddedBy(String who) {
+    return 'যোগ করেছেন: $who';
+  }
+
+  @override
+  String addrChangedBy(String who) {
+    return 'পরিবর্তন করেছেন: $who';
+  }
+
+  @override
+  String get addrOffice => 'অফিস';
+
+  @override
+  String get addrWaitingSend => 'পাঠানোর অপেক্ষায়';
+
+  @override
+  String get addrPendingChip => 'অনুমোদনের অপেক্ষায়';
+
+  @override
+  String get addrRequestWaitingSend => 'অনুরোধ পাঠানোর অপেক্ষায়';
+
+  @override
+  String addrPendingEdit(String text) {
+    return 'পরিবর্তনের অনুরোধ: $text';
+  }
+
+  @override
+  String get addrPendingRemove => 'মুছে ফেলার অনুরোধ করা হয়েছে';
+
+  @override
+  String addrReasonIs(String reason) {
+    return 'কারণ: $reason';
+  }
+
+  @override
+  String get addrOfflineConflict =>
+      'অন্য কেউ আগেই একটি ঠিকানা যোগ করেছেন, তাই আপনার ঠিকানাটি অনুমোদনের জন্য পাঠানো হয়েছে। আবার চেষ্টা করার দরকার নেই।';
+
+  @override
+  String get addrOfflineConflictShort => 'অফলাইনে যোগ করা, তখন অন্য ঠিকানা ছিল';
+
+  @override
+  String get addrAdd => 'ঠিকানা যোগ করুন';
+
+  @override
+  String get addrRequestEdit => 'পরিবর্তনের অনুরোধ';
+
+  @override
+  String get addrRequestRemove => 'মুছে ফেলার অনুরোধ';
+
+  @override
+  String get addrEditDirect => 'সম্পাদনা';
+
+  @override
+  String get addrRemoveDirect => 'মুছুন';
+
+  @override
+  String get addrHistory => 'ঠিকানার ইতিহাস';
+
+  @override
+  String get addrReasonLabel => 'কারণ';
+
+  @override
+  String get addrErrEmpty => 'ঠিকানা লিখুন';
+
+  @override
+  String get addrErrSame => 'এই ঠিকানাটিই এখন আছে';
+
+  @override
+  String addrErrTooLong(String max) {
+    return 'ঠিকানা $max অক্ষরের মধ্যে রাখুন';
+  }
+
+  @override
+  String addrErrReasonShort(String min) {
+    return 'কারণ অন্তত $min অক্ষরে লিখুন';
+  }
+
+  @override
+  String addrErrReasonLong(String max) {
+    return 'কারণ $max অক্ষরের মধ্যে রাখুন';
+  }
+
+  @override
+  String get addrSendRequest => 'অনুরোধ পাঠান';
+
+  @override
+  String get addrAddTitle => 'দ্বিতীয় ঠিকানা যোগ করুন';
+
+  @override
+  String get addrAddNote =>
+      'ERP-র ঠিকানা যেমন আছে তেমনই থাকবে। একবার যোগ করলে এই ঠিকানা পরিবর্তন বা মুছতে অনুমোদন লাগবে।';
+
+  @override
+  String get addrRequestEditTitle => 'দ্বিতীয় ঠিকানা পরিবর্তনের অনুরোধ';
+
+  @override
+  String get addrRequestRemoveTitle => 'দ্বিতীয় ঠিকানা মুছে ফেলার অনুরোধ';
+
+  @override
+  String get addrRequestNote =>
+      'ম্যানেজার সিদ্ধান্ত না দেওয়া পর্যন্ত এখনকার ঠিকানাই থাকবে। ইন্টারনেট ছাড়াও করা যায়; অনলাইনে এলে পাঠানো হবে।';
+
+  @override
+  String get addrEditDirectTitle => 'দ্বিতীয় ঠিকানা পরিবর্তন করুন';
+
+  @override
+  String get addrRemoveDirectTitle => 'দ্বিতীয় ঠিকানা মুছে ফেলুন';
+
+  @override
+  String get addrDirectNote =>
+      'অনুমোদন ছাড়াই সবার জন্য সঙ্গে সঙ্গে কার্যকর হবে। ইন্টারনেট ছাড়াও করা যায়; অনলাইনে এলে পাঠানো হবে।';
+
+  @override
+  String get addrSaved => 'ঠিকানা যোগ হয়েছে';
+
+  @override
+  String get addrRequested => 'অনুরোধ অনুমোদনের জন্য পাঠানো হয়েছে';
+
+  @override
+  String get addrChanged => 'ঠিকানা পরিবর্তন হয়েছে';
+
+  @override
+  String get addrRemoved => 'ঠিকানা মুছে ফেলা হয়েছে';
+
+  @override
+  String get addrHistoryEmpty => 'এখনো কোনো পরিবর্তন নেই';
+
+  @override
+  String get addrHistoryOffline =>
+      'ইন্টারনেট নেই। ঠিকানার ইতিহাস দেখতে ইন্টারনেট লাগবে।';
+
+  @override
+  String get addrStatusApplied => 'কার্যকর';
+
+  @override
+  String get addrStatusPending => 'অপেক্ষায়';
+
+  @override
+  String get addrStatusApproved => 'অনুমোদিত';
+
+  @override
+  String get addrStatusRejected => 'বাতিল';
+
+  @override
+  String get addrStatusSuperseded => 'প্রতিস্থাপিত';
+
+  @override
+  String get addrKindAdded => 'যোগ করা হয়েছে';
+
+  @override
+  String get addrKindSetByOffice => 'অফিস থেকে দেওয়া';
+
+  @override
+  String get addrKindRemovedByOffice => 'অফিস থেকে মুছে ফেলা';
+
+  @override
+  String get addrKindEditRequest => 'পরিবর্তনের অনুরোধ';
+
+  @override
+  String get addrKindConflictRequest => 'অফলাইনে যোগ, অনুমোদনের জন্য পাঠানো';
+
+  @override
+  String get addrKindRemoveRequest => 'মুছে ফেলার অনুরোধ';
+
+  @override
+  String addrDecidedBy(String who) {
+    return 'সিদ্ধান্ত দিয়েছেন: $who';
+  }
+
+  @override
+  String addrPrevious(String text) {
+    return 'আগে ছিল: $text';
+  }
+
+  @override
+  String get adminAddressTitle => 'ঠিকানার অনুরোধ';
+
+  @override
+  String adminAddressNow(String text) {
+    return 'এখন: $text';
+  }
+
+  @override
+  String adminAddressErp(String text) {
+    return 'ERP: $text';
+  }
+
+  @override
+  String get syncEntityAddress => 'দ্বিতীয় ঠিকানা';
+
+  @override
+  String get addrDecidedNotice => 'আপনার ঠিকানার অনুরোধের সিদ্ধান্ত হয়েছে';
 }

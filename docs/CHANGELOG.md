@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-03: a customer's secondary address; FR-M-101, contract 1.65.0 pinned, FR-CUS-025, ADR-081)
+- **Contract 1.65.0** pinned (field-api main e13662e).
+- **Two addresses on the customer page:** the ERP address with an "ERP" label (never changed here) and the second address ("দ্বিতীয় ঠিকানা") with who added or changed it ("Name · code", "অফিস" when the office set it) and when.
+  - "পাঠানোর অপেক্ষায়" while it waits to be sent; "অনুমোদনের অপেক্ষায়" with the asked-for text (or "remove"), the reason and who asked while a request is open.
+  - Customer rows (Home and the customer list, search, map sheet, collect picker) show it on one line under the code, with an hourglass while a request is open. Search finds a customer by it.
+- **Staff (`customer.address.request`), offline-first** through the `customer_secondary_address` mutation (UUIDv7 made once at save, also the payload's `clientId`):
+  - "ঠিকানা যোগ করুন" only while there is none (one address, not a list); shows at once.
+  - "পরিবর্তনের অনুরোধ" / "মুছে ফেলার অনুরোধ" with a reason (5–500); the current address keeps showing until a decision.
+  - Results: added / requested / unchanged settle the local value. "Someone else added an address first" (`SECONDARY_ADDRESS_EXISTS`) keeps the text as a request and says so; nothing to retry. Another user's open request (`ADDRESS_REQUEST_PENDING`) is refused and stays in Problems ("দ্বিতীয় ঠিকানা").
+- **Office users (`customer.address.manage`: super admin, AM, BM), no approval step:** "ঠিকানা যোগ করুন" while there is none, "সম্পাদনা" and "মুছুন" (reason 5–500) when there is one, offline-first through the same mutation; the server applies it at once (`applied`) and closes an open staff request as superseded. It shows as saved at once ("পাঠানোর অপেক্ষায়" only until sent), never "pending"; a refusal puts back the address it replaced. They see no request buttons.
+- **History** (`/customers/:id/address-history`, `GET …/secondary-address/history`): adds, requests with their decision, office changes. Offline it says history needs internet.
+- **Admin → Approvals → "ঠিকানার অনুরোধ"** (`customer.address.approve`, which now also opens the Admin tab): customer, both addresses, what was asked, who asked, reason; approve, or reject with a reason. Inbox items `customer.address_request` show the asked-for text and open Approvals.
+- **Notification** `customer.address_request.decided` pulls at once; a tap opens the customer.
+- **Schema 26:** `customers.secondary_address_json`, `customers.secondary_address_pending_json` (nullable); migration test from 25 (and every older schema through the chain).
+- **Fixed:** `admin_cache.etag` (ETags, #91) was added to the table without a schema step, so a phone already at schema 25 had no such column and every admin cache write would fail; the schema 26 step adds it when missing (migration test from the released 25).
+- `SecondaryAddress`, `SecondaryAddressPending`, `AddressChange`, `SecondaryAddressService` (`add`, `request`, `manage`), `SecondaryAddressPushHandler`, `SyncPushResult.outcome` / `requestId`, `FieldApi.secondaryAddressHistory` / `addressRequests` / `approveAddressRequest` / `rejectAddressRequest`, `Perm.customerAddress*`.
+- 62 strings (bn, en). Tests: `test/features/secondary_address_rules_test.dart` (6), `test/flows/secondary_address_flow_test.dart` (6), `test/flows/secondary_address_screen_test.dart` (5, with the super-admin path), migration test 25 → 26. Goldens: customer pages regenerated (the add button), `address-*` added.
+
 ### Changed (owner request 2026-12-03: hub counts, ERP corrections, the override log, ETags; FR-M-098 / FR-M-093 amended, contract 1.63.0)
 - **Fixed:** the sync engine stops when its provider is disposed (sign-out, a test's teardown): no new run starts, the background first download stops before its next page without being marked done (its saved page stays for the next run), and nothing more is reported; the snapshot callback also checks `ref.mounted`. CI saw the race once in `tracking_health_ui_test`. Test: `first_run_test` (a disposed engine stops part-way).
 - **Hub counts** from `GET /admin/summary` (report.view): Approvals (pins, leave, new phones, requests), Needs attention (open items), Cash (over the limit), Promises (due today) and Attendance (absent) show a count pill; TalkBack reads it as the tile's value. An older server (404) shows no counts.

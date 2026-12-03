@@ -99,7 +99,7 @@ final adminEntries = <AdminEntry>[
     title: (l) => l.adminApprovalsTitle,
     hint: (l) => l.adminApprovalsHint,
     route: '/admin/approvals',
-    anyOf: const [Perm.attendanceManage, Perm.customerLocationApprove, Perm.tagApprove, Perm.deviceManage],
+    anyOf: const [Perm.attendanceManage, Perm.customerLocationApprove, Perm.tagApprove, Perm.deviceManage, Perm.customerAddressApprove],
   ),
   AdminEntry(
     id: 'staff',

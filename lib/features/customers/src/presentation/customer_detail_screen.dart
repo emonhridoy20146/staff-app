@@ -39,6 +39,7 @@ import '../domain/work_marks.dart';
 import '../phone_numbers.dart';
 import 'bad_tag_frame.dart';
 import 'invoice_kind_label.dart';
+import 'secondary_address_ui.dart';
 import 'returned_mark.dart';
 
 Future<void> launchCall(String phone) => launchUrl(Uri(scheme: 'tel', path: phone));
@@ -375,25 +376,9 @@ class _Header extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Space.s16),
-          // Always shown, so a customer without an address in the ERP says so instead of a lone icon.
-          Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.place_rounded, size: 20, color: cs.onSurfaceVariant)),
-                const SizedBox(width: Space.s8),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(
-                      customer.address ?? l.detailNoAddress,
-                      key: const Key('detail-address'),
-                      style: customer.address == null ? t.bodyMedium!.copyWith(color: cs.onSurfaceVariant, fontStyle: FontStyle.italic) : t.bodyMedium,
-                    ),
-                    if (customer.detailedAddress != null) Text(customer.detailedAddress!, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-                  ]),
-                ),
-                if (customer.distanceM != null) Text(f.distance(customer.distanceM!), style: t.labelMedium!.copyWith(color: cs.onSurfaceVariant)),
-              ],
-            ),
+          // FR-M-101 (contract 1.65.0): the ERP address (always shown, labelled) and the second address kept in the
+          // field system, with who added it, the open request and the actions.
+          CustomerAddresses(customer: customer),
           if (ref.watch(multiBranchProvider) || !customer.isMine(ref.watch(myCustomerUserIdProvider))) ...[
             const SizedBox(height: Space.s8),
             _OwnerRow(customer: customer),

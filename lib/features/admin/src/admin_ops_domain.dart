@@ -202,6 +202,7 @@ class InboxRow {
     this.amountPoisha,
     this.date,
     this.breakCount,
+    this.text,
   });
 
   factory InboxRow.fromJson(Json j, String lang) {
@@ -227,6 +228,7 @@ class InboxRow {
       amountPoisha: _intOrNull(c['amountPoisha']),
       date: opt(c['date']),
       breakCount: _intOrNull(c['breakCount']),
+      text: opt(c['text']),
     );
   }
 
@@ -256,6 +258,12 @@ class InboxRow {
   final String? date;
   final int? breakCount;
 
+  /// 1.65.0: `customer.address_request`: the asked-for address (absent for a removal).
+  final String? text;
+
+  /// A secondary-address request: the approvals screen decides it.
+  bool get isAddressRequest => type == 'customer.address_request';
+
   int get rank => switch (severity) { 'critical' => 0, 'high' => 1, 'medium' => 2, _ => 3 };
 
   /// The heading: the type in words, else the summary, else the code.
@@ -270,6 +278,7 @@ class InboxRow {
 /// Where a tap on an inbox item goes in the app: the customer it is about, else the staff member, else the admin
 /// screen its server link belongs to; null when the app has nothing to open.
 String? inboxRoute(InboxRow r) {
+  if (r.isAddressRequest) return '/admin/approvals';
   if (r.customerId != null) return '/customers/${r.customerId}';
   if (r.staffId != null) return '/admin/staff/${r.staffId}';
   final link = r.link ?? '';

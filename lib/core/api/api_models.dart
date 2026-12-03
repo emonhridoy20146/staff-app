@@ -216,11 +216,23 @@ class SyncMutation {
     'place', 'place_edit', 'place_move_request', // 1.38.0
     'prospect', // 1.45.0 (FR-M-073; create and update ops)
     'request', 'request_comment', // 1.48.0 (FR-M-075, staff requests)
+    'customer_secondary_address', // 1.65.0 (FR-CUS-025, FR-M-101)
   };
 }
 
 class SyncPushResult {
-  const SyncPushResult({required this.mutationId, required this.result, this.entityId, this.status, this.conflictCode, this.conflictMessage, this.error, this.retryable = false});
+  const SyncPushResult({
+    required this.mutationId,
+    required this.result,
+    this.entityId,
+    this.status,
+    this.conflictCode,
+    this.conflictMessage,
+    this.error,
+    this.retryable = false,
+    this.outcome,
+    this.requestId,
+  });
   factory SyncPushResult.fromJson(Json j) {
     final c = j['conflict'] as Json?;
     return SyncPushResult(
@@ -232,9 +244,17 @@ class SyncPushResult {
       conflictMessage: c == null ? null : I18nText.fromJson(c['message']),
       error: j['error'] == null ? null : Problem.fromJson(j['error'] as Json),
       retryable: j['retryable'] == true,
+      outcome: j['outcome'] as String?,
+      requestId: j['requestId'] as String?,
     );
   }
   final String mutationId;
+
+  /// customer_secondary_address only (1.65.0): added | requested | applied | unchanged.
+  final String? outcome;
+
+  /// customer_secondary_address only (1.65.0): the pending request it created.
+  final String? requestId;
 
   /// applied | replayed | conflict | rejected
   final String result;

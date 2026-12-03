@@ -71,6 +71,11 @@ class Customers extends Table {
   // one indexed value. A promise or collection saved on this phone moves both until the server answers.
   TextColumn get promiseCycleJson => text().nullable()();
   TextColumn get promiseState => text().withDefault(const Constant('none'))();
+  // v26 (contract 1.65.0, FR-CUS-025, FR-M-101): the secondary address kept in FOS next to the ERP `address`, and the
+  // open request to change or remove it, as the server sent them (`CustomerSecondaryAddress`,
+  // `CustomerSecondaryAddressPending`); null = none. One saved on this phone and not yet answered carries `local`.
+  TextColumn get secondaryAddressJson => text().nullable()();
+  TextColumn get secondaryAddressPendingJson => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {serverId};

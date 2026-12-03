@@ -38,6 +38,12 @@ abstract final class Perm {
   /// Staff requests (contract 1.48.0, FR-M-075): report, tell or ask the area manager or the super admin.
   static const requestCreate = 'request.create';
 
+  /// The customer's secondary address (contract 1.65.0, FR-CUS-025, FR-M-101): field staff add it once and ask to
+  /// change or remove it; approvers decide requests; the office sets or removes it at once.
+  static const customerAddressRequest = 'customer.address.request';
+  static const customerAddressApprove = 'customer.address.approve';
+  static const customerAddressManage = 'customer.address.manage';
+
   /// Admin in the app (FR-M-098, ADR-M55): office keys (super admin by default; master catalog §3.1). Any of
   /// the admin feature's `adminKeys` opens the Admin tab; each screen and action checks its own key and handles 403.
   static const reportView = 'report.view';
@@ -74,6 +80,7 @@ abstract final class Perm {
     prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView, locationHistoryView,
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
     payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync, targetManage,
+    customerAddressRequest, customerAddressApprove, customerAddressManage,
   ];
 }
 

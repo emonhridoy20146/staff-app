@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../customers/customers.dart' show AddressChange, addressChangeKindLabel;
 import 'admin_data.dart';
 import 'admin_actions.dart';
 import 'admin_more_screens.dart';
@@ -117,9 +118,10 @@ class AdminApprovalsScreen extends ConsumerWidget {
     final a = ref.watch(accessProvider);
     return AdminGate(
       title: l.adminApprovalsTitle,
-      anyOf: const [Perm.attendanceManage, Perm.customerLocationApprove, Perm.tagApprove, Perm.deviceManage],
+      anyOf: const [Perm.attendanceManage, Perm.customerLocationApprove, Perm.tagApprove, Perm.deviceManage, Perm.customerAddressApprove],
       builder: (context) => PullToRefresh(
         onRefresh: () async {
+          ref.invalidate(adminAddressRequestsProvider);
           ref.invalidate(adminLeaveProvider);
           ref.invalidate(adminPinsProvider);
           ref.invalidate(adminTagReviewProvider);
@@ -132,6 +134,7 @@ class AdminApprovalsScreen extends ConsumerWidget {
             if (a.can(Perm.attendanceManage)) const _LeavePart(),
             if (a.can(Perm.customerLocationApprove)) const _PinsPart(),
             if (a.can(Perm.tagApprove)) const _TagsPart(),
+            if (a.can(Perm.customerAddressApprove)) const _AddressPart(),
             if (a.can(Perm.deviceManage)) const _DevicesPart(),
           ],
         ),
@@ -257,6 +260,60 @@ class _TagsPart extends ConsumerWidget {
     );
   }
 }
+
+/// Secondary-address requests (contract 1.65.0, FR-M-101): the customer, both addresses now, what was asked, who
+/// asked and why; approve, or reject with a reason.
+class _AddressPart extends ConsumerWidget {
+  const _AddressPart();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final lang = Localizations.localeOf(context).languageCode;
+    final svc = ref.read(adminOpsServiceProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return _Part<List<AddressChange>>(
+      title: l.adminAddressTitle,
+      value: ref.watch(adminAddressRequestsProvider),
+      onRetry: () => ref.invalidate(adminAddressRequestsProvider),
+      count: (r) => r.length,
+      rows: (rows) => [
+        for (final r in rows)
+          Column(key: Key('admin-address-${r.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ListTile(
+              title: Text([
+                if (r.customerName != null) lang == 'en' ? (r.customerName!.en ?? r.customerName!.bn) : r.customerName!.bn,
+                ?r.customerCode,
+              ].join(' · ')),
+              subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(addressChangeKindLabel(l, r), style: t.bodyMedium!.copyWith(fontWeight: FontWeight.w600, color: cs.onSurface)),
+                if (r.kind != 'remove' && r.text != null) Text(r.text!, style: t.bodyMedium!.copyWith(color: cs.onSurface)),
+                if (r.customerSecondary != null) Text(l.adminAddressNow(r.customerSecondary!)),
+                if (r.customerErpAddress != null && r.customerErpAddress!.isNotEmpty) Text(l.adminAddressErp(r.customerErpAddress!)),
+                Text([
+                  if (r.requestedBy != null) personLabel(r.requestedBy!.name, r.requestedBy!.branchCode),
+                  if (r.requestedAt != null) f.dateTime(r.requestedAt!),
+                  if (r.offlineConflict) l.addrOfflineConflictShort else if (r.reason != null && r.reason!.isNotEmpty) l.addrReasonIs(r.reason!),
+                ].join(' · ')),
+              ]),
+              isThreeLine: true,
+              onTap: r.customerId.isEmpty ? null : () => context.push('/customers/${r.customerId}'),
+            ),
+            AdminDecideButtons(
+              id: r.id,
+              onApprove: () => adminDecide(context, ref, approve: true, title: l.adminAddressTitle, details: [addressChangeKindLabel(l, r), ?r.text], send: (_) => svc.decideAddress(r, approve: true), refresh: () => ref.invalidate(adminAddressRequestsProvider)),
+              onReject: () => adminDecide(context, ref, approve: false, title: l.adminAddressTitle, details: [addressChangeKindLabel(l, r), ?r.text], send: (why) => svc.decideAddress(r, approve: false, reason: why), refresh: () => ref.invalidate(adminAddressRequestsProvider)),
+            ),
+          ]),
+      ],
+    );
+  }
+}
+
+/// "Name · code" of a person (PersonRef), or the name alone.
+String personLabel(String name, String? code) => code == null || code.isEmpty ? name : '$name · $code';
 
 class _DevicesPart extends ConsumerWidget {
   const _DevicesPart();

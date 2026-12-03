@@ -230,6 +230,7 @@ class FakeFieldApi implements HttpClientAdapter {
     'collection.record', 'collection.view', 'cash.view', 'cash.deposit.record', 'assignment.view',
     'visit.record', 'visit.view', 'note.create', 'note.view', 'promise.create', 'promise.view',
     'attendance.record', 'leave.request', 'cowork.use', 'task.work', 'place.view', 'place.create', 'prospect.create', 'request.create',
+    'customer.address.request', // 1.65.0
   ];
 
   static const flags = {
@@ -907,6 +908,247 @@ class FakeFieldApi implements HttpClientAdapter {
     });
   }
 
+  // ---- Secondary address (contract 1.65.0, FR-CUS-025) ----
+
+  /// Every change row (`SecondaryAddressChange`), oldest first; the approvals list and the history read it.
+  final addressChanges = <Json>[];
+
+  /// The answers of `customer_secondary_address` by clientId (idempotency).
+  final _addressByClient = <String, Json>{};
+
+  /// Every decide call: `approve <id>` / `reject <id> <reason>`.
+  final addressDecisions = <String>[];
+
+  /// Tests: the office user may change addresses at once (`customer.address.manage`).
+  bool addressManager = false;
+
+  bool get _canManageAddress => addressManager || (admin.enabled && !admin.denied.contains('customer.address.manage'));
+
+  Json _person(String userId) => {'id': userId, 'name': _nameOf(userId), 'branchCode': 'BR01'};
+
+  /// Tests: the server sends the customer again as it is (a 1.65.0 server: both address keys present).
+  void touchCustomer(String customerId) {
+    final c = _customer(customerId)!;
+    serverChange('customer', customerId, {...c, 'secondaryAddress': c['secondaryAddress'], 'secondaryAddressPending': c['secondaryAddressPending']});
+  }
+
+  /// Tests / demo: [userId] added the customer's secondary address on the server.
+  void setSecondaryAddress(String customerId, String text, {String userId = 'u-fs-021', String source = 'field'}) {
+    final c = _customer(customerId);
+    if (c == null) return;
+    final now = clock.nowUtc().toIso8601String();
+    serverChange('customer', customerId, {
+      ...c,
+      'secondaryAddress': {'text': text, 'addedBy': _person(userId), 'addedAt': now, 'updatedBy': null, 'updatedAt': null, 'source': source},
+      'secondaryAddressPending': null,
+    });
+    addressChanges.add(_addrChange(customerId, kind: 'set', mode: source == 'office' ? 'direct' : 'add', text: text, by: userId, status: 'applied', source: source));
+  }
+
+  /// Tests / demo: [userId] asked to change (text) or remove (null) the customer's secondary address.
+  String requestSecondaryAddress(String customerId, {String? text, String reason = 'ঠিকানা বদলেছে', String userId = 'u-fs-021', bool offlineConflict = false}) {
+    final c = _customer(customerId)!;
+    final row = _addrChange(customerId, kind: text == null ? 'remove' : 'edit', mode: 'request', text: text, reason: reason, by: userId, status: 'pending', offlineConflict: offlineConflict);
+    addressChanges.add(row);
+    serverChange('customer', customerId, {...c, 'secondaryAddressPending': _pendingOf(row)});
+    return row['id'] as String;
+  }
+
+  Json _addrChange(String customerId, {required String kind, required String mode, String? text, String? reason, required String by, required String status, bool offlineConflict = false, String source = 'field'}) {
+    final cur = (_customer(customerId)?['secondaryAddress'] as Map?)?['text'];
+    return {
+      'id': 'ar-${addressChanges.length + 1}',
+      'customerId': customerId,
+      'kind': kind,
+      'mode': mode,
+      'text': text,
+      'previousText': cur,
+      'reason': reason,
+      'offlineConflict': offlineConflict,
+      'source': source,
+      'status': status,
+      'requestedBy': _person(by),
+      'requestedAt': clock.nowUtc().toIso8601String(),
+      'decidedBy': null,
+      'decidedAt': null,
+      'decisionReason': null,
+    };
+  }
+
+  Json _pendingOf(Json row) => {
+        'requestId': row['id'],
+        'kind': row['kind'] == 'remove' ? 'remove' : 'edit',
+        'text': row['text'],
+        'reason': row['reason'],
+        'requestedBy': row['requestedBy'],
+        'requestedAt': row['requestedAt'],
+        'offlineConflict': row['offlineConflict'],
+      };
+
+  Json? _pendingRow(String customerId) => addressChanges.where((r) => r['customerId'] == customerId && r['status'] == 'pending').lastOrNull;
+
+  /// Applies [text] (null = remove) as the customer's address; [by] typed it.
+  void _applyAddress(String customerId, String? text, {required String by, required String source}) {
+    final c = _customer(customerId)!;
+    final cur = c['secondaryAddress'] as Map?;
+    final now = clock.nowUtc().toIso8601String();
+    serverChange('customer', customerId, {
+      ...c,
+      'secondaryAddress': text == null
+          ? null
+          : cur == null
+              ? {'text': text, 'addedBy': _person(by), 'addedAt': now, 'updatedBy': null, 'updatedAt': null, 'source': source}
+              : {...cur, 'text': text, 'updatedBy': _person(by), 'updatedAt': now, 'source': source},
+      'secondaryAddressPending': null,
+    });
+  }
+
+  Json _addressMutation(String mutationId, Json p) {
+    final clientId = (p['clientId'] as String?) ?? mutationId;
+    if (_addressByClient[clientId] case final prev?) return {...prev, 'mutationId': mutationId, 'result': 'replayed'};
+    final cid = p['customerId'] as String;
+    final c = _customer(cid);
+    if (c == null) return {'mutationId': mutationId, 'result': 'rejected', 'error': _problem(404, 'NOT_FOUND', 'Customer not found')};
+    final action = p['action'] as String?;
+    final text = (p['text'] as String?)?.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final reason = (p['reason'] as String?)?.trim() ?? '';
+    Json invalid(String what) => {'mutationId': mutationId, 'result': 'rejected', 'error': _problem(400, 'VALIDATION_FAILED', what)};
+    if (action == 'set' || action == 'edit') {
+      if (text == null || text.isEmpty || text.length > 500) return invalid('text');
+    }
+    if ((action == 'edit' || action == 'remove') && (reason.length < 5 || reason.length > 500)) return invalid('reason');
+    final me = user['id'] as String;
+    final cur = (c['secondaryAddress'] as Map?)?['text'] as String?;
+    final pending = _pendingRow(cid);
+    Json done(String result, String outcome, String status, {String? requestId, Json? conflict}) {
+      final r = {'mutationId': mutationId, 'result': result, 'entityId': cid, 'status': status, 'outcome': outcome, 'requestId': requestId, 'conflict': ?conflict};
+      _addressByClient[clientId] = r;
+      return r;
+    }
+
+    Json? othersPending() => pending != null && (pending['requestedBy'] as Map)['id'] != me
+        ? {'mutationId': mutationId, 'result': 'rejected', 'error': {..._problem(409, 'INVALID_STATE', 'ADDRESS_REQUEST_PENDING'), 'details': {'reason': 'ADDRESS_REQUEST_PENDING', 'requestId': pending['id']}}}
+        : null;
+
+    if (action == 'set') {
+      if (cur == null) {
+        _applyAddress(cid, text, by: me, source: 'field');
+        addressChanges.add(_addrChange(cid, kind: 'set', mode: 'add', text: text, by: me, status: 'applied'));
+        return done('applied', 'added', 'added');
+      }
+      if (cur == text) return done('applied', 'unchanged', 'unchanged');
+      if (othersPending() case final r?) return r;
+      final rid = requestSecondaryAddress(cid, text: text, reason: 'Added offline while another address existed', userId: me, offlineConflict: true);
+      return done('conflict', 'requested', 'pending', requestId: rid, conflict: {
+        'code': 'SECONDARY_ADDRESS_EXISTS',
+        'message': {'bn': 'অন্য কেউ আগে ঠিকানা যোগ করেছেন; আপনারটি অনুমোদনের জন্য পাঠানো হয়েছে', 'en': 'Someone else added an address first; yours went for approval'},
+      });
+    }
+    // edit / remove
+    if (cur == null) {
+      if (action == 'remove') return done('applied', 'unchanged', 'unchanged');
+      _applyAddress(cid, text, by: me, source: 'field');
+      addressChanges.add(_addrChange(cid, kind: 'set', mode: 'add', text: text, by: me, status: 'applied'));
+      return done('applied', 'added', 'added');
+    }
+    if (action == 'edit' && cur == text) return done('applied', 'unchanged', 'unchanged');
+    // field-api requestChange: a manager's change applies at once, before the one-pending rule, and closes an open
+    // request as superseded.
+    if (_canManageAddress) {
+      _pendingRow(cid)?['status'] = 'superseded';
+      _applyAddress(cid, action == 'remove' ? null : text, by: me, source: 'office');
+      addressChanges.add(_addrChange(cid, kind: action!, mode: 'direct', text: action == 'remove' ? null : text, reason: reason, by: me, status: 'applied', source: 'office'));
+      return done('applied', 'applied', 'applied');
+    }
+    if (othersPending() case final r?) return r;
+    if (pending != null) pending['status'] = 'superseded';
+    final rid = requestSecondaryAddress(cid, text: action == 'remove' ? null : text, reason: reason, userId: me);
+    return done('applied', 'requested', 'pending', requestId: rid);
+  }
+
+  Json _addrResult(String cid, String outcome, Json? request) {
+    final c = _customer(cid) ?? const {};
+    return {'outcome': outcome, 'replayed': false, 'offlineConflict': false, 'request': request, 'secondaryAddress': c['secondaryAddress'], 'secondaryAddressPending': c['secondaryAddressPending']};
+  }
+
+  (int, Object)? _addressRoute(String method, String path, Map<String, dynamic> q, Object? body) {
+    final b = (body as Json?) ?? const {};
+    if (method == 'GET' && path == '/customers/address-requests') {
+      if (!_permissions.contains('customer.address.approve')) return (403, _problem(403, 'FORBIDDEN', 'customer.address.approve'));
+      final status = (q['status'] as String?) ?? 'pending';
+      return (200, {
+        'items': [
+          for (final r in addressChanges.reversed)
+            if (r['status'] == status && r['mode'] == 'request')
+              {
+                ...r,
+                'customer': {
+                  'id': r['customerId'],
+                  'name': _customer(r['customerId'] as String)?['name'],
+                  'code': _customer(r['customerId'] as String)?['code'],
+                  'address': _customer(r['customerId'] as String)?['address'],
+                  'secondaryAddress': (_customer(r['customerId'] as String)?['secondaryAddress'] as Map?)?['text'],
+                },
+              },
+        ],
+      });
+    }
+    final d = RegExp(r'^/customers/address-requests/([^/]+)/(approve|reject)$').firstMatch(path);
+    if (d != null && method == 'POST') {
+      if (!_permissions.contains('customer.address.approve')) return (403, _problem(403, 'FORBIDDEN', 'customer.address.approve'));
+      final row = addressChanges.where((r) => r['id'] == d.group(1)).firstOrNull;
+      if (row == null) return (404, _problem(404, 'NOT_FOUND', 'No such request'));
+      if (row['status'] != 'pending') return (409, {..._problem(409, 'INVALID_STATE', 'ALREADY_DECIDED'), 'details': {'reason': 'ALREADY_DECIDED'}});
+      final approve = d.group(2) == 'approve';
+      if (!approve && ((b['reason'] as String?)?.trim().length ?? 0) < 5) return (400, _problem(400, 'VALIDATION_FAILED', 'reason'));
+      addressDecisions.add(approve ? 'approve ${row['id']}' : 'reject ${row['id']} ${b['reason']}');
+      row['status'] = approve ? 'approved' : 'rejected';
+      row['decidedBy'] = _person(user['id'] as String);
+      row['decidedAt'] = clock.nowUtc().toIso8601String();
+      row['decisionReason'] = approve ? b['note'] : b['reason'];
+      final cid = row['customerId'] as String;
+      if (approve) {
+        _applyAddress(cid, row['kind'] == 'remove' ? null : row['text'] as String?, by: (row['requestedBy'] as Map)['id'] as String, source: 'field');
+      } else {
+        serverChange('customer', cid, {..._customer(cid)!, 'secondaryAddressPending': null});
+      }
+      final c = _customer(cid)!;
+      return (200, {'request': row, 'secondaryAddress': c['secondaryAddress'], 'secondaryAddressPending': c['secondaryAddressPending']});
+    }
+    final h = RegExp(r'^/customers/([^/]+)/secondary-address(/history)?$').firstMatch(path);
+    if (h == null) return null;
+    final cid = h.group(1)!;
+    if (_customer(cid) == null) return (404, _problem(404, 'NOT_FOUND', 'Customer not found'));
+    if (h.group(2) != null) {
+      if (method != 'GET') return null;
+      return (200, {'items': [for (final r in addressChanges.reversed) if (r['customerId'] == cid) r]});
+    }
+    if (method != 'PUT' && method != 'DELETE') return null;
+    if (!_canManageAddress) return (403, _problem(403, 'FORBIDDEN', 'customer.address.manage'));
+    final cur = (_customer(cid)!['secondaryAddress'] as Map?)?['text'];
+    final me = user['id'] as String;
+    if (method == 'DELETE') {
+      final reason = (q['reason'] as String?)?.trim() ?? '';
+      if (reason.length < 5) return (400, _problem(400, 'VALIDATION_FAILED', 'reason'));
+      if (cur == null) return (200, _addrResult(cid, 'unchanged', null));
+      _pendingRow(cid)?['status'] = 'superseded';
+      final row = _addrChange(cid, kind: 'remove', mode: 'direct', reason: reason, by: me, status: 'applied', source: 'office');
+      addressChanges.add(row);
+      _applyAddress(cid, null, by: me, source: 'office');
+      return (200, _addrResult(cid, 'applied', row));
+    }
+    final text = (b['text'] as String?)?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
+    final reason = (b['reason'] as String?)?.trim();
+    if (text.isEmpty || text.length > 500) return (400, _problem(400, 'VALIDATION_FAILED', 'text'));
+    if (cur != null && (reason == null || reason.length < 5)) return (422, {..._problem(422, 'BUSINESS_RULE', 'REASON_REQUIRED'), 'details': {'rule': 'REASON_REQUIRED'}});
+    if (cur == text) return (200, _addrResult(cid, 'unchanged', null));
+    _pendingRow(cid)?['status'] = 'superseded';
+    final row = _addrChange(cid, kind: cur == null ? 'set' : 'edit', mode: 'direct', text: text, reason: reason, by: me, status: 'applied', source: 'office');
+    addressChanges.add(row);
+    _applyAddress(cid, text, by: me, source: 'office');
+    return (200, _addrResult(cid, 'applied', row));
+  }
+
   /// An applied pin reaches the phone as a customer change (1.11.0).
   void _applyPin(String customerId, double lat, double lng) {
     final c = _customer(customerId);
@@ -1302,6 +1544,7 @@ class FakeFieldApi implements HttpClientAdapter {
           });
           return _json(200, {'id': id, 'status': accepted ? 'accepted' : 'rejected'});
         }
+        if (_addressRoute(o.method, path, o.queryParameters, body) case final r?) return _json(r.$1, r.$2);
         final rp = RegExp(r'^/customers/([^/]+)/phones/([^/]+)$').firstMatch(path);
         if (rp != null && o.method == 'DELETE') {
           // Server rules (1.23.0): an added number goes; an ERP number answers 422 PHONE_FROM_ERP; unknown is 404.
@@ -1769,6 +2012,8 @@ class FakeFieldApi implements HttpClientAdapter {
         r = _requestMutation(id, payload);
       } else if (entity == 'request_comment') {
         r = _requestCommentMutation(id, payload);
+      } else if (entity == 'customer_secondary_address') {
+        r = _addressMutation(id, payload);
       } else {
         r = {'mutationId': id, 'result': 'applied', 'entityId': '$entity-$id', 'status': entity == 'collection' ? 'received' : 'ok'};
         if (entity == 'collection' && payload['method'] == 'cash') _cashOnHand += payload['amountPoisha'] as int;

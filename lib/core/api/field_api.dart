@@ -260,6 +260,28 @@ class FieldApi {
   Future<void> removeCustomerPhone(String customerId, String number) =>
       _call(() => _dio.delete<dynamic>('/customers/$customerId/phones/$number'), (_) {});
 
+  /// 1.65.0: every change of a customer's secondary address, newest first (`{items: SecondaryAddressChange[]}`).
+  Future<Json> secondaryAddressHistory(String customerId) => _call(
+        () => _dio.get<dynamic>('/customers/$customerId/secondary-address/history'),
+        (d) => d as Json,
+      );
+
+  /// 1.65.0: staff requests to change or remove a secondary address (`customer.address.approve`).
+  Future<Json> addressRequests({String? branchId, String status = 'pending'}) => _call(
+        () => _dio.get<dynamic>('/customers/address-requests', queryParameters: {'branchId': ?branchId, 'status': status}),
+        (d) => d as Json,
+      );
+
+  Future<Json> approveAddressRequest(String id, {String? note}) => _call(
+        () => _dio.post<dynamic>('/customers/address-requests/$id/approve', data: {'note': ?note}),
+        (d) => d as Json,
+      );
+
+  Future<Json> rejectAddressRequest(String id, {required String reason}) => _call(
+        () => _dio.post<dynamic>('/customers/address-requests/$id/reject', data: {'reason': reason}),
+        (d) => d as Json,
+      );
+
   /// The collection board (1.26.0, FR-REP-007): everyone who collected,
   /// ranked by money the ERP has accepted, for a month or all time; 403
   /// unless the leaderboard is visible to staff.

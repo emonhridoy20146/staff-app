@@ -11,6 +11,7 @@ import '../domain/month_people.dart';
 import '../domain/phones.dart';
 import '../domain/promise_cycle.dart';
 import '../domain/returned_plan.dart';
+import '../domain/secondary_address.dart';
 import '../domain/schedule.dart';
 import '../domain/work_marks.dart';
 
@@ -70,12 +71,28 @@ class CustomerPullHandler implements PullHandler {
           ? [for (final p in returnedPlans) if (p['invoiceNo'] is String) p['invoiceNo'] as String]
           : [for (final p in storedReturned) ?p.invoiceNo],
     ];
+    // 1.65.0 (FR-CUS-025, FR-M-101): the secondary address and its open request. One saved on this phone stays
+    // until the server has answered its mutation; an older server omits the keys and what we had stays.
+    final addressWaiting = existing == null
+        ? false
+        : (await (db.select(db.outbox)
+                  ..where((t) => t.entity.equals('customer_secondary_address') & t.state.equals('pending') & t.payloadJson.like('%"customerId":"$id"%')))
+                .get())
+            .isNotEmpty;
+    final secondaryJson = mergeAddressJson(
+        server: d['secondaryAddress'], serverHasKey: d.containsKey('secondaryAddress'), stored: existing?.secondaryAddressJson, localWaiting: addressWaiting, isPending: false);
+    final secondaryPendingJson = mergeAddressJson(
+        server: d['secondaryAddressPending'],
+        serverHasKey: d.containsKey('secondaryAddressPending'),
+        stored: existing?.secondaryAddressPendingJson,
+        localWaiting: addressWaiting,
+        isPending: true);
     final search = customerSearchText(
       nameBn: name.bn,
       nameEn: name.en,
       code: d['code'] as String?,
       phones: phones,
-      address: d['address'] as String?,
+      address: [d['address'] as String?, SecondaryAddress.decode(secondaryJson)?.text].whereType<String>().join(' '),
       invoiceNos: invoiceNos,
     );
     final serverPending = (d['pendingFieldPoisha'] as num?)?.toInt() ?? 0;
@@ -139,6 +156,8 @@ class CustomerPullHandler implements PullHandler {
             // 1.54.0 (FR-PRM-007, FR-M-086): the promise cycle as sent. Older servers omit it: state none (contract).
             promiseCycleJson: Value(cycle?.encode()),
             promiseState: Value((cycle ?? PromiseCycle.none).state.name),
+            secondaryAddressJson: Value(secondaryJson),
+            secondaryAddressPendingJson: Value(secondaryPendingJson),
           ),
         );
 
