@@ -6831,4 +6831,117 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminAuditDiffLine(String field, String before, String after) {
     return '$field: $before to $after';
   }
+
+  @override
+  String get adminInboxOpen => 'Open';
+
+  @override
+  String get adminInboxSnoozed => 'Snoozed';
+
+  @override
+  String get adminInboxNoneSnoozed => 'Nothing is snoozed.';
+
+  @override
+  String adminInboxDue(String amount, String date) {
+    return '$amount due $date';
+  }
+
+  @override
+  String adminBrokeTimes(String n) {
+    return 'broke $n times';
+  }
+
+  @override
+  String get adminSeverity => 'Priority';
+
+  @override
+  String get adminSeverityCritical => 'Critical';
+
+  @override
+  String get adminSeverityHigh => 'High';
+
+  @override
+  String get adminSeverityMedium => 'Medium';
+
+  @override
+  String get adminSeverityLow => 'Low';
+
+  @override
+  String get adminCustomer => 'Customer';
+
+  @override
+  String get adminPromisedAmount => 'Promised';
+
+  @override
+  String get adminPromisedDate => 'Promised for';
+
+  @override
+  String get adminBreakCount => 'Broken promises';
+
+  @override
+  String get adminRaisedAt => 'Raised';
+
+  @override
+  String get adminOpenCustomer => 'Open customer';
+
+  @override
+  String get adminOpenStaff => 'Open staff';
+
+  @override
+  String get adminOpenItem => 'Open';
+
+  @override
+  String get adminSnooze => 'Snooze';
+
+  @override
+  String get adminSnoozeHour => '1 hour';
+
+  @override
+  String get adminSnoozeTomorrow => 'Tomorrow 9 AM';
+
+  @override
+  String get adminSnoozeThreeDays => '3 days';
+
+  @override
+  String adminInboxSnoozedUntil(String time) {
+    return 'Snoozed until $time.';
+  }
+
+  @override
+  String get adminPromisesToday => 'Today';
+
+  @override
+  String get adminPromisesByCustomer => 'By customer';
+
+  @override
+  String adminBrokenPeriod(String from, String to) {
+    return 'Broken promises, $from – $to';
+  }
+
+  @override
+  String adminBrokenTotals(String customers, String broken, String partial) {
+    return '$customers customers · $broken broken · $partial partly kept';
+  }
+
+  @override
+  String get adminBrokenNotBalance =>
+      'Amounts are what the promises said, not a balance.';
+
+  @override
+  String adminBrokenCounts(String broken, String partial) {
+    return '$broken broken, $partial partly';
+  }
+
+  @override
+  String adminBrokenAllTime(String n) {
+    return '$n in all';
+  }
+
+  @override
+  String adminLastPromise(String date) {
+    return 'last $date';
+  }
+
+  @override
+  String get adminBrokenTruncated => 'Only the 500 largest are shown.';
 }
