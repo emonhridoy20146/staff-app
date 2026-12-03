@@ -66,6 +66,53 @@ class FakeAdmin {
     }
   }
 
+  bool _historySeeded = false;
+
+  /// u-fs-021's earlier days of the current month (the admin month calendar): mostly present, Fridays off, a few
+  /// late, a half day, an absent day, a leave day, and one day an admin changed from absent to present.
+  void _seedHistory() {
+    if (_historySeeded) return;
+    _historySeeded = true;
+    final today = clock.businessDate();
+    final month = today.substring(0, 7);
+    final todayN = int.parse(today.substring(8));
+    for (var n = 1; n < todayN; n++) {
+      final date = '$month-${n.toString().padLeft(2, '0')}';
+      final p = date.split('-').map(int.parse).toList();
+      final friday = DateTime.utc(p[0], p[1], p[2]).weekday == DateTime.friday;
+      final (status, late, half) = friday
+          ? ('weekly_off', 0, false)
+          : switch (n % 11) {
+              3 => ('absent', 0, false),
+              9 => ('leave', 0, false),
+              2 || 7 => ('late', 18, false),
+              5 => ('late', 135, true),
+              _ => ('present', 0, false),
+            };
+      final worked = status == 'present' || status == 'late';
+      _days['u-fs-021|$date'] = {
+        'userId': 'u-fs-021', 'businessDate': date, 'status': status, //
+        'firstIn': worked ? '${date}T03:${(10 + late % 50).toString().padLeft(2, '0')}:00Z' : null,
+        'lastOut': worked ? '${date}T12:05:00Z' : null,
+        'lateMin': late, 'lateKind': late == 0 ? 'none' : (half ? 'big' : 'small'), 'halfDay': half,
+        'breakMin': worked ? 40 : 0, 'dutyMin': worked ? 520 - late : 0, 'overtimeMin': 0, 'flags': const <String>[],
+        'gpsOffMin': worked ? 0 : null, 'silentMin': worked ? 0 : null, 'countedPresent': worked,
+        'override': null, 'overrideHistory': const <Json>[], 'erpSync': null,
+      };
+    }
+    // An admin changed one absent day to present (seen on the calendar and in the month's log).
+    final changed = '$month-${(todayN > 12 ? 12 : 1).toString().padLeft(2, '0')}';
+    final at = '${changed}T14:20:00Z';
+    _days['u-fs-021|$changed'] = {
+      ...?_days['u-fs-021|$changed'],
+      'userId': 'u-fs-021', 'businessDate': changed, 'status': 'absent',
+      'override': {'status': 'present', 'reason': 'ব্রাঞ্চ মিটিংয়ে ছিলেন', 'byName': 'অফিস অ্যাডমিন', 'at': at},
+      'overrideHistory': [
+        {'at': at, 'byName': 'অফিস অ্যাডমিন', 'from': null, 'to': 'present', 'reason': 'ব্রাঞ্চ মিটিংয়ে ছিলেন'},
+      ],
+    };
+  }
+
   (int, Object?) _problem(int status, String code, [Json? details]) =>
       (status, {'type': 'about:blank', 'status': status, 'code': code, 'title': code, 'details': ?details});
 
@@ -153,6 +200,7 @@ class FakeAdmin {
     final to = q['to'] as String;
     final user = q['userId'] as String?;
     _seed(from);
+    if (user == 'u-fs-021') _seedHistory();
     return [
       for (final d in _days.values)
         if ((d['businessDate'] as String).compareTo(from) >= 0 && (d['businessDate'] as String).compareTo(to) <= 0 && (user == null || d['userId'] == user)) d,
@@ -173,6 +221,7 @@ class FakeAdmin {
     if (!staff.any((s) => s['id'] == userId)) return _problem(404, 'NOT_FOUND');
     overridePuts.add((userId, date, status, reason));
     _seed(date);
+    if (userId == 'u-fs-021') _seedHistory();
     final before = _days['$userId|$date'] ?? {'userId': userId, 'businessDate': date, 'status': 'absent', 'lateMin': 0, 'lateKind': 'none', 'overrideHistory': const <Json>[]};
     final prev = (before['override'] as Json?)?['status'] as String?;
     final at = clock.nowUtc().toIso8601String();

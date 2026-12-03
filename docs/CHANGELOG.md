@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: attendance by month and the override of any day; FR-M-098, FR-M-093 amended)
+- **Staff page → মাসের হাজিরা:** a Saturday-first month calendar from `GET /attendance/days?userId&from&to` (up to today). Each day is coloured by what it counts as (the override wins): present, late, half day (with a mark), absent, leave, off / holiday, today still open, no record. Days an admin changed carry a mark. Every cell has a TalkBack label ("3 নভেম্বর: অনুপস্থিত. অ্যাডমিন বদলেছেন"). Below the calendar are the month's counts as a legend and "এই মাসে অ্যাডমিনের পরিবর্তন", every override change newest first with from → to, reason, who and when. Month arrows go back, never past this month. A day or a log line opens that day.
+- **Day screen:** arrows move to any earlier day (never past today), so a past day can be changed with a reason in place; the form says so. Without `attendance.override` the screen explains that changing needs that permission on the role (admin-web) instead of showing nothing. A change also refreshes the staff member's month.
+- **Staff side (FR-M-093):** the day a tapped "attendance changed" push opens is pinned above My month in one sentence: "13 নভেম্বর তারিখে আপনার হাজিরা রফিক (অ্যাডমিন) "অনুপস্থিত" করেছেন: কারণ".
+- An override change from no override reads "রেকর্ড অনুযায়ী → …" instead of "— → …".
+- 27 strings (bn, en). Tests: `test/flows/admin_month_test.dart` (6); a new check in `attendance_override_test.dart`. Goldens: `staff-bn-light`, `day-*` and `override/month-*` regenerated; `staff-month-*`, `day-past-bn-light` and `day-no-override-bn-light` added.
+
 ### Changed (owner request 2026-12-03: live staff map; FR-M-098 amended)
 - **Markers:** each staff member is an avatar with initials, ringed by freshness (live / old / lost), with "নাম · শাখা কোড" under it (the code from the branches of the customers on the phone); markers within 56 dp merge into a numbered cluster that zooms in on a tap. A legend and a "show everyone" button sit on the map; the map fits all markers with room for their labels.
 - **Auto refresh:** the screen asks again every 60 s while it is open ("এই স্ক্রিন খোলা থাকলে প্রতি মিনিটে আপডেট হয়"); pull to refresh still works.

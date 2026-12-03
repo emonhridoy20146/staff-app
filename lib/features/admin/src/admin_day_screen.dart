@@ -37,9 +37,11 @@ String overrideStatusLabel(AppLocalizations l, OverrideStatus s) => switch (s) {
       OverrideStatus.auto => l.adminOverrideRemove,
     };
 
+/// [raw] null is a change's "from" when no override was in force: the day as recorded.
 String overrideRawLabel(AppLocalizations l, String? raw) {
+  if (raw == null) return l.adminOverrideAsRecorded;
   final s = overrideStatusOf(raw);
-  return s == null ? (raw ?? '—') : overrideStatusLabel(l, s);
+  return s == null ? raw : overrideStatusLabel(l, s);
 }
 
 /// Why the server refused an override, in words (contract 1.60.0 errors).
@@ -56,43 +58,85 @@ String overrideFailureText(AppLocalizations l, AdminFailure f) => switch ((f.err
 /// state and every change, and — for a holder of `attendance.override` (FR-ATT-017) — the form that changes the
 /// day with a required reason. The change is sent at once (online only, never queued) after a confirmation that
 /// names the person, the date and the new status; the screen shows the server's day only after it answered.
-class AdminDayScreen extends ConsumerWidget {
+class AdminDayScreen extends ConsumerStatefulWidget {
   const AdminDayScreen({super.key, required this.userId, required this.date, this.name});
   final String userId;
   final String date;
   final String? name;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AdminDayScreen> createState() => _AdminDayScreenState();
+}
+
+/// Owner request 2026-12-03: any earlier day is reached by the arrows (never a later one than today), so a past day
+/// can be changed with a reason without going back to the board; a viewer without `attendance.override` is told why
+/// there is no form.
+class _AdminDayScreenState extends ConsumerState<AdminDayScreen> {
+  late String _date = widget.date;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
     final access = ref.watch(accessProvider);
-    final ask = (userId: userId, date: date);
-    final who = name ?? userId;
+    final today = ref.read(clockProvider).businessDate();
+    final ask = (userId: widget.userId, date: _date);
+    final who = widget.name ?? widget.userId;
+    final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: Text(who)),
       body: !access.can(Perm.attendanceView) && !access.can(Perm.attendanceOverride)
           ? AdminErrorView(failure: const AdminFailure(AdminError.forbidden), onRetry: () {})
-          : PullToRefresh(
-              onRefresh: () => adminRefresh(ref, adminDayProvider(ask)),
-              child: AdminBody<AdminDay>(
-                value: ref.watch(adminDayProvider(ask)),
-                onRetry: () => ref.invalidate(adminDayProvider(ask)),
-                builder: (d) => [
-                  Text(f.date(date, withYear: true), style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: Space.s8),
-                  _DayCard(day: d),
-                  if (d.override != null || d.history.isNotEmpty) ...[
-                    const SizedBox(height: Space.cardGap),
-                    _OverrideCard(day: d),
-                  ],
-                  if (access.can(Perm.attendanceOverride)) ...[
-                    SectionHeader(l.adminOverrideTitle),
-                    OverrideForm(day: d, name: who),
-                  ],
-                ],
+          : Column(children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s8),
+                child: Row(children: [
+                  IconButton(
+                    key: const Key('admin-day-prev'),
+                    tooltip: l.adminPrevDay,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    onPressed: () => setState(() => _date = shiftDate(_date, -1)),
+                  ),
+                  Expanded(
+                    child: Text(
+                      _date == today ? l.adminTodayDate(f.date(_date)) : f.date(_date, withYear: true),
+                      key: const Key('admin-day-date'),
+                      style: t.titleSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('admin-day-next'),
+                    tooltip: l.adminNextDay,
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    onPressed: _date.compareTo(today) >= 0 ? null : () => setState(() => _date = shiftDate(_date, 1)),
+                  ),
+                ]),
               ),
-            ),
+              Expanded(
+                child: PullToRefresh(
+                  onRefresh: () => adminRefresh(ref, adminDayProvider(ask)),
+                  child: AdminBody<AdminDay>(
+                    value: ref.watch(adminDayProvider(ask)),
+                    onRetry: () => ref.invalidate(adminDayProvider(ask)),
+                    builder: (d) => [
+                      _DayCard(day: d),
+                      if (d.override != null || d.history.isNotEmpty) ...[
+                        const SizedBox(height: Space.cardGap),
+                        _OverrideCard(day: d),
+                      ],
+                      SectionHeader(l.adminOverrideTitle),
+                      if (access.can(Perm.attendanceOverride)) ...[
+                        OverrideForm(key: ValueKey('override-$_date'), day: d, name: who),
+                        const SizedBox(height: Space.s8),
+                        Text(l.adminOverrideAnyDay, style: t.bodySmall!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      ] else
+                        InfoBanner(key: const Key('admin-override-missing'), icon: Icons.lock_outline_rounded, tone: BannerTone.info, text: l.adminOverrideMissing),
+                    ],
+                  ),
+                ),
+              ),
+            ]),
     );
   }
 }
@@ -228,6 +272,7 @@ class _OverrideFormState extends ConsumerState<OverrideForm> {
     setState(() => _status = null);
     ref.invalidate(adminDayProvider((userId: widget.day.userId, date: widget.day.date)));
     ref.invalidate(adminBoardProvider(widget.day.date));
+    ref.invalidate(adminStaffMonthProvider((userId: widget.day.userId, month: widget.day.date.substring(0, 7))));
     if (day != null) ref.invalidate(adminDashboardProvider);
   }
 

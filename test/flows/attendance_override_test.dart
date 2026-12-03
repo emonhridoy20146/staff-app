@@ -185,6 +185,9 @@ void main() {
       h.read(pushOpenRequestsProvider).add('/attendance/month?month=2026-11&day=2026-11-13');
       await settle(t);
       expect(find.byType(AttendanceMonthScreen), findsOneWidget);
+      // Owner request 2026-12-03: the opened day in one sentence at the top.
+      expect(find.byKey(const Key('att-override-sentence')), findsOneWidget);
+      expect(find.text('13 নভেম্বর তারিখে আপনার হাজিরা রফিক (অ্যাডমিন) "অনুপস্থিত" করেছেন: ভুল GPS, অফিসে ছিলেন না'), findsOneWidget);
       final note = find.descendant(of: find.byKey(const Key('month-day-2026-11-13')), matching: find.byKey(const Key('att-override')));
       expect(note, findsOneWidget);
       expect(find.text('অ্যাডমিন পরিবর্তন করেছেন: অনুপস্থিত'), findsOneWidget);

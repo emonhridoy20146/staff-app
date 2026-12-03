@@ -10,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../auth/auth.dart';
 import '../../customers/customers.dart' show selectedBranchIdProvider, branchListProvider, allCustomersProvider;
 import 'admin_domain.dart';
+import 'admin_month_domain.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55). Every read and action here is **online only** (an ADR-M08 exception:
 /// the office works on the server's live figures, and an office decision must not wait in a queue); nothing is
@@ -319,6 +320,25 @@ final adminDayProvider = StreamProvider.autoDispose.family<AdminResult<AdminDay>
       final j = [for (final d in (raw as List?) ?? const []) if (d is Json && d['userId'] == ask.userId) d].firstOrNull;
       // No row: the server has no day for this person yet (not started); the override still applies to it.
       return j == null ? AdminDay(userId: ask.userId, date: ask.date, status: 'not_started') : AdminDay.fromJson(j);
+    },
+  );
+});
+
+typedef MonthAsk = ({String userId, String month});
+
+/// One staff member's days of a month, by date (FR-M-098 amendment): `GET /attendance/days?userId&from&to`, up to
+/// today. A day the server has no row for is left out (the calendar shows it as "no record").
+final adminStaffMonthProvider = StreamProvider.autoDispose.family<AdminResult<Map<String, AdminDay>>, MonthAsk>((ref, ask) {
+  final today = ref.read(clockProvider).businessDate();
+  final (from, end) = monthRange(ask.month);
+  final to = end.compareTo(today) > 0 ? today : end;
+  return adminStream<Map<String, AdminDay>>(
+    ref,
+    'month.${ask.userId}.${ask.month}',
+    (api, _) async => from.compareTo(to) > 0 ? const <Json>[] : await api.attendanceDays(from: from, to: to, userId: ask.userId),
+    (raw) => {
+      for (final d in (raw as List?) ?? const [])
+        if (d is Json && d['userId'] == ask.userId && d['businessDate'] is String) d['businessDate'] as String: AdminDay.fromJson(d),
     },
   );
 });

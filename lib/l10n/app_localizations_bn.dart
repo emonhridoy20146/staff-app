@@ -6590,4 +6590,98 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRouteVisited => 'ভিজিট হয়েছে';
+
+  @override
+  String get adminMonthTitle => 'মাসের হাজিরা';
+
+  @override
+  String get adminWdSat => 'শনি';
+
+  @override
+  String get adminWdSun => 'রবি';
+
+  @override
+  String get adminWdMon => 'সোম';
+
+  @override
+  String get adminWdTue => 'মঙ্গল';
+
+  @override
+  String get adminWdWed => 'বুধ';
+
+  @override
+  String get adminWdThu => 'বৃহ';
+
+  @override
+  String get adminWdFri => 'শুক্র';
+
+  @override
+  String get adminCalPresent => 'উপস্থিত';
+
+  @override
+  String get adminCalLate => 'লেট';
+
+  @override
+  String get adminCalHalfDay => 'অর্ধেক দিন';
+
+  @override
+  String get adminCalAbsent => 'অনুপস্থিত';
+
+  @override
+  String get adminCalLeave => 'ছুটি';
+
+  @override
+  String get adminCalOff => 'বন্ধ / সরকারি ছুটি';
+
+  @override
+  String get adminCalOpen => 'আজ, চলছে';
+
+  @override
+  String get adminCalNoRecord => 'রেকর্ড নেই';
+
+  @override
+  String get adminCalOverridden => 'অ্যাডমিন বদলেছেন';
+
+  @override
+  String adminCalDay(String date, String status) {
+    return '$date: $status';
+  }
+
+  @override
+  String get adminCalTapHint => 'কোনো দিন দেখতে বা বদলাতে সেই দিনে চাপুন।';
+
+  @override
+  String get adminMonthLog => 'এই মাসে অ্যাডমিনের পরিবর্তন';
+
+  @override
+  String get adminMonthLogEmpty => 'এই মাসে অ্যাডমিন কিছু বদলাননি।';
+
+  @override
+  String adminMonthLogLine(String date, String from, String to) {
+    return '$date: $from → $to';
+  }
+
+  @override
+  String get adminOverrideMissing =>
+      'আপনি দিনটি দেখতে পারছেন, কিন্তু বদলাতে \"attendance.override\" অনুমতি লাগবে। admin-web এ আপনার রোলে এটি যোগ করতে মালিককে বলুন।';
+
+  @override
+  String get adminOverrideAnyDay =>
+      'উপরের তীর দিয়ে আগের যেকোনো দিন বদলানো যায়; সামনের দিন নয়।';
+
+  @override
+  String attOverrideSentence(
+    String date,
+    String status,
+    String admin,
+    String reason,
+  ) {
+    return '$date তারিখে আপনার হাজিরা $admin \"$status\" করেছেন: $reason';
+  }
+
+  @override
+  String get attOverrideAnAdmin => 'অ্যাডমিন';
+
+  @override
+  String get adminOverrideAsRecorded => 'রেকর্ড অনুযায়ী';
 }
