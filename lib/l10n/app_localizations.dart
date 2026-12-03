@@ -11705,6 +11705,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As recorded'**
   String get adminOverrideAsRecorded;
+
+  /// No description provided for @actionClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get actionClear;
+
+  /// No description provided for @adminYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get adminYes;
+
+  /// No description provided for @adminNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get adminNo;
+
+  /// No description provided for @adminReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get adminReasonLabel;
+
+  /// No description provided for @adminSettingsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get adminSettingsSearch;
+
+  /// No description provided for @adminSettingsChangedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed from default only'**
+  String get adminSettingsChangedOnly;
+
+  /// No description provided for @adminSettingDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get adminSettingDefault;
+
+  /// No description provided for @adminSettingGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches'**
+  String get adminSettingGlobal;
+
+  /// No description provided for @adminSettingBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'This branch'**
+  String get adminSettingBranch;
+
+  /// No description provided for @adminSettingDeprecated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used any more'**
+  String get adminSettingDeprecated;
+
+  /// No description provided for @adminSettingDeprecatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The server no longer reads this setting; it is kept for older apps.'**
+  String get adminSettingDeprecatedNote;
+
+  /// No description provided for @adminSettingBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max}'**
+  String adminSettingBetween(String min, String max);
+
+  /// No description provided for @adminSettingAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min}'**
+  String adminSettingAtLeast(String min);
+
+  /// No description provided for @adminSettingAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max}'**
+  String adminSettingAtMost(String max);
+
+  /// No description provided for @adminSettingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get adminSettingNow;
+
+  /// No description provided for @adminSettingFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Set for'**
+  String get adminSettingFrom;
+
+  /// No description provided for @adminSettingDefaultValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Default value'**
+  String get adminSettingDefaultValue;
+
+  /// No description provided for @adminSettingAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get adminSettingAllowed;
+
+  /// No description provided for @adminSettingOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get adminSettingOptions;
+
+  /// No description provided for @adminSettingPerBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Can differ by branch'**
+  String get adminSettingPerBranch;
+
+  /// No description provided for @adminSettingUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed'**
+  String get adminSettingUpdated;
+
+  /// No description provided for @adminAuditAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get adminAuditAll;
+
+  /// No description provided for @adminAuditWhoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} → {target}'**
+  String adminAuditWhoTarget(String actor, String target);
+
+  /// No description provided for @adminAuditBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get adminAuditBy;
+
+  /// No description provided for @adminAuditAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get adminAuditAbout;
+
+  /// No description provided for @adminAuditWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get adminAuditWhen;
+
+  /// No description provided for @adminAuditChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get adminAuditChanges;
+
+  /// No description provided for @adminAuditDiffLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: {before} to {after}'**
+  String adminAuditDiffLine(String field, String before, String after);
 }
 
 class _AppLocalizationsDelegate

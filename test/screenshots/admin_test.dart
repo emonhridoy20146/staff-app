@@ -83,6 +83,25 @@ void main() {
   testWidgets('admin staff month en dark', (t) => shot(t, 'admin/staff-month-en-dark', '/admin/staff/u-fs-021', lang: 'en', dark: true, height: 2000));
   testWidgets('admin staff month bn light, text 1.3', (t) => shot(t, 'admin/staff-month-bn-light-scale130', '/admin/staff/u-fs-021', textScale: 1.3, height: 2600));
   testWidgets('admin past day bn light', (t) => shot(t, 'admin/day-past-bn-light', '/admin/attendance/u-fs-021/2026-11-12?name=সজীব আহমেদ', height: 1700));
+  // Readable settings and audit from the catalogs (contract 1.61.0).
+  testWidgets('admin settings bn light', (t) => shot(t, 'admin/settings-bn-light', '/admin/settings', height: 1400));
+  testWidgets('admin settings en dark', (t) => shot(t, 'admin/settings-en-dark', '/admin/settings', lang: 'en', dark: true, height: 1400));
+  testWidgets('admin settings bn light, text 1.3', (t) => shot(t, 'admin/settings-bn-light-scale130', '/admin/settings', textScale: 1.3, height: 1900));
+  testWidgets('admin audit bn light', (t) => shot(t, 'admin/audit-bn-light', '/admin/audit', height: 892));
+  testWidgets('admin audit sheet bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 892), workIn: false, collect: false, setup: asAdmin);
+    await takeShot(t, h, 'admin/audit-sheet-bn-light', go: '/admin/audit', then: () async {
+      await t.tap(find.byKey(const Key('admin-audit-au-2')));
+      await settleShot(t);
+    });
+  });
+  testWidgets('admin setting sheet en dark', (t) async {
+    final h = await readyShot(t, size: const Size(412, 892), dark: true, lang: 'en', workIn: false, collect: false, setup: asAdmin);
+    await takeShot(t, h, 'admin/setting-sheet-en-dark', go: '/admin/settings', then: () async {
+      await t.tap(find.byKey(const Key('admin-setting-attendance.lateGraceMin')));
+      await settleShot(t);
+    });
+  });
   testWidgets('admin day without override bn light', (t) async {
     final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: (h) async {
       h.api.admin.denied.add('attendance.override');

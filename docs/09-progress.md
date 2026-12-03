@@ -143,6 +143,7 @@ My performance, targets progress, day route suggestion.
 | Pin approvals with a map preview and a full review (photo, method, mock, accuracy, move) (owner request 2026-12-03) | ✅ 2026-12-03 flow tests + goldens; ☐ satellite view (needs a satellite tile provider in app config); ☐ real phone |
 | Live staff map: avatar + "name · branch" markers with clusters, legend, 60 s auto refresh, staff sheet (call, staff, attendance, route), route of a day with stops (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ real phone with many staff on the map |
 | Attendance by month on the staff page (calendar, override marks, month log), day arrows to override any past day, an explanation without `attendance.override`, the push's day in one sentence on My month (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ against the live server's month range |
+| Readable settings (catalog: groups, labels, values in words, source, search, sheet) and audit (catalog groups, actor · branch → target, summary, diff sheet); contract 1.63.0 pinned (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ against the live 1.63.0 server |
 
 ## Phase 4 — Premium (as approved)
 Voice notes, offline map packs, Bluetooth printing, staff-initiated handover. (Broadcasts with acknowledgement and leave requests were brought forward to 0.9.0, owner request 2026-11-17.)

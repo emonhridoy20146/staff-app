@@ -541,10 +541,18 @@ class FieldApi {
   Future<Json> broadcastRecipients(String id) => _call(() => _dio.get<dynamic>('/broadcasts/$id/recipients'), (d) => d as Json);
 
   /// `listAudit` (audit.view): the audit log, newest first; [from] / [to] are Dhaka business dates.
-  Future<Json> audit({String? branchId, String? from, String? to, String? cursor, int limit = 50}) => _call(
-        () => _dio.get<dynamic>('/audit', queryParameters: {'branchId': ?branchId, 'from': ?from, 'to': ?to, 'cursor': ?cursor, 'limit': limit}),
+  Future<Json> audit({String? branchId, String? from, String? to, String? group, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/audit', queryParameters: {'branchId': ?branchId, 'from': ?from, 'to': ?to, 'group': ?group, 'cursor': ?cursor, 'limit': limit}),
         (d) => d as Json,
       );
+
+  /// `getAuditCatalog` (audit.view, 1.61.0): every action code with its bn/en label, group and entity.
+  Future<Json> auditCatalog() => _call(() => _dio.get<dynamic>('/audit/catalog'), (d) => d as Json);
+
+  /// `getSettingsCatalog` (1.61.0): every setting the caller may read, with label, help, group, unit, the value in
+  /// force for the branch and that value in words.
+  Future<Json> settingsCatalog({String? branchId}) =>
+      _call(() => _dio.get<dynamic>('/settings/catalog', queryParameters: {'branchId': ?branchId}), (d) => d as Json);
 
   /// `activateUser` / `deactivateUser` (user.manage); deactivating takes a reason.
   Future<void> setUserActive(String id, {required bool active, String? reason}) => _call(

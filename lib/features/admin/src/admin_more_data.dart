@@ -7,6 +7,7 @@ import '../../../core/providers.dart';
 import '../../hr/hr.dart' show HrMonth, PayslipMonth, HrPerformance;
 import 'admin_data.dart';
 import 'admin_domain.dart';
+import 'admin_catalog_domain.dart';
 import 'admin_more_domain.dart';
 
 /// Admin phase 3 (FR-M-100, ADR-M55): HR and payroll per staff member, HR data quality, settings,
@@ -63,9 +64,12 @@ final adminHrQualityProvider = StreamProvider.autoDispose<AdminResult<HrQuality>
   return adminStream<HrQuality>(ref, 'hrq.$branch', (api, _) => api.hrDataQuality(branchId: branch), (raw) => HrQuality.fromJson(raw as Json, lang));
 });
 
-final adminSettingsProvider = StreamProvider.autoDispose<AdminResult<List<(String, String)>>>((ref) {
+/// Settings in words (contract 1.61.0 `GET /settings/catalog`): grouped, labelled, the value in force for the
+/// branch and where it comes from. Read only on the phone.
+final adminSettingsProvider = StreamProvider.autoDispose<AdminResult<SettingsCatalogView>>((ref) {
   final branch = ref.watch(adminBranchProvider);
-  return adminStream<List<(String, String)>>(ref, 'settings.$branch', (api, _) => api.settings(branchId: branch), (raw) => flattenSettings(raw as Json));
+  final lang = _lang(ref);
+  return adminStream<SettingsCatalogView>(ref, 'settings.catalog.$branch', (api, _) => api.settingsCatalog(branchId: branch), (raw) => SettingsCatalogView.fromJson(raw as Json, lang));
 });
 
 final adminNoticesProvider = StreamProvider.autoDispose<AdminResult<List<NoticeRow>>>((ref) {
@@ -79,9 +83,24 @@ final adminRecipientsProvider = StreamProvider.autoDispose.family<AdminResult<Li
   return adminStream<List<RecipientRow>>(ref, 'recipients.$id', (api, _) => api.broadcastRecipients(id), (raw) => [for (final j in _items(raw)) RecipientRow.fromJson(j, lang)]);
 });
 
-final adminAuditProvider = StreamProvider.autoDispose.family<AdminResult<List<AuditRow>>, String>((ref, date) {
+typedef AuditAsk = ({String date, String? group});
+
+/// One day of the audit log, optionally one catalog group (`GET /audit?from&to&group`), each entry in words.
+final adminAuditProvider = StreamProvider.autoDispose.family<AdminResult<List<AuditItem>>, AuditAsk>((ref, ask) {
   final branch = ref.watch(adminBranchProvider);
-  return adminStream<List<AuditRow>>(ref, 'audit.$branch.$date', (api, _) => api.audit(branchId: branch, from: date, to: date), (raw) => [for (final j in _items(raw)) AuditRow.fromJson(j)]);
+  final lang = _lang(ref);
+  return adminStream<List<AuditItem>>(
+    ref,
+    'audit.$branch.${ask.date}.${ask.group ?? 'all'}',
+    (api, _) => api.audit(branchId: branch, from: ask.date, to: ask.date, group: ask.group),
+    (raw) => [for (final j in _items(raw)) AuditItem.fromJson(j, lang)],
+  );
+});
+
+/// The audit catalog's groups, for the filter chips (`GET /audit/catalog`).
+final adminAuditGroupsProvider = StreamProvider.autoDispose<AdminResult<List<CatalogGroupLabel>>>((ref) {
+  final lang = _lang(ref);
+  return adminStream<List<CatalogGroupLabel>>(ref, 'audit.catalog', (api, _) => api.auditCatalog(), (raw) => auditGroupsOf(raw as Json, lang));
 });
 
 typedef SystemState = ({ErpLink erp, List<SyncRow> phones});

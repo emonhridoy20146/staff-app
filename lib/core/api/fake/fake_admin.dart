@@ -432,11 +432,63 @@ class FakeAdmin {
   ];
   final userActive = <String, bool>{};
 
+  /// The audit log (contract 1.61.0 fields: label, group, target, summary, actor.branchCode).
+  late final audit = <Json>[
+    {
+      'id': 'au-1', 'at': _iso(const Duration(hours: 1)), 'actor': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন', 'role': 'super_admin', 'branchCode': 'HQ'}, //
+      'action': 'attendance.override', 'label': {'bn': 'হাজিরা বদলানো হয়েছে', 'en': 'Attendance changed'}, 'group': 'attendance',
+      'entity': 'attendance_day', 'entityId': 'u-fs-023:2026-11-15', 'target': {'type': 'user', 'id': 'u-fs-023', 'name': {'bn': 'নাঈম ইসলাম', 'en': 'Naim Islam'}, 'code': 'FS023'},
+      'summary': {'bn': 'হাজিরা বদলানো: নাঈম ইসলাম (FS023), 15 নভেম্বর → অনুপস্থিত', 'en': 'Attendance changed: Naim Islam (FS023), 15 Nov → absent'},
+      'before': {'status': 'not_started'}, 'after': {'status': 'absent'}, 'reason': 'অফিসে আসেনি',
+    },
+    {
+      'id': 'au-2', 'at': _iso(const Duration(hours: 2)), 'actor': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন', 'role': 'super_admin', 'branchCode': 'HQ'}, //
+      'action': 'settings.changed', 'label': {'bn': 'সেটিং বদলানো হয়েছে', 'en': 'Setting changed'}, 'group': 'settings',
+      'entity': 'setting', 'entityId': 'cash.limitPoisha', 'target': {'type': 'setting', 'id': 'cash.limitPoisha', 'name': {'bn': 'হাতে ক্যাশের সীমা', 'en': 'Cash in hand limit'}, 'code': 'cash.limitPoisha'},
+      'summary': {'bn': 'সেটিং বদলানো: হাতে ক্যাশের সীমা: ৳50,000 → ৳60,000', 'en': 'Setting changed: Cash in hand limit: ৳50,000 → ৳60,000'},
+      'before': {'value': 5000000, 'scope': 'global'}, 'after': {'value': 6000000, 'scope': 'global'},
+    },
+    {
+      'id': 'au-3', 'at': _iso(const Duration(hours: 3)), 'actor': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন', 'role': 'super_admin', 'branchCode': null}, //
+      'action': 'legacy.thing', 'label': {'bn': 'Legacy thing', 'en': 'Legacy thing'}, 'group': 'other', 'entity': 'misc', 'entityId': 'x', 'target': null,
+      'summary': {'bn': '', 'en': ''},
+    },
+  ];
+
+  /// The settings catalog (contract 1.61.0 `SettingsCatalog`).
+  final settingsCatalog = <String, Object?>{
+    'branchId': null,
+    'groups': [
+      {'key': 'attendance', 'label': {'bn': 'হাজিরা', 'en': 'Attendance'}},
+      {'key': 'cash', 'label': {'bn': 'ক্যাশ', 'en': 'Cash'}},
+      {'key': 'tracking', 'label': {'bn': 'লোকেশন ট্র্যাকিং', 'en': 'Location tracking'}},
+    ],
+    'items': [
+      _setting('attendance.lateGraceMin', 'attendance', {'bn': 'লেট ধরার আগে ছাড়', 'en': 'Grace before late'}, {'bn': 'শিফট শুরুর পর এত মিনিট পর্যন্ত লেট ধরা হয় না।', 'en': 'Minutes after the shift start that do not count as late.'}, 'int', 'min', 15, {'bn': '15 মিনিট', 'en': '15 min'}, 10, {'bn': '10 মিনিট', 'en': '10 min'}, 'global', min: 0, max: 120, branch: true),
+      _setting('attendance.selfieRequired', 'attendance', {'bn': 'কাজ শুরুতে সেলফি', 'en': 'Selfie at work in'}, {'bn': 'কাজ শুরুর সময় ছবি তোলা বাধ্যতামূলক।', 'en': 'A photo is required at work in.'}, 'bool', null, true, {'bn': 'চালু', 'en': 'On'}, true, {'bn': 'চালু', 'en': 'On'}, 'default'),
+      _setting('cash.limitPoisha', 'cash', {'bn': 'হাতে ক্যাশের সীমা', 'en': 'Cash in hand limit'}, {'bn': 'এর বেশি ক্যাশ হাতে থাকলে জমা দিতে বলা হয়।', 'en': 'Above this the staff member is asked to deposit.'}, 'int', 'poisha', 6000000, {'bn': '৳60,000', 'en': '৳60,000'}, 5000000, {'bn': '৳50,000', 'en': '৳50,000'}, 'branch', min: 0, branch: true),
+      _setting('erp.apiKey', 'cash', {'bn': 'ERP চাবি', 'en': 'ERP key'}, {'bn': '', 'en': ''}, 'string', null, null, {'bn': 'লুকানো', 'en': 'Hidden'}, null, {'bn': '', 'en': ''}, 'global', sensitive: true),
+      _setting('tracking.silentAlertMin', 'tracking', {'bn': 'সিগন্যাল না পেলে সতর্কতা', 'en': 'Alert after no signal'}, {'bn': '', 'en': ''}, 'enum', 'min', '15', {'bn': '15 মিনিট', 'en': '15 min'}, '15', {'bn': '15 মিনিট', 'en': '15 min'}, 'default', options: [('10', '10 মিনিট', '10 min'), ('15', '15 মিনিট', '15 min'), ('30', '30 মিনিট', '30 min')]),
+      _setting('tracking.oldMode', 'tracking', {'bn': 'পুরনো ট্র্যাকিং', 'en': 'Old tracking'}, {'bn': '', 'en': ''}, 'bool', null, false, {'bn': 'বন্ধ', 'en': 'Off'}, false, {'bn': 'বন্ধ', 'en': 'Off'}, 'default', deprecated: true),
+    ],
+  };
+
+  static Json _setting(String key, String group, Json label, Json help, String type, String? unit, Object? value, Json formatted, Object? def, Json defFormatted, String source,
+          {num? min, num? max, bool branch = false, bool sensitive = false, bool deprecated = false, List<(String, String, String)> options = const []}) =>
+      {
+        'key': key, 'module': key.split('.').first, 'group': group, 'label': label, 'help': help, 'type': type, 'unit': unit, 'min': min, 'max': max, //
+        'options': [for (final (v, bn, en) in options) {'value': v, 'label': {'bn': bn, 'en': en}}],
+        'branchOverridable': branch, 'exposeToApp': !sensitive, 'sensitive': sensitive, 'deprecated': deprecated,
+        'value': value, 'formatted': formatted, 'default': def, 'defaultFormatted': defFormatted, 'source': source,
+        'updatedAt': source == 'default' ? null : '2026-11-10T06:00:00Z',
+      };
+
   String? _moreKey(String method, String path) => switch ((method, path)) {
         ('GET', _) when RegExp(r'^/hr/users/[^/]+/(attendance|performance)$').hasMatch(path) => path.endsWith('/attendance') ? 'attendance.view' : 'target.view',
         ('GET', _) when RegExp(r'^/users/[^/]+/payslips$').hasMatch(path) => 'payroll.view',
         ('GET', '/hr/data-quality') => 'report.view',
-        ('GET', '/settings') => 'settings.manage',
+        ('GET', '/settings') || ('GET', '/settings/catalog') => 'settings.manage',
+        ('GET', '/audit/catalog') => 'audit.view',
         ('GET', '/broadcasts') || ('POST', '/broadcasts') => 'notification.broadcast',
         ('GET', _) when RegExp(r'^/broadcasts/[^/]+/recipients$').hasMatch(path) => 'notification.broadcast',
         ('GET', '/audit') => 'audit.view',
@@ -502,13 +554,23 @@ class FakeAdmin {
         decisions.add('broadcast ${(body['title'] as Json)['bn']}');
         return (201, n);
       case ('GET', '/audit'):
+        final group = q['group'] as String?;
+        return (200, {'items': [for (final a in audit) if (group == null || a['group'] == group) a], 'nextCursor': null});
+      case ('GET', '/audit/catalog'):
         return (200, {
-          'items': [
-            {'id': 'au-1', 'at': _iso(const Duration(hours: 1)), 'actor': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন', 'role': 'super_admin'}, 'action': 'attendance.override', 'entity': 'attendance_day', 'entityId': 'u-fs-023:2026-11-15', 'reason': 'অফিসে আসেনি'},
-            {'id': 'au-2', 'at': _iso(const Duration(hours: 2)), 'actor': {'id': 'u-sa', 'name': 'অফিস অ্যাডমিন', 'role': 'super_admin'}, 'action': 'flag.set', 'entity': 'feature_flag', 'entityId': 'module.prospects'},
+          'groups': [
+            {'key': 'attendance', 'label': {'bn': 'হাজিরা', 'en': 'Attendance'}},
+            {'key': 'settings', 'label': {'bn': 'সেটিং', 'en': 'Settings'}},
+            {'key': 'users', 'label': {'bn': 'স্টাফ ও অ্যাক্সেস', 'en': 'Staff and access'}},
           ],
-          'nextCursor': null,
+          'actions': [
+            {'action': 'attendance.override', 'label': {'bn': 'হাজিরা বদলানো হয়েছে', 'en': 'Attendance changed'}, 'group': 'attendance', 'entity': 'attendance_day', 'module': 'attendance'},
+            {'action': 'settings.changed', 'label': {'bn': 'সেটিং বদলানো হয়েছে', 'en': 'Setting changed'}, 'group': 'settings', 'entity': 'setting', 'module': 'settings'},
+            {'action': 'user.deactivated', 'label': {'bn': 'স্টাফ বন্ধ করা হয়েছে', 'en': 'Staff deactivated'}, 'group': 'users', 'entity': 'user', 'module': 'users'},
+          ],
         });
+      case ('GET', '/settings/catalog'):
+        return (200, settingsCatalog);
       case ('GET', '/system/erp-status'):
         return (200, {'mode': 'live', 'lastSuccessAt': _iso(const Duration(minutes: 4)), 'lagSec': 240, 'consecutiveFailures': 0, 'circuit': 'closed', 'outboxPending': 3, 'outboxFailed': 1});
       case ('GET', '/system/sync-health'):
