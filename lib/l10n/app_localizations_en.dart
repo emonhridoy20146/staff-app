@@ -2777,7 +2777,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cashInHandUnsent =>
-      'Some money on this phone has not reached the server yet; it is not in this list.';
+      'Some collections on this phone have not reached the server yet; they are counted in your cash on hand and will go when there is a network.';
 
   @override
   String get cashInHandEmpty => 'No cash on hand.';
@@ -2864,7 +2864,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collectionDeletedTag => 'deleted';
 
   @override
-  String get cashInHandOffline => 'This list needs the internet';
+  String get cashInHandOffline =>
+      'No internet — showing what this phone holds. A deposit needs the internet.';
+
+  @override
+  String get cashInHandServerFailed =>
+      'Could not get the server\'s list — showing what this phone holds.';
 
   @override
   String get boardTabCollection => 'Collection board';

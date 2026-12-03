@@ -33,6 +33,9 @@ final collectionProblemsProvider = StreamProvider<List<CollectionRow>>((ref) => 
 /// FR-M-059: my mobile banking / bank collections still in my hand (they go with the next deposit).
 final nonCashInHandProvider = StreamProvider<List<CollectionRow>>((ref) => ref.watch(collectionRepositoryProvider).watchNonCashInHand());
 
+/// FR-M-049: my cash collections still in hand, from this phone's copy (works offline).
+final cashInHandLocalProvider = StreamProvider<List<CollectionRow>>((ref) => ref.watch(collectionRepositoryProvider).watchCashInHand());
+
 /// FR-M-059: server ids of my collections a deposit has handed in (saved on this phone or known from
 /// the server). Such a collection is locked: no change, no delete.
 final depositLockedIdsProvider = StreamProvider<Set<String>>((ref) {

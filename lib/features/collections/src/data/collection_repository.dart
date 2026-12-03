@@ -209,6 +209,13 @@ class CollectionRepository {
         ..orderBy([(t) => OrderingTerm.desc(t.recordedAt)]))
       .watch();
 
+  /// FR-M-049 offline-first: my cash collections still in my hand (no deposit yet), newest first, from this
+  /// phone's copy. A collection saved with no network is here the moment it is saved.
+  Stream<List<CollectionRow>> watchCashInHand() => (_db.select(_db.collections)
+        ..where((t) => t.method.equals('cash') & t.depositId.isNull() & t.status.isIn(inHandStatuses))
+        ..orderBy([(t) => OrderingTerm.desc(t.recordedAt)]))
+      .watch();
+
   /// FR-M-059: every collection of mine a deposit would hand in now (any method), oldest first.
   Future<List<CollectionRow>> inHand() => (_db.select(_db.collections)
         ..where((t) => t.depositId.isNull() & t.status.isIn(inHandStatuses))

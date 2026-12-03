@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-03: cash collected offline did not show in "cash on hand"; FR-M-049, offline-first)
+- **"হাতে কত নগদ" works with no network.** The total and the list now come from this phone first (ADR-M08 online-only removed for this screen):
+  - the total is this phone's figure (last server figure + cash saved here and not sent − deposits saved here and not sent), the same one Home and Cash show;
+  - a cash collection saved offline is listed at once ("এখনো পাঠানো হয়নি");
+  - with no network a short note says the phone's own record is shown and that a deposit needs the internet, instead of the old "এই তালিকার জন্য ইন্টারনেট লাগবে" empty screen;
+  - online, the server's list is added; a collection already in it is shown once (by server id), and what this phone has not sent yet is added on top of the server's total.
+- Only the deposit still waits for the network.
+- Tests: `test/flows/cash_in_hand_offline_test.dart` (offline total + list, then online with no double row).
+
 ### Added (owner request 2026-12-03: a customer's secondary address; FR-M-101, contract 1.65.0 pinned, FR-CUS-025, ADR-081)
 - **Contract 1.65.0** pinned (field-api main e13662e).
 - **Two addresses on the customer page:** the ERP address with an "ERP" label (never changed here) and the second address ("দ্বিতীয় ঠিকানা") with who added or changed it ("Name · code", "অফিস" when the office set it) and when.
