@@ -61,4 +61,8 @@ void main() {
     });
     await takeShot(t, h, 'admin/server-problem-bn-light', go: '/admin/attendance');
   });
+
+  // Owner request 2026-12-03: pin approvals with a map.
+  testWidgets('admin pin review bn light', (t) => shot(t, 'admin/pin-review-bn-light', '/admin/pins/lp-1', height: 1400));
+  testWidgets('admin pin review en dark', (t) => shot(t, 'admin/pin-review-en-dark', '/admin/pins/lp-2', lang: 'en', dark: true, height: 1400));
 }

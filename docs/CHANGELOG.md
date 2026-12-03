@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: pin approvals with a map; FR-M-099 amended)
+- Each waiting pin correction on Approvals shows a 180 dp map: the customer's current pin (grey) and the proposed one (brand), a dashed line with "242 মি সরবে", the GPS accuracy circle ("সঠিকতা ±12 মি"), a legend, and "প্রথম লোকেশন" when the customer had none. Who, how (দরজায় দাঁড়িয়ে GPS / ম্যাপে বাছা), how far the phone was, a fake-GPS mark and "ছবি আছে" are on the row.
+- A tap opens the full review (`/admin/pins/:id`): a pan / zoom map, a fake-location warning, the method, accuracy, phone distance, move, note, the photo (`GET /media/{id}/url`, a 5-minute link) and "গ্রাহক দেখুন", with approve / reject at the bottom; the confirmation names the customer, who proposed it and the move. After a decision the list updates and the review closes.
+- `PinProposal` now reads `lat`, `lng`, `customer.current`, `accuracyM`, `photoMediaId`, `autoApplied` (all in contract `LocationProposal`); `FieldApi.mediaUrl`. Satellite tiles are not offered: the contract's app config has one tile provider and no satellite one (contract first).
+- 19 strings (bn, en). Tests: `test/flows/admin_pins_test.dart` (5); approvals goldens regenerated, `pin-review-*` added.
+
 ### Changed (owner request 2026-12-03: admin screens open at once; FR-M-098 amended, ADR-M55, schema 25)
 - **Admin cache:** new table `admin_cache` (`user_id`, `key`, `json`, `fetched_at`, `etag`; schema 25, migration test from 24). Each admin screen's last answer is stored as the server's raw JSON for the signed-in user; a screen shows it at once with "{time} পর্যন্ত · আপডেট হচ্ছে…" and a thin bar while it asks the server again, then the fresh answer. A failure keeps the cached answer with its time and why; a 403 drops it. `wipeAll` empties it on sign-out and when another user signs in; it holds read-only server copies only (no outbox, collections or media). Search results are not cached.
 - **Kept ~60 s:** a closed admin screen keeps its answer for a minute (`keepAdminAlive`), so going back and forth asks nothing.

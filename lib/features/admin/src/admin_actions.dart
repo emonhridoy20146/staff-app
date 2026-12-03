@@ -112,3 +112,41 @@ String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.
       (AdminError.refused, final String rule) => l.adminRuleRefused(f.message ?? rule),
       _ => adminErrorText(l, f),
     };
+
+/// Approve / reject buttons of one row (48 dp).
+class AdminDecideButtons extends StatelessWidget {
+  const AdminDecideButtons({super.key, required this.id, required this.onApprove, this.onReject});
+  final String id;
+  final VoidCallback onApprove;
+  final VoidCallback? onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.s16, 0, Space.s16, Space.s8),
+      child: Row(children: [
+        if (onReject != null) ...[
+          Expanded(child: SizedBox(height: 48, child: OutlinedButton(key: Key('admin-reject-$id'), onPressed: onReject, child: Text(l.actionReject)))),
+          const SizedBox(width: Space.s8),
+        ],
+        Expanded(child: SizedBox(height: 48, child: FilledButton(key: Key('admin-approve-$id'), onPressed: onApprove, child: Text(l.adminApprove)))),
+      ]),
+    );
+  }
+}
+
+Future<void> adminDecide(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool approve,
+  required String title,
+  required List<String> details,
+  required Future<AdminFailure?> Function(String? reason) send,
+  required VoidCallback refresh,
+}) async {
+  final l = AppLocalizations.of(context);
+  final reason = await askDecision(context, title: title, details: details, confirmLabel: approve ? l.adminApprove : l.actionReject, reasonRequired: !approve, danger: !approve);
+  if (reason == null || !context.mounted) return;
+  if (await runDecision(context, ref, () => send(approve ? null : reason), done: approve ? l.adminApproved : l.adminRejected)) refresh();
+}

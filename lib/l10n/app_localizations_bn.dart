@@ -6481,4 +6481,67 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminLoadingProgress(String done, String total, String pct) {
     return 'লোড হচ্ছে $done/$total · $pct';
   }
+
+  @override
+  String get adminPinReviewTitle => 'লোকেশন সংশোধন';
+
+  @override
+  String get adminPinCurrent => 'বর্তমান পিন';
+
+  @override
+  String get adminPinProposed => 'প্রস্তাবিত';
+
+  @override
+  String adminPinMove(String distance) {
+    return '$distance সরবে';
+  }
+
+  @override
+  String get adminPinMoveLabel => 'পিন সরবে';
+
+  @override
+  String adminPinAccuracy(String distance) {
+    return 'সঠিকতা ±$distance';
+  }
+
+  @override
+  String get adminPinAccuracyLabel => 'GPS সঠিকতা';
+
+  @override
+  String get adminPinPhoneAway => 'ফোন দূরে ছিল';
+
+  @override
+  String get adminPinMethodGps => 'দরজায় দাঁড়িয়ে GPS';
+
+  @override
+  String get adminPinMethodMap => 'ম্যাপে বাছা';
+
+  @override
+  String get adminPinHasPhoto => 'ছবি আছে';
+
+  @override
+  String get adminPinPhoto => 'ছবি';
+
+  @override
+  String get adminPinPhotoFailed => 'ছবি লোড করা যায়নি।';
+
+  @override
+  String get adminPinMockWarn =>
+      'এই পিন বাছার সময় ফোন ভুয়া লোকেশন জানিয়েছে। অনুমোদনের আগে যাচাই করুন।';
+
+  @override
+  String get adminPinAutoApplied =>
+      'আগেই বসানো হয়েছে: গ্রাহকের কোনো পিন ছিল না।';
+
+  @override
+  String get adminPinOpenCustomer => 'গ্রাহক দেখুন';
+
+  @override
+  String get adminPinNoPoint => 'এই সংশোধনের সাথে কোনো লোকেশন আসেনি।';
+
+  @override
+  String get adminPinBy => 'প্রস্তাব করেছেন';
+
+  @override
+  String get adminPinDecided => 'এই সংশোধনের সিদ্ধান্ত হয়ে গেছে।';
 }

@@ -6534,4 +6534,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminLoadingProgress(String done, String total, String pct) {
     return 'Loading $done/$total · $pct';
   }
+
+  @override
+  String get adminPinReviewTitle => 'Pin correction';
+
+  @override
+  String get adminPinCurrent => 'Current pin';
+
+  @override
+  String get adminPinProposed => 'Proposed';
+
+  @override
+  String adminPinMove(String distance) {
+    return 'Moves $distance';
+  }
+
+  @override
+  String get adminPinMoveLabel => 'Pin moves';
+
+  @override
+  String adminPinAccuracy(String distance) {
+    return 'accuracy ±$distance';
+  }
+
+  @override
+  String get adminPinAccuracyLabel => 'GPS accuracy';
+
+  @override
+  String get adminPinPhoneAway => 'Phone was away';
+
+  @override
+  String get adminPinMethodGps => 'GPS at the door';
+
+  @override
+  String get adminPinMethodMap => 'Picked on the map';
+
+  @override
+  String get adminPinHasPhoto => 'photo';
+
+  @override
+  String get adminPinPhoto => 'Photo';
+
+  @override
+  String get adminPinPhotoFailed => 'The photo could not be loaded.';
+
+  @override
+  String get adminPinMockWarn =>
+      'The phone reported a fake location when this pin was picked. Check before approving.';
+
+  @override
+  String get adminPinAutoApplied => 'Already applied: the customer had no pin.';
+
+  @override
+  String get adminPinOpenCustomer => 'Open customer';
+
+  @override
+  String get adminPinNoPoint => 'No position was sent with this correction.';
+
+  @override
+  String get adminPinBy => 'Proposed by';
+
+  @override
+  String get adminPinDecided => 'This correction has been decided.';
 }

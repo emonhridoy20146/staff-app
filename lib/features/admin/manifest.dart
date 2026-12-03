@@ -9,6 +9,7 @@ import 'src/admin_live_screen.dart';
 import 'src/admin_more_screens.dart';
 import 'src/admin_ops_screens.dart';
 import 'src/admin_people_screens.dart';
+import 'src/admin_pin_screens.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55): the admin-web screens an office user (super admin first) needs on the
 /// phone, under the "Admin" tab of the shell. Phase 1: monitoring — dashboard KPIs, live staff with GPS health,
@@ -40,6 +41,7 @@ final adminManifest = FeatureManifest(
     GoRoute(path: '/admin/promises', builder: (_, _) => const AdminPromisesScreen()),
     GoRoute(path: '/admin/lookup', builder: (_, _) => const AdminLookupScreen()),
     GoRoute(path: '/admin/approvals', builder: (_, _) => const AdminApprovalsScreen()),
+    GoRoute(path: '/admin/pins/:id', builder: (_, st) => AdminPinReviewScreen(id: st.pathParameters['id']!)),
     GoRoute(path: '/admin/staff', builder: (_, _) => const AdminStaffScreen()),
     GoRoute(path: '/admin/staff/:id', builder: (_, st) => AdminStaffDetailScreen(userId: st.pathParameters['id']!)),
     GoRoute(path: '/admin/targets', builder: (_, _) => const AdminTargetsScreen()),

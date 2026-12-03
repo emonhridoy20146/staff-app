@@ -180,6 +180,7 @@ void main() {
     await t.enterText(find.byKey(const Key('admin-decision-reason')), 'ওই সপ্তাহে লোক কম');
     await t.tap(find.byKey(const Key('admin-decision-confirm')));
     await settle(t);
+    await t.scrollUntilVisible(find.byKey(const Key('admin-approve-lp-1')), 200, scrollable: find.byType(Scrollable).last);
     await t.tap(find.byKey(const Key('admin-approve-lp-1')));
     await settle(t, rounds: 3);
     expect(find.byKey(const Key('admin-decision-reason')), findsNothing, reason: 'approving needs no reason');
@@ -197,7 +198,7 @@ void main() {
     await t.tap(find.byKey(const Key('admin-decision-confirm')));
     await settle(t);
     expect(h.api.admin.decisions, ['leave-requests lv-1 reject', 'location-proposals lp-1 approve', 'tags tg-1 approve', 'devices dv-1 approve']);
-    expect(find.text('কিছু অপেক্ষায় নেই।'), findsNWidgets(4));
+    expect(find.text('কিছু অপেক্ষায় নেই।'), findsNWidgets(3), reason: 'the second pin correction (lp-2) still waits');
     await close(t, h);
   });
 
