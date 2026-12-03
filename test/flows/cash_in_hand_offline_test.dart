@@ -9,6 +9,8 @@ import 'package:staff_app/core/providers.dart';
 import 'package:staff_app/core/settings/ui_prefs.dart' show fmtProvider;
 import 'package:staff_app/features/collections/collections.dart';
 import 'package:staff_app/features/collections/src/application/record_collection.dart';
+import 'package:staff_app/features/cash/src/cash_in_hand.dart' show cashInHandView;
+import 'package:staff_app/features/cash/src/cash_in_hand_data.dart' show cashInHandServiceProvider;
 
 import 'helpers.dart';
 
@@ -51,22 +53,38 @@ void main() {
     expect(find.byKey(const Key('cash-in-hand-offline')), findsOneWidget, reason: 'a note, not an empty screen');
     expect(find.text('এই তালিকার জন্য ইন্টারনেট লাগবে'), findsNothing);
 
-    // Back online: sent, and the server's list has it — shown once, with the same total.
-    h.api.offline = false;
-    // "Sync now" clears the backoff left by the offline attempt.
-    await t.runAsync(() => h.read(syncEngineProvider).syncNow());
-    await settle(t);
-    h.read(routerProvider).pop();
-    await settle(t);
-    unawaited(h.read(routerProvider).push('/cash/in-hand'));
-    await settle(t);
-    expect(find.byKey(const Key('cash-in-hand-offline')), findsNothing);
-    expect((t.widget<Text>(find.byKey(const Key('cash-in-hand-total')))).data, h.read(fmtProvider).money(h.read(cashOnHandProvider).value!.onHand));
-    expect(find.text('অফলাইন গ্রাহক'), findsNothing, reason: 'the server row replaces the phone row, no double');
-
     await t.pumpWidget(const SizedBox.shrink());
     h.container.dispose();
     await t.pump(const Duration(milliseconds: 50));
+  });
+
+  test('back online: the collection sent, the server list has it once and the total is the server\'s', () async {
+    final h = Harness();
+    await h.signIn();
+    h.api.offline = true;
+    final r = await h.read(recordCollectionProvider).call(cash('c-1001', 150000));
+    // Offline: no server list, the phone's row is listed and counted.
+    final rowsOffline = await h.read(collectionRepositoryProvider).watchCashInHand().first;
+    final local0 = await h.read(cashOnHandProvider.future);
+    var view = cashInHandView(server: null, local: local0, localCash: rowsOffline);
+    expect(view.localRows.map((x) => x.clientId), contains(r.clientId));
+    expect(view.onHandPoisha, local0.onHand);
+
+    // Back online: "Sync now" sends it; the server's list now carries it.
+    h.api.offline = false;
+    await h.read(syncEngineProvider).syncNow();
+    final (server, err) = await h.read(cashInHandServiceProvider).load();
+    expect(err, isNull);
+    final rows = await h.read(collectionRepositoryProvider).watchCashInHand().first;
+    final sent = rows.firstWhere((x) => x.clientId == r.clientId);
+    expect(sent.serverId, isNotNull);
+    expect(server!.items.map((i) => i.collectionId), contains(sent.serverId));
+    final local = await h.read(cashOnHandProvider.future);
+    view = cashInHandView(server: server, local: local, localCash: rows);
+    expect(view.localRows.where((x) => x.clientId == r.clientId), isEmpty, reason: 'shown once, as the server row');
+    expect(view.unsentLocal, isEmpty);
+    expect(view.onHandPoisha, server.onHandPoisha + local.onHand - local.serverOnHand);
+    await h.dispose();
   });
 
   test('the cash-on-hand figure counts an offline cash collection as soon as it is saved', () async {
