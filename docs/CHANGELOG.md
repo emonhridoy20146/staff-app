@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: live staff map; FR-M-098 amended)
+- **Markers:** each staff member is an avatar with initials, ringed by freshness (live / old / lost), with "নাম · শাখা কোড" under it (the code from the branches of the customers on the phone); markers within 56 dp merge into a numbered cluster that zooms in on a tap. A legend and a "show everyone" button sit on the map; the map fits all markers with room for their labels.
+- **Auto refresh:** the screen asks again every 60 s while it is open ("এই স্ক্রিন খোলা থাকলে প্রতি মিনিটে আপডেট হয়"); pull to refresh still works.
+- **Staff sheet:** a marker or any tracking / location row opens a sheet with last seen, freshness, battery, GPS accuracy, a fake-location warning, today's visits and collections, tracking health, and buttons: call (`user.view`, phone from `GET /users/{id}`), staff page, today's attendance day, today's route.
+- **Route of a day** (`/admin/live/:userId/route`, `location.history.view`): `GET /location/history` (encoded polyline) and `GET /location/stops` on a map with numbered stops (green when a visit was recorded), and the stops as a list with time, dwell, customer and distance from the pin; earlier days by arrows, never the future.
+- `FieldApi.locationHistory`, `locationStops`; `Perm.locationHistoryView`; `decodePolyline`, `RouteStop`, `StaffRoute`, `initialsOf`.
+- 13 strings (bn, en). Tests: `test/flows/admin_live_test.dart` (8); `live-bn-light` regenerated, `live-sheet-bn-light`, `route-*` (bn/en, light/dark, 1.3) added.
+
 ### Changed (owner request 2026-12-03: pin approvals with a map; FR-M-099 amended)
 - Each waiting pin correction on Approvals shows a 180 dp map: the customer's current pin (grey) and the proposed one (brand), a dashed line with "242 মি সরবে", the GPS accuracy circle ("সঠিকতা ±12 মি"), a legend, and "প্রথম লোকেশন" when the customer had none. Who, how (দরজায় দাঁড়িয়ে GPS / ম্যাপে বাছা), how far the phone was, a fake-GPS mark and "ছবি আছে" are on the row.
 - A tap opens the full review (`/admin/pins/:id`): a pan / zoom map, a fake-location warning, the method, accuracy, phone distance, move, note, the photo (`GET /media/{id}/url`, a 5-minute link) and "গ্রাহক দেখুন", with approve / reject at the bottom; the confirmation names the customer, who proposed it and the move. After a decision the list updates and the review closes.

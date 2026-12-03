@@ -16,7 +16,7 @@ class FakeAdmin {
     'report.view', 'location.view', 'attendance.view', 'attendance.override', 'user.view', //
     // Phase 2 (FR-M-099).
     'inbox.view', 'collection.void', 'collection.resolve', 'tag.approve', 'device.manage', 'target.view', 'attendance.manage',
-    'customer.location.approve',
+    'customer.location.approve', 'location.history.view',
     // Phase 3 (FR-M-100).
     'payroll.view', 'settings.manage', 'notification.broadcast', 'audit.view', 'user.manage', 'erp.sync',
   ];
@@ -228,6 +228,7 @@ class FakeAdmin {
         ('GET', '/leave-requests') when q['status'] != null => 'attendance.manage',
         ('GET', '/tags/review-queue') => 'tag.approve',
         ('GET', '/devices') => 'device.manage',
+        ('GET', '/location/history') || ('GET', '/location/stops') => 'location.history.view',
         ('GET', _) when RegExp(r'^/media/[^/]+/url$').hasMatch(path) => 'customer.location.approve',
         ('GET', '/targets') => 'target.view',
         ('POST', _) when RegExp(r'^/collections/[^/]+/void$').hasMatch(path) => 'collection.void',
@@ -298,6 +299,17 @@ class FakeAdmin {
             {'userId': 'u-fs-023', 'name': 'নাঈম ইসলাম', 'amountPoisha': 0, 'visits': 0, 'source': 'branch', 'workingDay': false},
           ],
         });
+    }
+    if (method == 'GET' && path == '/location/history') {
+      if (q['userId'] != 'u-fs-021') return (200, {'polyline': '', 'segments': const <Json>[], 'stops': const <Json>[], 'events': const <Json>[]});
+      return (200, {'polyline': '_cgfC_d{fPkHwLsI_IoKsS', 'segments': const <Json>[], 'stops': const <Json>[], 'events': const <Json>[]});
+    }
+    if (method == 'GET' && path == '/location/stops') {
+      if (q['userId'] != 'u-fs-021') return (200, const <Json>[]);
+      return (200, [
+        {'start': '2026-11-15T03:05:00Z', 'end': '2026-11-15T03:25:00Z', 'dwellMin': 20, 'lat': 22.1615, 'lng': 90.4222, 'customerId': 'c-1001', 'customerName': 'আব্দুল করিম', 'distanceToPinM': 18, 'visitId': 'v-1'},
+        {'start': '2026-11-15T03:40:00Z', 'end': '2026-11-15T03:52:00Z', 'dwellMin': 12, 'lat': 22.1632, 'lng': 90.4238, 'customerId': null, 'customerName': null, 'distanceToPinM': null, 'visitId': null},
+      ]);
     }
     if (method == 'GET' && path.startsWith('/media/')) {
       return (200, {'url': 'https://storage.invalid/${seg[2]}.jpg', 'expiresAt': clock.nowUtc().add(const Duration(minutes: 5)).toIso8601String()});

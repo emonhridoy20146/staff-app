@@ -2009,5 +2009,21 @@
   "adminPinOpenCustomer": "গ্রাহক দেখুন",
   "adminPinNoPoint": "এই সংশোধনের সাথে কোনো লোকেশন আসেনি।",
   "adminPinBy": "প্রস্তাব করেছেন",
-  "adminPinDecided": "এই সংশোধনের সিদ্ধান্ত হয়ে গেছে।"
+  "adminPinDecided": "এই সংশোধনের সিদ্ধান্ত হয়ে গেছে।",
+  "adminLiveAutoRefresh": "এই স্ক্রিন খোলা থাকলে প্রতি মিনিটে আপডেট হয়।",
+  "adminLiveShowAll": "সবাইকে দেখান",
+  "adminLiveCluster": "এখানে {count} জন — বড় করে দেখতে চাপুন",
+  "@adminLiveCluster": {"placeholders": {"count": {"type": "String"}}},
+  "adminLastSeen": "শেষ দেখা {time}",
+  "@adminLastSeen": {"placeholders": {"time": {"type": "String"}}},
+  "adminBatteryLabel": "ব্যাটারি",
+  "adminLiveMockWarn": "এই ফোন ভুয়া লোকেশন জানাচ্ছে।",
+  "adminCall": "কল করুন",
+  "adminRouteToday": "আজকের রুট",
+  "adminRouteEmpty": "এই দিনে কোনো রুট নেই।",
+  "adminRouteStops": "থামা জায়গা",
+  "adminRouteStopUnknown": "কাছে কোনো গ্রাহক নেই",
+  "adminRouteFromPin": "পিন থেকে {distance}",
+  "@adminRouteFromPin": {"placeholders": {"distance": {"type": "String"}}},
+  "adminRouteVisited": "ভিজিট হয়েছে"
 }

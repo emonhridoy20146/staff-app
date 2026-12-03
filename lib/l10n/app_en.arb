@@ -3301,5 +3301,21 @@
   "adminPinOpenCustomer": "Open customer",
   "adminPinNoPoint": "No position was sent with this correction.",
   "adminPinBy": "Proposed by",
-  "adminPinDecided": "This correction has been decided."
+  "adminPinDecided": "This correction has been decided.",
+  "adminLiveAutoRefresh": "Updates every minute while this screen is open.",
+  "adminLiveShowAll": "Show everyone",
+  "adminLiveCluster": "{count} staff here — tap to zoom in",
+  "@adminLiveCluster": {"placeholders": {"count": {"type": "String"}}},
+  "adminLastSeen": "seen {time}",
+  "@adminLastSeen": {"placeholders": {"time": {"type": "String"}}},
+  "adminBatteryLabel": "Battery",
+  "adminLiveMockWarn": "This phone reports a fake location.",
+  "adminCall": "Call",
+  "adminRouteToday": "Today's route",
+  "adminRouteEmpty": "No route on this day.",
+  "adminRouteStops": "Stops",
+  "adminRouteStopUnknown": "No customer nearby",
+  "adminRouteFromPin": "{distance} from the pin",
+  "@adminRouteFromPin": {"placeholders": {"distance": {"type": "String"}}},
+  "adminRouteVisited": "visit recorded"
 }

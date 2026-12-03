@@ -6544,4 +6544,50 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminPinDecided => 'এই সংশোধনের সিদ্ধান্ত হয়ে গেছে।';
+
+  @override
+  String get adminLiveAutoRefresh =>
+      'এই স্ক্রিন খোলা থাকলে প্রতি মিনিটে আপডেট হয়।';
+
+  @override
+  String get adminLiveShowAll => 'সবাইকে দেখান';
+
+  @override
+  String adminLiveCluster(String count) {
+    return 'এখানে $count জন — বড় করে দেখতে চাপুন';
+  }
+
+  @override
+  String adminLastSeen(String time) {
+    return 'শেষ দেখা $time';
+  }
+
+  @override
+  String get adminBatteryLabel => 'ব্যাটারি';
+
+  @override
+  String get adminLiveMockWarn => 'এই ফোন ভুয়া লোকেশন জানাচ্ছে।';
+
+  @override
+  String get adminCall => 'কল করুন';
+
+  @override
+  String get adminRouteToday => 'আজকের রুট';
+
+  @override
+  String get adminRouteEmpty => 'এই দিনে কোনো রুট নেই।';
+
+  @override
+  String get adminRouteStops => 'থামা জায়গা';
+
+  @override
+  String get adminRouteStopUnknown => 'কাছে কোনো গ্রাহক নেই';
+
+  @override
+  String adminRouteFromPin(String distance) {
+    return 'পিন থেকে $distance';
+  }
+
+  @override
+  String get adminRouteVisited => 'ভিজিট হয়েছে';
 }

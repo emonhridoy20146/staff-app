@@ -8,7 +8,7 @@ import '../../../core/api/field_api.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
 import '../../auth/auth.dart';
-import '../../customers/customers.dart' show selectedBranchIdProvider, branchListProvider;
+import '../../customers/customers.dart' show selectedBranchIdProvider, branchListProvider, allCustomersProvider;
 import 'admin_domain.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55). Every read and action here is **online only** (an ADR-M08 exception:
@@ -322,3 +322,38 @@ final adminDayProvider = StreamProvider.autoDispose.family<AdminResult<AdminDay>
     },
   );
 });
+
+/// branch id → its short code (e.g. `BRL01`) from the synced customers, for the "Name · code" labels on the map.
+final adminBranchCodesProvider = Provider<Map<String, String>>((ref) {
+  final out = <String, String>{};
+  final all = ref.watch(allCustomersProvider).value;
+  if (all == null) return out;
+  for (final c in all) {
+    final id = c.row.branchId;
+    final code = c.row.branchCode;
+    if (id != null && code != null && code.isNotEmpty) out.putIfAbsent(id, () => code);
+  }
+  return out;
+});
+
+/// One staff member's route and stops of a Dhaka date (location.history.view).
+typedef RouteAsk = ({String userId, String date});
+
+final adminRouteProvider = StreamProvider.autoDispose.family<AdminResult<StaffRoute>, RouteAsk>((ref, ask) {
+  return adminStream<StaffRoute>(
+    ref,
+    'route.${ask.userId}.${ask.date}',
+    (api, p) async {
+      final history = api.locationHistory(userId: ask.userId, date: ask.date);
+      final stops = api.locationStops(userId: ask.userId, date: ask.date);
+      // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+      await Future.wait<Object?>([history, stops]);
+      return {'history': await history, 'stops': await stops};
+    },
+    (raw) {
+      final m = raw as Json;
+      return StaffRoute.fromJson((m['history'] as Json?) ?? const {}, [for (final s in (m['stops'] as List?) ?? const []) if (s is Json) s]);
+    },
+  );
+});
+

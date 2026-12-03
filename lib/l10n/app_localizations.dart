@@ -11460,6 +11460,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This correction has been decided.'**
   String get adminPinDecided;
+
+  /// No description provided for @adminLiveAutoRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates every minute while this screen is open.'**
+  String get adminLiveAutoRefresh;
+
+  /// No description provided for @adminLiveShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everyone'**
+  String get adminLiveShowAll;
+
+  /// No description provided for @adminLiveCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} staff here — tap to zoom in'**
+  String adminLiveCluster(String count);
+
+  /// No description provided for @adminLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'seen {time}'**
+  String adminLastSeen(String time);
+
+  /// No description provided for @adminBatteryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get adminBatteryLabel;
+
+  /// No description provided for @adminLiveMockWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone reports a fake location.'**
+  String get adminLiveMockWarn;
+
+  /// No description provided for @adminCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get adminCall;
+
+  /// No description provided for @adminRouteToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s route'**
+  String get adminRouteToday;
+
+  /// No description provided for @adminRouteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No route on this day.'**
+  String get adminRouteEmpty;
+
+  /// No description provided for @adminRouteStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops'**
+  String get adminRouteStops;
+
+  /// No description provided for @adminRouteStopUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer nearby'**
+  String get adminRouteStopUnknown;
+
+  /// No description provided for @adminRouteFromPin.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} from the pin'**
+  String adminRouteFromPin(String distance);
+
+  /// No description provided for @adminRouteVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'visit recorded'**
+  String get adminRouteVisited;
 }
 
 class _AppLocalizationsDelegate

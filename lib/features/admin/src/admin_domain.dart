@@ -284,6 +284,7 @@ class TrackingRow {
     required this.state,
     required this.rawState,
     this.onBreak = false,
+    this.branchId,
     this.lastSignalAt,
     this.gpsOn,
     this.permission,
@@ -298,6 +299,7 @@ class TrackingRow {
         state: trackingStateOf(j['state'] as String?),
         rawState: (j['state'] as String?) ?? '',
         onBreak: j['onBreak'] == true,
+        branchId: j['branchId'] as String?,
         lastSignalAt: _time(j['lastSignalAt']),
         gpsOn: j['gpsOn'] as bool?,
         permission: j['permission'] as String?,
@@ -311,6 +313,7 @@ class TrackingRow {
   final TrackingState state;
   final String rawState;
   final bool onBreak;
+  final String? branchId;
   final DateTime? lastSignalAt;
   final bool? gpsOn;
   final String? permission;
@@ -527,3 +530,80 @@ String shiftDate(String date, int days) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${d.year}-${two(d.month)}-${two(d.day)}';
 }
+
+/// Decodes a Google encoded polyline (precision 5, as `GET /location/history` sends it) into (lat, lng) points.
+/// A broken string yields the points read so far.
+List<(double, double)> decodePolyline(String encoded) {
+  final out = <(double, double)>[];
+  var index = 0, lat = 0, lng = 0;
+  int? next() {
+    var result = 0, shift = 0;
+    while (index < encoded.length) {
+      final b = encoded.codeUnitAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+      if (b < 0x20) return (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+    }
+    return null;
+  }
+
+  while (index < encoded.length) {
+    final dLat = next();
+    final dLng = next();
+    if (dLat == null || dLng == null) break;
+    lat += dLat;
+    lng += dLng;
+    out.add((lat / 1e5, lng / 1e5));
+  }
+  return out;
+}
+
+/// A place a staff member stayed (`Stop`).
+class RouteStop {
+  const RouteStop({required this.lat, required this.lng, this.start, this.end, this.dwellMin = 0, this.customerId, this.customerName, this.distanceToPinM, this.visited = false});
+  factory RouteStop.fromJson(Json j) => RouteStop(
+        lat: (j['lat'] as num?)?.toDouble() ?? 0,
+        lng: (j['lng'] as num?)?.toDouble() ?? 0,
+        start: _time(j['start']),
+        end: _time(j['end']),
+        dwellMin: _int(j['dwellMin']),
+        customerId: j['customerId'] as String?,
+        customerName: j['customerName'] as String?,
+        distanceToPinM: _intOrNull(j['distanceToPinM']),
+        visited: j['visitId'] != null,
+      );
+  final double lat;
+  final double lng;
+  final DateTime? start;
+  final DateTime? end;
+  final int dwellMin;
+  final String? customerId;
+  final String? customerName;
+  final int? distanceToPinM;
+
+  /// A visit was recorded at this stop.
+  final bool visited;
+}
+
+/// A staff member's day on the map: the route and where they stayed.
+class StaffRoute {
+  const StaffRoute({required this.points, required this.stops});
+  factory StaffRoute.fromJson(Json history, List<Json> stops) => StaffRoute(
+        points: decodePolyline((history['polyline'] as String?) ?? ''),
+        stops: [for (final s in stops) RouteStop.fromJson(s)],
+      );
+  final List<(double, double)> points;
+  final List<RouteStop> stops;
+
+  bool get isEmpty => points.isEmpty && stops.isEmpty;
+}
+
+/// Two letters for a staff avatar: the first letters of the first two words (or the first two characters).
+String initialsOf(String name) {
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return '?';
+  String first(String w) => String.fromCharCodes(w.runes.take(1));
+  if (words.length == 1) return String.fromCharCodes(words.first.runes.take(2));
+  return first(words[0]) + first(words[1]);
+}
+

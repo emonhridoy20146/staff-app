@@ -65,4 +65,17 @@ void main() {
   // Owner request 2026-12-03: pin approvals with a map.
   testWidgets('admin pin review bn light', (t) => shot(t, 'admin/pin-review-bn-light', '/admin/pins/lp-1', height: 1400));
   testWidgets('admin pin review en dark', (t) => shot(t, 'admin/pin-review-en-dark', '/admin/pins/lp-2', lang: 'en', dark: true, height: 1400));
+
+  // Live staff map (FR-M-098 amendment): the sheet from a row, and the route of a day.
+  testWidgets('admin live sheet bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 1400), workIn: false, collect: false, setup: asAdmin);
+    await takeShot(t, h, 'admin/live-sheet-bn-light', go: '/admin/live', then: () async {
+      await t.ensureVisible(find.byKey(const Key('admin-loc-u-fs-021')));
+      await t.tap(find.byKey(const Key('admin-loc-u-fs-021')));
+      await settleShot(t);
+    });
+  });
+  testWidgets('admin route bn light', (t) => shot(t, 'admin/route-bn-light', '/admin/live/u-fs-021/route?name=সজীব আহমেদ', height: 1200));
+  testWidgets('admin route en dark', (t) => shot(t, 'admin/route-en-dark', '/admin/live/u-fs-021/route?name=Sajib Ahmed', lang: 'en', dark: true, height: 1200));
+  testWidgets('admin route bn light, text 1.3', (t) => shot(t, 'admin/route-bn-light-scale130', '/admin/live/u-fs-021/route?name=সজীব আহমেদ', textScale: 1.3, height: 1500));
 }
