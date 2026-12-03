@@ -47,7 +47,7 @@ void main() {
   });
 
   testWidgets('without the office keys an operations screen asks nothing and says no permission', (t) async {
-    final h = await open(t, '/admin/approvals', before: (h) => h.api.admin.denied.addAll(['attendance.manage', 'customer.location.approve', 'tag.approve', 'device.manage']));
+    final h = await open(t, '/admin/approvals', before: (h) => h.api.admin.denied.addAll(['attendance.manage', 'customer.location.approve', 'tag.approve', 'device.manage', 'customer.address.approve']));
     expect(find.byKey(const Key('admin-error-forbidden')), findsOneWidget);
     expect(h.api.requestLog.where((r) => r.contains('/leave-requests') || r.contains('/devices')), isEmpty);
     await close(t, h);
@@ -201,7 +201,7 @@ void main() {
     await t.tap(find.byKey(const Key('admin-decision-confirm')));
     await settle(t);
     expect(h.api.admin.decisions, ['leave-requests lv-1 reject', 'location-proposals lp-1 approve', 'tags tg-1 approve', 'devices dv-1 approve']);
-    expect(find.text('কিছু অপেক্ষায় নেই।'), findsNWidgets(3), reason: 'the second pin correction (lp-2) still waits');
+    expect(find.text('কিছু অপেক্ষায় নেই।'), findsNWidgets(4), reason: 'the second pin correction (lp-2) still waits; no address request is waiting (1.65.0)');
     await close(t, h);
   });
 

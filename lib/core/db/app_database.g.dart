@@ -549,6 +549,28 @@ class $CustomersTable extends Customers
     requiredDuringInsert: false,
     defaultValue: const Constant('none'),
   );
+  static const VerificationMeta _secondaryAddressJsonMeta =
+      const VerificationMeta('secondaryAddressJson');
+  @override
+  late final GeneratedColumn<String> secondaryAddressJson =
+      GeneratedColumn<String>(
+        'secondary_address_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _secondaryAddressPendingJsonMeta =
+      const VerificationMeta('secondaryAddressPendingJson');
+  @override
+  late final GeneratedColumn<String> secondaryAddressPendingJson =
+      GeneratedColumn<String>(
+        'secondary_address_pending_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     serverId,
@@ -599,6 +621,8 @@ class $CustomersTable extends Customers
     onlyReturned,
     promiseCycleJson,
     promiseState,
+    secondaryAddressJson,
+    secondaryAddressPendingJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -990,6 +1014,24 @@ class $CustomersTable extends Customers
         ),
       );
     }
+    if (data.containsKey('secondary_address_json')) {
+      context.handle(
+        _secondaryAddressJsonMeta,
+        secondaryAddressJson.isAcceptableOrUnknown(
+          data['secondary_address_json']!,
+          _secondaryAddressJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('secondary_address_pending_json')) {
+      context.handle(
+        _secondaryAddressPendingJsonMeta,
+        secondaryAddressPendingJson.isAcceptableOrUnknown(
+          data['secondary_address_pending_json']!,
+          _secondaryAddressPendingJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1191,6 +1233,14 @@ class $CustomersTable extends Customers
         DriftSqlType.string,
         data['${effectivePrefix}promise_state'],
       )!,
+      secondaryAddressJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}secondary_address_json'],
+      ),
+      secondaryAddressPendingJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}secondary_address_pending_json'],
+      ),
     );
   }
 
@@ -1249,6 +1299,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
   final bool onlyReturned;
   final String? promiseCycleJson;
   final String promiseState;
+  final String? secondaryAddressJson;
+  final String? secondaryAddressPendingJson;
   const CustomerRow({
     required this.serverId,
     this.erpCustomerId,
@@ -1298,6 +1350,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     required this.onlyReturned,
     this.promiseCycleJson,
     required this.promiseState,
+    this.secondaryAddressJson,
+    this.secondaryAddressPendingJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1410,6 +1464,14 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       map['promise_cycle_json'] = Variable<String>(promiseCycleJson);
     }
     map['promise_state'] = Variable<String>(promiseState);
+    if (!nullToAbsent || secondaryAddressJson != null) {
+      map['secondary_address_json'] = Variable<String>(secondaryAddressJson);
+    }
+    if (!nullToAbsent || secondaryAddressPendingJson != null) {
+      map['secondary_address_pending_json'] = Variable<String>(
+        secondaryAddressPendingJson,
+      );
+    }
     return map;
   }
 
@@ -1519,6 +1581,13 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           ? const Value.absent()
           : Value(promiseCycleJson),
       promiseState: Value(promiseState),
+      secondaryAddressJson: secondaryAddressJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(secondaryAddressJson),
+      secondaryAddressPendingJson:
+          secondaryAddressPendingJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(secondaryAddressPendingJson),
     );
   }
 
@@ -1580,6 +1649,12 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       onlyReturned: serializer.fromJson<bool>(json['onlyReturned']),
       promiseCycleJson: serializer.fromJson<String?>(json['promiseCycleJson']),
       promiseState: serializer.fromJson<String>(json['promiseState']),
+      secondaryAddressJson: serializer.fromJson<String?>(
+        json['secondaryAddressJson'],
+      ),
+      secondaryAddressPendingJson: serializer.fromJson<String?>(
+        json['secondaryAddressPendingJson'],
+      ),
     );
   }
   @override
@@ -1634,6 +1709,10 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       'onlyReturned': serializer.toJson<bool>(onlyReturned),
       'promiseCycleJson': serializer.toJson<String?>(promiseCycleJson),
       'promiseState': serializer.toJson<String>(promiseState),
+      'secondaryAddressJson': serializer.toJson<String?>(secondaryAddressJson),
+      'secondaryAddressPendingJson': serializer.toJson<String?>(
+        secondaryAddressPendingJson,
+      ),
     };
   }
 
@@ -1686,6 +1765,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     bool? onlyReturned,
     Value<String?> promiseCycleJson = const Value.absent(),
     String? promiseState,
+    Value<String?> secondaryAddressJson = const Value.absent(),
+    Value<String?> secondaryAddressPendingJson = const Value.absent(),
   }) => CustomerRow(
     serverId: serverId ?? this.serverId,
     erpCustomerId: erpCustomerId.present
@@ -1756,6 +1837,12 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
         ? promiseCycleJson.value
         : this.promiseCycleJson,
     promiseState: promiseState ?? this.promiseState,
+    secondaryAddressJson: secondaryAddressJson.present
+        ? secondaryAddressJson.value
+        : this.secondaryAddressJson,
+    secondaryAddressPendingJson: secondaryAddressPendingJson.present
+        ? secondaryAddressPendingJson.value
+        : this.secondaryAddressPendingJson,
   );
   CustomerRow copyWithCompanion(CustomersCompanion data) {
     return CustomerRow(
@@ -1873,6 +1960,12 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       promiseState: data.promiseState.present
           ? data.promiseState.value
           : this.promiseState,
+      secondaryAddressJson: data.secondaryAddressJson.present
+          ? data.secondaryAddressJson.value
+          : this.secondaryAddressJson,
+      secondaryAddressPendingJson: data.secondaryAddressPendingJson.present
+          ? data.secondaryAddressPendingJson.value
+          : this.secondaryAddressPendingJson,
     );
   }
 
@@ -1926,7 +2019,9 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           ..write('returnedInvoiceCount: $returnedInvoiceCount, ')
           ..write('onlyReturned: $onlyReturned, ')
           ..write('promiseCycleJson: $promiseCycleJson, ')
-          ..write('promiseState: $promiseState')
+          ..write('promiseState: $promiseState, ')
+          ..write('secondaryAddressJson: $secondaryAddressJson, ')
+          ..write('secondaryAddressPendingJson: $secondaryAddressPendingJson')
           ..write(')'))
         .toString();
   }
@@ -1981,6 +2076,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     onlyReturned,
     promiseCycleJson,
     promiseState,
+    secondaryAddressJson,
+    secondaryAddressPendingJson,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2033,7 +2130,10 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           other.returnedInvoiceCount == this.returnedInvoiceCount &&
           other.onlyReturned == this.onlyReturned &&
           other.promiseCycleJson == this.promiseCycleJson &&
-          other.promiseState == this.promiseState);
+          other.promiseState == this.promiseState &&
+          other.secondaryAddressJson == this.secondaryAddressJson &&
+          other.secondaryAddressPendingJson ==
+              this.secondaryAddressPendingJson);
 }
 
 class CustomersCompanion extends UpdateCompanion<CustomerRow> {
@@ -2085,6 +2185,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
   final Value<bool> onlyReturned;
   final Value<String?> promiseCycleJson;
   final Value<String> promiseState;
+  final Value<String?> secondaryAddressJson;
+  final Value<String?> secondaryAddressPendingJson;
   final Value<int> rowid;
   const CustomersCompanion({
     this.serverId = const Value.absent(),
@@ -2135,6 +2237,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     this.onlyReturned = const Value.absent(),
     this.promiseCycleJson = const Value.absent(),
     this.promiseState = const Value.absent(),
+    this.secondaryAddressJson = const Value.absent(),
+    this.secondaryAddressPendingJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CustomersCompanion.insert({
@@ -2186,6 +2290,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     this.onlyReturned = const Value.absent(),
     this.promiseCycleJson = const Value.absent(),
     this.promiseState = const Value.absent(),
+    this.secondaryAddressJson = const Value.absent(),
+    this.secondaryAddressPendingJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : serverId = Value(serverId),
        code = Value(code),
@@ -2239,6 +2345,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Expression<bool>? onlyReturned,
     Expression<String>? promiseCycleJson,
     Expression<String>? promiseState,
+    Expression<String>? secondaryAddressJson,
+    Expression<String>? secondaryAddressPendingJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2293,6 +2401,10 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       if (onlyReturned != null) 'only_returned': onlyReturned,
       if (promiseCycleJson != null) 'promise_cycle_json': promiseCycleJson,
       if (promiseState != null) 'promise_state': promiseState,
+      if (secondaryAddressJson != null)
+        'secondary_address_json': secondaryAddressJson,
+      if (secondaryAddressPendingJson != null)
+        'secondary_address_pending_json': secondaryAddressPendingJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2346,6 +2458,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Value<bool>? onlyReturned,
     Value<String?>? promiseCycleJson,
     Value<String>? promiseState,
+    Value<String?>? secondaryAddressJson,
+    Value<String?>? secondaryAddressPendingJson,
     Value<int>? rowid,
   }) {
     return CustomersCompanion(
@@ -2398,6 +2512,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
       onlyReturned: onlyReturned ?? this.onlyReturned,
       promiseCycleJson: promiseCycleJson ?? this.promiseCycleJson,
       promiseState: promiseState ?? this.promiseState,
+      secondaryAddressJson: secondaryAddressJson ?? this.secondaryAddressJson,
+      secondaryAddressPendingJson:
+          secondaryAddressPendingJson ?? this.secondaryAddressPendingJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2551,6 +2668,16 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     if (promiseState.present) {
       map['promise_state'] = Variable<String>(promiseState.value);
     }
+    if (secondaryAddressJson.present) {
+      map['secondary_address_json'] = Variable<String>(
+        secondaryAddressJson.value,
+      );
+    }
+    if (secondaryAddressPendingJson.present) {
+      map['secondary_address_pending_json'] = Variable<String>(
+        secondaryAddressPendingJson.value,
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2608,6 +2735,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
           ..write('onlyReturned: $onlyReturned, ')
           ..write('promiseCycleJson: $promiseCycleJson, ')
           ..write('promiseState: $promiseState, ')
+          ..write('secondaryAddressJson: $secondaryAddressJson, ')
+          ..write('secondaryAddressPendingJson: $secondaryAddressPendingJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -27958,6 +28087,8 @@ typedef $$CustomersTableCreateCompanionBuilder = CustomersCompanion Function({
   Value<bool> onlyReturned,
   Value<String?> promiseCycleJson,
   Value<String> promiseState,
+  Value<String?> secondaryAddressJson,
+  Value<String?> secondaryAddressPendingJson,
   Value<int> rowid,
 });
 typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
@@ -28009,6 +28140,8 @@ typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
   Value<bool> onlyReturned,
   Value<String?> promiseCycleJson,
   Value<String> promiseState,
+  Value<String?> secondaryAddressJson,
+  Value<String?> secondaryAddressPendingJson,
   Value<int> rowid,
 });
 
@@ -28258,6 +28391,16 @@ class $$CustomersTableFilterComposer
 
   ColumnFilters<String> get promiseState => $composableBuilder(
     column: $table.promiseState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get secondaryAddressJson => $composableBuilder(
+    column: $table.secondaryAddressJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get secondaryAddressPendingJson => $composableBuilder(
+    column: $table.secondaryAddressPendingJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -28510,6 +28653,16 @@ class $$CustomersTableOrderingComposer
     column: $table.promiseState,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get secondaryAddressJson => $composableBuilder(
+    column: $table.secondaryAddressJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get secondaryAddressPendingJson => $composableBuilder(
+    column: $table.secondaryAddressPendingJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CustomersTableAnnotationComposer
@@ -28730,6 +28883,16 @@ class $$CustomersTableAnnotationComposer
     column: $table.promiseState,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get secondaryAddressJson => $composableBuilder(
+    column: $table.secondaryAddressJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get secondaryAddressPendingJson => $composableBuilder(
+    column: $table.secondaryAddressPendingJson,
+    builder: (column) => column,
+  );
 }
 
 class $$CustomersTableTableManager
@@ -28811,6 +28974,9 @@ class $$CustomersTableTableManager
                 Value<bool> onlyReturned = const Value.absent(),
                 Value<String?> promiseCycleJson = const Value.absent(),
                 Value<String> promiseState = const Value.absent(),
+                Value<String?> secondaryAddressJson = const Value.absent(),
+                Value<String?> secondaryAddressPendingJson =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CustomersCompanion(
                 serverId: serverId,
@@ -28861,6 +29027,8 @@ class $$CustomersTableTableManager
                 onlyReturned: onlyReturned,
                 promiseCycleJson: promiseCycleJson,
                 promiseState: promiseState,
+                secondaryAddressJson: secondaryAddressJson,
+                secondaryAddressPendingJson: secondaryAddressPendingJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -28913,6 +29081,9 @@ class $$CustomersTableTableManager
                 Value<bool> onlyReturned = const Value.absent(),
                 Value<String?> promiseCycleJson = const Value.absent(),
                 Value<String> promiseState = const Value.absent(),
+                Value<String?> secondaryAddressJson = const Value.absent(),
+                Value<String?> secondaryAddressPendingJson =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CustomersCompanion.insert(
                 serverId: serverId,
@@ -28963,6 +29134,8 @@ class $$CustomersTableTableManager
                 onlyReturned: onlyReturned,
                 promiseCycleJson: promiseCycleJson,
                 promiseState: promiseState,
+                secondaryAddressJson: secondaryAddressJson,
+                secondaryAddressPendingJson: secondaryAddressPendingJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

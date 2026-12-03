@@ -15,6 +15,7 @@ import 'invoice_kind_label.dart';
 import 'promise_cycle_mark.dart';
 import 'returned_mark.dart';
 import 'work_marks_row.dart';
+import 'secondary_address_ui.dart';
 
 /// The Home work-list row (FR-M-067, owner request 2026-11-23, design guide §5.1), four lines:
 /// 1. name, and only the amount at the far right;
@@ -97,6 +98,8 @@ class CustomerWorkRow extends ConsumerWidget {
               const SizedBox(height: Space.s2),
               Text(where.join(' · '), key: const Key('work-row-where'), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis),
             ],
+            // FR-M-101: the second address, when there is one.
+            SecondaryAddressLine(customer: customer),
             // FR-M-085: the customer has an invoice returned in the ERP (shown, never counted).
             if (customer.hasReturned) ...[
               const SizedBox(height: Space.s8),

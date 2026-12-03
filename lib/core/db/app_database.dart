@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -263,6 +263,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 25) {
             if (!await _hasTable('admin_cache')) await m.createTable(adminCache);
           }
+          // v26 (contract 1.65.0, FR-CUS-025, FR-M-101): a customer's secondary address and its open request, two
+          // nullable columns of the customer cache; the next pull fills them. Nothing unsynced is touched.
+          if (from < 26) {
+            await _ensureColumn(m, customers, customers.secondaryAddressJson);
+            await _ensureColumn(m, customers, customers.secondaryAddressPendingJson);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -286,7 +292,11 @@ class AppDatabase extends _$AppDatabase {
     for (final r in await customSelect('SELECT customer_id, invoice_no FROM plans WHERE invoice_no IS NOT NULL$returned').get()) {
       invoices.putIfAbsent(r.read<String>('customer_id'), () => []).add(r.read<String>('invoice_no'));
     }
-    final rows = await customSelect('SELECT server_id, name_bn, name_en, code, phones_json, address FROM customers').get();
+    // 1.65.0 (FR-M-101): the secondary address finds its customer too. The schema 19 step runs this before
+    // schema 26 adds the column.
+    final cols = await customSelect('PRAGMA table_info(customers)').get();
+    final hasSecondary = cols.any((r) => r.read<String>('name') == 'secondary_address_json');
+    final rows = await customSelect('SELECT server_id, name_bn, name_en, code, phones_json, address${hasSecondary ? ', secondary_address_json' : ''} FROM customers').get();
     for (final r in rows) {
       if (ids != null && !ids.contains(r.read<String>('server_id'))) continue;
       final id = r.read<String>('server_id');
@@ -295,7 +305,7 @@ class AppDatabase extends _$AppDatabase {
         nameEn: r.read<String?>('name_en'),
         code: r.read<String>('code'),
         phones: _storedPhoneNumbers(r.read<String>('phones_json')),
-        address: r.read<String?>('address'),
+        address: [r.read<String?>('address'), if (hasSecondary) _storedAddressText(r.read<String?>('secondary_address_json'))].whereType<String>().join(' '),
         invoiceNos: invoices[id] ?? const [],
       );
       await customStatement('UPDATE customers SET search_text = ? WHERE server_id = ?', [text, id]);
@@ -347,6 +357,17 @@ class AppDatabase extends _$AppDatabase {
       for (final e in raw)
         if (e is String && e.isNotEmpty) e else if (e is Map && e['n'] is String) e['n'] as String,
     ];
+  }
+
+  /// The text in `customers.secondary_address_json` (customers `domain/secondary_address.dart`).
+  static String? _storedAddressText(String? json) {
+    if (json == null) return null;
+    try {
+      final raw = jsonDecode(json);
+      return raw is Map && raw['text'] is String ? raw['text'] as String : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<bool> _hasTable(String name) async =>

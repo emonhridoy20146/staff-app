@@ -85,6 +85,7 @@ String inboxContextLine(AppLocalizations l, Fmt f, StaffLabeler who, InboxRow r)
       else if (r.amountPoisha != null)
         f.money(r.amountPoisha!),
       if (r.breakCount != null && r.breakCount! > 0) l.adminBrokeTimes(f.num(r.breakCount!)),
+      ?r.text,
     ].join(' · ');
 
 Color inboxColor(BuildContext context, InboxRow r) {

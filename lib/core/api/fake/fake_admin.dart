@@ -20,6 +20,8 @@ class FakeAdmin {
     // Phase 3 (FR-M-100).
     'payroll.view', 'settings.manage', 'notification.broadcast', 'audit.view', 'user.manage', 'erp.sync',
     'target.manage',
+    // 1.65.0 (FR-CUS-025).
+    'customer.address.approve', 'customer.address.manage',
   ];
 
   /// Every `GET /reports/staff-activity` query.

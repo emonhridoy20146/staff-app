@@ -7286,4 +7286,217 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminStatsPinSet => 'Set directly';
+
+  @override
+  String get addrErpLabel => 'ERP';
+
+  @override
+  String get addrErpLabelLong => 'ERP address';
+
+  @override
+  String get addrSecondaryLabel => 'Second address';
+
+  @override
+  String addrAddedBy(String who) {
+    return 'Added by $who';
+  }
+
+  @override
+  String addrChangedBy(String who) {
+    return 'Changed by $who';
+  }
+
+  @override
+  String get addrOffice => 'Office';
+
+  @override
+  String get addrWaitingSend => 'Waiting to send';
+
+  @override
+  String get addrPendingChip => 'Waiting for approval';
+
+  @override
+  String get addrRequestWaitingSend => 'Request waiting to send';
+
+  @override
+  String addrPendingEdit(String text) {
+    return 'Asked to change it to: $text';
+  }
+
+  @override
+  String get addrPendingRemove => 'Asked to remove it';
+
+  @override
+  String addrReasonIs(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get addrOfflineConflict =>
+      'Someone else added an address first, so yours was sent for approval. Nothing to retry.';
+
+  @override
+  String get addrOfflineConflictShort =>
+      'Added offline while another address existed';
+
+  @override
+  String get addrAdd => 'Add address';
+
+  @override
+  String get addrRequestEdit => 'Ask to change';
+
+  @override
+  String get addrRequestRemove => 'Ask to remove';
+
+  @override
+  String get addrEditDirect => 'Change address';
+
+  @override
+  String get addrRemoveDirect => 'Remove address';
+
+  @override
+  String get addrHistory => 'Address history';
+
+  @override
+  String get addrReasonLabel => 'Reason';
+
+  @override
+  String get addrErrEmpty => 'Write the address';
+
+  @override
+  String get addrErrSame => 'This is the address already saved';
+
+  @override
+  String addrErrTooLong(String max) {
+    return 'Keep the address within $max characters';
+  }
+
+  @override
+  String addrErrReasonShort(String min) {
+    return 'Write a reason of at least $min characters';
+  }
+
+  @override
+  String addrErrReasonLong(String max) {
+    return 'Keep the reason within $max characters';
+  }
+
+  @override
+  String get addrSendRequest => 'Send request';
+
+  @override
+  String get addrAddTitle => 'Add a second address';
+
+  @override
+  String get addrAddNote =>
+      'The ERP address stays as it is. Once added, changing or removing this address needs approval.';
+
+  @override
+  String get addrRequestEditTitle => 'Ask to change the second address';
+
+  @override
+  String get addrRequestRemoveTitle => 'Ask to remove the second address';
+
+  @override
+  String get addrRequestNote =>
+      'The current address stays until a manager decides. Works without internet; it is sent when you are online.';
+
+  @override
+  String get addrEditDirectTitle => 'Change the second address';
+
+  @override
+  String get addrRemoveDirectTitle => 'Remove the second address';
+
+  @override
+  String get addrDirectNote => 'Applied at once for everyone. Needs internet.';
+
+  @override
+  String get addrSaved => 'Address added';
+
+  @override
+  String get addrRequested => 'Request sent for approval';
+
+  @override
+  String get addrChanged => 'Address changed';
+
+  @override
+  String get addrRemoved => 'Address removed';
+
+  @override
+  String get addrNeedsInternet => 'No internet. This change needs internet.';
+
+  @override
+  String get addrNotAllowed => 'You do not have permission for this';
+
+  @override
+  String get addrAlreadyDecided => 'This request was already decided';
+
+  @override
+  String get addrHistoryEmpty => 'No changes yet';
+
+  @override
+  String get addrHistoryOffline =>
+      'No internet. Address history needs internet.';
+
+  @override
+  String get addrStatusApplied => 'Applied';
+
+  @override
+  String get addrStatusPending => 'Waiting';
+
+  @override
+  String get addrStatusApproved => 'Approved';
+
+  @override
+  String get addrStatusRejected => 'Rejected';
+
+  @override
+  String get addrStatusSuperseded => 'Replaced';
+
+  @override
+  String get addrKindAdded => 'Added';
+
+  @override
+  String get addrKindSetByOffice => 'Set by the office';
+
+  @override
+  String get addrKindRemovedByOffice => 'Removed by the office';
+
+  @override
+  String get addrKindEditRequest => 'Request to change';
+
+  @override
+  String get addrKindConflictRequest => 'Added offline, sent for approval';
+
+  @override
+  String get addrKindRemoveRequest => 'Request to remove';
+
+  @override
+  String addrDecidedBy(String who) {
+    return 'Decided by $who';
+  }
+
+  @override
+  String addrPrevious(String text) {
+    return 'Before: $text';
+  }
+
+  @override
+  String get adminAddressTitle => 'Address requests';
+
+  @override
+  String adminAddressNow(String text) {
+    return 'Now: $text';
+  }
+
+  @override
+  String adminAddressErp(String text) {
+    return 'ERP: $text';
+  }
+
+  @override
+  String get syncEntityAddress => 'Second address';
+
+  @override
+  String get addrDecidedNotice => 'Your address request was decided';
 }

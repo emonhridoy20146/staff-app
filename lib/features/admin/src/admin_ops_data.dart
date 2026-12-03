@@ -5,6 +5,7 @@ import '../../../core/api/api_models.dart';
 import '../../../core/api/field_api.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
+import '../../customers/customers.dart' show AddressChange, applyAddressAnswer;
 import 'admin_data.dart';
 import 'admin_domain.dart';
 import 'admin_ops_domain.dart';
@@ -148,6 +149,12 @@ final adminTagReviewProvider = StreamProvider.autoDispose<AdminResult<Rows<TagRe
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
   return adminStream<Rows<TagReview>>(ref, 'tags.$branch', (api, _) => api.tagReviewQueue(branchId: branch), (raw) => [for (final j in _list(raw)) TagReview.fromJson(j, lang)]);
+});
+
+/// Staff requests to change or remove a customer's secondary address, waiting (contract 1.65.0, FR-M-101).
+final adminAddressRequestsProvider = StreamProvider.autoDispose<AdminResult<Rows<AddressChange>>>((ref) {
+  final branch = ref.watch(adminBranchProvider);
+  return adminStream<Rows<AddressChange>>(ref, 'address-requests.$branch', (api, _) => api.addressRequests(branchId: branch), AddressChange.listOf);
 });
 
 typedef DevicesView = ({Rows<DeviceRow> pending, Map<String, String> names});
@@ -334,6 +341,12 @@ class AdminOpsService {
   Future<AdminFailure?> decideTag(String eventId, {required bool approve, String? reason}) => _run((api) => api.decideTagReview(eventId, approve: approve, reason: reason?.trim()));
 
   Future<AdminFailure?> approveDevice(String id) => _run((api) => api.approveDevice(id));
+
+  /// Approves or rejects a secondary-address request (1.65.0); the customer on this phone takes the answer.
+  Future<AdminFailure?> decideAddress(AddressChange r, {required bool approve, String? reason}) => _run((api) async {
+        final answer = approve ? await api.approveAddressRequest(r.id) : await api.rejectAddressRequest(r.id, reason: reason!.trim());
+        await applyAddressAnswer(_ref.read(databaseProvider), r.customerId, answer);
+      });
 }
 
 final adminOpsServiceProvider = Provider<AdminOpsService>(AdminOpsService.new);

@@ -30,6 +30,8 @@ const adminKeys = [
   // Phase 3 (FR-M-100).
   Perm.payrollView, Perm.settingsManage, Perm.notificationBroadcast, Perm.auditView, Perm.userManage,
   Perm.erpSync,
+  // 1.65.0 (FR-M-101): approvers of secondary-address requests (SA/AM/BM).
+  Perm.customerAddressApprove,
 ];
 
 /// Whether the Admin tab and its Me entry exist for this user.
