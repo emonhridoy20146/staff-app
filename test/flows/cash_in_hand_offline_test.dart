@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +42,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
     await settle(t);
-    h.read(routerProvider).push('/cash/in-hand');
+    unawaited(h.read(routerProvider).push('/cash/in-hand'));
     await settle(t);
 
     final money = h.read(fmtProvider).money(before + 150000);
@@ -55,7 +57,7 @@ void main() {
     await settle(t);
     h.read(routerProvider).pop();
     await settle(t);
-    h.read(routerProvider).push('/cash/in-hand');
+    unawaited(h.read(routerProvider).push('/cash/in-hand'));
     await settle(t);
     expect(find.byKey(const Key('cash-in-hand-offline')), findsNothing);
     expect((t.widget<Text>(find.byKey(const Key('cash-in-hand-total')))).data, h.read(fmtProvider).money(h.read(cashOnHandProvider).value!.onHand));
