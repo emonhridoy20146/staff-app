@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: targets with progress and set / clear; FR-M-099 amended, contract 1.62.0)
+- **Targets has two tabs.**
+  - **Monthly (ERP)**, from `GET /hr/performance` (target.view):
+    - a summary: the share of the month gone, linked count, how many are behind
+    - each person's collection and sales target as a bar with the "expected by today" line and the pace in words (এগিয়ে / ঠিক পথে / পিছিয়ে / টার্গেট নেই); TalkBack reads the figures and the pace
+    - the furthest behind on top; people without an ERP employee say so
+    - month arrows (up to next month, since targets are set ahead)
+    - a stale ERP answer is labelled with its time; ERP HR switched off says so, and the Daily tab still works
+  - **Daily (field)**: today's FOS daily target per person, with the field month to date as a bar (`fos` of the same answer). ERP and field money are never added together.
+- **Set / remove a target** (new `Perm.targetManage`, `target.manage`):
+  - tapping a linked person opens a sheet with collection and sales targets in taka (Bangla or Latin digits) and a note
+  - a confirmation names the person, the month and both amounts; then `PUT /hr/targets` (one person)
+  - "remove target" sends both as null
+  - an empty form, `not_linked`, `ERP_REJECTED` and HR off are said in words; nothing is optimistic
+- **HR & salary target card:** the ERP target as the same bars with the share of the month gone, "not linked" when there is no ERP employee, and the ERP time (stale in warning colour).
+- `FieldApi.hrTeamPerformance`, `hrSetTargets`; `admin_targets_domain.dart` (`paceOf`, `barOf`, `monthSharePct`, `TeamPerf`).
+- 27 strings (bn, en). Tests: `test/flows/admin_targets_test.dart` (10). Goldens: `staff-hr-*` regenerated; `targets-*` (bn/en, light/dark, 1.3), `target-sheet-bn-light` and `targets-daily-bn-light` added.
+
 ### Fixed (owner report 2026-12-03: first login stayed on "connecting", then a network error; FR-M-094 amended, ADR-M56)
 - **Cause:** field-api fills a `/sync/bootstrap` page within a 15 s work budget and a Vercel call may run 60 s, but the app gave up after 30 s (`receiveTimeout`). The snapshot never retried a page and kept its cursor only in memory, so one slow page (a cold start, a branch's customers) failed the whole first download, Retry began again at page 1, and the screen said "check internet" for any error.
 - **Fix:**

@@ -542,6 +542,15 @@ class FieldApi {
   Future<Json> hrUserPerformance(String userId, String month) =>
       _call(() => _dio.get<dynamic>('/hr/users/$userId/performance', queryParameters: {'month': month}), (d) => d as Json);
 
+  /// `hrTeamPerformance` (target.view, 1.62.0): everyone in scope with their monthly ERP targets and achievement,
+  /// the field month to date and the share of the month gone, from one ERP call.
+  Future<Json> hrTeamPerformance({String? branchId, required String month}) =>
+      _call(() => _dio.get<dynamic>('/hr/performance', queryParameters: {'branchId': ?branchId, 'month': month}), (d) => d as Json);
+
+  /// `hrSetTargets` (target.manage, 1.62.0): monthly ERP targets of up to 200 people in one ERP request (all or none).
+  Future<Json> hrSetTargets({required String month, required List<Json> items}) =>
+      _call(() => _dio.put<dynamic>('/hr/targets', data: {'month': month, 'items': items}), (d) => d as Json);
+
   /// `hrDataQuality` (report.view): staff without an ERP employee and attendance the ERP refused.
   Future<Json> hrDataQuality({String? branchId}) =>
       _call(() => _dio.get<dynamic>('/hr/data-quality', queryParameters: {'branchId': ?branchId}), (d) => d as Json);
