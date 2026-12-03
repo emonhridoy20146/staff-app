@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: "Name · branch code" everywhere in Admin; FR-M-098 amended, contract 1.61.0)
+- **Staff directory:** `GET /users/directory` (user.view) is kept in `admin_cache` per user and loaded once per sign-in. Later loads send `since` (the previous `serverTime`) and merge the changed rows by id. It is kept until sign-out or user switch; a 403 drops it.
+- **One label everywhere:** `adminStaffLabelProvider` / `staffLabel` show "সজীব আহমেদ · BRL01". The name and home-branch code come from the directory; when the directory doesn't know the person, or the user lacks `user.view`, the row's own name and its `branchCode` (`LatestLocation` / `TrackingStatusRow`, 1.61.0) are used. The code is never added twice. Used on:
+  - live map markers, tracking and location rows, the staff sheet
+  - the attendance board, day screen title
+  - staff list and page, targets
+  - collections (row, sheet, void / resolve confirmations), cash and deposits, promises (owner with `owner.branchCode`)
+  - leave and phone approvals, notice recipients, HR data problems, phone sync rows
+- Rows now keep the user id they were sent (`collector.id`, deposit / leave / sync `userId`, promise `owner.id`).
+- `FieldApi.userDirectory`. Tests: `test/flows/admin_staff_name_test.dart` (5); 3 admin flow expectations now read "name · code". Admin goldens regenerated.
+
 ### Changed (owner request 2026-12-03: readable settings and audit; FR-M-100 amended; contract 1.63.0 pinned)
 - **Contract 1.63.0** pinned (`docs/contract/openapi.yaml` from field-api main 3a7b042). The app's client is still the hand-written `FieldApi` facade (ADR-M04 interim), so "regenerate" means the new calls are added by hand: `settingsCatalog`, `auditCatalog`, and `audit(group:)`. The other 1.61–1.63 additions (users directory, inbox context, HR targets, staff activity, ERP override source, admin summary, ETag) come in the next PRs.
 - **Settings** now come from `GET /settings/catalog`:

@@ -84,7 +84,7 @@ class _AdminDayScreenState extends ConsumerState<AdminDayScreen> {
     final who = widget.name ?? widget.userId;
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(who)),
+      appBar: AppBar(title: Text(ref.watch(adminStaffLabelProvider)(widget.userId, widget.name))),
       body: !access.can(Perm.attendanceView) && !access.can(Perm.attendanceOverride)
           ? AdminErrorView(failure: const AdminFailure(AdminError.forbidden), onRetry: () {})
           : Column(children: [

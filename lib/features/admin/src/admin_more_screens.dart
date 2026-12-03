@@ -11,6 +11,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
+import 'admin_data.dart';
 import 'admin_actions.dart';
 import 'admin_more_data.dart';
 import 'admin_more_domain.dart';
@@ -155,7 +156,7 @@ class AdminHrQualityScreen extends ConsumerWidget {
               RowsCard(children: [
                 for (final u in q.unlinked)
                   ListTile(
-                    title: Text(u.name),
+                    title: Text(ref.watch(adminStaffLabelProvider)(u.userId, u.name)),
                     subtitle: Text([u.code, l.adminHrWaiting(f.num(u.waiting)), if (u.oldest != null) l.adminSince(f.date(u.oldest!))].join(' · ')),
                   ),
               ]),
@@ -251,7 +252,7 @@ class AdminNoticeRecipientsScreen extends ConsumerWidget {
                 ListTile(
                   key: Key('admin-recipient-${r.userId}'),
                   leading: Icon(r.acked ? Icons.done_all_rounded : Icons.schedule_rounded, color: r.acked ? sem.success.fg : sem.warning.fg),
-                  title: Text(r.name),
+                  title: Text(ref.watch(adminStaffLabelProvider)(r.userId, r.name)),
                   subtitle: Text(r.acked ? l.adminNoticeReadAt(r.ackedAt == null ? '' : f.dateTime(r.ackedAt!)) : l.adminNoticeNotRead),
                 ),
             ]),
@@ -400,7 +401,7 @@ class AdminSystemScreen extends ConsumerWidget {
                 for (final p in s.phones)
                   ListTile(
                     leading: Icon(p.lastError != null ? Icons.error_outline_rounded : Icons.phone_android_rounded, color: p.lastError != null ? sem.danger.fg : null),
-                    title: Text(p.userName),
+                    title: Text(ref.watch(adminStaffLabelProvider)(p.userId, p.userName)),
                     subtitle: Text([
                       if (p.lastSeenAt != null) f.dateTime(p.lastSeenAt!),
                       if (p.pending > 0) l.adminPendingItems(f.num(p.pending)),

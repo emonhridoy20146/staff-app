@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
+import 'admin_data.dart';
 import 'admin_actions.dart';
 import 'admin_more_screens.dart';
 import 'admin_pin_screens.dart';
@@ -185,13 +186,13 @@ class _LeavePart extends ConsumerWidget {
         for (final r in rows)
           Column(key: Key('admin-leave-${r.id}'), children: [
             ListTile(
-              title: Text(r.userName),
+              title: Text(ref.watch(adminStaffLabelProvider)(r.userId, r.userName)),
               subtitle: Text([l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days)), leaveTypeLabel(l, r.type), if (r.reason != null && r.reason!.isNotEmpty) r.reason!].join(' · ')),
             ),
             AdminDecideButtons(
                 id: r.id,
-                onApprove: () => adminDecide(context, ref, approve: true, title: l.adminLeaveTitle, details: [r.userName, l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (_) => svc.decideLeave(r.id, approve: true), refresh: () => ref.invalidate(adminLeaveProvider)),
-                onReject: () => adminDecide(context, ref, approve: false, title: l.adminLeaveTitle, details: [r.userName, l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (why) => svc.decideLeave(r.id, approve: false, reason: why), refresh: () => ref.invalidate(adminLeaveProvider)),
+                onApprove: () => adminDecide(context, ref, approve: true, title: l.adminLeaveTitle, details: [ref.read(adminStaffLabelProvider)(r.userId, r.userName), l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (_) => svc.decideLeave(r.id, approve: true), refresh: () => ref.invalidate(adminLeaveProvider)),
+                onReject: () => adminDecide(context, ref, approve: false, title: l.adminLeaveTitle, details: [ref.read(adminStaffLabelProvider)(r.userId, r.userName), l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days))], send: (why) => svc.decideLeave(r.id, approve: false, reason: why), refresh: () => ref.invalidate(adminLeaveProvider)),
               ),
           ]),
       ],
@@ -274,7 +275,7 @@ class _DevicesPart extends ConsumerWidget {
         for (final dev in d.pending)
           Column(key: Key('admin-device-${dev.id}'), children: [
             ListTile(
-              title: Text(d.names[dev.userId] ?? dev.userId),
+              title: Text(ref.watch(adminStaffLabelProvider)(dev.userId, d.names[dev.userId])),
               subtitle: Text([
                 dev.model,
                 if (dev.androidVersion != null) 'Android ${dev.androidVersion}',
@@ -290,7 +291,7 @@ class _DevicesPart extends ConsumerWidget {
                 ref,
                 approve: true,
                 title: l.adminDevicesTitle,
-                details: [d.names[dev.userId] ?? dev.userId, dev.model, l.adminDeviceApproveNote],
+                details: [ref.read(adminStaffLabelProvider)(dev.userId, d.names[dev.userId]), dev.model, l.adminDeviceApproveNote],
                 send: (_) => svc.approveDevice(dev.id),
                 refresh: () => ref.invalidate(adminDevicesProvider),
               ),
@@ -353,7 +354,7 @@ class _AdminStaffScreenState extends ConsumerState<AdminStaffScreen> {
                       for (final u in rows)
                         ListTile(
                           key: Key('admin-staff-${u.id}'),
-                          title: Text(u.name),
+                          title: Text(ref.watch(adminStaffLabelProvider)(u.id, u.name)),
                           subtitle: Text([roleLabel(l, u.role), ?u.employeeCode, if (!u.active) l.adminInactive].join(' · ')),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => context.push('/admin/staff/${u.id}'),
@@ -394,7 +395,7 @@ class AdminStaffDetailScreen extends ConsumerWidget {
               AppCard(
                 key: const Key('admin-staff-card'),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(u.name, style: Theme.of(context).textTheme.titleMedium),
+                  Text(ref.watch(adminStaffLabelProvider)(u.id, u.name), style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: Space.s8),
                   KeyValueRow(label: l.adminRole, value: Text(roleLabel(l, u.role))),
                   if (u.employeeCode != null) KeyValueRow(label: l.adminEmployeeCode, value: Text(u.employeeCode!)),
@@ -510,7 +511,7 @@ class AdminTargetsScreen extends ConsumerWidget {
                 for (final t in rows)
                   ListTile(
                     key: Key('admin-target-${t.userId}'),
-                    title: Text(t.name),
+                    title: Text(ref.watch(adminStaffLabelProvider)(t.userId, t.name)),
                     subtitle: Text(!t.workingDay ? l.adminDayOff : [l.adminVisitsTarget(f.dec(t.visits)), t.personal ? l.adminTargetPersonal : l.adminTargetBranch].join(' · ')),
                     trailing: Text(t.workingDay ? f.money(t.amountPoisha) : '—'),
                   ),

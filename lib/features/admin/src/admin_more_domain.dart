@@ -95,14 +95,16 @@ class ErpLink {
 
 /// One phone's sync (`DeviceSyncState`).
 class SyncRow {
-  const SyncRow({required this.userName, required this.pending, this.lastSeenAt, this.appVersion, this.lastError});
+  const SyncRow({this.userId, required this.userName, required this.pending, this.lastSeenAt, this.appVersion, this.lastError});
   factory SyncRow.fromJson(Json j) => SyncRow(
+        userId: j['userId'] as String?,
         userName: _str(j['userName']),
         pending: _int(j['pendingReported']),
         lastSeenAt: _time(j['lastSeenAt']) ?? _time(j['lastPullAt']),
         appVersion: j['appVersion'] as String?,
         lastError: (j['lastError'] as String?)?.trim().isEmpty ?? true ? null : j['lastError'] as String,
       );
+  final String? userId;
   final String userName;
   final int pending;
   final DateTime? lastSeenAt;

@@ -93,7 +93,7 @@ void main() {
     expect(find.byKey(const Key('admin-audit-au-1')), findsOneWidget);
     h.read(routerProvider).go('/admin/hr-quality');
     await settle(t);
-    expect(find.text('নাঈম ইসলাম'), findsOneWidget);
+    expect(find.text('নাঈম ইসলাম · BRL01'), findsOneWidget);
     expect(find.textContaining('LOCKED'), findsOneWidget);
     await close(t, h);
   });

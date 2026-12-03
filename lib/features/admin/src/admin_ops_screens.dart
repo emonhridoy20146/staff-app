@@ -163,7 +163,7 @@ class _CollectionTile extends ConsumerWidget {
     final f = ref.watch(fmtProvider);
     final cs = Theme.of(context).colorScheme;
     final lines = [
-      [c.collectorName, methodLabel(l, c.method), if (c.recordedAt != null) f.time(c.recordedAt!)].where((s) => s.isNotEmpty).join(' · '),
+      [ref.watch(adminStaffLabelProvider)(c.collectorId, c.collectorName), methodLabel(l, c.method), if (c.recordedAt != null) f.time(c.recordedAt!)].where((s) => s.isNotEmpty).join(' · '),
       collectionStatusLabel(l, c.status),
       if (c.conflictMessage != null && c.conflictMessage!.isNotEmpty) c.conflictMessage!,
     ];
@@ -208,7 +208,7 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
     final reason = await askDecision(
       context,
       title: l.adminVoidTitle,
-      details: [l.adminMoneyLine(f.money(c.amountPoisha), c.customerName), l.adminReceiptLine(c.receiptNo, c.collectorName)],
+      details: [l.adminMoneyLine(f.money(c.amountPoisha), c.customerName), l.adminReceiptLine(c.receiptNo, ref.read(adminStaffLabelProvider)(c.collectorId, c.collectorName))],
       confirmLabel: l.adminVoidConfirm,
       reasonRequired: true,
       danger: true,
@@ -224,7 +224,7 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
     final reason = await askDecision(
       context,
       title: resolveLabel(l, a),
-      details: [l.adminMoneyLine(f.money(c.amountPoisha), c.customerName), l.adminReceiptLine(c.receiptNo, c.collectorName), ?c.conflictMessage],
+      details: [l.adminMoneyLine(f.money(c.amountPoisha), c.customerName), l.adminReceiptLine(c.receiptNo, ref.read(adminStaffLabelProvider)(c.collectorId, c.collectorName)), ?c.conflictMessage],
       confirmLabel: resolveLabel(l, a),
       reasonRequired: true,
       danger: a == ResolveAction.voidIt || a == ResolveAction.refund,
@@ -267,7 +267,7 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
             if (c.pendingInErp) const Align(alignment: Alignment.centerLeft, child: PendingInErpChip()),
             const SizedBox(height: Space.s8),
             KeyValueRow(label: l.adminReceiptNo, value: Text(c.receiptNo)),
-            KeyValueRow(label: l.adminCollector, value: Text(c.collectorName)),
+            KeyValueRow(label: l.adminCollector, value: Text(ref.watch(adminStaffLabelProvider)(c.collectorId, c.collectorName))),
             KeyValueRow(label: l.adminMethod, value: Text(methodLabel(l, c.method))),
             KeyValueRow(label: l.adminDayStatus, value: Text(collectionStatusLabel(l, c.status))),
             if (c.recordedAt != null) KeyValueRow(label: l.adminRecordedAt, value: Text(f.dateTime(c.recordedAt!))),
@@ -342,7 +342,7 @@ class AdminCashScreen extends ConsumerWidget {
                   for (final p in d.positions)
                     ListTile(
                       key: Key('admin-cash-${p.userId}'),
-                      title: Text(p.userName),
+                      title: Text(ref.watch(adminStaffLabelProvider)(p.userId, p.userName)),
                       subtitle: Text(
                         [
                           if (p.limitPoisha > 0) l.adminCashLimit(f.money(p.limitPoisha)),
@@ -370,7 +370,7 @@ class AdminCashScreen extends ConsumerWidget {
                 children: [
                   for (final dep in d.deposits)
                     ListTile(
-                      title: Text(dep.userName),
+                      title: Text(ref.watch(adminStaffLabelProvider)(dep.userId, dep.userName)),
                       subtitle: Text(
                         [
                           if (dep.depositedAt != null) f.dateTime(dep.depositedAt!),
@@ -402,7 +402,7 @@ class AdminPromisesScreen extends ConsumerWidget {
       title: Text(p.customerName),
       subtitle: Text(
         [
-          p.byName,
+          ref.watch(adminStaffLabelProvider)(p.ownerId, p.byName, code: p.ownerBranchCode),
           f.date(p.promisedDate),
           if (p.paidPoisha > 0) l.adminPaidTowards(f.money(p.paidPoisha)),
           if (p.attempt > 1) l.adminAttempt(f.num(p.attempt)),

@@ -162,6 +162,43 @@ class AdminService {
     return r.data ?? const {};
   }
 
+  /// The staff directory (contract 1.61.0 `GET /users/directory`, user.view), kept in `admin_cache` per user: the
+  /// kept rows at once, then only the users changed since the last answer's `serverTime`, merged by id. Without
+  /// the key, or before anything was ever fetched and the call fails, it is empty (labels then show the name as
+  /// sent). Never throws.
+  Stream<Map<String, StaffDirEntry>> directory() async* {
+    const key = 'directory';
+    Map<String, StaffDirEntry> parse(Map<String, Json> rows) => {for (final e in rows.entries) e.key: StaffDirEntry.fromJson(e.value)};
+    if (!_ref.read(accessProvider).can(Perm.userView)) {
+      yield const {};
+      return;
+    }
+    final kept = await _cached(key);
+    var rows = <String, Json>{};
+    String? since;
+    if (kept?.$1 case final Json m) {
+      rows = {for (final e in ((m['rows'] as Map?) ?? const {}).entries) if (e.value is Json) '${e.key}': e.value as Json};
+      since = m['serverTime'] as String?;
+      yield parse(rows);
+    }
+    try {
+      final answer = await _api.userDirectory(since: since);
+      rows = mergeDirectory(rows, answer);
+      await _store(key, {'rows': rows, 'serverTime': answer['serverTime']}, _now());
+      report(null);
+      yield parse(rows);
+    } catch (e) {
+      report(e);
+      if (adminFailureOf(e).error == AdminError.forbidden) {
+        final user = _userId;
+        if (user != null) await _ref.read(databaseProvider).adminCacheDrop(user, key);
+        yield const {};
+      } else if (kept == null) {
+        yield const {};
+      }
+    }
+  }
+
   /// Sets (or with [OverrideStatus.auto] removes) the override of one day (FR-ATT-017). Not optimistic: the
   /// screen shows the server's day only after it answered.
   Future<(AdminDay?, AdminFailure?)> overrideDay({required String userId, required String date, required OverrideStatus status, required String reason}) async {
@@ -218,6 +255,22 @@ Future<Map<String, Object?>> fetchUsersRaw(FieldApi api, {String? branchId, List
 final adminServiceProvider = Provider<AdminService>((ref) {
   ref.watch(sessionProvider.select((s) => s.user?.id));
   return AdminService(ref);
+});
+
+/// The staff directory by user id (cached; see [AdminService.directory]). Lives until sign-out or user switch.
+final adminDirectoryProvider = StreamProvider<Map<String, StaffDirEntry>>((ref) {
+  ref.watch(accessProvider.select((a) => a.can(Perm.userView)));
+  return ref.watch(adminServiceProvider).directory();
+});
+
+/// Labels a staff member everywhere in Admin: "Karim · B-03" (owner request 2026-12-03). [name] and [code] are what
+/// the row itself sent, used when the directory does not know the person (or the user lacks `user.view`).
+typedef StaffLabeler = String Function(String? userId, String? name, {String? code});
+
+final adminStaffLabelProvider = Provider<StaffLabeler>((ref) {
+  final dir = ref.watch(adminDirectoryProvider).value ?? const <String, StaffDirEntry>{};
+  final lang = ref.watch(languageCodeProvider);
+  return (id, name, {code}) => staffLabel(id == null ? null : dir[id], name, code: code, lang: lang, id: id);
 });
 
 /// The branch picked in the top bar (null = all in scope).
