@@ -3482,5 +3482,10 @@
   "@adminTargetErpRejected": {"placeholders": {"message": {"type": "String"}}},
   "adminFieldMonthToDate": "Field, month to date",
   "adminErpAsOf": "ERP as of {time}",
-  "@adminErpAsOf": {"placeholders": {"time": {"type": "String"}}}
+  "@adminErpAsOf": {"placeholders": {"time": {"type": "String"}}},
+  "adminErpSource": "ERP: {name}",
+  "@adminErpSource": {"placeholders": {"name": {"type": "String"}}},
+  "adminErpCorrectionTitle": "Corrected in the ERP",
+  "attOverrideStatusErp": "Corrected in the ERP: {status}",
+  "@attOverrideStatusErp": {"placeholders": {"status": {"type": "String"}}}
 }

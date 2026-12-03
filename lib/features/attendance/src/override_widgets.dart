@@ -36,7 +36,8 @@ class OverrideNote extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final tone = context.semanticColors.info;
     final o = change;
-    final head = l.attOverrideStatus(overrideStatusText(l, o));
+    // 1.63.0: a correction made in the ERP says so, apart from an admin's change in FOS.
+    final head = o.fromErp ? l.attOverrideStatusErp(overrideStatusText(l, o)) : l.attOverrideStatus(overrideStatusText(l, o));
     final reason = o.reason.trim().isEmpty ? null : l.attOverrideReason(o.reason.trim());
     final by = [if (o.byName != null && o.byName!.isNotEmpty) o.byName!, if (o.at != null) f.dateTime(o.at!)];
     final byLine = by.isEmpty ? null : (by.length == 2 ? l.attOverrideBy(by[0], by[1]) : by.single);

@@ -7118,4 +7118,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminErpAsOf(String time) {
     return 'ERP as of $time';
   }
+
+  @override
+  String adminErpSource(String name) {
+    return 'ERP: $name';
+  }
+
+  @override
+  String get adminErpCorrectionTitle => 'Corrected in the ERP';
+
+  @override
+  String attOverrideStatusErp(String status) {
+    return 'Corrected in the ERP: $status';
+  }
 }

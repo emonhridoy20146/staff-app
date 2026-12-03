@@ -74,6 +74,15 @@ class ApiException implements Exception {
 /// with the server's own answer rather than the phone giving up first.
 const syncLongTimeout = Duration(seconds: 75);
 
+/// The answer of a GET on a route that sends an ETag (contract 1.61.0+ dashboard, days, reports, summary):
+/// [notModified] when the server answered 304 to `If-None-Match` (the phone's copy is still current).
+class EtagAnswer {
+  const EtagAnswer({this.data, this.etag, this.notModified = false});
+  final Object? data;
+  final String? etag;
+  final bool notModified;
+}
+
 class FieldApi {
   FieldApi(this._dio);
   final Dio _dio;
@@ -82,6 +91,22 @@ class FieldApi {
     try {
       final r = await f();
       return map(r.data);
+    } on DioException catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  /// GET [path] with `If-None-Match: [ifNoneMatch]` when given; a 304 is an answer, not an error.
+  Future<EtagAnswer> getEtag(String path, {Map<String, dynamic> query = const {}, String? ifNoneMatch}) async {
+    try {
+      final r = await _dio.get<dynamic>(
+        path,
+        queryParameters: query,
+        options: Options(headers: {'If-None-Match': ?ifNoneMatch}, validateStatus: (s) => s != null && (s < 300 || s == 304)),
+      );
+      final etag = r.headers.value('etag');
+      if (r.statusCode == 304) return EtagAnswer(etag: etag ?? ifNoneMatch, notModified: true);
+      return EtagAnswer(data: r.data, etag: etag);
     } on DioException catch (e) {
       throw ApiException.from(e);
     }

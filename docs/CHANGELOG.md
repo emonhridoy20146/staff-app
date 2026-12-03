@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: hub counts, ERP corrections, the override log, ETags; FR-M-098 / FR-M-093 amended, contract 1.63.0)
+- **Hub counts** from `GET /admin/summary` (report.view): Approvals (pins, leave, new phones, requests), Needs attention (open items), Cash (over the limit), Promises (due today) and Attendance (absent) show a count pill; TalkBack reads it as the tile's value. An older server (404) shows no counts.
+- **If-None-Match on the routes with an ETag:**
+  - dashboard, an attendance day, a staff member's month, broken promises by customer, team performance, the hub summary and the override log
+  - the cached answer's ETag (stored in `admin_cache.etag`) goes out, and a 304 keeps the cached answer, marked fresh, without sending it again
+  - `FieldApi.getEtag`, `adminStreamEtag`
+- **The ERP as a source of a day** (`AttendanceOverride.source`, `AttendanceDay.erpCorrection`):
+  - an override an ERP user made carries an **"ERP: name"** badge and reads "ERP তে সংশোধন করা হয়েছে"
+  - changes in the history and in the month log are tagged "ERP: name"
+  - the calendar marks such a day with its own icon and says so to TalkBack
+  - a new card shows the ERP's correction (status, the ERP's times, reason, who, when)
+  - staff side: My month's note reads "ERP তে সংশোধন করা হয়েছে: …"
+- **The month's change log** comes from `GET /attendance/overrides` (FOS admins' and ERP users' changes); an older server falls back to the days' own history.
+- The Bangla "late" status was untranslated ("late"); it now reads "লেট".
+- 3 strings (bn, en). Tests: `test/flows/admin_summary_test.dart` (8); `admin_month_test` counts two changed days (an admin's and an ERP user's). Goldens: hub, staff month and day shots regenerated; `day-erp-bn-light` added.
+
 ### Changed (owner request 2026-12-03: who promised and who paid; FR-M-086 amended, contract 1.64.0 pinned)
 - **Contract 1.64.0** pinned (field-api main f0d3d7d, FR-PRM-009).
 - **"Promised by" from the latest promise's `maker`** (`PersonRef`: id, name, home branch code) on the Promise screen rows, the Home broken card and the history. It used to come from `createdByName` or the phone's own open-promise lookup (`promiseMakersProvider`), which could name an older promise on another invoice. An older server without `maker` falls back to `createdBy` / `createdByName` and the customer's branch.

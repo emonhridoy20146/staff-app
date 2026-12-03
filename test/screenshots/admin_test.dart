@@ -137,6 +137,8 @@ void main() {
       await settleShot(t);
     });
   });
+  // Contract 1.63.0: a day an ERP user corrected ("ERP: name" and the correction).
+  testWidgets('admin day erp bn light', (t) => shot(t, 'admin/day-erp-bn-light', '/admin/attendance/u-fs-021/2026-11-05?name=সজীব আহমেদ', height: 1800));
   testWidgets('admin day without override bn light', (t) async {
     final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: (h) async {
       h.api.admin.denied.add('attendance.override');

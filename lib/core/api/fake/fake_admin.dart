@@ -107,6 +107,38 @@ class FakeAdmin {
     }
   }
 
+  /// The server is older than 1.63.0: no `/admin/summary`, no `/attendance/overrides`.
+  bool before163 = false;
+
+  /// `GET /admin/summary` (1.63.0).
+  late Json summary = {
+    'date': clock.businessDate(), 'branchId': null, //
+    'attendance': {'present': 3, 'late': 1, 'absent': 2, 'onLeave': 0, 'halfDay': 0, 'onDutyNow': 2},
+    'approvals': {'pins': 2, 'leave': 1, 'devices': 1, 'deposits': 0, 'requests': null},
+    'attention': {'open': 3, 'byType': {'collection.conflict': 1, 'promise.broken': 1, 'tracking.gps_off': 1}},
+    'cash': {'onHandPoisha': 9200000, 'overLimitStaff': 1},
+    'promises': {'dueToday': 14, 'keptToday': 6, 'brokenYesterday': 3},
+    'erp': {'mode': 'live', 'circuit': 'closed', 'lastSuccessAt': _iso(const Duration(minutes: 4)), 'lagSec': 240},
+  };
+
+  /// `GET /attendance/overrides`: every change of the days in [from, to], newest first.
+  Json _overrideLog(Map<String, dynamic> q) {
+    final user = q['userId'] as String?;
+    if (user == 'u-fs-021') _seedHistory();
+    final from = q['from'] as String, to = q['to'] as String;
+    final items = <Json>[
+      for (final d in _days.values)
+        if ((user == null || d['userId'] == user) && (d['businessDate'] as String).compareTo(from) >= 0 && (d['businessDate'] as String).compareTo(to) <= 0)
+          for (final c in (d['overrideHistory'] as List? ?? const []).cast<Json>())
+            {
+              'user': {'id': d['userId'], 'name': staff.firstWhere((s) => s['id'] == d['userId'])['name'], 'branchCode': 'BRL01'},
+              'businessDate': d['businessDate'], 'at': c['at'], 'byName': c['byName'], 'from': c['from'], 'to': c['to'], 'reason': c['reason'],
+              'source': c['source'] ?? 'fos', 'current': d['override'],
+            },
+    ]..sort((a, b) => (b['at'] as String).compareTo(a['at'] as String));
+    return {'from': from, 'to': to, 'items': items};
+  }
+
   bool _historySeeded = false;
 
   /// u-fs-021's earlier days of the current month (the admin month calendar): mostly present, Fridays off, a few
@@ -141,6 +173,18 @@ class FakeAdmin {
         'override': null, 'overrideHistory': const <Json>[], 'erpSync': null,
       };
     }
+    // An ERP user corrected one day in the ERP (1.63.0 source: erp), with the ERP's own times.
+    final erpDay = '$month-${(todayN > 5 ? 5 : 1).toString().padLeft(2, '0')}';
+    final erpAt = '${erpDay}T13:00:00Z';
+    _days['u-fs-021|$erpDay'] = {
+      ...?_days['u-fs-021|$erpDay'],
+      'userId': 'u-fs-021', 'businessDate': erpDay,
+      'override': {'status': 'present', 'reason': 'Leave: ব্যাংকে কাজ', 'byName': 'Rahim (ERP)', 'at': erpAt, 'source': 'erp'},
+      'overrideHistory': [
+        {'at': erpAt, 'byName': 'Rahim (ERP)', 'from': null, 'to': 'present', 'reason': 'Leave: ব্যাংকে কাজ', 'source': 'erp'},
+      ],
+      'erpCorrection': {'status': 'present', 'firstIn': '${erpDay}T03:00:00Z', 'lastOut': '${erpDay}T11:00:00Z', 'reason': 'Leave: ব্যাংকে কাজ', 'byName': 'Rahim (ERP)', 'at': erpAt},
+    };
     // An admin changed one absent day to present (seen on the calendar and in the month's log).
     final changed = '$month-${(todayN > 12 ? 12 : 1).toString().padLeft(2, '0')}';
     final at = '${changed}T14:20:00Z';
@@ -191,17 +235,22 @@ class FakeAdmin {
       ('GET', '/dashboard/overview') => 'report.view',
       ('GET', '/location/latest') => 'location.view',
       ('GET', '/tracking/status') => _can('location.view') ? 'location.view' : 'attendance.view',
-      ('GET', '/attendance/days') => 'attendance.view',
+      ('GET', '/attendance/days') || ('GET', '/attendance/overrides') => 'attendance.view',
+      ('GET', '/admin/summary') => 'report.view',
       ('GET', '/users') || ('GET', '/users/directory') => 'user.view',
       _ => ov != null ? 'attendance.override' : _opsKey(method, path, query),
     };
     if (route == null) return null;
+    // A server older than 1.63.0 has neither route.
+    if (before163 && (path == '/admin/summary' || path == '/attendance/overrides')) return _problem(404, 'NOT_FOUND');
     if (!_can(route)) return _problem(403, 'FORBIDDEN');
     return switch ((method, path)) {
       ('GET', '/dashboard/overview') => (200, _dashboard()),
       ('GET', '/location/latest') => (200, _latest()),
       ('GET', '/tracking/status') => (200, _tracking()),
       ('GET', '/attendance/days') => (200, _attendanceDays(query)),
+      ('GET', '/attendance/overrides') => (200, _overrideLog(query)),
+      ('GET', '/admin/summary') => (200, summary),
       ('GET', '/users') => (200, {'items': staff, 'nextCursor': null}),
       ('GET', '/users/directory') => (200, _directory(query['since'] as String?)),
       _ when ov == null => _ops(method, path, query, (body as Json?) ?? const {}),
