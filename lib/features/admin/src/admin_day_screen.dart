@@ -45,6 +45,7 @@ String overrideRawLabel(AppLocalizations l, String? raw) {
 /// Why the server refused an override, in words (contract 1.60.0 errors).
 String overrideFailureText(AppLocalizations l, AdminFailure f) => switch ((f.error, f.rule)) {
       (AdminError.offline, _) => l.adminOfflineAction,
+      (AdminError.server, _) => l.adminServerAction,
       (AdminError.refused, 'FUTURE_DATE') => l.adminRuleFutureDate,
       (AdminError.refused, 'CANNOT_OVERRIDE_OWN_ATTENDANCE') => l.adminRuleOwnDay,
       (AdminError.refused, 'LOCKED') => l.adminRuleLocked,
@@ -277,7 +278,7 @@ class _OverrideFormState extends ConsumerState<OverrideForm> {
       if (!online)
         Padding(
           padding: const EdgeInsets.only(bottom: Space.s8),
-          child: InfoBanner(icon: Icons.cloud_off_rounded, tone: BannerTone.warning, text: l.adminOnlineOnly),
+          child: InfoBanner(icon: Icons.cloud_off_rounded, tone: BannerTone.warning, text: l.adminNoInternetBanner),
         ),
       SizedBox(
         height: 48,

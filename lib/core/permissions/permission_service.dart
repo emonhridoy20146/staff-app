@@ -58,7 +58,6 @@ abstract final class Perm {
   /// Admin phase 3 (FR-M-100).
   static const payrollView = 'payroll.view';
   static const settingsManage = 'settings.manage';
-  static const flagManage = 'flag.manage';
   static const notificationBroadcast = 'notification.broadcast';
   static const auditView = 'audit.view';
   static const userManage = 'user.manage';
@@ -70,7 +69,7 @@ abstract final class Perm {
     promiseView, attendanceRecord, leaveRequest, handoverRequest, coworkUse, placeView, placeCreate, placeManage,
     prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView,
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
-    payrollView, settingsManage, flagManage, notificationBroadcast, auditView, userManage, erpSync,
+    payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync,
   ];
 }
 

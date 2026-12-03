@@ -50,7 +50,15 @@ void main() {
   testWidgets('admin staff hr en dark', (t) => shot(t, 'admin/staff-hr-en-dark', '/admin/staff/u-fs-021/hr?name=Sajib Ahmed', lang: 'en', dark: true));
   testWidgets('admin notices bn light', (t) => shot(t, 'admin/notices-bn-light', '/admin/notices', height: 892));
   testWidgets('admin notice compose bn light, text 1.3', (t) => shot(t, 'admin/notice-new-bn-light-scale130', '/admin/notices/new', textScale: 1.3, height: 1200));
-  testWidgets('admin flags bn light', (t) => shot(t, 'admin/flags-bn-light', '/admin/flags', height: 892));
   testWidgets('admin system bn light', (t) => shot(t, 'admin/system-bn-light', '/admin/system', height: 1200));
   testWidgets('admin audit en light', (t) => shot(t, 'admin/audit-en-light', '/admin/audit', lang: 'en', height: 892));
+
+  // Owner report 2026-12-03: a failing server is not "no internet"; the hub in its new groups.
+  testWidgets('admin server problem bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 892), workIn: false, collect: false, setup: (h) async {
+      await asAdmin(h);
+      h.api.serverDown = true;
+    });
+    await takeShot(t, h, 'admin/server-problem-bn-light', go: '/admin/attendance');
+  });
 }

@@ -187,7 +187,9 @@ class SyncEngine {
         _emit(_current.copyWith(phase: SyncPhase.idle, online: true, lastSuccessAt: now, clearError: true));
       } on ApiException catch (e) {
         await _updateMeta(SyncMetaCompanion(lastError: Value(e.code)));
-        _emit(_current.copyWith(phase: SyncPhase.idle, online: !e.isNetwork, lastErrorCode: e.code));
+        // Only a missing connection is "offline": a timeout or a 5xx means the server was reached (or is just slow)
+        // and the outbox retries it anyway (owner report 2026-12-03, mobile data shown as offline).
+        _emit(_current.copyWith(phase: SyncPhase.idle, online: !e.isOffline, lastErrorCode: e.code));
         return;
       }
     } while (_again);

@@ -9656,18 +9656,6 @@ abstract class AppLocalizations {
   /// **'Admin'**
   String get adminTitle;
 
-  /// No description provided for @adminSectionMonitoring.
-  ///
-  /// In en, this message translates to:
-  /// **'Monitoring'**
-  String get adminSectionMonitoring;
-
-  /// No description provided for @adminOnlineOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin screens need internet. Nothing here is saved on the phone.'**
-  String get adminOnlineOnly;
-
   /// No description provided for @adminOfflineNoData.
   ///
   /// In en, this message translates to:
@@ -10243,18 +10231,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The ERP has finalised payroll for this day; it cannot be changed.'**
   String get adminRuleLocked;
-
-  /// No description provided for @adminSectionOperations.
-  ///
-  /// In en, this message translates to:
-  /// **'Operations'**
-  String get adminSectionOperations;
-
-  /// No description provided for @adminSectionPeople.
-  ///
-  /// In en, this message translates to:
-  /// **'Staff & approvals'**
-  String get adminSectionPeople;
 
   /// No description provided for @adminInboxTitle.
   ///
@@ -11132,66 +11108,6 @@ abstract class AppLocalizations {
   /// **'Who changed what, day by day'**
   String get adminAuditHint;
 
-  /// No description provided for @adminFlagsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Feature flags'**
-  String get adminFlagsTitle;
-
-  /// No description provided for @adminFlagsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn modules on or off for everyone'**
-  String get adminFlagsHint;
-
-  /// No description provided for @adminFlagsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The switch is the default for every branch. Branch-level values stay as they are; change them in admin-web.'**
-  String get adminFlagsNote;
-
-  /// No description provided for @adminFlagBranchesOff.
-  ///
-  /// In en, this message translates to:
-  /// **'off in {count} branches'**
-  String adminFlagBranchesOff(String count);
-
-  /// No description provided for @adminFlagBranchesOn.
-  ///
-  /// In en, this message translates to:
-  /// **'on in {count} branches'**
-  String adminFlagBranchesOn(String count);
-
-  /// No description provided for @adminFlagLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'locked: {reason}'**
-  String adminFlagLocked(String reason);
-
-  /// No description provided for @adminFlagTurnOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on {key}?'**
-  String adminFlagTurnOn(String key);
-
-  /// No description provided for @adminFlagTurnOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off {key}?'**
-  String adminFlagTurnOff(String key);
-
-  /// No description provided for @adminFlagEveryone.
-  ///
-  /// In en, this message translates to:
-  /// **'It changes the app and admin-web for everyone at once.'**
-  String get adminFlagEveryone;
-
-  /// No description provided for @adminOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get adminOff;
-
   /// No description provided for @adminSaved.
   ///
   /// In en, this message translates to:
@@ -11353,6 +11269,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The phone is signed out; it needs approval to be used again.'**
   String get adminUnbindNote;
+
+  /// No description provided for @adminSectionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get adminSectionToday;
+
+  /// No description provided for @adminSectionMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get adminSectionMoney;
+
+  /// No description provided for @adminSectionTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Office · technical'**
+  String get adminSectionTechnical;
+
+  /// No description provided for @adminNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet'**
+  String get adminNoInternet;
+
+  /// No description provided for @adminNoInternetBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Admin screens show the last loaded data until the phone is online again.'**
+  String get adminNoInternetBanner;
+
+  /// No description provided for @adminServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server problem'**
+  String get adminServerTitle;
+
+  /// No description provided for @adminServerProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'The server or the ERP did not answer. Your internet is fine — try again in a moment.'**
+  String get adminServerProblem;
+
+  /// No description provided for @adminServerShowingLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Server or ERP problem — showing what was loaded at {time}. Pull down to try again.'**
+  String adminServerShowingLast(String time);
+
+  /// No description provided for @adminServerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'The server or the ERP did not answer. Nothing was saved — try again in a moment.'**
+  String get adminServerAction;
 }
 
 class _AppLocalizationsDelegate

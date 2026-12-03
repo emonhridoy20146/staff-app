@@ -1,34 +1,11 @@
 import '../../../core/api/api_models.dart';
 import 'admin_ops_domain.dart' show i18n;
 
-/// Admin phase 3 (FR-M-100): HR quality, feature flags, settings, notices, audit and the ERP link, as read.
+/// Admin phase 3 (FR-M-100): HR quality, settings, notices, audit and the ERP link, as read.
 
 int _int(Object? v) => (v as num?)?.toInt() ?? 0;
 String _str(Object? v) => v is String ? v : '';
 DateTime? _time(Object? v) => v is String ? DateTime.tryParse(v)?.toUtc() : null;
-
-/// A feature flag (`FeatureFlag`, flag.manage).
-class FlagRow {
-  const FlagRow({required this.key, required this.defaultEnabled, required this.branchOverrides, this.description, this.lockedReason});
-  factory FlagRow.fromJson(Json j) => FlagRow(
-        key: _str(j['key']),
-        defaultEnabled: j['defaultEnabled'] == true,
-        branchOverrides: [for (final o in (j['branchOverrides'] as List?) ?? const []) if (o is Json) o],
-        description: j['description'] as String?,
-        lockedReason: (j['lockedReason'] as String?)?.trim().isEmpty ?? true ? null : j['lockedReason'] as String,
-      );
-  final String key;
-  final bool defaultEnabled;
-
-  /// Sent back unchanged when the default is switched (the phone does not edit per-branch values).
-  final List<Json> branchOverrides;
-  final String? description;
-  final String? lockedReason;
-
-  bool get locked => lockedReason != null;
-  int get branchesOff => branchOverrides.where((o) => o['enabled'] == false).length;
-  int get branchesOn => branchOverrides.where((o) => o['enabled'] == true).length;
-}
 
 /// The settings as `key → value` lines, nested objects flattened with dots and sorted (read only on the phone).
 List<(String, String)> flattenSettings(Json j, [String prefix = '']) {

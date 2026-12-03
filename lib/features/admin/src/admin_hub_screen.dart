@@ -24,21 +24,25 @@ class AdminEntry {
   final List<String> anyOf;
 }
 
-/// The sections of the hub, in display order (admin-web's sidebar groups, phone-sized).
-enum AdminSection { monitoring, operations, people, office }
+/// The sections of the hub, in display order (owner request 2026-12-03): what needs watching today, decisions
+/// waiting, people, money, then the office's own pages with the technical ones last. Feature flags are not in the
+/// app; admin-web keeps them.
+enum AdminSection { today, approvals, staff, money, office, technical }
 
 String adminSectionTitle(AppLocalizations l, AdminSection s) => switch (s) {
-      AdminSection.monitoring => l.adminSectionMonitoring,
-      AdminSection.operations => l.adminSectionOperations,
-      AdminSection.people => l.adminSectionPeople,
+      AdminSection.today => l.adminSectionToday,
+      AdminSection.approvals => l.adminApprovalsTitle,
+      AdminSection.staff => l.adminStaffTitle,
+      AdminSection.money => l.adminSectionMoney,
       AdminSection.office => l.adminSectionOffice,
+      AdminSection.technical => l.adminSectionTechnical,
     };
 
 /// Every admin screen of the app, in order. A new admin screen adds one line here.
 final adminEntries = <AdminEntry>[
   AdminEntry(
     id: 'dashboard',
-    section: AdminSection.monitoring,
+    section: AdminSection.today,
     icon: Icons.insights_rounded,
     tone: ActionTone.brand,
     title: (l) => l.adminDashboardTitle,
@@ -48,7 +52,7 @@ final adminEntries = <AdminEntry>[
   ),
   AdminEntry(
     id: 'live',
-    section: AdminSection.monitoring,
+    section: AdminSection.today,
     icon: Icons.share_location_rounded,
     tone: ActionTone.teal,
     title: (l) => l.adminLiveTitle,
@@ -58,7 +62,7 @@ final adminEntries = <AdminEntry>[
   ),
   AdminEntry(
     id: 'attendance',
-    section: AdminSection.monitoring,
+    section: AdminSection.today,
     icon: Icons.how_to_reg_rounded,
     tone: ActionTone.green,
     title: (l) => l.adminBoardTitle,
@@ -68,8 +72,8 @@ final adminEntries = <AdminEntry>[
   ),
   AdminEntry(
     id: 'inbox',
-    section: AdminSection.operations,
-    icon: Icons.inbox_rounded,
+    section: AdminSection.today,
+    icon: Icons.notification_important_rounded,
     tone: ActionTone.amber,
     title: (l) => l.adminInboxTitle,
     hint: (l) => l.adminInboxHint,
@@ -77,38 +81,8 @@ final adminEntries = <AdminEntry>[
     anyOf: const [Perm.inboxView],
   ),
   AdminEntry(
-    id: 'collections',
-    section: AdminSection.operations,
-    icon: Icons.payments_rounded,
-    tone: ActionTone.green,
-    title: (l) => l.adminCollectionsTitle,
-    hint: (l) => l.adminCollectionsHint,
-    route: '/admin/collections',
-    anyOf: const [Perm.collectionView],
-  ),
-  AdminEntry(
-    id: 'cash',
-    section: AdminSection.operations,
-    icon: Icons.account_balance_wallet_rounded,
-    tone: ActionTone.teal,
-    title: (l) => l.adminCashTitle,
-    hint: (l) => l.adminCashHint,
-    route: '/admin/cash',
-    anyOf: const [Perm.cashView],
-  ),
-  AdminEntry(
-    id: 'promises',
-    section: AdminSection.operations,
-    icon: Icons.handshake_rounded,
-    tone: ActionTone.violet,
-    title: (l) => l.adminPromisesTitle,
-    hint: (l) => l.adminPromisesHint,
-    route: '/admin/promises',
-    anyOf: const [Perm.promiseView],
-  ),
-  AdminEntry(
     id: 'lookup',
-    section: AdminSection.operations,
+    section: AdminSection.today,
     icon: Icons.manage_search_rounded,
     tone: ActionTone.brand,
     title: (l) => l.adminLookupTitle,
@@ -118,7 +92,7 @@ final adminEntries = <AdminEntry>[
   ),
   AdminEntry(
     id: 'approvals',
-    section: AdminSection.people,
+    section: AdminSection.approvals,
     icon: Icons.fact_check_rounded,
     tone: ActionTone.amber,
     title: (l) => l.adminApprovalsTitle,
@@ -128,7 +102,7 @@ final adminEntries = <AdminEntry>[
   ),
   AdminEntry(
     id: 'staff',
-    section: AdminSection.people,
+    section: AdminSection.staff,
     icon: Icons.groups_rounded,
     tone: ActionTone.brand,
     title: (l) => l.adminStaffTitle,
@@ -138,13 +112,43 @@ final adminEntries = <AdminEntry>[
   ),
   AdminEntry(
     id: 'targets',
-    section: AdminSection.people,
+    section: AdminSection.staff,
     icon: Icons.flag_rounded,
     tone: ActionTone.green,
     title: (l) => l.adminTargetsTitle,
     hint: (l) => l.adminTargetsHint,
     route: '/admin/targets',
     anyOf: const [Perm.targetView],
+  ),
+  AdminEntry(
+    id: 'collections',
+    section: AdminSection.money,
+    icon: Icons.payments_rounded,
+    tone: ActionTone.green,
+    title: (l) => l.adminCollectionsTitle,
+    hint: (l) => l.adminCollectionsHint,
+    route: '/admin/collections',
+    anyOf: const [Perm.collectionView],
+  ),
+  AdminEntry(
+    id: 'cash',
+    section: AdminSection.money,
+    icon: Icons.account_balance_wallet_rounded,
+    tone: ActionTone.teal,
+    title: (l) => l.adminCashTitle,
+    hint: (l) => l.adminCashHint,
+    route: '/admin/cash',
+    anyOf: const [Perm.cashView],
+  ),
+  AdminEntry(
+    id: 'promises',
+    section: AdminSection.money,
+    icon: Icons.handshake_rounded,
+    tone: ActionTone.violet,
+    title: (l) => l.adminPromisesTitle,
+    hint: (l) => l.adminPromisesHint,
+    route: '/admin/promises',
+    anyOf: const [Perm.promiseView],
   ),
   AdminEntry(
     id: 'notices',
@@ -157,16 +161,6 @@ final adminEntries = <AdminEntry>[
     anyOf: const [Perm.notificationBroadcast],
   ),
   AdminEntry(
-    id: 'hr-quality',
-    section: AdminSection.office,
-    icon: Icons.rule_rounded,
-    tone: ActionTone.amber,
-    title: (l) => l.adminHrQualityTitle,
-    hint: (l) => l.adminHrQualityHint,
-    route: '/admin/hr-quality',
-    anyOf: const [Perm.reportView],
-  ),
-  AdminEntry(
     id: 'audit',
     section: AdminSection.office,
     icon: Icons.history_rounded,
@@ -175,16 +169,6 @@ final adminEntries = <AdminEntry>[
     hint: (l) => l.adminAuditHint,
     route: '/admin/audit',
     anyOf: const [Perm.auditView],
-  ),
-  AdminEntry(
-    id: 'flags',
-    section: AdminSection.office,
-    icon: Icons.toggle_on_rounded,
-    tone: ActionTone.teal,
-    title: (l) => l.adminFlagsTitle,
-    hint: (l) => l.adminFlagsHint,
-    route: '/admin/flags',
-    anyOf: const [Perm.flagManage],
   ),
   AdminEntry(
     id: 'settings',
@@ -198,13 +182,23 @@ final adminEntries = <AdminEntry>[
   ),
   AdminEntry(
     id: 'system',
-    section: AdminSection.office,
+    section: AdminSection.technical,
     icon: Icons.dns_rounded,
-    tone: ActionTone.green,
+    tone: ActionTone.teal,
     title: (l) => l.adminSystemTitle,
     hint: (l) => l.adminSystemHint,
     route: '/admin/system',
     anyOf: const [Perm.erpSync, Perm.reportView],
+  ),
+  AdminEntry(
+    id: 'hr-quality',
+    section: AdminSection.technical,
+    icon: Icons.rule_rounded,
+    tone: ActionTone.amber,
+    title: (l) => l.adminHrQualityTitle,
+    hint: (l) => l.adminHrQualityHint,
+    route: '/admin/hr-quality',
+    anyOf: const [Perm.reportView],
   ),
 ];
 
@@ -235,14 +229,16 @@ class AdminHubScreen extends ConsumerWidget {
               if (!online)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Space.cardGap),
-                  child: InfoBanner(key: const Key('admin-offline'), icon: Icons.cloud_off_rounded, tone: BannerTone.warning, text: l.adminOnlineOnly),
+                  child: InfoBanner(key: const Key('admin-offline'), icon: Icons.cloud_off_rounded, tone: BannerTone.warning, text: l.adminNoInternetBanner),
                 ),
               if (access.can(Perm.reportView)) const _Headline(),
               for (final s in AdminSection.values)
                 if (visible.any((e) => e.section == s)) ...[
                   SectionHeader(adminSectionTitle(l, s)),
-                  for (final e in visible.where((e) => e.section == s))
-                    AdminTile(key: Key('admin-entry-${e.id}'), icon: e.icon, tone: e.tone, title: e.title(l), hint: e.hint(l), route: e.route),
+                  AdminTileGroup(tiles: [
+                    for (final e in visible.where((e) => e.section == s))
+                      AdminTile(key: Key('admin-entry-${e.id}'), icon: e.icon, tone: e.tone, title: e.title(l), hint: e.hint(l), route: e.route, grouped: true),
+                  ]),
                 ],
             ],
           ],

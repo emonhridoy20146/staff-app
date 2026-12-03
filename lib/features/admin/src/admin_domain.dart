@@ -6,8 +6,12 @@ import '../../../core/api/field_api.dart';
 
 /// Why an admin screen has no fresh answer.
 enum AdminError {
-  /// No network (or the server could not be reached): admin screens are online only.
+  /// No connection at all: admin screens are online only.
   offline,
+
+  /// The server (or the ERP behind it) answered 5xx or did not answer in time: reachable, but not now. Never
+  /// shown as "no internet" (owner report 2026-12-03).
+  server,
 
   /// 403: the server says this user may not (hidden ≠ secure; the snapshot can be older than the server).
   forbidden,
@@ -30,8 +34,14 @@ class AdminFailure {
 
 AdminFailure adminFailureOf(Object e) {
   if (e is! ApiException) return const AdminFailure(AdminError.failed);
-  final status = e.statusCode;
-  if (status == null || e.isNetwork) return const AdminFailure(AdminError.offline);
+  switch (e.kind) {
+    case ApiFailureKind.offline:
+      return const AdminFailure(AdminError.offline);
+    case ApiFailureKind.timeout || ApiFailureKind.server:
+      return AdminFailure(AdminError.server, rule: e.problem?.code);
+    case ApiFailureKind.client:
+  }
+  final status = e.statusCode ?? 0;
   final details = e.problem?.details;
   final rule = (details?['rule'] ?? details?['reason']) as String?;
   return switch (status) {

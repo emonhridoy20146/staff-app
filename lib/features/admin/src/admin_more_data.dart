@@ -9,7 +9,7 @@ import 'admin_data.dart';
 import 'admin_domain.dart';
 import 'admin_more_domain.dart';
 
-/// Admin phase 3 (FR-M-100, ADR-M55): HR and payroll per staff member, HR data quality, feature flags, settings,
+/// Admin phase 3 (FR-M-100, ADR-M55): HR and payroll per staff member, HR data quality, settings,
 /// notices, the audit log and the ERP link. Online only; every figure is the server's (the ERP's for HR).
 
 String _lang(Ref ref) => ref.watch(languageCodeProvider);
@@ -27,7 +27,7 @@ final adminStaffHrProvider = FutureProvider.autoDispose.family<AdminResult<Staff
       try {
         return parse(await f());
       } on ApiException catch (e) {
-        if (e.isNetwork) rethrow;
+        if (e.isOffline) rethrow; // a 5xx or timeout (e.g. 503 ERP_UNAVAILABLE) leaves only this part out
         return null;
       }
     }
@@ -35,6 +35,8 @@ final adminStaffHrProvider = FutureProvider.autoDispose.family<AdminResult<Staff
     final att = part(Perm.attendanceView, () => api.hrUserAttendance(ask.userId, ask.month), HrMonth.fromJson);
     final pay = part(Perm.payrollView, () => api.userPayslips(ask.userId, ask.month), PayslipMonth.fromJson);
     final perf = part(Perm.targetView, () => api.hrUserPerformance(ask.userId, ask.month), HrPerformance.fromJson);
+    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+    await Future.wait<Object?>([att, pay, perf]);
     return (attendance: await att, payslips: await pay, performance: await perf);
   });
 });
@@ -43,10 +45,6 @@ final adminHrQualityProvider = FutureProvider.autoDispose<AdminResult<HrQuality>
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
   return ref.watch(adminServiceProvider).read('hrq.$branch.$lang', (api) async => HrQuality.fromJson(await api.hrDataQuality(branchId: branch), lang));
-});
-
-final adminFlagsProvider = FutureProvider.autoDispose<AdminResult<List<FlagRow>>>((ref) {
-  return ref.watch(adminServiceProvider).read('flags', (api) async => [for (final j in await api.featureFlags()) FlagRow.fromJson(j)]..sort((a, b) => a.key.compareTo(b.key)));
 });
 
 final adminSettingsProvider = FutureProvider.autoDispose<AdminResult<List<(String, String)>>>((ref) {
@@ -86,6 +84,8 @@ final adminSystemProvider = FutureProvider.autoDispose<AdminResult<SystemState>>
   return ref.watch(adminServiceProvider).read<SystemState>('system.$branch', (api) async {
     final erp = api.erpStatus();
     final phones = api.syncHealth(branchId: branch);
+    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+    await Future.wait<Object?>([erp, phones]);
     return (erp: ErpLink.fromJson(await erp), phones: sortSync([for (final j in await phones) SyncRow.fromJson(j)]));
   });
 });
@@ -97,16 +97,16 @@ class AdminMoreService {
   FieldApi get _api => _ref.read(fieldApiProvider);
 
   Future<AdminFailure?> _run(Future<void> Function(FieldApi api) f) async {
+    final svc = _ref.read(adminServiceProvider);
     try {
       await f(_api);
+      svc.report(null);
       return null;
     } catch (e) {
+      svc.report(e);
       return adminFailureOf(e);
     }
   }
-
-  Future<AdminFailure?> setFlag(FlagRow f, {required bool on, required String reason}) =>
-      _run((api) => api.setFlag(f.key, defaultEnabled: on, branchOverrides: f.branchOverrides, reason: reason.trim()));
 
   Future<AdminFailure?> sendNotice({required Json title, required Json body, required bool requireAck}) =>
       _run((api) => api.createBroadcast(title: title, body: body, requireAck: requireAck));
@@ -115,9 +115,13 @@ class AdminMoreService {
 
   /// The temporary password (shown once), or why it failed.
   Future<(String?, AdminFailure?)> resetPassword(String id) async {
+    final svc = _ref.read(adminServiceProvider);
     try {
-      return (await _api.resetPassword(id), null);
+      final pw = await _api.resetPassword(id);
+      svc.report(null);
+      return (pw, null);
     } catch (e) {
+      svc.report(e);
       return (null, adminFailureOf(e));
     }
   }

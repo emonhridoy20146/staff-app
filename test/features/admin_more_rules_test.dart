@@ -14,12 +14,6 @@ void main() {
     expect(d.body, {'bn': 'বার্তা', 'en': 'বার্তা'});
   });
 
-  test('flags: locked ones and branch counts', () {
-    final f = FlagRow.fromJson({'key': 'module.x', 'defaultEnabled': true, 'branchOverrides': [{'branchId': 'a', 'enabled': false}, {'branchId': 'b', 'enabled': true}], 'lockedReason': ' '});
-    expect((f.locked, f.branchesOff, f.branchesOn), (false, 1, 1));
-    expect(FlagRow.fromJson({'key': 'k', 'lockedReason': 'reserved'}).locked, isTrue);
-  });
-
   test('phones with an error first, then most waiting', () {
     final rows = sortSync([
       SyncRow.fromJson({'userName': 'ক', 'pendingReported': 9}),

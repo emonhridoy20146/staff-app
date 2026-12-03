@@ -104,7 +104,7 @@ Supports system font scale up to 1.3 without truncating money or buttons (test m
 
 ## 4. Information architecture
 
-Bottom navigation (4): **আজ (Today)** · **গ্রাহক (Customers)** · **ম্যাপ (Map)** · **আমি (Me)**; holders of an office key get a fifth, **অ্যাডমিন (Admin)** (FR-M-098, ADR-M55): a hub of entry cards by section, each admin screen with an "as of <time>" line, a warning banner when the shown answer is old or offline, and "ERP তে বাকি" chips on field money.
+Bottom navigation (4): **আজ (Today)** · **গ্রাহক (Customers)** · **ম্যাপ (Map)** · **আমি (Me)**; holders of an office key get a fifth, **অ্যাডমিন (Admin)** (FR-M-098, ADR-M55): a hub of sections (আজ · অনুমোদন · স্টাফ · টাকা · অফিস · অফিস টেকনিক্যাল), each one card of divided rows, each admin screen with an "as of <time>" line, a warning banner when the shown answer is old or offline, and "ERP তে বাকি" chips on field money.
 Global: sync chip (top app bar), duty status chip, notifications bell. FAB on Today/Customers: **Collect** (extended FAB "আদায়").
 
 ```

@@ -41,6 +41,8 @@ final adminCashProvider = FutureProvider.autoDispose<AdminResult<({Rows<CashPosi
   return ref.watch(adminServiceProvider).read('cash.$branch', (api) async {
     final positions = api.cashPositions(branchId: branch);
     final deposits = api.listDeposits(branchId: branch, limit: 20);
+    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+    await Future.wait<Object?>([positions, deposits]);
     return (
       positions: sortCash([for (final j in await positions) CashPositionRow.fromJson(j)]),
       deposits: [for (final j in ((await deposits)['items'] as List?) ?? const []) if (j is Json) DepositRow.fromJson(j)],
@@ -56,6 +58,8 @@ final adminPromisesProvider = FutureProvider.autoDispose<AdminResult<({Rows<Prom
   return ref.watch(adminServiceProvider).read('promises.$branch.$lang', (api) async {
     final due = api.listPromises(branchId: branch, from: today, to: today, status: 'open');
     final broken = api.listPromises(branchId: branch, brokenWithoutFollowUp: true);
+    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+    await Future.wait<Object?>([due, broken]);
     List<PromiseRow> rows(Json p) => [for (final j in (p['items'] as List?) ?? const []) if (j is Json) PromiseRow.fromJson(j, lang)];
     return (dueToday: rows(await due), brokenNoFollowUp: rows(await broken));
   });
@@ -140,13 +144,15 @@ final adminStaffDetailProvider = FutureProvider.autoDispose.family<AdminResult<S
       try {
         return await f();
       } on ApiException catch (e) {
-        if (e.isNetwork) rethrow;
+        if (e.isOffline) rethrow; // a 5xx or timeout (e.g. 503 ERP_UNAVAILABLE) leaves only this part out
         return null;
       }
     }
 
     final health = soft(access.can(Perm.attendanceView), () => api.userDeviceHealth(id));
     final devices = soft(access.can(Perm.deviceManage), () => api.devices(userId: id));
+    // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
+    await Future.wait<Object?>([user, health, devices]);
     return (
       user: StaffUser.fromJson(await user, lang),
       health: switch (await health) { final Json h => DeviceHealthInfo.fromJson(h), _ => null },
@@ -170,10 +176,13 @@ class AdminOpsService {
   FieldApi get _api => _ref.read(fieldApiProvider);
 
   Future<AdminFailure?> _run(Future<void> Function(FieldApi api) f) async {
+    final svc = _ref.read(adminServiceProvider);
     try {
       await f(_api);
+      svc.report(null);
       return null;
     } catch (e) {
+      svc.report(e);
       return adminFailureOf(e);
     }
   }
