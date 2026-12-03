@@ -6903,4 +6903,35 @@ class AppLocalizationsBn extends AppLocalizations {
   String detailInvoiceNo(String no) {
     return 'ইনভয়েস $no';
   }
+
+  @override
+  String promiseOwnerIs(String name) {
+    return '$name এর গ্রাহক';
+  }
+
+  @override
+  String promisePaidByCollection(String amount, String date, String name) {
+    return '$date এ $amount দিয়েছেন, নিয়েছেন $name';
+  }
+
+  @override
+  String promisePaidByErp(String amount, String date) {
+    return 'ERP তে $date এ $amount জমা';
+  }
+
+  @override
+  String promiseCollectedBy(String name) {
+    return 'নিয়েছেন $name';
+  }
+
+  @override
+  String get promisePaidAtOffice => 'অফিসে দিয়েছেন';
+
+  @override
+  String promiseRegisteredBy(String name) {
+    return 'ERP তে তুলেছেন $name';
+  }
+
+  @override
+  String get promisePendingInErp => 'ERP তে বাকি';
 }

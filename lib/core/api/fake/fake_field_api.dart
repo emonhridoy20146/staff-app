@@ -40,6 +40,13 @@ class FakeFieldApi implements HttpClientAdapter {
 
   /// The server is reachable but failing: every call except sign-in answers 503 ERP_UNAVAILABLE.
   bool serverDown = false;
+
+  /// False: the server is older than 1.64.0 and answers 404 for `GET /customers/{id}/promise-history`.
+  bool promiseHistoryV164 = true;
+  int promiseHistoryCalls = 0;
+
+  /// `outcome` of a promise by id on the 1.64.0 history (who paid towards it).
+  final promiseOutcomes = <String, Json>{};
   /// A refusal `POST /auth/login` answers with a right password (status + problem body), e.g. 403 DEVICE_NOT_APPROVED.
   ({int status, Json body})? loginRefusal;
   bool expireCursor = false;
@@ -1265,6 +1272,29 @@ class FakeFieldApi implements HttpClientAdapter {
         }
         // ── Admin in the app (FR-M-098): office routes ──
         if (admin.handle(o.method, path, o.queryParameters, body) case final r?) return _json(r.$1, r.$2);
+        final ph = RegExp(r'^/customers/([^/]+)/promise-history$').firstMatch(path);
+        if (o.method == 'GET' && ph != null) {
+          // An older server (before 1.64.0) has no such route.
+          if (!promiseHistoryV164) return _json(404, _problem(404, 'NOT_FOUND', 'Not found'));
+          promiseHistoryCalls++;
+          final r = _promiseHistory({...o.queryParameters, 'customerId': ph.group(1)});
+          if (r is (int, Json)) return _json(r.$1, r.$2);
+          final m = r as Json;
+          return _json(200, {
+            ...m,
+            'items': [
+              for (final p in (m['items'] as List).cast<Json>())
+                {
+                  ...p,
+                  if (p['createdBy'] != null) 'maker': {'id': p['createdBy'], 'name': p['createdByName'] ?? '', 'branchCode': 'BRL01'},
+                  'owner': {'id': user['id'], 'name': (user['name'] as Json)['en'], 'branchCode': 'BRL01'},
+                  'outcome': promiseOutcomes[p['id']] ?? const {'collections': <Json>[], 'erpPayments': <Json>[]},
+                },
+            ],
+            'months': const <Json>[],
+            'erpFetchedAt': clock.nowUtc().toIso8601String(),
+          });
+        }
         if (o.method == 'GET' && path == '/promises') {
           final r = _promiseHistory(o.queryParameters);
           if (r is (int, Json)) return _json(r.$1, r.$2);

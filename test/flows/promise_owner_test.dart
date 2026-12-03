@@ -43,7 +43,8 @@ void main() {
     final cycle = jsonDecode(row.promiseCycleJson!) as Map<String, dynamic>;
     final latest = Map<String, dynamic>.of(cycle['latest'] as Map<String, dynamic>)
       ..['createdBy'] = 'u-fs-099'
-      ..['createdByName'] = 'করিম উদ্দিন';
+      ..['createdByName'] = 'করিম উদ্দিন'
+      ..['maker'] = {'id': 'u-fs-099', 'name': 'করিম উদ্দিন', 'branchCode': 'BRL01'};
     await (db.update(db.customers)..where((c) => c.serverId.equals('c-1013'))).write(
       CustomersCompanion(assigneeId: const Value('u-fs-099'), promiseCycleJson: Value(jsonEncode({...cycle, 'latest': latest}))),
     );

@@ -12083,6 +12083,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invoice {no}'**
   String detailInvoiceNo(String no);
+
+  /// No description provided for @promiseOwnerIs.
+  ///
+  /// In en, this message translates to:
+  /// **'customer of {name}'**
+  String promiseOwnerIs(String name);
+
+  /// No description provided for @promisePaidByCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount} on {date}, collected by {name}'**
+  String promisePaidByCollection(String amount, String date, String name);
+
+  /// No description provided for @promisePaidByErp.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP payment {amount} on {date}'**
+  String promisePaidByErp(String amount, String date);
+
+  /// No description provided for @promiseCollectedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'collected by {name}'**
+  String promiseCollectedBy(String name);
+
+  /// No description provided for @promisePaidAtOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'paid at the office'**
+  String get promisePaidAtOffice;
+
+  /// No description provided for @promiseRegisteredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'in the ERP by {name}'**
+  String promiseRegisteredBy(String name);
+
+  /// No description provided for @promisePendingInErp.
+  ///
+  /// In en, this message translates to:
+  /// **'pending in ERP'**
+  String get promisePendingInErp;
 }
 
 class _AppLocalizationsDelegate

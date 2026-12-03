@@ -26,6 +26,24 @@ PromiseState promiseStateOf(Object? wire) => switch (wire) {
     };
 
 /// The latest promise the state comes from (`promiseCycle.latest`).
+/// A user as one line, "Karim · BRL01" (contract 1.64.0 `PersonRef`): id, display name, home branch code.
+class PersonRef {
+  const PersonRef({required this.id, required this.name, this.branchCode});
+  final String id;
+  final String name;
+  final String? branchCode;
+
+  static PersonRef? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final id = j['id'];
+    if (id is! String) return null;
+    final code = j['branchCode'];
+    return PersonRef(id: id, name: (j['name'] as String?)?.trim() ?? '', branchCode: code is String && code.trim().isNotEmpty ? code.trim() : null);
+  }
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'branchCode': branchCode};
+}
+
 class PromiseCycleLatest {
   const PromiseCycleLatest({
     required this.id,
@@ -36,6 +54,8 @@ class PromiseCycleLatest {
     required this.paidTowardsPoisha,
     this.createdBy,
     this.createdByName,
+    this.maker,
+    this.owner,
   });
 
   final String id;
@@ -55,6 +75,12 @@ class PromiseCycleLatest {
   /// Who made the promise; null when the server did not say (an older payload) or it was made on this phone.
   final String? createdByName;
 
+  /// Who made the latest promise, with their branch code (1.64.0): "promised by" for the customer.
+  final PersonRef? maker;
+
+  /// The customer's assignee when it was made (1.64.0); shown when it differs from [maker].
+  final PersonRef? owner;
+
   static PromiseCycleLatest? fromJson(Object? j) {
     if (j is! Map) return null;
     final id = j['id'], promised = j['promisedDate'];
@@ -68,6 +94,8 @@ class PromiseCycleLatest {
       paidTowardsPoisha: (j['paidTowardsPoisha'] as num?)?.toInt() ?? 0,
       createdBy: j['createdBy'] as String?,
       createdByName: j['createdByName'] as String?,
+      maker: PersonRef.fromJson(j['maker']),
+      owner: PersonRef.fromJson(j['owner']),
     );
   }
 
@@ -80,6 +108,8 @@ class PromiseCycleLatest {
         'paidTowardsPoisha': paidTowardsPoisha,
         'createdBy': ?createdBy,
         'createdByName': ?createdByName,
+        'maker': ?maker?.toJson(),
+        'owner': ?owner?.toJson(),
       };
 }
 

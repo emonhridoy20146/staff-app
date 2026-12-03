@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-03: who promised and who paid; FR-M-086 amended, contract 1.64.0 pinned)
+- **Contract 1.64.0** pinned (field-api main f0d3d7d, FR-PRM-009).
+- **"Promised by" from the latest promise's `maker`** (`PersonRef`: id, name, home branch code) on the Promise screen rows, the Home broken card and the history. It used to come from `createdByName` or the phone's own open-promise lookup (`promiseMakersProvider`), which could name an older promise on another invoice. An older server without `maker` falls back to `createdBy` / `createdByName` and the customer's branch.
+- **The owner**, the customer's assignee when it was made, is named ("রাকিব হাসান · BRL01 এর গ্রাহক") when someone else made the promise.
+- **Full history from `GET /customers/{id}/promise-history`.** Each promise says who made it, then who paid towards it:
+  - field collections with the collector, and "ERP তে বাকি" until the ERP has them
+  - ERP payments with the field collector (or "paid at the office") and the ERP employee on the payment ("ERP তে তুলেছেন …")
+  - these are shown, never summed
+- A server older than 1.64.0 answers 404 for the route; the history then reads `GET /promises?customerId` as before.
+- `PersonRef`, `PromiseCycleLatest.maker` / `owner`, `PromiseHistoryItem.maker` / `owner` / `collections` / `erpPayments`, `FieldApi.customerPromiseHistory`, `latestMakerLabel`, `latestOwnerLabel`.
+- 7 strings (bn, en). Tests: `test/flows/promise_who_test.dart` (4); the history tests expect the 1.64.0 route. Goldens: `promises/history-*` regenerated.
+
 ### Changed (owner request 2026-12-03, staff side: who made a promise, the whole branch's broken list, invoice numbers; FR-M-086 amended)
 - **Who made it:** the Promise screen rows (every tab), the Home broken card and the customer's promise history (section and full screen) say who made each promise: **"আমি"** for my own (the server's `createdBy` is me, or it was made on this phone), otherwise **"Name · branch code"** (`promiseMakerLabel`). A field staff member holds no staff directory (`user.view`), so the code is the customer's branch.
 - **The broken list covers the branch:** it was limited to customers assigned to me (or unassigned). It now lists every customer of the branch the phone holds whose latest promise broke or was partly kept, a colleague's too, each naming who made it (`brokenPromiseCustomersProvider` from `branchCustomersProvider`). The other promise tabs are unchanged.

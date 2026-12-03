@@ -310,6 +310,13 @@ class FieldApi {
         (d) => d as Json,
       );
 
+  /// `customerPromiseHistory` (promise.view, 1.64.0): every promise of one customer, newest first, each with who made
+  /// it, the owner and who paid towards it (`outcome`), plus `months`. An older server has no such route (404).
+  Future<Json> customerPromiseHistory(String customerId, {String? cursor, int limit = 25}) => _call(
+        () => _dio.get<dynamic>('/customers/$customerId/promise-history', queryParameters: {'limit': limit, 'cursor': ?cursor}),
+        (d) => d as Json,
+      );
+
   /// 1.56.0 (FR-ERP-012): one customer's `CustomerDetail`, fetched live from the ERP first when [fresh] (the customer
   /// page's pull). When the ERP is slow the server answers its cached copy; `freshness` says which. Online read
   /// (ADR-M27, an ADR-M08 exception); the answer is stored through the `customer` pull handler.

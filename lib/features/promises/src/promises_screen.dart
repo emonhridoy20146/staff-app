@@ -11,7 +11,7 @@ import '../../../core/ui/money_text.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../customers/customers.dart';
-import 'promises.dart' show promiseMakerLabel;
+import 'promises.dart' show latestMakerLabel, latestOwnerLabel;
 
 /// The tabs of the Promise screen (FR-M-086), in this order.
 enum PromiseTab { broken, today, upcoming, all }
@@ -183,18 +183,15 @@ class PromiseCustomerRow extends ConsumerWidget {
     final amount = latest?.promisedAmountPoisha ?? customer.row.openPromisePoisha;
     final date = latest?.promisedDate ?? customer.row.openPromiseDate;
     // Owner request 2026-12-03: who made it, "আমি" for my own, else "Name · branch code".
-    final by = promiseMakerLabel(
-      l,
-      makerId: latest?.createdBy,
-      makerName: latest?.createdByName ?? ref.watch(promiseMakersProvider.select((m) => m.value?[customer.id])),
-      myId: ref.watch(myCustomerUserIdProvider),
-      branchCode: customer.row.branchCode,
-    );
+    // 1.64.0: from the latest promise's maker (the phone's own open-promise guess could name an older promise).
+    final by = latestMakerLabel(l, latest, myId: ref.watch(myCustomerUserIdProvider), customerBranchCode: customer.row.branchCode);
+    final owner = latestOwnerLabel(latest);
     final marker = workMarksFor(ref, customer).marker;
     final markText = promiseMarkerText(l, f, customer, marker, ref.watch(todayProvider));
     final resolved = cy.state == PromiseState.resolved ? (cy.resolvedBy == 'kept' ? l.promiseResolvedKept : l.promiseResolvedPaid) : null;
     final details = [
       if (by != null) l.promisedBy(by),
+      if (owner != null) l.promiseOwnerIs(owner),
       if (date != null) l.promiseForDate(f.date(date)),
     ].join(' · ');
     return Semantics(
