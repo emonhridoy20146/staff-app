@@ -531,7 +531,7 @@
   "collectMethodBank": "Bank",
   "collectMethodOther": "Other",
   "collectTxnId": "Transaction ID",
-  "collectTxnInvalid": "Check the transaction ID (letters and numbers, 8–20)",
+  "collectTxnInvalid": "Check the transaction ID: bKash 10, Nagad/Rocket 8–12, others 8–20 letters and numbers",
   "collectPhysicalReceipt": "Paper receipt no. (optional)",
   "collectPayerName": "Paid by (if not the customer)",
   "collectNote": "Note (optional)",

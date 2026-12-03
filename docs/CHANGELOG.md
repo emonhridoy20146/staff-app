@@ -11,6 +11,10 @@
 - Only the deposit still waits for the network.
 - Tests: `test/flows/cash_in_hand_offline_test.dart` (offline total + list, then online with no double row).
 
+### Fixed (owner report 2026-12-03: collections "not accepted — VALIDATION_FAILED"; FR-COL-002)
+- **Transaction ID lengths match field-api** before saving: bKash exactly 10, Nagad / Rocket 8–12, others 8–20. A longer bKash id used to save, then come back from sync as "not accepted". The field message names the lengths.
+- The receipt-number cause is fixed on the server (field-api #67 and #68). Collections already refused keep their id; "আবার চেষ্টা" in Problems sends them again once the API is redeployed.
+
 ### Added (owner request 2026-12-03: a customer's secondary address; FR-M-101, contract 1.65.0 pinned, FR-CUS-025, ADR-081)
 - **Contract 1.65.0** pinned (field-api main e13662e).
 - **Two addresses on the customer page:** the ERP address with an "ERP" label (never changed here) and the second address ("দ্বিতীয় ঠিকানা") with who added or changed it ("Name · code", "অফিস" when the office set it) and when.

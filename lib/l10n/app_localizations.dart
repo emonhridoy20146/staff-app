@@ -1577,7 +1577,7 @@ abstract class AppLocalizations {
   /// No description provided for @collectTxnInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Check the transaction ID (letters and numbers, 8–20)'**
+  /// **'Check the transaction ID: bKash 10, Nagad/Rocket 8–12, others 8–20 letters and numbers'**
   String get collectTxnInvalid;
 
   /// No description provided for @collectPhysicalReceipt.

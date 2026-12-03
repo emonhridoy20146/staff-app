@@ -854,7 +854,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get collectTxnInvalid =>
-      'ট্রানজেকশন আইডি দেখুন (অক্ষর ও সংখ্যা, ৮–২০টি)';
+      'ট্রানজেকশন আইডি দেখুন: বিকাশ ১০টি, নগদ/রকেট ৮–১২টি, অন্যগুলো ৮–২০টি অক্ষর ও সংখ্যা';
 
   @override
   String get collectPhysicalReceipt => 'কাগজের রসিদ নং (ঐচ্ছিক)';

@@ -274,7 +274,7 @@
   "collectMethodBank": "ব্যাংক",
   "collectMethodOther": "অন্যান্য",
   "collectTxnId": "ট্রানজেকশন আইডি",
-  "collectTxnInvalid": "ট্রানজেকশন আইডি দেখুন (অক্ষর ও সংখ্যা, ৮–২০টি)",
+  "collectTxnInvalid": "ট্রানজেকশন আইডি দেখুন: বিকাশ ১০টি, নগদ/রকেট ৮–১২টি, অন্যগুলো ৮–২০টি অক্ষর ও সংখ্যা",
   "collectPhysicalReceipt": "কাগজের রসিদ নং (ঐচ্ছিক)",
   "collectPayerName": "যিনি দিলেন (গ্রাহক না হলে)",
   "collectNote": "নোট (ঐচ্ছিক)",

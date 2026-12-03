@@ -19,12 +19,19 @@ extension PaymentMethodX on PaymentMethod {
   static PaymentMethod fromWire(String s) => PaymentMethod.values.firstWhere((m) => m.wire == s, orElse: () => PaymentMethod.otherMobile);
 }
 
-/// Transaction ids: letters/digits, 8–20 chars (auto-uppercased).
+/// Transaction ids: letters/digits, auto-uppercased. The lengths match field-api's per-method defaults
+/// (`DEFAULT_TXN_PATTERNS`): bKash exactly 10, Nagad / Rocket 8–12, others 8–20 (the server takes 4–40 there).
+/// An id the server would refuse is stopped here, not after sync as "not accepted" (owner report 2026-12-03).
 final _txn = RegExp(r'^[A-Z0-9]{8,20}$');
+final _txnByMethod = <PaymentMethod, RegExp>{
+  PaymentMethod.bkash: RegExp(r'^[A-Z0-9]{10}$'),
+  PaymentMethod.nagad: RegExp(r'^[A-Z0-9]{8,12}$'),
+  PaymentMethod.rocket: RegExp(r'^[A-Z0-9]{8,12}$'),
+};
 
 String normalizeTxnRef(String s) => s.trim().toUpperCase().replaceAll(RegExp(r'\s'), '');
 
-bool isValidTxnRef(String s) => _txn.hasMatch(normalizeTxnRef(s));
+bool isValidTxnRef(String s, [PaymentMethod? method]) => (_txnByMethod[method] ?? _txn).hasMatch(normalizeTxnRef(s));
 
 enum CollectionValidation { ok, amountZero, txnMissing, txnInvalid }
 
@@ -32,7 +39,7 @@ CollectionValidation validateCollection({required int amountPoisha, required Pay
   if (amountPoisha <= 0) return CollectionValidation.amountZero;
   if (method.needsTxnRef) {
     if (txnRef == null || txnRef.trim().isEmpty) return CollectionValidation.txnMissing;
-    if (!isValidTxnRef(txnRef)) return CollectionValidation.txnInvalid;
+    if (!isValidTxnRef(txnRef, method)) return CollectionValidation.txnInvalid;
   }
   return CollectionValidation.ok;
 }

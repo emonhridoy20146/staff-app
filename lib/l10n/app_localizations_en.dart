@@ -855,7 +855,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectTxnInvalid =>
-      'Check the transaction ID (letters and numbers, 8–20)';
+      'Check the transaction ID: bKash 10, Nagad/Rocket 8–12, others 8–20 letters and numbers';
 
   @override
   String get collectPhysicalReceipt => 'Paper receipt no. (optional)';
