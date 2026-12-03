@@ -126,14 +126,14 @@ void main() {
     final h = await open(t, '/admin/attendance');
     expect(find.text('আজ, 15 নভেম্বর'), findsOneWidget);
     expect(find.byKey(const Key('admin-board-u-fs-021')), findsOneWidget);
-    expect(find.text('সজীব আহমেদ'), findsOneWidget);
+    expect(find.text('সজীব আহমেদ · BRL01'), findsOneWidget, reason: 'name · branch code from the directory');
     expect(find.text('শুরু করেননি'), findsOneWidget, reason: 'the not-started group');
     expect(find.text('দেরি'), findsOneWidget, reason: 'the late group');
     // The next day is never in the future.
     expect(t.widget<IconButton>(find.byKey(const Key('admin-day-next'))).onPressed, isNull);
     await t.tap(find.byKey(const Key('admin-board-u-fs-023')));
     await settle(t);
-    expect(find.text('নাঈম ইসলাম'), findsOneWidget, reason: 'the day screen title');
+    expect(find.text('নাঈম ইসলাম · BRL01'), findsOneWidget, reason: 'the day screen title');
     expect(find.byKey(const Key('admin-day-card')), findsOneWidget);
     await close(t, h);
   });

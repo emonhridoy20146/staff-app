@@ -30,6 +30,7 @@ class AdminCollection {
     required this.customerName,
     required this.customerCode,
     required this.collectorName,
+    this.collectorId,
     required this.amountPoisha,
     required this.method,
     required this.receiptNo,
@@ -49,6 +50,7 @@ class AdminCollection {
       customerName: i18n(c['name'], lang),
       customerCode: _str(c['code']),
       collectorName: _str(_obj(j['collector'])['name']),
+      collectorId: _obj(j['collector'])['id'] as String?,
       amountPoisha: _int(j['amountPoisha']),
       method: _str(j['method']),
       receiptNo: _str(j['receiptNo']),
@@ -65,6 +67,7 @@ class AdminCollection {
   final String customerName;
   final String customerCode;
   final String collectorName;
+  final String? collectorId;
   final int amountPoisha;
   final String method;
   final String receiptNo;
@@ -122,9 +125,10 @@ List<CashPositionRow> sortCash(Iterable<CashPositionRow> rows) => [...rows]..sor
 
 /// A deposit (`Deposit`, cash.view). Final since 1.35.0: read only.
 class DepositRow {
-  const DepositRow({required this.id, required this.userName, required this.amountPoisha, required this.nonCashPoisha, required this.status, required this.destination, this.depositedAt});
+  const DepositRow({required this.id, this.userId, required this.userName, required this.amountPoisha, required this.nonCashPoisha, required this.status, required this.destination, this.depositedAt});
   factory DepositRow.fromJson(Json j) => DepositRow(
         id: _str(j['id']),
+        userId: j['userId'] as String?,
         userName: _str(j['userName']),
         amountPoisha: _int(j['amountPoisha']),
         nonCashPoisha: _int(j['nonCashPoisha']),
@@ -133,6 +137,7 @@ class DepositRow {
         depositedAt: _time(j['depositedAt']),
       );
   final String id;
+  final String? userId;
   final String userName;
   final int amountPoisha;
   final int nonCashPoisha;
@@ -143,14 +148,16 @@ class DepositRow {
 
 /// A promise in the office list (`PromiseListItem`, promise.view).
 class PromiseRow {
-  const PromiseRow({required this.id, required this.customerId, required this.customerName, required this.byName, required this.promisedDate, required this.amountPoisha, required this.paidPoisha, required this.status, this.attempt = 1});
+  const PromiseRow({required this.id, required this.customerId, required this.customerName, required this.byName, this.ownerId, this.ownerBranchCode, required this.promisedDate, required this.amountPoisha, required this.paidPoisha, required this.status, this.attempt = 1});
   factory PromiseRow.fromJson(Json j, String lang) {
     final c = _obj(j['customer']);
     return PromiseRow(
       id: _str(j['id']),
       customerId: _str(c['id']).isNotEmpty ? _str(c['id']) : _str(j['customerId']),
       customerName: i18n(c['name'], lang),
-      byName: _str(j['createdByName']).isNotEmpty ? _str(j['createdByName']) : _str(_obj(j['owner'])['name']),
+      byName: _str(j['createdByName']).isNotEmpty ? _str(j['createdByName']) : i18n(_obj(j['owner'])['name'], lang),
+      ownerId: (_obj(j['owner'])['id'] as String?) ?? j['createdBy'] as String?,
+      ownerBranchCode: _obj(j['owner'])['branchCode'] as String?,
       promisedDate: _str(j['promisedDate']),
       amountPoisha: _int(j['promisedAmountPoisha']),
       paidPoisha: _int(j['paidTowardsPoisha']),
@@ -162,6 +169,8 @@ class PromiseRow {
   final String customerId;
   final String customerName;
   final String byName;
+  final String? ownerId;
+  final String? ownerBranchCode;
   final String promisedDate;
   final int amountPoisha;
   final int paidPoisha;
@@ -297,9 +306,10 @@ class PinProposal {
 
 /// A leave request (`LeaveRequest`, attendance.manage).
 class LeaveRow {
-  const LeaveRow({required this.id, required this.userName, required this.type, required this.from, required this.to, required this.days, this.reason});
+  const LeaveRow({required this.id, this.userId, required this.userName, required this.type, required this.from, required this.to, required this.days, this.reason});
   factory LeaveRow.fromJson(Json j) => LeaveRow(
         id: _str(j['id']),
+        userId: j['userId'] as String?,
         userName: _str(j['userName']),
         type: _str(j['type']),
         from: _str(j['from']),
@@ -308,6 +318,7 @@ class LeaveRow {
         reason: j['reason'] as String?,
       );
   final String id;
+  final String? userId;
   final String userName;
   final String type;
   final String from;

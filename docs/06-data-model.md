@@ -61,7 +61,7 @@ drift `schemaVersion` integer; each feature contributes `MigrationStep`s registe
 | Column | Type | Notes |
 |---|---|---|
 | user_id | text, PK | the signed-in user the answer belongs to |
-| key | text, PK | screen + scope, e.g. `dashboard.br-01`, `board.null.2026-12-03` |
+| key | text, PK | screen + scope, e.g. `dashboard.br-01`, `board.null.2026-12-03`; `directory` holds `{rows: {id: UserDirectoryRow}, serverTime}` (merged by `since`) |
 | json | text | the server's raw answer (one call, or a map of several) |
 | fetched_at | datetime | when the server gave it ("as of") |
 | etag | text, nullable | the server's ETag when sent (not yet) |

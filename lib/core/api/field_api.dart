@@ -371,6 +371,11 @@ class FieldApi {
         (d) => d as Json,
       );
 
+  /// `userDirectory` (user.view, 1.61.0): everyone in scope with name, employee code and home branch in one answer;
+  /// [since] (the previous `serverTime`) answers only the users changed after it.
+  Future<Json> userDirectory({String? branchId, String? since}) =>
+      _call(() => _dio.get<dynamic>('/users/directory', queryParameters: {'branchId': ?branchId, 'since': ?since}), (d) => d as Json);
+
   /// `listUsers` (user.view): one page of users in scope (`{ items, nextCursor }`).
   Future<Json> listUsers({String? branchId, String? role, bool? active, String? q, int limit = 100, String? cursor}) => _call(
         () => _dio.get<dynamic>('/users', queryParameters: {

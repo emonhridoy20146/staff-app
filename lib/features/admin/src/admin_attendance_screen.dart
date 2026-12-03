@@ -141,7 +141,7 @@ class _DayTile extends ConsumerWidget {
     return ListTile(
       key: Key('admin-board-${day.userId}'),
       minVerticalPadding: Space.s8,
-      title: Text(name),
+      title: Text(ref.watch(adminStaffLabelProvider)(day.userId, name)),
       subtitle: lines.isEmpty ? null : Text(lines.join(' · ')),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => context.push(Uri(path: '/admin/attendance/${day.userId}/${day.date}', queryParameters: {'name': name}).toString()),

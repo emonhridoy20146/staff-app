@@ -271,7 +271,7 @@ class _StaffMarker extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final ring = freshnessColor(context, s.freshness);
-    final label = [s.name, ?code].join(' · ');
+    final label = ref.watch(adminStaffLabelProvider)(s.userId, s.name, code: s.branchCode ?? code);
     return Semantics(
       button: true,
       label: '$label, ${freshnessLabel(l, s.freshness)}',
@@ -410,7 +410,7 @@ class _TrackingTile extends ConsumerWidget {
       key: Key('admin-track-${row.userId}'),
       minVerticalPadding: Space.s8,
       leading: Icon(trackingIcon(row.state), color: color),
-      title: Text(row.name),
+      title: Text(ref.watch(adminStaffLabelProvider)(row.userId, row.name, code: row.branchCode)),
       subtitle: Text(lines.join(' · ')),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => showStaffSheet(context, userId: row.userId, name: row.name),
@@ -472,7 +472,7 @@ class _LocationTile extends ConsumerWidget {
       key: Key('admin-loc-${s.userId}'),
       minVerticalPadding: Space.s8,
       leading: Icon(Icons.person_pin_circle_rounded, color: freshnessColor(context, s.freshness)),
-      title: Text(s.name),
+      title: Text(ref.watch(adminStaffLabelProvider)(s.userId, s.name, code: s.branchCode)),
       subtitle: Text(lines.join(' · ')),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => showStaffSheet(context, userId: s.userId, name: s.name),
@@ -511,7 +511,7 @@ class StaffLiveSheet extends ConsumerWidget {
             const SizedBox(width: Space.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, style: t.titleMedium),
+                Text(ref.watch(adminStaffLabelProvider)(userId, name, code: s?.branchCode ?? tr?.branchCode), style: t.titleMedium),
                 if (s != null)
                   Text(
                     [freshnessLabel(l, s.freshness), if (s.recordedAt != null) l.adminLastSeen(f.time(s.recordedAt!))].join(' · '),

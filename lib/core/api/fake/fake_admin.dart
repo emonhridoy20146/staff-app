@@ -113,6 +113,31 @@ class FakeAdmin {
     };
   }
 
+  /// Branch codes of the demo branches.
+  static const branchCodes = {'br-01': 'BRL01', 'br-02': 'PTK02'};
+
+  /// Every `GET /users/directory` `since` asked (null = the full list).
+  final directoryAsks = <String?>[];
+
+  /// `UserDirectory`: everyone, or (with [since]) only the users whose `updatedAt` is later.
+  Json _directory(String? since) {
+    directoryAsks.add(since);
+    final rows = [
+      for (final u in staff)
+        {
+          'id': u['id'], 'name': u['name'], 'employeeCode': 'FS${(u['id'] as String).substring(5)}', 'role': u['role'], //
+          'active': userActive[u['id']] ?? u['active'] ?? true,
+          'homeBranch': {'id': (u['branchIds'] as List).first, 'code': branchCodes[(u['branchIds'] as List).first], 'name': {'bn': 'শাখা', 'en': 'Branch'}},
+          'branchCodes': [for (final b in u['branchIds'] as List) branchCodes[b]],
+          'updatedAt': (u['updatedAt'] as String?) ?? '2026-11-01T00:00:00Z',
+        },
+    ];
+    return {
+      'serverTime': clock.nowUtc().toIso8601String(),
+      'items': [for (final r in rows) if (since == null || (r['updatedAt'] as String).compareTo(since) > 0) r],
+    };
+  }
+
   (int, Object?) _problem(int status, String code, [Json? details]) =>
       (status, {'type': 'about:blank', 'status': status, 'code': code, 'title': code, 'details': ?details});
 
@@ -126,7 +151,7 @@ class FakeAdmin {
       ('GET', '/location/latest') => 'location.view',
       ('GET', '/tracking/status') => _can('location.view') ? 'location.view' : 'attendance.view',
       ('GET', '/attendance/days') => 'attendance.view',
-      ('GET', '/users') => 'user.view',
+      ('GET', '/users') || ('GET', '/users/directory') => 'user.view',
       _ => ov != null ? 'attendance.override' : _opsKey(method, path, query),
     };
     if (route == null) return null;
@@ -137,6 +162,7 @@ class FakeAdmin {
       ('GET', '/tracking/status') => (200, _tracking()),
       ('GET', '/attendance/days') => (200, _attendanceDays(query)),
       ('GET', '/users') => (200, {'items': staff, 'nextCursor': null}),
+      ('GET', '/users/directory') => (200, _directory(query['since'] as String?)),
       _ when ov == null => _ops(method, path, query, (body as Json?) ?? const {}),
       _ => method == 'PUT' ? _override(ov.group(1)!, ov.group(2)!, (body as Json?) ?? const {}) : (200, _history(ov.group(1)!, ov.group(2)!)),
     };
@@ -184,15 +210,15 @@ class FakeAdmin {
   }
 
   List<Json> _latest() => [
-        {'userId': 'u-fs-021', 'name': 'সজীব আহমেদ', 'lat': 22.1652, 'lng': 90.4271, 'accuracyM': 12, 'recordedAt': _iso(const Duration(minutes: 2)), 'freshness': 'fresh', 'battery': 0.81, 'onBreak': false, 'mock': false, 'todayVisits': 9, 'todayCollectedPoisha': 4200000, 'source': 'track', 'lowAccuracy': false},
-        {'userId': 'u-fs-022', 'name': 'মিতু আক্তার', 'lat': 22.1588, 'lng': 90.4199, 'accuracyM': 85, 'recordedAt': _iso(const Duration(minutes: 24)), 'freshness': 'stale', 'battery': 0.34, 'onBreak': false, 'mock': false, 'todayVisits': 4, 'todayCollectedPoisha': 1500000, 'source': 'track', 'lowAccuracy': true},
-        {'userId': 'u-fs-024', 'name': 'রুমা বেগম', 'lat': 22.1711, 'lng': 90.4355, 'accuracyM': 20, 'recordedAt': _iso(const Duration(hours: 2)), 'freshness': 'lost', 'battery': 0.12, 'onBreak': true, 'mock': false, 'todayVisits': 2, 'todayCollectedPoisha': 0, 'source': 'attendance', 'lowAccuracy': false},
+        {'userId': 'u-fs-021', 'name': 'সজীব আহমেদ', 'branchCode': 'BRL01', 'lat': 22.1652, 'lng': 90.4271, 'accuracyM': 12, 'recordedAt': _iso(const Duration(minutes: 2)), 'freshness': 'fresh', 'battery': 0.81, 'onBreak': false, 'mock': false, 'todayVisits': 9, 'todayCollectedPoisha': 4200000, 'source': 'track', 'lowAccuracy': false},
+        {'userId': 'u-fs-022', 'name': 'মিতু আক্তার', 'branchCode': 'BRL01', 'lat': 22.1588, 'lng': 90.4199, 'accuracyM': 85, 'recordedAt': _iso(const Duration(minutes: 24)), 'freshness': 'stale', 'battery': 0.34, 'onBreak': false, 'mock': false, 'todayVisits': 4, 'todayCollectedPoisha': 1500000, 'source': 'track', 'lowAccuracy': true},
+        {'userId': 'u-fs-024', 'name': 'রুমা বেগম', 'branchCode': 'PTK02', 'lat': 22.1711, 'lng': 90.4355, 'accuracyM': 20, 'recordedAt': _iso(const Duration(hours: 2)), 'freshness': 'lost', 'battery': 0.12, 'onBreak': true, 'mock': false, 'todayVisits': 2, 'todayCollectedPoisha': 0, 'source': 'attendance', 'lowAccuracy': false},
       ];
 
   List<Json> _tracking() => [
-        {'userId': 'u-fs-021', 'name': 'সজীব আহমেদ', 'branchId': 'br-01', 'state': 'ok', 'onBreak': false, 'lastPointAt': _iso(const Duration(minutes: 2)), 'lastSignalAt': _iso(const Duration(minutes: 2)), 'lastLocation': null, 'gpsOn': true, 'permission': 'always', 'batteryOptimized': false, 'appVersion': '0.13.0', 'deviceStateAt': _iso(const Duration(minutes: 2)), 'incident': null},
-        {'userId': 'u-fs-022', 'name': 'মিতু আক্তার', 'branchId': 'br-01', 'state': 'gps_off', 'onBreak': false, 'lastPointAt': _iso(const Duration(minutes: 24)), 'lastSignalAt': _iso(const Duration(minutes: 3)), 'lastLocation': null, 'gpsOn': false, 'permission': 'always', 'batteryOptimized': false, 'appVersion': '0.13.0', 'deviceStateAt': _iso(const Duration(minutes: 3)), 'incident': {'id': 'inc-1', 'kind': 'gps_off', 'reason': 'gps_off', 'since': _iso(const Duration(minutes: 22)), 'openedAt': _iso(const Duration(minutes: 17)), 'resolvedAt': null, 'resolvedBy': null}},
-        {'userId': 'u-fs-024', 'name': 'রুমা বেগম', 'branchId': 'br-02', 'state': 'tracking_lost', 'onBreak': true, 'lastPointAt': _iso(const Duration(hours: 2)), 'lastSignalAt': _iso(const Duration(hours: 2)), 'lastLocation': null, 'gpsOn': null, 'permission': null, 'batteryOptimized': null, 'appVersion': '0.12.0', 'deviceStateAt': null, 'incident': null},
+        {'userId': 'u-fs-021', 'name': 'সজীব আহমেদ', 'branchCode': 'BRL01', 'branchId': 'br-01', 'state': 'ok', 'onBreak': false, 'lastPointAt': _iso(const Duration(minutes: 2)), 'lastSignalAt': _iso(const Duration(minutes: 2)), 'lastLocation': null, 'gpsOn': true, 'permission': 'always', 'batteryOptimized': false, 'appVersion': '0.13.0', 'deviceStateAt': _iso(const Duration(minutes: 2)), 'incident': null},
+        {'userId': 'u-fs-022', 'name': 'মিতু আক্তার', 'branchCode': 'BRL01', 'branchId': 'br-01', 'state': 'gps_off', 'onBreak': false, 'lastPointAt': _iso(const Duration(minutes: 24)), 'lastSignalAt': _iso(const Duration(minutes: 3)), 'lastLocation': null, 'gpsOn': false, 'permission': 'always', 'batteryOptimized': false, 'appVersion': '0.13.0', 'deviceStateAt': _iso(const Duration(minutes: 3)), 'incident': {'id': 'inc-1', 'kind': 'gps_off', 'reason': 'gps_off', 'since': _iso(const Duration(minutes: 22)), 'openedAt': _iso(const Duration(minutes: 17)), 'resolvedAt': null, 'resolvedBy': null}},
+        {'userId': 'u-fs-024', 'name': 'রুমা বেগম', 'branchCode': 'PTK02', 'branchId': 'br-02', 'state': 'tracking_lost', 'onBreak': true, 'lastPointAt': _iso(const Duration(hours: 2)), 'lastSignalAt': _iso(const Duration(hours: 2)), 'lastLocation': null, 'gpsOn': null, 'permission': null, 'batteryOptimized': null, 'appVersion': '0.12.0', 'deviceStateAt': null, 'incident': null},
       ];
 
   List<Json> _attendanceDays(Map<String, dynamic> q) {

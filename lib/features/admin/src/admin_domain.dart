@@ -208,6 +208,7 @@ class StaffLocation {
   const StaffLocation({
     required this.userId,
     required this.name,
+    this.branchCode,
     required this.lat,
     required this.lng,
     required this.recordedAt,
@@ -225,6 +226,7 @@ class StaffLocation {
   factory StaffLocation.fromJson(Json j) => StaffLocation(
         userId: (j['userId'] as String?) ?? '',
         name: (j['name'] as String?) ?? '',
+        branchCode: j['branchCode'] as String?,
         lat: (j['lat'] as num?)?.toDouble() ?? 0,
         lng: (j['lng'] as num?)?.toDouble() ?? 0,
         recordedAt: _time(j['recordedAt']),
@@ -241,6 +243,9 @@ class StaffLocation {
 
   final String userId;
   final String name;
+
+  /// The home branch code (contract 1.61.0), shown as "Karim · B-03".
+  final String? branchCode;
   final double lat;
   final double lng;
   final DateTime? recordedAt;
@@ -285,6 +290,7 @@ class TrackingRow {
     required this.rawState,
     this.onBreak = false,
     this.branchId,
+    this.branchCode,
     this.lastSignalAt,
     this.gpsOn,
     this.permission,
@@ -300,6 +306,7 @@ class TrackingRow {
         rawState: (j['state'] as String?) ?? '',
         onBreak: j['onBreak'] == true,
         branchId: j['branchId'] as String?,
+        branchCode: j['branchCode'] as String?,
         lastSignalAt: _time(j['lastSignalAt']),
         gpsOn: j['gpsOn'] as bool?,
         permission: j['permission'] as String?,
@@ -314,6 +321,7 @@ class TrackingRow {
   final String rawState;
   final bool onBreak;
   final String? branchId;
+  final String? branchCode;
   final DateTime? lastSignalAt;
   final bool? gpsOn;
   final String? permission;
@@ -521,6 +529,51 @@ String userName(Json user, String lang) {
   if (n is String) return n;
   if (n is Json) return ((n[lang] as String?)?.trim().isNotEmpty ?? false) ? n[lang] as String : ((n['bn'] ?? n['en'] ?? '') as String);
   return (user['username'] as String?) ?? (user['id'] as String?) ?? '';
+}
+
+/// One person of the staff directory (contract 1.61.0 `UserDirectoryRow`).
+class StaffDirEntry {
+  const StaffDirEntry({required this.id, required this.name, this.employeeCode, this.branchCode, this.active = true});
+  factory StaffDirEntry.fromJson(Json j) {
+    final home = j['homeBranch'] as Json?;
+    final codes = [for (final c in (j['branchCodes'] as List?) ?? const []) if (c is String && c.isNotEmpty) c];
+    return StaffDirEntry(
+      id: (j['id'] as String?) ?? '',
+      name: j['name'],
+      employeeCode: j['employeeCode'] as String?,
+      branchCode: (home?['code'] as String?) ?? codes.firstOrNull,
+      active: j['active'] != false,
+    );
+  }
+
+  final String id;
+
+  /// `I18nText` as sent.
+  final Object? name;
+  final String? employeeCode;
+
+  /// The home branch code ("B-03"), else the first of the user's branches.
+  final String? branchCode;
+  final bool active;
+}
+
+/// Merges a directory answer into what was kept: rows by id, a later row replacing an earlier one.
+Map<String, Json> mergeDirectory(Map<String, Json> kept, Object? answer) {
+  final out = {...kept};
+  for (final r in ((answer as Json?)?['items'] as List?) ?? const []) {
+    if (r is Json && r['id'] is String) out[r['id'] as String] = r;
+  }
+  return out;
+}
+
+/// "Karim · B-03": the name from the directory (else [fallback], else the id) and the branch code from the directory
+/// (else [code]); the code is not added twice.
+String staffLabel(StaffDirEntry? e, String? fallback, {String? code, String lang = 'bn', String? id}) {
+  final dirName = e == null ? '' : userName({'name': e.name, 'id': e.id}, lang);
+  final name = dirName.trim().isNotEmpty ? dirName.trim() : ((fallback?.trim().isNotEmpty ?? false) ? fallback!.trim() : (id ?? e?.id ?? ''));
+  final c = (e?.branchCode?.trim().isNotEmpty ?? false) ? e!.branchCode!.trim() : code?.trim();
+  if (c == null || c.isEmpty || name.endsWith(' · $c')) return name;
+  return '$name · $c';
 }
 
 /// [date] (`YYYY-MM-DD`) moved by [days] calendar days.
