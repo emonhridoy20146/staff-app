@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-03: the map's my-location button did not go to the phone, and the blue dot sat in the wrong place)
+- **Map → my-location button reads the phone afresh** (like the pin screen's GPS button), shows a spinner while it searches and then moves the map there. It used to move to the shared position, which starts from the phone's *last known* location (it can be hours old and far away) and is refreshed only every 15 minutes, on duty; with no such position the button did nothing.
+- **Opening the map reads the phone once** and moves there unless the staff has already moved the map. The blue dot uses this fresh reading.
+- No GPS: a message ("GPS is off" or "No GPS yet") instead of a silent button. No new strings.
+
 ### Added (owner request 2026-12-03: a staff member's work and ranking; FR-M-100 amended, contract 1.62.0)
 - **Staff page → "কাজের হিসাব ও অবস্থান"** (`/admin/staff/:id/stats`, report.view), from `GET /reports/staff-activity`: a day or a month by arrows (never the future). One call for everyone in scope gives the person's figures and the ranking.
   - **Where they stand:** "কালেকশন: 4 জনের মধ্যে 1" (collections: 1st of 4), and the same for visits, kept promises and customers visited.
