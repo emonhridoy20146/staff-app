@@ -75,13 +75,61 @@ HrCached? _decode(String? raw) {
 }
 
 /// What a 200 says about the feature: `/hr/me/attendance` and `/hr/me/schedule` do not refuse while the link is
-/// off — they answer the app's own figures with `reason: hr_sync_off` (or `erp_hr_off`), which means the same as
-/// a 403 elsewhere: there is nothing from the ERP to show, so the feature hides itself. The ERP merely being
-/// unreachable, or this account not being joined to an employee, leaves the feature where it was.
+/// off — they answer the app's own figures with `reason: hr_sync_off`, which means the same as a 403 elsewhere:
+/// the office has not turned the ERP link on, so the feature hides itself (and is asked again later, see
+/// [hrNeedsRecheck]). Every other reason keeps it shown with its explanation on the screen (FR-M-098 fix
+/// 2026-12-03): `erp_hr_off` ("HR off in the ERP"), `not_linked`, `erp_unavailable`.
 HrAvailability availabilityOf(Json body) {
   final reason = localReasonOf(body['reason'] as String?);
-  final off = reason == HrLocalReason.hrSyncOff || reason == HrLocalReason.erpHrOff;
-  return off ? HrAvailability.off : HrAvailability.on;
+  return reason == HrLocalReason.hrSyncOff ? HrAvailability.off : HrAvailability.on;
+}
+
+/// The feature's last known state and when the server last said it.
+class HrFeatureState {
+  const HrFeatureState(this.availability, this.checkedAt);
+  final HrAvailability availability;
+
+  /// null for a value stored by an older app (no time kept): treated as long ago.
+  final DateTime? checkedAt;
+
+  static const unknown = HrFeatureState(HrAvailability.unknown, null);
+
+  /// Reads `hr.feature`: `{"v": "on"|"off", "at": ISO}`; an older app stored the bare `"on"` / `"off"`.
+  static HrFeatureState decode(String? raw) {
+    if (raw == null) return unknown;
+    try {
+      final j = jsonDecode(raw);
+      final v = j is Json ? j['v'] : j;
+      final at = j is Json ? DateTime.tryParse('${j['at']}')?.toUtc() : null;
+      return switch (v) {
+        'on' => HrFeatureState(HrAvailability.on, at),
+        'off' => HrFeatureState(HrAvailability.off, at),
+        _ => unknown,
+      };
+    } catch (_) {
+      return unknown;
+    }
+  }
+
+  static String encode(HrAvailability a, DateTime at) => jsonEncode({'v': a == HrAvailability.on ? 'on' : 'off', 'at': at.toUtc().toIso8601String()});
+}
+
+/// How long an "off" answer is trusted before the phone asks the server again (owner report 2026-12-03: the
+/// office turned `erp.hrSync` on, but phones that had seen it off kept the screens hidden for good).
+const hrOffRecheckAfter = Duration(hours: 1);
+
+/// Whether the phone should ask the server again: the feature is off (or never asked) and the last answer is at
+/// least [hrOffRecheckAfter] old. A known "on" is never re-asked here; the screens fetch on every open anyway.
+bool hrNeedsRecheck(HrFeatureState s, DateTime now) {
+  if (s.availability == HrAvailability.on) return false;
+  final at = s.checkedAt;
+  return at == null || now.difference(at) >= hrOffRecheckAfter;
+}
+
+/// The HR change feed only carries answers while the link is on, so one arriving means the feature is on.
+Future<void> _markOnFromFeed(AppDatabase db, DateTime at) async {
+  if (HrFeatureState.decode(await db.kvGet(_featureKey)).availability == HrAvailability.on) return;
+  await db.kvSet(_featureKey, HrFeatureState.encode(HrAvailability.on, at));
 }
 
 HrError errorOf(ApiException e) {
@@ -101,12 +149,32 @@ class HrService {
   FieldApi get _api => _ref.read(fieldApiProvider);
 
   /// Remembers whether the server has the feature on, so the Me card can hide itself offline too. Only when it
-  /// changed: drift wakes every `kv_settings` watcher in the app on any write there, and these screens fetch
-  /// on every open.
+  /// changed, or (for "off") when the stored answer is due for a re-check, so its time moves on: drift wakes every
+  /// `kv_settings` watcher in the app on any write there, and these screens fetch on every open.
   Future<void> _remember(HrAvailability a) async {
-    final value = jsonEncode(a == HrAvailability.on ? 'on' : 'off');
-    if (await _db.kvGet(_featureKey) == value) return;
-    await _db.kvSet(_featureKey, value);
+    final now = _ref.read(clockProvider).nowUtc();
+    final stored = HrFeatureState.decode(await _db.kvGet(_featureKey));
+    if (stored.availability == a && stored.checkedAt != null && (a == HrAvailability.on || !hrNeedsRecheck(stored, now))) return;
+    await _db.kvSet(_featureKey, HrFeatureState.encode(a, now));
+  }
+
+  bool _rechecking = false;
+
+  /// Asks the server again whether the feature is on, when the stored answer says off (or nothing) and is due
+  /// ([hrNeedsRecheck]). One cheap read: `GET /hr/me/schedule` of this month answers 200 either way (with
+  /// `reason: hr_sync_off` while the link is off) and its answer is stored for the off-day screen. Returns
+  /// whether it asked. Never throws; offline it simply tries again on the next trigger.
+  Future<bool> recheckIfDue() async {
+    if (_rechecking) return false;
+    final now = _ref.read(clockProvider).nowUtc();
+    if (!hrNeedsRecheck(HrFeatureState.decode(await _db.kvGet(_featureKey)), now)) return false;
+    _rechecking = true;
+    try {
+      await refresh(HrWhat.schedule, _ref.read(clockProvider).businessDate().substring(0, 7));
+      return true;
+    } finally {
+      _rechecking = false;
+    }
   }
 
   Future<Json> _fetch(HrWhat what, String month) => switch (what) {
@@ -168,24 +236,49 @@ final hrServiceProvider = Provider<HrService>(HrService.new);
 
 /// Whether the HR screens are shown: hidden once the server has said FEATURE_DISABLED, back as soon as it
 /// answers again.
-final hrAvailabilityProvider = StreamProvider<HrAvailability>(
-  (ref) => ref.watch(databaseProvider).kvWatch(_featureKey).map((raw) {
-    if (raw == null) return HrAvailability.unknown;
-    try {
-      return jsonDecode(raw) == 'on' ? HrAvailability.on : HrAvailability.off;
-    } catch (_) {
-      return HrAvailability.unknown;
-    }
-  }),
+final hrFeatureStateProvider = StreamProvider<HrFeatureState>(
+  (ref) => ref.watch(databaseProvider).kvWatch(_featureKey).map(HrFeatureState.decode),
 );
 
+final hrAvailabilityProvider = Provider<AsyncValue<HrAvailability>>(
+  (ref) => ref.watch(hrFeatureStateProvider).whenData((s) => s.availability),
+);
+
+/// Keeps the stored answer from going stale (owner report 2026-12-03): while it says off (or nothing), the phone
+/// asks the server again at start and after every successful sync, at most once per [hrOffRecheckAfter]. Watched
+/// by [hrShownProvider] and [hrKnownOnProvider], so it runs while Home, Me or Settings is on screen even when
+/// every HR entry is hidden.
+final hrRecheckProvider = Provider<void>((ref) {
+  final svc = ref.watch(hrServiceProvider);
+  Future<void> kick() async {
+    try {
+      await svc.recheckIfDue();
+    } catch (_) {
+      // Never break a screen over a background check.
+    }
+  }
+
+  ref.listen(syncStatusProvider.select((s) => s.value?.lastSuccessAt), (prev, next) {
+    if (next != null && next != prev) kick();
+  });
+  Future<void>.microtask(kick);
+});
+
 /// Shown in Me and in Settings unless the server has said the feature is off (unknown = shown: the first open
-/// of a screen is what asks the server).
-final hrShownProvider = Provider<bool>((ref) => ref.watch(hrAvailabilityProvider).value != HrAvailability.off);
+/// of a screen is what asks the server). An "off" is asked again by [hrRecheckProvider], so turning the link on
+/// in the office brings the screens back within an hour, or at once with the next HR change on the sync feed.
+final hrShownProvider = Provider<bool>((ref) {
+  ref.watch(hrRecheckProvider);
+  return ref.watch(hrAvailabilityProvider).value != HrAvailability.off;
+});
 
 /// Home only asks about an off day once the phone knows the feature really is on, so a staff member whose
-/// office does not use ERP HR never pays for two requests on every Home open.
-final hrKnownOnProvider = Provider<bool>((ref) => ref.watch(hrAvailabilityProvider).value == HrAvailability.on);
+/// office does not use ERP HR never pays for two requests on every Home open (the re-check costs one, at most
+/// hourly, and only while the stored answer is not "on").
+final hrKnownOnProvider = Provider<bool>((ref) {
+  ref.watch(hrRecheckProvider);
+  return ref.watch(hrAvailabilityProvider).value == HrAvailability.on;
+});
 
 /// The argument of the cache / fetch families: one screen's one month.
 typedef HrAsk = ({HrWhat what, String month});
@@ -297,7 +390,9 @@ class HrPullHandler implements PullHandler {
     if (month == null) return;
     // A pull handler runs inside the sync transaction and has no clock; the device time is good enough for the
     // "saved at" line and the screen's own fetch replaces it with the server's answer.
-    await _store(db, _what, month, data, DateTime.now().toUtc());
+    final now = DateTime.now().toUtc();
+    await _store(db, _what, month, data, now);
+    await _markOnFromFeed(db, now);
   }
 
   /// The server dropping an answer (a payslip taken back) empties the stored copy; the screen then shows
