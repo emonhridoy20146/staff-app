@@ -258,8 +258,12 @@ final hrRecheckProvider = Provider<void>((ref) {
     }
   }
 
-  ref.listen(syncStatusProvider.select((s) => s.value?.lastSuccessAt), (prev, next) {
-    if (next != null && next != prev) kick();
+  ref.listen(syncStatusProvider, (prev, next) {
+    // The status's first value is the engine's current one (not a sync that just finished); start-up is the
+    // microtask below.
+    if (prev == null || !prev.hasValue) return;
+    final at = next.value?.lastSuccessAt;
+    if (at != null && at != prev.value?.lastSuccessAt) kick();
   });
   Future<void>.microtask(kick);
 });

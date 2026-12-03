@@ -47,6 +47,19 @@ class BootstrapProgress {
     return i <= 0 ? 0 : i / stages.length;
   }
 
+  /// The records stored so far, every entity together ("ডাউনলোড চলছে 1,240").
+  int get total => counts.values.fold(0, (a, b) => a + b);
+
+  Json toJson() => {'counts': counts, 'current': current};
+
+  static BootstrapProgress fromJson(Object? j) {
+    if (j is! Map) return const BootstrapProgress();
+    return BootstrapProgress(
+      counts: {for (final e in ((j['counts'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num?)?.toInt() ?? 0},
+      current: j['current'] as String?,
+    );
+  }
+
   BootstrapProgress add(Iterable<String> entities, {required bool last}) {
     final next = Map<String, int>.of(counts);
     String? cur = current;
@@ -68,11 +81,15 @@ class SyncStatus {
     this.lastErrorCode,
     this.bootstrapProgress,
     this.bootstrap,
+    this.lastErrorKind,
   });
   final SyncPhase phase;
   final bool online;
   final DateTime? lastSuccessAt;
   final String? lastErrorCode;
+
+  /// Why the last run failed (no connection, the server too slow, a server problem, a refusal); null when it did not.
+  final ApiFailureKind? lastErrorKind;
 
   /// 0..1 while bootstrapping ([BootstrapProgress.fraction]), else null.
   final double? bootstrapProgress;
@@ -82,9 +99,19 @@ class SyncStatus {
 
   bool get running => phase != SyncPhase.idle;
 
-  SyncStatus copyWith({SyncPhase? phase, bool? online, DateTime? lastSuccessAt, String? lastErrorCode, bool clearError = false, double? bootstrapProgress, BootstrapProgress? bootstrap}) =>
+  SyncStatus copyWith({
+    SyncPhase? phase,
+    bool? online,
+    DateTime? lastSuccessAt,
+    String? lastErrorCode,
+    ApiFailureKind? lastErrorKind,
+    bool clearError = false,
+    double? bootstrapProgress,
+    BootstrapProgress? bootstrap,
+  }) =>
       SyncStatus(
         bootstrap: bootstrap,
+        lastErrorKind: clearError ? null : (lastErrorKind ?? this.lastErrorKind),
         phase: phase ?? this.phase,
         online: online ?? this.online,
         lastSuccessAt: lastSuccessAt ?? this.lastSuccessAt,
@@ -113,6 +140,7 @@ class SyncEngine {
     Backoff? backoff,
     Future<DeviceState> Function()? deviceState,
     this.batchSize = 50,
+    this.snapshotRetryDelays = const [Duration(seconds: 2), Duration(seconds: 5), Duration(seconds: 10)],
   })  : _db = db,
         _deviceState = deviceState,
         _api = api,
@@ -130,6 +158,10 @@ class SyncEngine {
   final void Function(ServerSnapshot) _onSnapshot;
   final Backoff _backoff;
   final int batchSize;
+
+  /// Waits before each retry of a snapshot page that timed out, met a 5xx or had no connection (then the run
+  /// stops and the next kick continues from the saved cursor).
+  final List<Duration> snapshotRetryDelays;
 
   /// The phone's state, reported with every push and pull (contract 1.57.0, FR-M-089). Never fails a sync.
   final Future<DeviceState> Function()? _deviceState;
@@ -161,6 +193,13 @@ class SyncEngine {
     if (!_status.isClosed) _status.add(s);
   }
 
+  /// Completes when the run under way (if any) has finished, without asking for another one.
+  Future<void> get idle async {
+    while (_running != null) {
+      await _running;
+    }
+  }
+
   /// Request a sync. Coalesces concurrent requests into one run (+1 rerun).
   Future<void> kick({String reason = 'manual'}) {
     if (_running != null) {
@@ -177,7 +216,14 @@ class SyncEngine {
       _again = false;
       try {
         final meta = await _meta();
-        if (!meta.bootstrapDone || await _db.kvGet(_snapshotKey) != _snapshotFormat) await bootstrap();
+        if (!meta.bootstrapDone || await _db.kvGet(_snapshotKey) != _snapshotFormat) {
+          // A snapshot continuing in the background: what the user did meanwhile goes up first.
+          if (await snapshotEssentialsIn()) {
+            _emit(_current.copyWith(phase: SyncPhase.pushing));
+            await pushAll();
+          }
+          await bootstrap();
+        }
         _emit(_current.copyWith(phase: SyncPhase.pushing));
         await pushAll();
         _emit(_current.copyWith(phase: SyncPhase.pulling));
@@ -189,7 +235,7 @@ class SyncEngine {
         await _updateMeta(SyncMetaCompanion(lastError: Value(e.code)));
         // Only a missing connection is "offline": a timeout or a 5xx means the server was reached (or is just slow)
         // and the outbox retries it anyway (owner report 2026-12-03, mobile data shown as offline).
-        _emit(_current.copyWith(phase: SyncPhase.idle, online: !e.isOffline, lastErrorCode: e.code));
+        _emit(_current.copyWith(phase: SyncPhase.idle, online: !e.isOffline, lastErrorCode: e.code, lastErrorKind: e.kind));
         return;
       }
     } while (_again);
@@ -408,7 +454,7 @@ class SyncEngine {
         page = await _api.syncPull(cursor!, fresh: fresh, deviceState: state);
       } on ApiException catch (e) {
         if (e.statusCode == 410) {
-          await bootstrap();
+          await bootstrap(restart: true);
           return;
         }
         rethrow;
@@ -427,22 +473,96 @@ class SyncEngine {
   }
 
   /// Paged snapshot of the whole scope (first login, 410). Keeps the outbox.
-  Future<void> bootstrap() async {
-    var progress = const BootstrapProgress();
-    _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: 0, bootstrap: progress));
-    String? cursor;
+  ///
+  /// Owner report 2026-12-03 (first login stuck on "connecting", then a network error): each page is retried with
+  /// [snapshotRetryDelays] on a timeout, a 5xx or a lost connection; the cursor and the counts are saved after
+  /// every page, so a retry, a killed app or the next kick continue where the download stopped instead of
+  /// starting again. After the first page (permissions, flags, settings, today's attendance) the app may be used
+  /// ([snapshotEssentialsIn]); the rest continues in the background. [restart] (a 410) starts over.
+  Future<void> bootstrap({bool restart = false}) async {
+    if (restart) await _clearSnapshotResume();
+    String? cursor = await _savedSnapshotCursor();
+    var progress = cursor == null ? const BootstrapProgress() : BootstrapProgress.fromJson(_decode(await _db.kvGet(_snapshotProgressKey)));
+    _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: progress.fraction, bootstrap: progress));
+    var resumed = cursor != null;
     while (true) {
-      final page = await _api.syncBootstrap(cursor: cursor);
+      SyncPullResponse page;
+      try {
+        page = await _snapshotPage(cursor);
+      } on ApiException catch (e) {
+        // A saved cursor the server no longer takes (a new server, an old format): start over once.
+        if (resumed && e.statusCode == 400) {
+          resumed = false;
+          await _clearSnapshotResume();
+          cursor = null;
+          progress = const BootstrapProgress();
+          continue;
+        }
+        rethrow;
+      }
+      resumed = false;
       await _applyPage(page, bootstrap: true);
       final last = !page.hasMore || page.bootstrapCursor == null;
       progress = progress.add([for (final c in page.changes) if (c.op != 'delete') c.entity], last: last);
-      _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: progress.fraction, bootstrap: progress));
       cursor = page.bootstrapCursor;
-      if (!page.hasMore || cursor == null) break;
+      if (!last) {
+        await _db.kvSet(_snapshotCursorKey, jsonEncode(cursor));
+        await _db.kvSet(_snapshotProgressKey, jsonEncode(progress.toJson()));
+        await _db.kvSet(snapshotEssentialsKey, 'true');
+      }
+      _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: progress.fraction, bootstrap: progress));
+      if (last) break;
     }
     await _updateMeta(const SyncMetaCompanion(bootstrapDone: Value(true)));
     await _db.kvSet(_snapshotKey, _snapshotFormat);
+    await _clearSnapshotResume();
   }
+
+  Future<SyncPullResponse> _snapshotPage(String? cursor) async {
+    for (var attempt = 0;; attempt++) {
+      try {
+        return await _api.syncBootstrap(cursor: cursor);
+      } on ApiException catch (e) {
+        if (!e.isNetwork || attempt >= snapshotRetryDelays.length) rethrow;
+        await Future<void>.delayed(snapshotRetryDelays[attempt]);
+      }
+    }
+  }
+
+  /// True while a snapshot is under way and its first page is in: the app can be used, the rest is downloading.
+  Future<bool> snapshotEssentialsIn() async => await _db.kvGet(snapshotEssentialsKey) == 'true';
+
+  /// Watches [snapshotEssentialsIn] (the Home download chip).
+  Stream<bool> watchSnapshotUnderWay() => _db.kvWatch(snapshotEssentialsKey).map((v) => v == 'true');
+
+  /// What the unfinished snapshot has stored so far (saved after each page).
+  Stream<BootstrapProgress> watchSnapshotProgress() => _db.kvWatch(_snapshotProgressKey).map((v) => BootstrapProgress.fromJson(_decode(v)));
+
+  Future<String?> _savedSnapshotCursor() async {
+    final v = _decode(await _db.kvGet(_snapshotCursorKey));
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
+  Future<void> _clearSnapshotResume() async {
+    await _db.kvDelete(_snapshotCursorKey);
+    await _db.kvDelete(_snapshotProgressKey);
+    await _db.kvDelete(snapshotEssentialsKey);
+  }
+
+  static Object? _decode(String? json) {
+    if (json == null) return null;
+    try {
+      return jsonDecode(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static const _snapshotCursorKey = 'sync.snapshotCursor';
+  static const _snapshotProgressKey = 'sync.snapshotProgress';
+
+  /// Set after the snapshot's first page, removed when it is complete (session: the app may be used).
+  static const snapshotEssentialsKey = 'sync.snapshotEssentials';
 
   /// Until 0.12.4 a snapshot page was read like a pull page and its customers were never stored, so a phone
   /// held only customers that changed later (an assignment, a pin). A phone without this mark takes one fresh

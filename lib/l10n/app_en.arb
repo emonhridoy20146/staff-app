@@ -3380,5 +3380,16 @@
   "adminAuditWhen": "When",
   "adminAuditChanges": "What changed",
   "adminAuditDiffLine": "{field}: {before} to {after}",
-  "@adminAuditDiffLine": {"placeholders": {"field": {"type": "String"}, "before": {"type": "String"}, "after": {"type": "String"}}}
+  "@adminAuditDiffLine": {"placeholders": {"field": {"type": "String"}, "before": {"type": "String"}, "after": {"type": "String"}}},
+  "bootstrapFailedOffline": "No internet connection. Connect and try again; it continues from what is already downloaded.",
+  "bootstrapFailedSlow": "The server is answering slowly. Try again; it continues from where it stopped.",
+  "bootstrapFailedServer": "The server had a problem. Try again in a moment.",
+  "bootstrapFailedOther": "Could not download ({code}). Try again.",
+  "@bootstrapFailedOther": {"placeholders": {"code": {"type": "String"}}},
+  "bootstrapResumeNote": "{count} records are already saved on the phone.",
+  "@bootstrapResumeNote": {"placeholders": {"count": {"type": "String"}}},
+  "snapshotRunning": "Downloading · {count} so far",
+  "@snapshotRunning": {"placeholders": {"count": {"type": "String"}}},
+  "snapshotStopped": "Download paused · {count} so far",
+  "@snapshotStopped": {"placeholders": {"count": {"type": "String"}}}
 }

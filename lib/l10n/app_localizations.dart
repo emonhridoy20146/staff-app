@@ -11873,6 +11873,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{field}: {before} to {after}'**
   String adminAuditDiffLine(String field, String before, String after);
+
+  /// No description provided for @bootstrapFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Connect and try again; it continues from what is already downloaded.'**
+  String get bootstrapFailedOffline;
+
+  /// No description provided for @bootstrapFailedSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is answering slowly. Try again; it continues from where it stopped.'**
+  String get bootstrapFailedSlow;
+
+  /// No description provided for @bootstrapFailedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Try again in a moment.'**
+  String get bootstrapFailedServer;
+
+  /// No description provided for @bootstrapFailedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download ({code}). Try again.'**
+  String bootstrapFailedOther(String code);
+
+  /// No description provided for @bootstrapResumeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} records are already saved on the phone.'**
+  String bootstrapResumeNote(String count);
+
+  /// No description provided for @snapshotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading · {count} so far'**
+  String snapshotRunning(String count);
+
+  /// No description provided for @snapshotStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Download paused · {count} so far'**
+  String snapshotStopped(String count);
 }
 
 class _AppLocalizationsDelegate
