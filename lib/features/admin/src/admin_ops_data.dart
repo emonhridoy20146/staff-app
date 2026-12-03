@@ -92,10 +92,30 @@ final adminPromisesProvider = StreamProvider.autoDispose<AdminResult<PromisesVie
   );
 });
 
-final adminInboxProvider = StreamProvider.autoDispose<AdminResult<Rows<InboxRow>>>((ref) {
+/// "Needs attention", open or snoozed (`GET /inbox?status=`), most severe first, each with its context (1.62.0).
+final adminInboxProvider = StreamProvider.autoDispose.family<AdminResult<Rows<InboxRow>>, String>((ref, status) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
-  return adminStream<Rows<InboxRow>>(ref, 'inbox.$branch', (api, _) => api.listInbox(branchId: branch), (raw) => sortInbox([for (final j in _items(raw)) InboxRow.fromJson(j, lang)]));
+  return adminStream<Rows<InboxRow>>(
+    ref,
+    'inbox.$branch.$status',
+    (api, _) => api.listInbox(branchId: branch, status: status),
+    (raw) => sortInbox([for (final j in _items(raw)) InboxRow.fromJson(j, lang)]),
+  );
+});
+
+/// Customers who broke promises in the last 30 days (`GET /reports/broken-promises?groupBy=customer`, report.view).
+final adminBrokenByCustomerProvider = StreamProvider.autoDispose<AdminResult<BrokenReport>>((ref) {
+  final branch = ref.watch(adminBranchProvider);
+  final lang = _lang(ref);
+  final today = ref.read(clockProvider).businessDate();
+  final from = shiftDate(today, -29);
+  return adminStream<BrokenReport>(
+    ref,
+    'broken.$branch.$today',
+    (api, _) => api.brokenPromises(branchId: branch, from: from, to: today),
+    (raw) => brokenReportOf(raw as Json, lang),
+  );
 });
 
 /// Search hits for a query of at least two characters (customers and users). Not cached: a search is asked fresh.
@@ -253,6 +273,8 @@ class AdminOpsService {
       _run((api) => api.resolveCollection(id, action: resolveActionKey(action), reason: reason.trim(), idempotencyKey: key));
 
   Future<AdminFailure?> resolveInbox(String id) => _run((api) => api.resolveInbox(id));
+
+  Future<AdminFailure?> snoozeInbox(String id, DateTime until) => _run((api) => api.snoozeInbox(id, until));
 
   Future<AdminFailure?> decidePin(String id, {required bool approve, String? reason}) => _run((api) => api.decideLocationProposal(id, approve: approve, reason: reason?.trim()));
 

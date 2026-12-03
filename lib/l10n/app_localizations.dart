@@ -11873,6 +11873,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{field}: {before} to {after}'**
   String adminAuditDiffLine(String field, String before, String after);
+
+  /// No description provided for @adminInboxOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminInboxOpen;
+
+  /// No description provided for @adminInboxSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed'**
+  String get adminInboxSnoozed;
+
+  /// No description provided for @adminInboxNoneSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is snoozed.'**
+  String get adminInboxNoneSnoozed;
+
+  /// No description provided for @adminInboxDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due {date}'**
+  String adminInboxDue(String amount, String date);
+
+  /// No description provided for @adminBrokeTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'broke {n} times'**
+  String adminBrokeTimes(String n);
+
+  /// No description provided for @adminSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get adminSeverity;
+
+  /// No description provided for @adminSeverityCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get adminSeverityCritical;
+
+  /// No description provided for @adminSeverityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get adminSeverityHigh;
+
+  /// No description provided for @adminSeverityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get adminSeverityMedium;
+
+  /// No description provided for @adminSeverityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get adminSeverityLow;
+
+  /// No description provided for @adminCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get adminCustomer;
+
+  /// No description provided for @adminPromisedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised'**
+  String get adminPromisedAmount;
+
+  /// No description provided for @adminPromisedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised for'**
+  String get adminPromisedDate;
+
+  /// No description provided for @adminBreakCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken promises'**
+  String get adminBreakCount;
+
+  /// No description provided for @adminRaisedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised'**
+  String get adminRaisedAt;
+
+  /// No description provided for @adminOpenCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open customer'**
+  String get adminOpenCustomer;
+
+  /// No description provided for @adminOpenStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Open staff'**
+  String get adminOpenStaff;
+
+  /// No description provided for @adminOpenItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminOpenItem;
+
+  /// No description provided for @adminSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get adminSnooze;
+
+  /// No description provided for @adminSnoozeHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get adminSnoozeHour;
+
+  /// No description provided for @adminSnoozeTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow 9 AM'**
+  String get adminSnoozeTomorrow;
+
+  /// No description provided for @adminSnoozeThreeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days'**
+  String get adminSnoozeThreeDays;
+
+  /// No description provided for @adminInboxSnoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until {time}.'**
+  String adminInboxSnoozedUntil(String time);
+
+  /// No description provided for @adminPromisesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get adminPromisesToday;
+
+  /// No description provided for @adminPromisesByCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'By customer'**
+  String get adminPromisesByCustomer;
+
+  /// No description provided for @adminBrokenPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken promises, {from} – {to}'**
+  String adminBrokenPeriod(String from, String to);
+
+  /// No description provided for @adminBrokenTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'{customers} customers · {broken} broken · {partial} partly kept'**
+  String adminBrokenTotals(String customers, String broken, String partial);
+
+  /// No description provided for @adminBrokenNotBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts are what the promises said, not a balance.'**
+  String get adminBrokenNotBalance;
+
+  /// No description provided for @adminBrokenCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{broken} broken, {partial} partly'**
+  String adminBrokenCounts(String broken, String partial);
+
+  /// No description provided for @adminBrokenAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} in all'**
+  String adminBrokenAllTime(String n);
+
+  /// No description provided for @adminLastPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'last {date}'**
+  String adminLastPromise(String date);
+
+  /// No description provided for @adminBrokenTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the 500 largest are shown.'**
+  String get adminBrokenTruncated;
 }
 
 class _AppLocalizationsDelegate

@@ -134,6 +134,8 @@ void main() {
     final high = t.getTopLeft(find.byKey(const Key('admin-inbox-ib-1'))).dy;
     final medium = t.getTopLeft(find.byKey(const Key('admin-inbox-ib-2'))).dy;
     expect(high < medium, isTrue);
+    await t.tap(find.byKey(const Key('admin-inbox-ib-2')));
+    await settle(t, rounds: 3);
     await t.tap(find.byKey(const Key('admin-inbox-resolve-ib-2')));
     await settle(t, rounds: 3);
     await t.tap(find.byKey(const Key('admin-decision-confirm')));

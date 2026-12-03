@@ -148,7 +148,7 @@ class DepositRow {
 
 /// A promise in the office list (`PromiseListItem`, promise.view).
 class PromiseRow {
-  const PromiseRow({required this.id, required this.customerId, required this.customerName, required this.byName, this.ownerId, this.ownerBranchCode, required this.promisedDate, required this.amountPoisha, required this.paidPoisha, required this.status, this.attempt = 1});
+  const PromiseRow({required this.id, required this.customerId, required this.customerName, required this.byName, this.ownerId, this.ownerBranchCode, this.breakCount, required this.promisedDate, required this.amountPoisha, required this.paidPoisha, required this.status, this.attempt = 1});
   factory PromiseRow.fromJson(Json j, String lang) {
     final c = _obj(j['customer']);
     return PromiseRow(
@@ -158,6 +158,7 @@ class PromiseRow {
       byName: _str(j['createdByName']).isNotEmpty ? _str(j['createdByName']) : i18n(_obj(j['owner'])['name'], lang),
       ownerId: (_obj(j['owner'])['id'] as String?) ?? j['createdBy'] as String?,
       ownerBranchCode: _obj(j['owner'])['branchCode'] as String?,
+      breakCount: _intOrNull(c['breakCount']),
       promisedDate: _str(j['promisedDate']),
       amountPoisha: _int(j['promisedAmountPoisha']),
       paidPoisha: _int(j['paidTowardsPoisha']),
@@ -171,6 +172,9 @@ class PromiseRow {
   final String byName;
   final String? ownerId;
   final String? ownerBranchCode;
+
+  /// The customer's broken or partly kept promises so far (1.62.0).
+  final int? breakCount;
   final String promisedDate;
   final int amountPoisha;
   final int paidPoisha;
@@ -180,23 +184,184 @@ class PromiseRow {
 
 /// A "needs attention" item (`InboxItem`, inbox.view).
 class InboxRow {
-  const InboxRow({required this.id, required this.type, required this.severity, required this.summary, this.createdAt});
-  factory InboxRow.fromJson(Json j, String lang) => InboxRow(
-        id: _str(j['id']),
-        type: _str(j['type']),
-        severity: _str(j['severity']),
-        summary: i18n(j['summary'], lang),
-        createdAt: _time(j['createdAt']),
-      );
+  const InboxRow({
+    required this.id,
+    required this.type,
+    required this.severity,
+    required this.summary,
+    this.typeLabel = '',
+    this.createdAt,
+    this.status = 'open',
+    this.link,
+    this.staffId,
+    this.staffName,
+    this.staffBranchCode,
+    this.customerId,
+    this.customerName,
+    this.customerCode,
+    this.amountPoisha,
+    this.date,
+    this.breakCount,
+  });
+
+  factory InboxRow.fromJson(Json j, String lang) {
+    final c = _obj(j['context']);
+    final staff = _obj(c['staff']);
+    final customer = _obj(c['customer']);
+    String? opt(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+    return InboxRow(
+      id: _str(j['id']),
+      type: _str(j['type']),
+      severity: _str(j['severity']),
+      summary: i18n(j['summary'], lang),
+      typeLabel: i18n(j['typeLabel'], lang),
+      createdAt: _time(j['createdAt']),
+      status: (j['status'] as String?) ?? 'open',
+      link: opt(j['link']),
+      staffId: opt(staff['id']),
+      staffName: opt(i18n(staff['name'], lang)),
+      staffBranchCode: opt(staff['branchCode']),
+      customerId: opt(customer['id']),
+      customerName: opt(i18n(customer['name'], lang)),
+      customerCode: opt(customer['code']),
+      amountPoisha: _intOrNull(c['amountPoisha']),
+      date: opt(c['date']),
+      breakCount: _intOrNull(c['breakCount']),
+    );
+  }
+
   final String id;
   final String type;
 
   /// low / medium / high / critical.
   final String severity;
   final String summary;
+
+  /// What the item is, in words (1.62.0), instead of the [type] code.
+  final String typeLabel;
   final DateTime? createdAt;
+  final String status;
+
+  /// The server's path of what the item is about (admin-web's), e.g. `/collections/…`.
+  final String? link;
+
+  // Context (1.62.0, every part optional).
+  final String? staffId;
+  final String? staffName;
+  final String? staffBranchCode;
+  final String? customerId;
+  final String? customerName;
+  final String? customerCode;
+  final int? amountPoisha;
+  final String? date;
+  final int? breakCount;
 
   int get rank => switch (severity) { 'critical' => 0, 'high' => 1, 'medium' => 2, _ => 3 };
+
+  /// The heading: the type in words, else the summary, else the code.
+  String get title => typeLabel.isNotEmpty ? typeLabel : (summary.isNotEmpty ? summary : type);
+
+  /// "Rahim (C-1042)".
+  String? get customer => customerName == null ? null : (customerCode == null ? customerName : '$customerName ($customerCode)');
+
+  bool get hasContext => staffId != null || customerId != null || amountPoisha != null || breakCount != null;
+}
+
+/// Where a tap on an inbox item goes in the app: the customer it is about, else the staff member, else the admin
+/// screen its server link belongs to; null when the app has nothing to open.
+String? inboxRoute(InboxRow r) {
+  if (r.customerId != null) return '/customers/${r.customerId}';
+  if (r.staffId != null) return '/admin/staff/${r.staffId}';
+  final link = r.link ?? '';
+  if (link.startsWith('/collections')) return '/admin/collections';
+  if (link.startsWith('/location-proposals') || link.startsWith('/leave-requests') || link.startsWith('/devices') || link.startsWith('/tags')) return '/admin/approvals';
+  if (link.startsWith('/customers/')) return link;
+  if (link.startsWith('/users/')) return '/admin/staff/${link.substring('/users/'.length).split('/').first}';
+  if (link.startsWith('/cash')) return '/admin/cash';
+  if (link.startsWith('/promises')) return '/admin/promises';
+  return null;
+}
+
+/// How long to snooze an item.
+enum SnoozeFor { hour, tomorrow, threeDays }
+
+/// When a snooze ends, from now (UTC) and today's Dhaka date: an hour from now, tomorrow 09:00 Dhaka, or three days
+/// on at 09:00 Dhaka (Asia/Dhaka is UTC+6 all year).
+DateTime snoozeUntil(SnoozeFor s, DateTime nowUtc, String today) {
+  DateTime nineDhaka(int days) {
+    final p = today.split('-').map(int.parse).toList();
+    return DateTime.utc(p[0], p[1], p[2] + days, 3);
+  }
+
+  return switch (s) {
+    SnoozeFor.hour => nowUtc.add(const Duration(hours: 1)),
+    SnoozeFor.tomorrow => nineDhaka(1),
+    SnoozeFor.threeDays => nineDhaka(3),
+  };
+}
+
+/// A customer who broke promises in the period (`BrokenPromiseReport`, groupBy=customer).
+class BrokenByCustomer {
+  const BrokenByCustomer({
+    required this.customerId,
+    required this.customerName,
+    required this.customerCode,
+    required this.broken,
+    required this.partiallyKept,
+    required this.promisedPoisha,
+    required this.paidPoisha,
+    required this.lastDate,
+    required this.staff,
+    this.breakCountAllTime,
+  });
+
+  factory BrokenByCustomer.fromJson(Json j, String lang) {
+    final c = _obj(j['customer']);
+    final staff = j['staff'];
+    return BrokenByCustomer(
+      customerId: _str(c['id']),
+      customerName: i18n(c['name'], lang),
+      customerCode: _str(c['code']),
+      breakCountAllTime: _intOrNull(c['breakCount']),
+      broken: _int(j['broken']),
+      partiallyKept: _int(j['partiallyKept']),
+      promisedPoisha: _int(j['promisedPoisha']),
+      paidPoisha: _int(j['paidTowardsPoisha']),
+      lastDate: _str(j['lastPromisedDate']),
+      staff: [
+        for (final s in staff is List ? staff : [staff])
+          if (s is Json) (id: _str(s['id']), name: i18n(s['name'], lang), branchCode: s['branchCode'] as String?, count: _intOrNull(s['count']) ?? 0),
+      ],
+    );
+  }
+
+  final String customerId;
+  final String customerName;
+  final String customerCode;
+  final int? breakCountAllTime;
+  final int broken;
+  final int partiallyKept;
+  final int promisedPoisha;
+  final int paidPoisha;
+  final String lastDate;
+  final List<({String id, String name, String? branchCode, int count})> staff;
+
+  int get total => broken + partiallyKept;
+}
+
+typedef BrokenReport = ({String from, String to, int customers, int broken, int partiallyKept, bool truncated, List<BrokenByCustomer> items});
+
+BrokenReport brokenReportOf(Json j, String lang) {
+  final t = _obj(j['totals']);
+  return (
+    from: _str(j['from']),
+    to: _str(j['to']),
+    customers: _int(t['customers']),
+    broken: _int(t['broken']),
+    partiallyKept: _int(t['partiallyKept']),
+    truncated: j['truncated'] == true,
+    items: [for (final i in (j['items'] as List?) ?? const []) if (i is Json) BrokenByCustomer.fromJson(i, lang)],
+  );
 }
 
 /// Most severe first, then newest.
