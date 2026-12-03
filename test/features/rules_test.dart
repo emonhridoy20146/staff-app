@@ -13,6 +13,12 @@ void main() {
     test('mobile money needs a valid transaction id', () {
       expect(validateCollection(amountPoisha: 100, method: PaymentMethod.bkash), CollectionValidation.txnMissing);
       expect(validateCollection(amountPoisha: 100, method: PaymentMethod.bkash, txnRef: 'abc'), CollectionValidation.txnInvalid);
+      // Same lengths as field-api (owner report 2026-12-03: refused after sync as VALIDATION_FAILED).
+      expect(validateCollection(amountPoisha: 100, method: PaymentMethod.bkash, txnRef: 'AB12CD34EF'), CollectionValidation.ok);
+      expect(validateCollection(amountPoisha: 100, method: PaymentMethod.bkash, txnRef: 'AB12CD34EF5'), CollectionValidation.txnInvalid);
+      expect(validateCollection(amountPoisha: 100, method: PaymentMethod.nagad, txnRef: 'AB12CD34EF567'), CollectionValidation.txnInvalid);
+      expect(validateCollection(amountPoisha: 100, method: PaymentMethod.rocket, txnRef: 'AB12CD34'), CollectionValidation.ok);
+      expect(validateCollection(amountPoisha: 100, method: PaymentMethod.bankTransfer, txnRef: 'AB12CD34EF5678901'), CollectionValidation.ok);
       expect(validateCollection(amountPoisha: 100, method: PaymentMethod.bkash, txnRef: ' 9ab3 kd72x1 '), CollectionValidation.ok);
     });
 

@@ -854,7 +854,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get collectTxnInvalid =>
-      'ট্রানজেকশন আইডি দেখুন (অক্ষর ও সংখ্যা, ৮–২০টি)';
+      'ট্রানজেকশন আইডি দেখুন: বিকাশ ১০টি, নগদ/রকেট ৮–১২টি, অন্যগুলো ৮–২০টি অক্ষর ও সংখ্যা';
 
   @override
   String get collectPhysicalReceipt => 'কাগজের রসিদ নং (ঐচ্ছিক)';
@@ -2768,7 +2768,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get cashInHandUnsent =>
-      'এই ফোনের কিছু টাকা এখনো সার্ভারে পৌঁছায়নি; সেগুলো এই তালিকায় নেই।';
+      'এই ফোনের কিছু আদায় এখনো সার্ভারে যায়নি; সেগুলো হাতে নগদে ধরা আছে, নেটওয়ার্ক পেলে যাবে।';
 
   @override
   String get cashInHandEmpty => 'হাতে কোনো নগদ নেই।';
@@ -2855,7 +2855,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get collectionDeletedTag => 'মুছে ফেলা';
 
   @override
-  String get cashInHandOffline => 'এই তালিকার জন্য ইন্টারনেট লাগবে';
+  String get cashInHandOffline =>
+      'ইন্টারনেট নেই — এই ফোনে রাখা হিসাব দেখানো হচ্ছে। জমা দিতে ইন্টারনেট লাগবে।';
+
+  @override
+  String get cashInHandServerFailed =>
+      'সার্ভারের তালিকা আনা যায়নি — এই ফোনে রাখা হিসাব দেখানো হচ্ছে।';
 
   @override
   String get boardTabCollection => 'আদায় বোর্ড';

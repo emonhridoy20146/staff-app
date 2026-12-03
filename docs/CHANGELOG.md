@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-03: cash collected offline did not show in "cash on hand"; FR-M-049, offline-first)
+- **"হাতে কত নগদ" works with no network.** The total and the list now come from this phone first (ADR-M08 online-only removed for this screen):
+  - the total is this phone's figure (last server figure + cash saved here and not sent − deposits saved here and not sent), the same one Home and Cash show;
+  - a cash collection saved offline is listed at once ("এখনো পাঠানো হয়নি");
+  - with no network a short note says the phone's own record is shown and that a deposit needs the internet, instead of the old "এই তালিকার জন্য ইন্টারনেট লাগবে" empty screen;
+  - online, the server's list is added; a collection already in it is shown once (by server id), and what this phone has not sent yet is added on top of the server's total.
+- Only the deposit still waits for the network.
+- Tests: `test/flows/cash_in_hand_offline_test.dart` (offline total + list, then online with no double row).
+
+### Fixed (owner report 2026-12-03: collections "not accepted — VALIDATION_FAILED"; FR-COL-002)
+- **Transaction ID lengths match field-api** before saving: bKash exactly 10, Nagad / Rocket 8–12, others 8–20. A longer bKash id used to save, then come back from sync as "not accepted". The field message names the lengths.
+- The receipt-number cause is fixed on the server (field-api #67 and #68). Collections already refused keep their id; "আবার চেষ্টা" in Problems sends them again once the API is redeployed.
 ### Fixed (owner report 2026-12-03: a collection "waiting to upload" while the phone only said "syncing"; FR-M-032)
 - **The outbox goes up before every snapshot**, not only before a paused one: after an app update that asks for a fresh snapshot (or when its first page fails), collections and other changes used to wait behind the whole download (thousands of customers), and a failed download sent nothing at all. Now anything due in the outbox is pushed first.
 - **During a long snapshot**, anything saved meanwhile goes up after the current page instead of after the whole download; a failed push stays in the outbox with backoff and the download carries on.

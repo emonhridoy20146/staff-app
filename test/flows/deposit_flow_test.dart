@@ -36,7 +36,7 @@ void main() {
         customerCode: 'T-1',
         amountPoisha: poisha,
         method: m,
-        txnRef: m == PaymentMethod.cash ? null : 'TXN12345678',
+        txnRef: m == PaymentMethod.cash ? null : 'TXN1234567',
       )))
           .clientId;
   Future<int> failedCount() async => (await (db().select(db().outbox)..where((t) => t.state.equals('failed'))).get()).length;

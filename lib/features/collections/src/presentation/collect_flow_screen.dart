@@ -464,7 +464,7 @@ class _MethodStep extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: l.collectTxnId,
                       prefixIcon: const Icon(Icons.tag_rounded),
-                      errorText: txn.text.length >= 8 && !isValidTxnRef(txn.text) ? l.collectTxnInvalid : null,
+                      errorText: txn.text.length >= 8 && !isValidTxnRef(txn.text, method) ? l.collectTxnInvalid : null,
                     ),
                   ),
                 ),
@@ -506,7 +506,7 @@ class _MethodStep extends StatelessWidget {
               listenable: txn,
               builder: (_, _) => SizedBox(
                 width: double.infinity,
-                child: FilledButton(onPressed: !method.needsTxnRef || isValidTxnRef(txn.text) ? onNext : null, child: Text(l.actionContinue)),
+                child: FilledButton(onPressed: !method.needsTxnRef || isValidTxnRef(txn.text, method) ? onNext : null, child: Text(l.actionContinue)),
               ),
             ),
           ),

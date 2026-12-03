@@ -1577,7 +1577,7 @@ abstract class AppLocalizations {
   /// No description provided for @collectTxnInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Check the transaction ID (letters and numbers, 8–20)'**
+  /// **'Check the transaction ID: bKash 10, Nagad/Rocket 8–12, others 8–20 letters and numbers'**
   String get collectTxnInvalid;
 
   /// No description provided for @collectPhysicalReceipt.
@@ -4919,7 +4919,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashInHandUnsent.
   ///
   /// In en, this message translates to:
-  /// **'Some money on this phone has not reached the server yet; it is not in this list.'**
+  /// **'Some collections on this phone have not reached the server yet; they are counted in your cash on hand and will go when there is a network.'**
   String get cashInHandUnsent;
 
   /// No description provided for @cashInHandEmpty.
@@ -5069,8 +5069,14 @@ abstract class AppLocalizations {
   /// No description provided for @cashInHandOffline.
   ///
   /// In en, this message translates to:
-  /// **'This list needs the internet'**
+  /// **'No internet — showing what this phone holds. A deposit needs the internet.'**
   String get cashInHandOffline;
+
+  /// No description provided for @cashInHandServerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get the server's list — showing what this phone holds.'**
+  String get cashInHandServerFailed;
 
   /// No description provided for @boardTabCollection.
   ///

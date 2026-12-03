@@ -531,7 +531,7 @@
   "collectMethodBank": "Bank",
   "collectMethodOther": "Other",
   "collectTxnId": "Transaction ID",
-  "collectTxnInvalid": "Check the transaction ID (letters and numbers, 8–20)",
+  "collectTxnInvalid": "Check the transaction ID: bKash 10, Nagad/Rocket 8–12, others 8–20 letters and numbers",
   "collectPhysicalReceipt": "Paper receipt no. (optional)",
   "collectPayerName": "Paid by (if not the customer)",
   "collectNote": "Note (optional)",
@@ -1698,7 +1698,7 @@
       "amount": { "type": "String" }
     }
   },
-  "cashInHandUnsent": "Some money on this phone has not reached the server yet; it is not in this list.",
+  "cashInHandUnsent": "Some collections on this phone have not reached the server yet; they are counted in your cash on hand and will go when there is a network.",
   "cashInHandEmpty": "No cash on hand.",
   "cashInHandMore": "{n} older collections are not listed; the total above includes them.",
   "@cashInHandMore": {
@@ -1734,7 +1734,8 @@
     "placeholders": { "amount": { "type": "String" } }
   },
   "collectionDeletedTag": "deleted",
-  "cashInHandOffline": "This list needs the internet",
+  "cashInHandOffline": "No internet — showing what this phone holds. A deposit needs the internet.",
+  "cashInHandServerFailed": "Could not get the server's list — showing what this phone holds.",
   "boardTabCollection": "Collection board",
   "boardTabBranch": "Branch ranking",
   "boardAllTime": "All time",

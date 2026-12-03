@@ -54,13 +54,15 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
     final cs = Theme.of(context).colorScheme;
     final lang = Localizations.localeOf(context).languageCode;
     final d = _data;
-    // Cash this phone has taken or handed in that the server has not counted yet.
+    // Offline-first (FR-M-049, owner report 2026-12-03): the total and the list come from this phone first.
+    // The server's list, when it can be had, adds what this phone does not hold (e.g. from another device).
     final local = ref.watch(cashOnHandProvider).value;
-    final unsent = local != null && local.onHand != local.serverOnHand;
     // FR-M-059: a deposit saved here and not sent yet locks everything in hand; so does a deposit per line.
     final depositWaiting = ref.watch(unsentDepositProvider).value ?? false;
     final locked = ref.watch(depositLockedIdsProvider).value ?? const <String>{};
     final nonCash = ref.watch(nonCashInHandProvider).value ?? const <CollectionRow>[];
+    final localCash = ref.watch(cashInHandLocalProvider).value ?? const <CollectionRow>[];
+    final view = cashInHandView(server: d, local: local, localCash: localCash);
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(title: Text(l.cashInHandTitle)),
@@ -74,49 +76,55 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
               InfoBanner(icon: Icons.lock_clock_rounded, tone: BannerTone.info, text: l.cashDepositWaitingLock),
               const SizedBox(height: Space.cardGap),
             ],
-            if (d == null && _loading)
-              const Padding(padding: EdgeInsets.all(Space.s48), child: Center(child: CircularProgressIndicator()))
-            else if (d == null)
-              EmptyState(
+            if (d == null && !_loading) ...[
+              InfoBanner(
+                key: const Key('cash-in-hand-offline'),
                 icon: _error == CashInHandError.offline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
-                title: _error == CashInHandError.offline ? l.cashInHandOffline : l.errorGeneric,
-                body: '',
-                action: OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(l.actionRetry)),
-              )
-            else ...[
-              AppCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(l.cashOnHand, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-                  Text(f.money(d.onHandPoisha), style: AppTheme.tabular(t.headlineMedium!)),
-                  Text(l.boardCount(f.num(d.count)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-                  if (d.pendingDepositsPoisha > 0) ...[
-                    const SizedBox(height: Space.s8),
-                    Text(l.cashInHandPendingDeposits(f.money(d.pendingDepositsPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+                tone: BannerTone.info,
+                text: _error == CashInHandError.offline ? l.cashInHandOffline : l.cashInHandServerFailed,
+              ),
+              const SizedBox(height: Space.cardGap),
+            ],
+            AppCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.cashOnHand, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
+                Text(f.money(view.onHandPoisha), key: const Key('cash-in-hand-total'), style: AppTheme.tabular(t.headlineMedium!)),
+                Text(l.boardCount(f.num(view.count)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+                if (d != null && d.pendingDepositsPoisha > 0) ...[
+                  const SizedBox(height: Space.s8),
+                  Text(l.cashInHandPendingDeposits(f.money(d.pendingDepositsPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+                ],
+                if (d == null && _loading) ...[
+                  const SizedBox(height: Space.s8),
+                  const LinearProgressIndicator(),
+                ],
+              ]),
+            ),
+            if (view.unsentLocal.isNotEmpty) ...[
+              const SizedBox(height: Space.cardGap),
+              InfoBanner(icon: Icons.cloud_upload_outlined, tone: BannerTone.warning, text: l.cashInHandUnsent),
+            ],
+            const SizedBox(height: Space.cardGap),
+            if (view.isEmpty)
+              EmptyState(icon: Icons.account_balance_wallet_outlined, title: l.cashInHandEmpty, body: '')
+            else
+              Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: Column(children: [
+                  for (var i = 0; i < view.localRows.length; i++) ...[
+                    if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
+                    _LocalTile(row: view.localRows[i], locked: depositWaiting || locked.contains(view.localRows[i].serverId)),
+                  ],
+                  for (var i = 0; i < view.serverItems.length; i++) ...[
+                    if (i > 0 || view.localRows.isNotEmpty) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
+                    _Tile(item: view.serverItems[i], lang: lang, onChanged: _load, locked: depositWaiting || locked.contains(view.serverItems[i].collectionId)),
                   ],
                 ]),
               ),
-              if (unsent) ...[
-                const SizedBox(height: Space.cardGap),
-                InfoBanner(icon: Icons.cloud_upload_outlined, tone: BannerTone.warning, text: l.cashInHandUnsent),
-              ],
-              const SizedBox(height: Space.cardGap),
-              if (d.items.isEmpty)
-                EmptyState(icon: Icons.account_balance_wallet_outlined, title: l.cashInHandEmpty, body: '')
-              else
-                Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(children: [
-                    for (var i = 0; i < d.items.length; i++) ...[
-                      if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
-                      _Tile(item: d.items[i], lang: lang, onChanged: _load, locked: depositWaiting || locked.contains(d.items[i].collectionId)),
-                    ],
-                  ]),
-                ),
-              if (d.notListed > 0) ...[
-                const SizedBox(height: Space.s12),
-                Text(l.cashInHandMore(f.num(d.notListed)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-              ],
+            if (d != null && d.notListed > 0) ...[
+              const SizedBox(height: Space.s12),
+              Text(l.cashInHandMore(f.num(d.notListed)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
             ],
             // FR-M-059: mobile banking and bank money also stays in hand until the deposit; from this phone's copy.
             if (nonCash.isNotEmpty) ...[
@@ -132,15 +140,41 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
                 ]),
               ),
             ],
-            if (d != null) ...[
-              const SizedBox(height: Space.s12),
-              Text(l.cashInHandHow, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-            ],
+            const SizedBox(height: Space.s12),
+            Text(l.cashInHandHow, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
           ],
         ),
       ),
     );
   }
+}
+
+/// What the cash-in-hand screen shows (FR-M-049), offline-first.
+///
+/// * The total is this phone's figure ([CashOnHand.onHand]: the last server figure + cash saved here and not
+///   sent − deposits saved here and not sent). When the server's live list came back, its own total replaces
+///   the cached server part, and what is still unsent on this phone is added on top.
+/// * The list is the server's items plus every cash collection on this phone the server list does not have
+///   (not sent yet, or sent but not in the list yet). With no server list, it is this phone's list alone.
+class CashInHandView {
+  const CashInHandView({required this.onHandPoisha, required this.localRows, required this.serverItems, required this.unsentLocal});
+  final int onHandPoisha;
+  final List<CollectionRow> localRows;
+  final List<CashInHandItem> serverItems;
+  final List<CollectionRow> unsentLocal;
+  int get count => localRows.length + serverItems.length;
+  bool get isEmpty => count == 0;
+}
+
+CashInHandView cashInHandView({required CashInHand? server, required CashOnHand? local, required List<CollectionRow> localCash}) {
+  final unsent = [for (final r in localCash) if (r.serverId == null || r.syncState == 'queued' || r.syncState == 'sending') r];
+  if (server == null) {
+    return CashInHandView(onHandPoisha: local?.onHand ?? 0, localRows: localCash, serverItems: const [], unsentLocal: unsent);
+  }
+  final known = {for (final i in server.items) i.collectionId};
+  final extra = [for (final r in localCash) if (r.serverId == null || !known.contains(r.serverId)) r];
+  final notCounted = local == null ? 0 : local.onHand - local.serverOnHand;
+  return CashInHandView(onHandPoisha: server.onHandPoisha + notCounted, localRows: extra, serverItems: server.items, unsentLocal: unsent);
 }
 
 class _Tile extends ConsumerWidget {
