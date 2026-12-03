@@ -218,8 +218,10 @@ class SyncEngine {
       try {
         final meta = await _meta();
         if (!meta.bootstrapDone || await _db.kvGet(_snapshotKey) != _snapshotFormat) {
-          // A snapshot continuing in the background: what the user did meanwhile goes up first.
-          if (await snapshotEssentialsIn()) {
+          // What the user did goes up before any snapshot, whether it is the first, a paused one or a fresh one
+          // after an app update: money never waits behind a download (owner report 2026-12-03, a collection
+          // "waiting to upload" while the phone only said "syncing"). Nothing in the outbox → no request.
+          if (await _hasDuePending()) {
             _emit(_current.copyWith(phase: SyncPhase.pushing));
             await pushAll();
           }
@@ -504,6 +506,7 @@ class SyncEngine {
       }
       resumed = false;
       await _applyPage(page, bootstrap: true);
+      await _pushDuringSnapshot();
       final last = !page.hasMore || page.bootstrapCursor == null;
       progress = progress.add([for (final c in page.changes) if (c.op != 'delete') c.entity], last: last);
       cursor = page.bootstrapCursor;
@@ -520,6 +523,27 @@ class SyncEngine {
     await _updateMeta(const SyncMetaCompanion(bootstrapDone: Value(true)));
     await _db.kvSet(_snapshotKey, _snapshotFormat);
     await _clearSnapshotResume();
+  }
+
+  Future<bool> _hasDuePending() async {
+    final now = _clock.nowUtc();
+    final row = await (_db.select(_db.outbox)
+          ..where((t) => t.state.equals('pending') & (t.nextAttemptAt.isNull() | t.nextAttemptAt.isSmallerOrEqualValue(now)))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
+  /// A long snapshot (thousands of customers) takes minutes: a collection saved meanwhile goes up after the
+  /// current page instead of after the whole download. A failed push is already back in the outbox with backoff
+  /// ([_pushBatch]), so the download carries on.
+  Future<void> _pushDuringSnapshot() async {
+    if (_disposed || !await _hasDuePending()) return;
+    try {
+      await pushAll();
+    } on ApiException {
+      // Kept pending with backoff; the next run sends it.
+    }
   }
 
   Future<SyncPullResponse> _snapshotPage(String? cursor) async {

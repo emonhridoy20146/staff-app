@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-03: a collection "waiting to upload" while the phone only said "syncing"; FR-M-032)
+- **The outbox goes up before every snapshot**, not only before a paused one: after an app update that asks for a fresh snapshot (or when its first page fails), collections and other changes used to wait behind the whole download (thousands of customers), and a failed download sent nothing at all. Now anything due in the outbox is pushed first.
+- **During a long snapshot**, anything saved meanwhile goes up after the current page instead of after the whole download; a failed push stays in the outbox with backoff and the download carries on.
+- Test: `sync_bootstrap_test` (the outbox goes up even when a fresh snapshot fails on its first page).
+
 ### Added (owner request 2026-12-03: a customer's secondary address; FR-M-101, contract 1.65.0 pinned, FR-CUS-025, ADR-081)
 - **Contract 1.65.0** pinned (field-api main e13662e).
 - **Two addresses on the customer page:** the ERP address with an "ERP" label (never changed here) and the second address ("দ্বিতীয় ঠিকানা") with who added or changed it ("Name · code", "অফিস" when the office set it) and when.
