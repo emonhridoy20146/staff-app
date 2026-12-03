@@ -53,7 +53,8 @@ void main() {
 
     // Back online: sent, and the server's list has it — shown once, with the same total.
     h.api.offline = false;
-    await t.runAsync(() => h.read(syncEngineProvider).kick());
+    // "Sync now" clears the backoff left by the offline attempt.
+    await t.runAsync(() => h.read(syncEngineProvider).syncNow());
     await settle(t);
     h.read(routerProvider).pop();
     await settle(t);
