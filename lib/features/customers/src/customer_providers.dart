@@ -221,8 +221,10 @@ final promiseScopeCustomersProvider = Provider<AsyncValue<List<Customer>>>((ref)
 
 /// The broken list (FR-M-086, owner rule 2026-11-30): customers whose latest promise was broken (nothing paid) or
 /// partly kept and who have not paid since, any month, newest break first. From the phone's own database, offline.
+/// Owner request 2026-12-03: every customer of the branch the phone holds, not only the user's own (each row says
+/// who made the promise), so a colleague's broken promise is followed up too.
 final brokenPromiseCustomersProvider = Provider<AsyncValue<List<Customer>>>(
-  (ref) => ref.watch(promiseScopeCustomersProvider).whenData((l) => brokenListOf(l, (c) => c.promiseCycle, nameOf: (c) => c.row.nameBn)),
+  (ref) => ref.watch(branchCustomersProvider).whenData((l) => brokenListOf(l, (c) => c.promiseCycle, nameOf: (c) => c.row.nameBn)),
 );
 
 /// How many customers are in the broken list (Promise button badge, Home summary).

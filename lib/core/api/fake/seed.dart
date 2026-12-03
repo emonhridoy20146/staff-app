@@ -92,6 +92,7 @@ class DemoSeed {
         'latest': {
           'id': 'pr-$i', 'status': 'open', 'createdDate': made, 'promisedDate': today,
           'promisedAmountPoisha': (inst ~/ 2) ~/ 10000 * 10000 + 50000, 'paidTowardsPoisha': 0, 'createdBy': assigneeId, 'createdByName': assigneeName,
+          'maker': {'id': assigneeId, 'name': assigneeName, 'branchCode': 'BRL01'}, 'owner': {'id': assigneeId, 'name': assigneeName, 'branchCode': 'BRL01'},
         },
         'month': {'month': month, 'made': inMonth(made), 'kept': 0, 'partial': 0, 'broken': 0},
       };
@@ -106,6 +107,7 @@ class DemoSeed {
         'latest': {
           'id': 'pr-$i', 'status': broken ? 'broken' : 'partially_kept', 'createdDate': made, 'promisedDate': due,
           'promisedAmountPoisha': 150000, 'paidTowardsPoisha': broken ? 0 : 50000, 'createdBy': assigneeId, 'createdByName': assigneeName,
+          'maker': {'id': assigneeId, 'name': assigneeName, 'branchCode': 'BRL01'}, 'owner': {'id': assigneeId, 'name': assigneeName, 'branchCode': 'BRL01'},
         },
         'month': {'month': month, 'made': inMonth(made), 'kept': 0, 'partial': broken ? 0 : inMonth(due), 'broken': broken ? inMonth(due) : 0},
       };

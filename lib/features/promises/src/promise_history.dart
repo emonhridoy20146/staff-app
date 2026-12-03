@@ -11,6 +11,7 @@ import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../customers/customers.dart';
+import 'promises.dart' show promiseMakerLabel;
 import 'promise_history_data.dart';
 
 /// "ভাঙা ×N"-style status of one history row: icon, tone and words (✅ kept · 🟠 partial · 🔴 broken · ⏳ open).
@@ -43,6 +44,9 @@ List<PromiseHistoryItem> knownPromises(List<PromiseHistoryItem> local, PromiseCy
     amountPoisha: l.promisedAmountPoisha,
     paidTowardsPoisha: l.paidTowardsPoisha,
     createdByName: l.createdByName,
+    createdBy: l.createdBy,
+    maker: l.maker,
+    owner: l.owner,
     sortKey: l.createdDate,
   );
   return [...local, item]..sort((a, b) => b.sortKey.compareTo(a.sortKey));
@@ -97,7 +101,7 @@ class PromiseHistorySection extends ConsumerWidget {
               child: Text(l.promiseHistoryEmpty, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
             )
           else
-            for (final p in items.take(_latest)) ...[const Divider(height: Space.s16), PromiseHistoryTile(item: p, dense: true)],
+            for (final p in items.take(_latest)) ...[const Divider(height: Space.s16), PromiseHistoryTile(item: p, dense: true, branchCode: c?.row.branchCode)],
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(
@@ -117,9 +121,12 @@ class PromiseHistorySection extends ConsumerWidget {
 /// One promise of the history: status icon, amount and promised date, who made it and when, paid towards it, the
 /// follow-up attempt and the note. TalkBack reads it as one line.
 class PromiseHistoryTile extends ConsumerWidget {
-  const PromiseHistoryTile({super.key, required this.item, this.dense = false});
+  const PromiseHistoryTile({super.key, required this.item, this.dense = false, this.branchCode});
   final PromiseHistoryItem item;
   final bool dense;
+
+  /// The customer's branch code, after the maker's name.
+  final String? branchCode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,9 +138,28 @@ class PromiseHistoryTile extends ConsumerWidget {
     final title = l.promiseHistoryRow(f.money(item.amountPoisha), item.promisedDate.isEmpty ? '—' : f.date(item.promisedDate));
     final lines = [
       [
-        if (item.createdByName != null) item.createdByName!,
+        ?promiseMakerLabel(
+          l,
+          mine: item.mine,
+          makerId: item.maker?.id ?? item.createdBy,
+          makerName: (item.maker?.name.isNotEmpty ?? false) ? item.maker!.name : item.createdByName,
+          myId: ref.watch(myCustomerUserIdProvider),
+          branchCode: item.maker?.branchCode ?? branchCode,
+        ),
         if (item.createdDate != null) l.promiseHistoryMadeOn(f.date(item.createdDate!)),
       ].join(' · '),
+      // 1.64.0: the customer's assignee then, when someone else made the promise.
+      if (item.owner != null && item.owner!.name.isNotEmpty && (item.maker?.id ?? item.createdBy) != null && item.owner!.id != (item.maker?.id ?? item.createdBy))
+        l.promiseOwnerIs(_person(item.owner!)),
+      // Who paid towards it: field collections (with "pending in ERP" until the ERP has them) and ERP payments.
+      for (final c in item.collections)
+        l.promisePaidByCollection(f.money(c.amountPoisha), c.date.isEmpty ? '—' : f.date(c.date), c.collector == null ? '—' : _person(c.collector!)) + (c.inErp ? '' : ' · ${l.promisePendingInErp}'),
+      for (final p in item.erpPayments)
+        [
+          l.promisePaidByErp(f.money(p.amountPoisha), p.date.isEmpty ? '—' : f.date(p.date)),
+          if (p.collector != null) l.promiseCollectedBy(_person(p.collector!)) else if (p.office) l.promisePaidAtOffice,
+          if (p.registeredBy != null) l.promiseRegisteredBy(p.registeredByCode == null ? p.registeredBy! : '${p.registeredBy} · ${p.registeredByCode}'),
+        ].join(' · '),
       if (item.paidTowardsPoisha > 0 || item.status == 'partially_kept')
         l.promiseHistoryPaidTowards(f.money(item.paidTowardsPoisha), f.money(item.amountPoisha)),
       if (item.note != null && item.note!.trim().isNotEmpty) item.note!.trim(),
@@ -272,7 +298,7 @@ class _PromiseHistoryScreenState extends ConsumerState<PromiseHistoryScreen> {
                   child: Column(children: [
                     for (var i = 0; i < items.length; i++) ...[
                       if (i > 0) const Divider(height: 1),
-                      PromiseHistoryTile(key: ValueKey('promise-history-${items[i].id}'), item: items[i]),
+                      PromiseHistoryTile(key: ValueKey('promise-history-${items[i].id}'), item: items[i], branchCode: c?.row.branchCode),
                     ],
                   ]),
                 ),
@@ -293,3 +319,5 @@ class _PromiseHistoryScreenState extends ConsumerState<PromiseHistoryScreen> {
     );
   }
 }
+
+String _person(PersonRef p) => p.branchCode == null ? p.name : '${p.name} · ${p.branchCode}';

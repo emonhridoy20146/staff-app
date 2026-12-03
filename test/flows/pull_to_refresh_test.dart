@@ -97,7 +97,7 @@ void main() {
     ('Alerts', (_, _) async => '/alerts', pull),
     ("Today's work", (_, _) async => '/today-work', pull),
     ('Promises', (_, _) async => '/promises', pull),
-    ('Promise history', (_, _) async => '/promises/history/c-1001', 'GET /promises'),
+    ('Promise history', (_, _) async => '/promises/history/c-1001', 'GET /customers/c-1001/promise-history'),
     (
       'Receipt',
       (t, h) async {
