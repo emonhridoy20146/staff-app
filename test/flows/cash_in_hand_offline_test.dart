@@ -32,6 +32,12 @@ void main() {
         method: PaymentMethod.cash,
       );
 
+  /// The phone's figure, as [cashOnHandProvider] computes it, read once (no stream to wait on).
+  Future<CashOnHand> localCash(Harness h) async {
+    final server = h.read(serverCashProvider)?.onHandPoisha ?? 0;
+    return CashOnHand(onHand: await readCashOnHand(h.read(databaseProvider), server), limit: 0, serverOnHand: server);
+  }
+
   testWidgets('offline: a cash collection shows in the total and the list at once, no "needs internet" wall', (t) async {
     final h = Harness();
     await t.runAsync(h.signIn);
@@ -65,7 +71,7 @@ void main() {
     final r = await h.read(recordCollectionProvider).call(cash('c-1001', 150000));
     // Offline: no server list, the phone's row is listed and counted.
     final rowsOffline = await h.read(collectionRepositoryProvider).watchCashInHand().first;
-    final local0 = await h.read(cashOnHandProvider.future);
+    final local0 = await localCash(h);
     var view = cashInHandView(server: null, local: local0, localCash: rowsOffline);
     expect(view.localRows.map((x) => x.clientId), contains(r.clientId));
     expect(view.onHandPoisha, local0.onHand);
@@ -79,7 +85,7 @@ void main() {
     final sent = rows.firstWhere((x) => x.clientId == r.clientId);
     expect(sent.serverId, isNotNull);
     expect(server!.items.map((i) => i.collectionId), contains(sent.serverId));
-    final local = await h.read(cashOnHandProvider.future);
+    final local = await localCash(h);
     view = cashInHandView(server: server, local: local, localCash: rows);
     expect(view.localRows.where((x) => x.clientId == r.clientId), isEmpty, reason: 'shown once, as the server row');
     expect(view.unsentLocal, isEmpty);
