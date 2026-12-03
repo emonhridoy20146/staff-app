@@ -12,6 +12,8 @@ import 'src/admin_more_screens.dart';
 import 'src/admin_ops_screens.dart';
 import 'src/admin_people_screens.dart';
 import 'src/admin_pin_screens.dart';
+import 'src/admin_stats_domain.dart' show StatsKind, StatsPeriod, statsKindOf;
+import 'src/admin_stats_screens.dart';
 import 'src/admin_targets_screens.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55): the admin-web screens an office user (super admin first) needs on the
@@ -50,6 +52,17 @@ final adminManifest = FeatureManifest(
     GoRoute(path: '/admin/staff/:id', builder: (_, st) => AdminStaffDetailScreen(userId: st.pathParameters['id']!)),
     GoRoute(path: '/admin/targets', builder: (_, _) => const AdminTargetsScreen()),
     // Phase 3, HR and office (FR-M-100).
+    GoRoute(path: '/admin/staff/:id/stats', builder: (_, st) => AdminStaffStatsScreen(userId: st.pathParameters['id']!, name: st.uri.queryParameters['name'])),
+    GoRoute(
+      path: '/admin/staff/:id/stats/:kind',
+      builder: (_, st) => AdminStatsItemsScreen(
+        userId: st.pathParameters['id']!,
+        kind: statsKindOf(st.pathParameters['kind']) ?? StatsKind.notes,
+        period: st.uri.queryParameters['period'] == 'day' ? StatsPeriod.day : StatsPeriod.month,
+        date: st.uri.queryParameters['date'] ?? '',
+        name: st.uri.queryParameters['name'],
+      ),
+    ),
     GoRoute(path: '/admin/staff/:id/hr', builder: (_, st) => AdminStaffHrScreen(userId: st.pathParameters['id']!, name: st.uri.queryParameters['name'])),
     GoRoute(path: '/admin/hr-quality', builder: (_, _) => const AdminHrQualityScreen()),
     GoRoute(path: '/admin/notices', builder: (_, _) => const AdminNoticesScreen()),

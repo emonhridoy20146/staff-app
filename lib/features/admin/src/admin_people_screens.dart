@@ -405,6 +405,19 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                   if (u.lastLoginAt != null) KeyValueRow(label: l.adminLastLogin, value: Text(f.dateTime(u.lastLoginAt!))),
                 ]),
               ),
+              // Owner request 2026-12-03: the person's work in a day or a month, and where they stand.
+              if (a.can(Perm.reportView)) ...[
+                const SizedBox(height: Space.s8),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton.tonalIcon(
+                    key: const Key('admin-staff-stats'),
+                    icon: const Icon(Icons.insights_rounded),
+                    label: Text(l.adminStatsTitle),
+                    onPressed: () => context.push(Uri(path: '/admin/staff/${u.id}/stats', queryParameters: {'name': u.name}).toString()),
+                  ),
+                ),
+              ],
               if (a.can(Perm.attendanceView) || a.can(Perm.payrollView) || a.can(Perm.targetView)) ...[
                 const SizedBox(height: Space.s8),
                 SizedBox(

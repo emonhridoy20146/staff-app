@@ -5,7 +5,7 @@
 ### Changed (owner request 2026-12-03: hub counts, ERP corrections, the override log, ETags; FR-M-098 / FR-M-093 amended, contract 1.63.0)
 - **Hub counts** from `GET /admin/summary` (report.view): Approvals (pins, leave, new phones, requests), Needs attention (open items), Cash (over the limit), Promises (due today) and Attendance (absent) show a count pill; TalkBack reads it as the tile's value. An older server (404) shows no counts.
 - **If-None-Match on the routes with an ETag:**
-  - dashboard, an attendance day, a staff member's month, broken promises by customer, team performance, the hub summary and the override log
+  - dashboard, an attendance day, a staff member's month, broken promises by customer, team performance, staff activity, the hub summary and the override log
   - the cached answer's ETag (stored in `admin_cache.etag`) goes out, and a 304 keeps the cached answer, marked fresh, without sending it again
   - `FieldApi.getEtag`, `adminStreamEtag`
 - **The ERP as a source of a day** (`AttendanceOverride.source`, `AttendanceDay.erpCorrection`):
@@ -18,6 +18,18 @@
 - The Bangla "late" status was untranslated ("late"); it now reads "লেট".
 - 3 strings (bn, en). Tests: `test/flows/admin_summary_test.dart` (8); `admin_month_test` counts two changed days (an admin's and an ERP user's). Goldens: hub, staff month and day shots regenerated; `day-erp-bn-light` added.
 
+### Added (owner request 2026-12-03: a staff member's work and ranking; FR-M-100 amended, contract 1.62.0)
+- **Staff page → "কাজের হিসাব ও অবস্থান"** (`/admin/staff/:id/stats`, report.view), from `GET /reports/staff-activity`: a day or a month by arrows (never the future). One call for everyone in scope gives the person's figures and the ranking.
+  - **Where they stand:** "কালেকশন: 4 জনের মধ্যে 1" (collections: 1st of 4), and the same for visits, kept promises and customers visited.
+  - **Visits:** visits, customers visited, joint visits, distance.
+  - **Collections:** field money with what the ERP has and "ERP তে বাকি" for the rest; the ERP's own figure (collected, from the field app, at the office, sales) shown apart, "not added to field money", with its time. An unlinked person or no ERP answer says so.
+  - **Promises:** made / kept / broken / partly kept, and the customers promised again and again (a tap opens the customer).
+  - **Field work:** pins (approved / rejected / waiting / set directly), places, phone numbers added and removed, tag requests, notes.
+  - **Attendance:** present and late days.
+  - **Ranking:** by collections, visits, kept promises or customers visited, with this person highlighted; another row opens their page.
+- **Drill-down** (`/admin/staff/:id/stats/:kind`, `GET /reports/staff-activity/items`): the rows behind a counter, newest first; a row about a customer opens the customer.
+- `FieldApi.staffActivity`, `staffActivityItems`; `admin_stats_domain.dart` (`ranking`, `placeOf`).
+- 48 strings (bn, en). Tests: `test/flows/admin_stats_test.dart` (7). Goldens: `staff-*` regenerated (the new button); `stats-*` (bn/en, light/dark, 1.3) and `stats-pins-bn-light` added.
 ### Changed (owner request 2026-12-03: who promised and who paid; FR-M-086 amended, contract 1.64.0 pinned)
 - **Contract 1.64.0** pinned (field-api main f0d3d7d, FR-PRM-009).
 - **"Promised by" from the latest promise's `maker`** (`PersonRef`: id, name, home branch code) on the Promise screen rows, the Home broken card and the history. It used to come from `createdByName` or the phone's own open-promise lookup (`promiseMakersProvider`), which could name an older promise on another invoice. An older server without `maker` falls back to `createdBy` / `createdByName` and the customer's branch.
