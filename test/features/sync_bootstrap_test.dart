@@ -56,6 +56,24 @@ void main() {
     await h.dispose();
   });
 
+  test('the outbox goes up even when a fresh snapshot fails on its first page (owner report 2026-12-03)', () async {
+    final h = Harness(extra: [snapshotRetryDelaysProvider.overrideWithValue(const [Duration.zero, Duration.zero, Duration.zero])]);
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    // An app update asks for a fresh snapshot; a collection is waiting in the outbox; the server is slow.
+    await (db.delete(db.kvSettings)..where((t) => t.key.equals('sync.snapshotFormat'))).go();
+    await db.into(db.outbox).insert(OutboxCompanion.insert(mutationId: 'm-money', entity: 'note', op: 'create', payloadJson: '{}', createdAt: DateTime.utc(2026, 12, 3)));
+    h.api.bootstrapFailures = 99;
+    h.api.requestLog.clear();
+    await h.read(syncEngineProvider).kick();
+    final push = h.api.requestLog.indexOf('POST /sync/push');
+    final snap = h.api.requestLog.indexOf('GET /sync/bootstrap');
+    expect(push, greaterThanOrEqualTo(0), reason: 'sent although the download failed');
+    expect(push < snap, isTrue, reason: 'before the download');
+    h.api.bootstrapFailures = 0;
+    await h.dispose();
+  });
+
   test('same-day visits: count and latest check-in since the start of the business day', () {
     final start = DateTime.utc(2026, 11, 18, 18); // Dhaka midnight
     VisitRow v(String id, DateTime at) => VisitRow(clientId: id, customerId: 'c1', outcome: 'not_home', checkInAt: at, syncState: 'synced', mock: false, photoMediaClientIdsJson: '[]', source: 'manual');

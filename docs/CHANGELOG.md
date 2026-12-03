@@ -14,6 +14,10 @@
 ### Fixed (owner report 2026-12-03: collections "not accepted — VALIDATION_FAILED"; FR-COL-002)
 - **Transaction ID lengths match field-api** before saving: bKash exactly 10, Nagad / Rocket 8–12, others 8–20. A longer bKash id used to save, then come back from sync as "not accepted". The field message names the lengths.
 - The receipt-number cause is fixed on the server (field-api #67 and #68). Collections already refused keep their id; "আবার চেষ্টা" in Problems sends them again once the API is redeployed.
+### Fixed (owner report 2026-12-03: a collection "waiting to upload" while the phone only said "syncing"; FR-M-032)
+- **The outbox goes up before every snapshot**, not only before a paused one: after an app update that asks for a fresh snapshot (or when its first page fails), collections and other changes used to wait behind the whole download (thousands of customers), and a failed download sent nothing at all. Now anything due in the outbox is pushed first.
+- **During a long snapshot**, anything saved meanwhile goes up after the current page instead of after the whole download; a failed push stays in the outbox with backoff and the download carries on.
+- Test: `sync_bootstrap_test` (the outbox goes up even when a fresh snapshot fails on its first page).
 
 ### Added (owner request 2026-12-03: a customer's secondary address; FR-M-101, contract 1.65.0 pinned, FR-CUS-025, ADR-081)
 - **Contract 1.65.0** pinned (field-api main e13662e).
