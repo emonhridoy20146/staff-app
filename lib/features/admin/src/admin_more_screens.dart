@@ -16,6 +16,8 @@ import 'admin_actions.dart';
 import 'admin_more_data.dart';
 import 'admin_more_domain.dart';
 import 'admin_ops_screens.dart';
+import 'admin_targets_domain.dart';
+import 'admin_targets_screens.dart' show TargetProgress;
 import 'admin_widgets.dart';
 
 /// Admin phase 3 (FR-M-100): HR per staff member, HR data quality, settings, notices, audit, the
@@ -110,13 +112,37 @@ class _AdminStaffHrScreenState extends ConsumerState<AdminStaffHrScreen> {
                   ],
                   if (perf != null) ...[
                     SectionHeader(l.adminHrTarget),
+                    // Owner request 2026-12-03: bars with the share of the month gone, and why there may be none.
                     AppCard(
                       key: const Key('admin-hr-target'),
-                      child: Column(children: [
-                        if (perf.collectionTargetPoisha != null) kv(l.adminHrCollectionTarget, f.money(perf.collectionTargetPoisha!)),
-                        kv(l.adminHrCollected, f.money(perf.collectionsPoisha) + (perf.collectionAchievementPct == null ? '' : ' (${f.dec(perf.collectionAchievementPct!)}%)')),
-                        if (perf.salesTargetPoisha != null) kv(l.adminHrSalesTarget, f.money(perf.salesTargetPoisha!)),
-                        kv(l.adminHrSales, f.money(perf.salesPoisha) + (perf.salesAchievementPct == null ? '' : ' (${f.dec(perf.salesAchievementPct!)}%)')),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        if (!perf.linked)
+                          Text(l.adminTargetNotLinked, key: const Key('admin-hr-target-unlinked'))
+                        else ...[
+                          TargetProgress(
+                            label: l.adminHrCollectionTarget,
+                            done: perf.collectionsPoisha,
+                            target: perf.collectionTargetPoisha,
+                            pct: perf.collectionAchievementPct,
+                            expectedPct: monthSharePct(_month, ref.read(clockProvider).businessDate()),
+                          ),
+                          TargetProgress(
+                            label: l.adminHrSalesTarget,
+                            done: perf.salesPoisha,
+                            target: perf.salesTargetPoisha,
+                            pct: perf.salesAchievementPct,
+                            expectedPct: monthSharePct(_month, ref.read(clockProvider).businessDate()),
+                          ),
+                          if (perf.notes != null && perf.notes!.trim().isNotEmpty) Text(perf.notes!, style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                        if (perf.stale || perf.erpFetchedAt != null) ...[
+                          const SizedBox(height: Space.s4),
+                          Text(
+                            perf.stale ? l.adminTargetsStale(perf.erpFetchedAt == null ? '—' : f.dateTime(perf.erpFetchedAt!)) : l.adminErpAsOf(f.dateTime(perf.erpFetchedAt!)),
+                            key: const Key('admin-hr-target-erp-time'),
+                            style: Theme.of(context).textTheme.bodySmall!.copyWith(color: perf.stale ? context.semanticColors.warning.fg : Theme.of(context).colorScheme.onSurfaceVariant),
+                          ),
+                        ],
                       ]),
                     ),
                   ],

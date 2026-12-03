@@ -81,6 +81,8 @@ class Harness {
     await s.acceptConsent();
     await s.finishPrimer();
     await s.runBootstrap();
+    // The snapshot continues in the background after its first page; tests start from a complete one.
+    await container.read(syncEngineProvider).idle;
   }
 
   Future<void> dispose() async {

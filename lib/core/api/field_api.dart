@@ -70,6 +70,10 @@ class ApiException implements Exception {
 /// Only the sync engine, auth/session and explicitly online-only use cases
 /// (ADR-M08) may depend on this class — never widgets (fos_lints rule
 /// `no_network_in_presentation`).
+/// How long a sync page may take to arrive: longer than field-api's 60 s serverless limit, so a slow page ends
+/// with the server's own answer rather than the phone giving up first.
+const syncLongTimeout = Duration(seconds: 75);
+
 class FieldApi {
   FieldApi(this._dio);
   final Dio _dio;
@@ -112,8 +116,11 @@ class FieldApi {
       _call(() => _dio.post<dynamic>('/devices/push-token', data: {'deviceId': deviceId, 'fcmToken': fcmToken}), (_) {});
 
   /// Bootstrap page: `items` + a snapshot `nextCursor`; the final page carries `pullCursor`.
-  Future<SyncPullResponse> syncBootstrap({String? cursor}) => _call(
-        () => _dio.get<dynamic>('/sync/bootstrap', queryParameters: {'cursor': ?cursor}),
+  /// [limit] 50: field-api fills a page within a 15 s work budget and a serverless call may run 60 s, so the
+  /// snapshot waits [syncLongTimeout] for each page instead of the default 30 s (owner report 2026-12-03, first
+  /// login stuck on "connecting").
+  Future<SyncPullResponse> syncBootstrap({String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/sync/bootstrap', queryParameters: {'cursor': ?cursor, 'limit': limit}, options: Options(receiveTimeout: syncLongTimeout)),
         (d) => SyncPullResponse.fromBootstrapJson(d as Json),
       );
 
@@ -121,7 +128,7 @@ class FieldApi {
   /// answers `erpSync`. Never on the periodic pull. [deviceState]: the phone's state as query parameters
   /// (1.57.0, `DeviceState.toQuery`).
   Future<SyncPullResponse> syncPull(String cursor, {int limit = 500, bool fresh = false, Map<String, String> deviceState = const {}}) => _call(
-        () => _dio.get<dynamic>('/sync/pull', queryParameters: {'cursor': cursor, 'limit': limit, if (fresh) 'fresh': 'true', ...deviceState}),
+        () => _dio.get<dynamic>('/sync/pull', queryParameters: {'cursor': cursor, 'limit': limit, if (fresh) 'fresh': 'true', ...deviceState}, options: Options(receiveTimeout: syncLongTimeout)),
         (d) => SyncPullResponse.fromJson(d as Json),
       );
 
@@ -534,6 +541,15 @@ class FieldApi {
   /// `hrUserPerformance` (target.view): one staff member's ERP target and achievement.
   Future<Json> hrUserPerformance(String userId, String month) =>
       _call(() => _dio.get<dynamic>('/hr/users/$userId/performance', queryParameters: {'month': month}), (d) => d as Json);
+
+  /// `hrTeamPerformance` (target.view, 1.62.0): everyone in scope with their monthly ERP targets and achievement,
+  /// the field month to date and the share of the month gone, from one ERP call.
+  Future<Json> hrTeamPerformance({String? branchId, required String month}) =>
+      _call(() => _dio.get<dynamic>('/hr/performance', queryParameters: {'branchId': ?branchId, 'month': month}), (d) => d as Json);
+
+  /// `hrSetTargets` (target.manage, 1.62.0): monthly ERP targets of up to 200 people in one ERP request (all or none).
+  Future<Json> hrSetTargets({required String month, required List<Json> items}) =>
+      _call(() => _dio.put<dynamic>('/hr/targets', data: {'month': month, 'items': items}), (d) => d as Json);
 
   /// `hrDataQuality` (report.view): staff without an ERP employee and attendance the ERP refused.
   Future<Json> hrDataQuality({String? branchId}) =>

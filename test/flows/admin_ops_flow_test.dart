@@ -213,6 +213,8 @@ void main() {
     expect(find.byKey(const Key('admin-staff-u-fs-022')), findsOneWidget);
     h.read(routerProvider).go('/admin/targets');
     await settle(t);
+    await t.tap(find.text('দৈনিক (মাঠ)'));
+    await settle(t);
     expect(find.text('৳50,000'), findsOneWidget);
     expect(find.text('ছুটির দিন'), findsOneWidget);
     await close(t, h);

@@ -6833,6 +6833,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bootstrapFailedOffline =>
+      'No internet connection. Connect and try again; it continues from what is already downloaded.';
+
+  @override
+  String get bootstrapFailedSlow =>
+      'The server is answering slowly. Try again; it continues from where it stopped.';
+
+  @override
+  String get bootstrapFailedServer =>
+      'The server had a problem. Try again in a moment.';
+
+  @override
+  String bootstrapFailedOther(String code) {
+    return 'Could not download ($code). Try again.';
+  }
+
+  @override
+  String bootstrapResumeNote(String count) {
+    return '$count records are already saved on the phone.';
+  }
+
+  @override
+  String snapshotRunning(String count) {
+    return 'Downloading · $count so far';
+  }
+
+  @override
+  String snapshotStopped(String count) {
+    return 'Download paused · $count so far';
+  }
+
+  @override
   String get adminInboxOpen => 'Open';
 
   @override
@@ -6954,5 +6986,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String detailInvoiceNo(String no) {
     return 'Invoice $no';
+  }
+
+  @override
+  String get adminTargetsMonthly => 'Monthly (ERP)';
+
+  @override
+  String get adminTargetsDaily => 'Daily (field)';
+
+  @override
+  String get adminPaceAhead => 'Ahead';
+
+  @override
+  String get adminPaceOn => 'On pace';
+
+  @override
+  String get adminPaceBehind => 'Behind';
+
+  @override
+  String get adminPaceNoTarget => 'No target';
+
+  @override
+  String adminTargetProgress(String done, String target, String pct) {
+    return '$done of $target · $pct';
+  }
+
+  @override
+  String adminTargetNone(String done) {
+    return '$done, no target set';
+  }
+
+  @override
+  String adminTargetsExpected(String pct) {
+    return 'By today about $pct% of the month is gone (the line on each bar).';
+  }
+
+  @override
+  String adminTargetsCounts(String linked, String all, String behind) {
+    return '$linked of $all linked to the ERP · $behind behind on collection';
+  }
+
+  @override
+  String get adminTargetsErpNote =>
+      'ERP figures, as the ERP sent them. Field collections are shown on the Daily tab, never added to these.';
+
+  @override
+  String adminTargetsStale(String time) {
+    return 'The ERP could not be reached. Showing its answer from $time.';
+  }
+
+  @override
+  String get adminTargetsHrOff =>
+      'ERP HR sync is off, so monthly ERP targets cannot be shown here. Daily field targets still work.';
+
+  @override
+  String get adminTargetNotLinked =>
+      'Not linked to an ERP employee: no ERP target.';
+
+  @override
+  String get adminTargetEdit => 'Set target';
+
+  @override
+  String adminTargetFor(String month) {
+    return 'Monthly ERP target for $month';
+  }
+
+  @override
+  String get adminTargetNotes => 'Note (optional)';
+
+  @override
+  String get adminTargetAmountError => 'Enter at least one amount in taka.';
+
+  @override
+  String get adminTargetSetTitle => 'Set this target?';
+
+  @override
+  String get adminTargetRemoveTitle => 'Remove this target?';
+
+  @override
+  String get adminTargetRemove => 'Remove target';
+
+  @override
+  String get adminTargetErpNote => 'Saved in the ERP at once.';
+
+  @override
+  String get adminTargetSaved => 'Target saved in the ERP.';
+
+  @override
+  String get adminTargetRemoved => 'Target removed.';
+
+  @override
+  String adminTargetErpRejected(String message) {
+    return 'The ERP refused it: $message';
+  }
+
+  @override
+  String get adminFieldMonthToDate => 'Field, month to date';
+
+  @override
+  String adminErpAsOf(String time) {
+    return 'ERP as of $time';
   }
 }
