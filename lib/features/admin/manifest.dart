@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/feature/feature_manifest.dart';
 import 'src/admin_attendance_screen.dart';
+import 'src/admin_attention_screens.dart';
 import 'src/admin_catalog_screens.dart';
 import 'src/admin_dashboard_screen.dart';
 import 'src/admin_data.dart';

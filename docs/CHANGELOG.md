@@ -17,6 +17,21 @@
 - `syncStatusProvider` now starts with the engine's current status, so a screen opened after a run sees how it ended; the HR re-check skips that first value.
 - 7 strings (bn, en). Tests: `test/flows/first_run_test.dart` (8): limit and timeout; a page timing out twice; failing after the first page lets the user in and the next run resumes at the saved cursor; the first page failing (offline / timeout / server) keeps the screen with the right words; a refused saved cursor; push before a background snapshot; the Home chip; the download screen's words.
 
+### Changed (owner request 2026-12-03: needs attention with context, promises by customer; FR-M-099 amended, contract 1.62.0)
+- **Needs attention:**
+  - each item shows its `typeLabel` ("কথা রাখেননি", not `promise.broken`) and a context line: "সজীব আহমেদ · BRL01 · হাসান আলী (C-1006) · ৳3,000, 12 নভেম্বর এ দেওয়ার কথা · 3 বার কথা রাখেননি", then the summary and the time; the severity icon is coloured and read out in words
+  - a tap opens a sheet:
+    - priority, staff, customer, promised amount and date, break count, raised at
+    - "গ্রাহক খুলুন" / "স্টাফ খুলুন" (or the admin screen the server's `link` belongs to)
+    - **snooze** (`POST /inbox/{id}/snooze`): 1 hour, tomorrow 09:00 Dhaka, 3 days
+    - "সমাধান হয়েছে" after a confirmation
+  - an Open / Snoozed switch (`GET /inbox?status=`)
+- **Promises:**
+  - a promise row shows the customer's break count and the owner as "name · code"
+  - with `report.view`, a "গ্রাহক অনুযায়ী" view (`GET /reports/broken-promises?groupBy=customer`, last 30 days): the period totals, then each customer with broken / partly kept counts, all-time count, last date, the staff involved (with counts) and the promised and paid amounts, labelled as not a balance; a tap opens the customer
+- `FieldApi.snoozeInbox`, `brokenPromises`; `InboxRow` context, `inboxRoute`, `snoozeUntil`, `BrokenByCustomer`.
+- 32 strings (bn, en). Tests: `test/flows/admin_attention_test.dart` (8); the inbox flow test now resolves from the sheet. Goldens: `inbox-bn-light` regenerated; `inbox-en-dark`, `inbox-bn-light-scale130`, `inbox-sheet-bn-light`, `promises-by-customer-bn-light` added.
+
 ### Changed (owner request 2026-12-03: "Name · branch code" everywhere in Admin; FR-M-098 amended, contract 1.61.0)
 - **Staff directory:** `GET /users/directory` (user.view) is kept in `admin_cache` per user and loaded once per sign-in. Later loads send `since` (the previous `serverTime`) and merge the changed rows by id. It is kept until sign-out or user switch; a 403 drops it.
 - **One label everywhere:** `adminStaffLabelProvider` / `staffLabel` show "সজীব আহমেদ · BRL01". The name and home-branch code come from the directory; when the directory doesn't know the person, or the user lacks `user.view`, the row's own name and its `branchCode` (`LatestLocation` / `TrackingStatusRow`, 1.61.0) are used. The code is never added twice. Used on:

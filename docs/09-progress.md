@@ -146,6 +146,7 @@ My performance, targets progress, day route suggestion.
 | First login: snapshot pages wait 75 s, retry with backoff, resume from a saved cursor; the app opens after the first page and the rest downloads in the background with a Home chip; failures in words (owner report 2026-12-03) | ✅ 2026-12-03 flow tests; ☐ first login on a real phone against the live server (2,400 customers) |
 | Readable settings (catalog: groups, labels, values in words, source, search, sheet) and audit (catalog groups, actor · branch → target, summary, diff sheet); contract 1.63.0 pinned (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ against the live 1.63.0 server |
 | "Name · branch code" on every admin list from the cached staff directory (`/users/directory`, `since` deltas), the row's own code without user.view (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ a large real directory (5000 rows) on a phone |
+| Needs attention with context (type in words, staff · branch, customer, amount, break count), open / snooze / handled sheet, Open / Snoozed; promises by customer (broken-promises report) (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ against the live 1.63.0 server |
 
 ## Phase 4 — Premium (as approved)
 Voice notes, offline map packs, Bluetooth printing, staff-initiated handover. (Broadcasts with acknowledgement and leave requests were brought forward to 0.9.0, owner request 2026-11-17.)

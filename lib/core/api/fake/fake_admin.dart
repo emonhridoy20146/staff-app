@@ -287,9 +287,29 @@ class FakeAdmin {
     {'id': 'dv-2', 'deviceId': 'b2', 'userId': 'u-fs-021', 'model': 'Xiaomi Redmi 12', 'androidVersion': '13', 'appVersion': '0.13.0', 'status': 'active', 'lastSeenAt': '2026-11-15T03:58:00Z'},
   ];
   final inbox = <Json>[
-    {'id': 'ib-1', 'type': 'collection.conflict', 'severity': 'high', 'summary': {'bn': 'জসিম উদ্দিনের ৳1,200 কালেকশন ERP নেয়নি', 'en': 'ERP refused ৳1,200 from Jasim Uddin'}, 'status': 'open', 'createdAt': '2026-11-14T09:05:00Z'},
-    {'id': 'ib-2', 'type': 'tracking.gps_off', 'severity': 'medium', 'summary': {'bn': 'মিতু আক্তারের GPS বন্ধ', 'en': 'Mitu Akter has GPS off'}, 'status': 'open', 'createdAt': '2026-11-15T03:43:00Z'},
+    {
+      'id': 'ib-1', 'type': 'collection.conflict', 'severity': 'high', 'summary': {'bn': 'জসিম উদ্দিনের ৳1,200 কালেকশন ERP নেয়নি', 'en': 'ERP refused ৳1,200 from Jasim Uddin'}, //
+      'status': 'open', 'createdAt': '2026-11-14T09:05:00Z', 'link': '/collections/col-c1', 'typeLabel': {'bn': 'কালেকশনে গরমিল', 'en': 'Collection conflict'},
+      'context': {'staff': {'id': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'branchCode': 'BRL01'}, 'customer': {'id': 'c-1008', 'name': {'bn': 'জসিম উদ্দিন', 'en': 'Jasim Uddin'}, 'code': 'C-1008'}, 'amountPoisha': 120000},
+    },
+    {
+      'id': 'ib-2', 'type': 'tracking.gps_off', 'severity': 'medium', 'summary': {'bn': 'মিতু আক্তারের GPS বন্ধ', 'en': 'Mitu Akter has GPS off'}, //
+      'status': 'open', 'createdAt': '2026-11-15T03:43:00Z', 'typeLabel': {'bn': 'GPS বন্ধ', 'en': 'GPS off'},
+      'context': {'staff': {'id': 'u-fs-022', 'name': {'bn': 'মিতু আক্তার', 'en': 'Mitu Akter'}, 'branchCode': 'BRL01'}},
+    },
+    {
+      'id': 'ib-3', 'type': 'promise.broken', 'severity': 'medium', 'summary': {'bn': 'হাসান আলী কথা রাখেননি', 'en': 'Hasan Ali broke a promise'}, //
+      'status': 'open', 'createdAt': '2026-11-15T02:00:00Z', 'link': '/promises/pr-b1', 'typeLabel': {'bn': 'কথা রাখেননি', 'en': 'Promise broken'},
+      'context': {
+        'staff': {'id': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'branchCode': 'BRL01'},
+        'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006'},
+        'amountPoisha': 300000, 'date': '2026-11-12', 'breakCount': 3, 'promiseId': 'pr-b1',
+      },
+    },
   ];
+
+  /// Every `POST /inbox/{id}/snooze` as (id, until).
+  final snoozes = <(String, String)>[];
 
   bool _isAdminPromiseList(Map<String, dynamic> q) => q['customerId'] == null;
 
@@ -308,7 +328,8 @@ class FakeAdmin {
         ('GET', '/targets') => 'target.view',
         ('POST', _) when RegExp(r'^/collections/[^/]+/void$').hasMatch(path) => 'collection.void',
         ('POST', _) when RegExp(r'^/collections/[^/]+/resolve$').hasMatch(path) => 'collection.resolve',
-        ('POST', _) when RegExp(r'^/inbox/[^/]+/resolve$').hasMatch(path) => 'inbox.view',
+        ('POST', _) when RegExp(r'^/inbox/[^/]+/(resolve|snooze)$').hasMatch(path) => 'inbox.view',
+        ('GET', '/reports/broken-promises') => 'report.view',
         ('POST', _) when RegExp(r'^/location-proposals/[^/]+/decision$').hasMatch(path) => 'customer.location.approve',
         ('POST', _) when RegExp(r'^/leave-requests/[^/]+/decision$').hasMatch(path) => 'attendance.manage',
         ('POST', _) when RegExp(r'^/tags/review-queue/[^/]+/decision$').hasMatch(path) => 'tag.approve',
@@ -340,13 +361,32 @@ class FakeAdmin {
         final broken = q['brokenWithoutFollowUp'] == 'true';
         return (200, {
           'items': [
-            if (broken) {'id': 'pr-b1', 'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006'}, 'createdByName': 'সজীব আহমেদ', 'promisedDate': '2026-11-12', 'promisedAmountPoisha': 300000, 'paidTowardsPoisha': 100000, 'status': 'partially_kept', 'attempt': 2},
+            if (broken) {'id': 'pr-b1', 'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006', 'breakCount': 3}, 'createdByName': 'সজীব আহমেদ', 'owner': {'id': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'branchCode': 'BRL01'}, 'promisedDate': '2026-11-12', 'promisedAmountPoisha': 300000, 'paidTowardsPoisha': 100000, 'status': 'partially_kept', 'attempt': 2},
             if (!broken) {'id': 'pr-d1', 'customer': {'id': 'c-1002', 'name': {'bn': 'ফাতেমা বেগম', 'en': 'Fatema Begum'}, 'code': 'C-1002'}, 'createdByName': 'মিতু আক্তার', 'promisedDate': clock.businessDate(), 'promisedAmountPoisha': 200000, 'paidTowardsPoisha': 0, 'status': 'open', 'attempt': 1},
           ],
           'nextCursor': null,
         });
       case ('GET', '/inbox'):
-        return (200, {'items': [for (final i in inbox) if (i['status'] == 'open') i], 'counts': {'open': inbox.length}, 'nextCursor': null});
+        final status = (q['status'] as String?) ?? 'open';
+        return (200, {'items': [for (final i in inbox) if (i['status'] == status) i], 'counts': {'open': inbox.where((i) => i['status'] == 'open').length}, 'nextCursor': null});
+      case ('GET', '/reports/broken-promises'):
+        Json staffRef(String id, String bn, String en, int count) => {'id': id, 'name': {'bn': bn, 'en': en}, 'branchCode': 'BRL01', 'count': count};
+        return (200, {
+          'from': q['from'] ?? '2026-10-17', 'to': q['to'] ?? clock.businessDate(), 'groupBy': 'customer', 'truncated': false, //
+          'totals': {'broken': 5, 'partiallyKept': 2, 'customers': 2, 'staff': 2},
+          'items': [
+            {
+              'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006', 'breakCount': 6}, //
+              'staff': [staffRef('u-fs-021', 'সজীব আহমেদ', 'Sajib Ahmed', 3), staffRef('u-fs-022', 'মিতু আক্তার', 'Mitu Akter', 1)],
+              'broken': 3, 'partiallyKept': 1, 'promisedPoisha': 1100000, 'paidTowardsPoisha': 100000, 'lastPromisedDate': '2026-11-12', 'lastPromiseId': 'pr-b1',
+            },
+            {
+              'customer': {'id': 'c-1002', 'name': {'bn': 'ফাতেমা বেগম', 'en': 'Fatema Begum'}, 'code': 'C-1002', 'breakCount': 3}, //
+              'staff': [staffRef('u-fs-022', 'মিতু আক্তার', 'Mitu Akter', 3)],
+              'broken': 2, 'partiallyKept': 1, 'promisedPoisha': 600000, 'paidTowardsPoisha': 0, 'lastPromisedDate': '2026-11-10', 'lastPromiseId': 'pr-x2',
+            },
+          ],
+        });
       case ('GET', '/search'):
         final t = ((q['q'] as String?) ?? '').toLowerCase();
         return (200, [
@@ -418,6 +458,13 @@ class FakeAdmin {
       decisions.add('resolve $id ${body['action']}');
       c['status'] = switch (body['action']) { 'refund' => 'resolved_refund', 'void' => 'resolved_voided', _ => 'resolved_posted' };
       return (200, c);
+    }
+    if (path.startsWith('/inbox/') && path.endsWith('/snooze')) {
+      snoozes.add((id, '${body['until']}'));
+      for (final i in inbox) {
+        if (i['id'] == id) i['status'] = 'snoozed';
+      }
+      return (200, null);
     }
     if (path.startsWith('/inbox/')) {
       decisions.add('inbox $id');

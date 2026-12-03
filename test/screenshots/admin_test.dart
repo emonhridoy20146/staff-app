@@ -102,6 +102,23 @@ void main() {
       await settleShot(t);
     });
   });
+  // Needs attention with context and promises by customer (contract 1.62.0).
+  testWidgets('admin inbox en dark', (t) => shot(t, 'admin/inbox-en-dark', '/admin/inbox', lang: 'en', dark: true, height: 892));
+  testWidgets('admin inbox bn light, text 1.3', (t) => shot(t, 'admin/inbox-bn-light-scale130', '/admin/inbox', textScale: 1.3, height: 1400));
+  testWidgets('admin inbox sheet bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: asAdmin);
+    await takeShot(t, h, 'admin/inbox-sheet-bn-light', go: '/admin/inbox', then: () async {
+      await t.tap(find.byKey(const Key('admin-inbox-ib-3')));
+      await settleShot(t);
+    });
+  });
+  testWidgets('admin promises by customer bn light', (t) async {
+    final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: asAdmin);
+    await takeShot(t, h, 'admin/promises-by-customer-bn-light', go: '/admin/promises', then: () async {
+      await t.tap(find.text('গ্রাহক অনুযায়ী'));
+      await settleShot(t);
+    });
+  });
   testWidgets('admin day without override bn light', (t) async {
     final h = await readyShot(t, size: const Size(412, 1100), workIn: false, collect: false, setup: (h) async {
       h.api.admin.denied.add('attendance.override');

@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/permissions/permission_service.dart';
@@ -378,106 +377,6 @@ class AdminCashScreen extends ConsumerWidget {
                         ].join(' · '),
                       ),
                       trailing: Text(f.money(dep.amountPoisha)),
-                    ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Promises ────────────────────────────────────────────────────────────────
-
-class AdminPromisesScreen extends ConsumerWidget {
-  const AdminPromisesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    Widget tile(PromiseRow p, {bool broken = false}) => ListTile(
-      key: Key('admin-promise-${p.id}'),
-      title: Text(p.customerName),
-      subtitle: Text(
-        [
-          ref.watch(adminStaffLabelProvider)(p.ownerId, p.byName, code: p.ownerBranchCode),
-          f.date(p.promisedDate),
-          if (p.paidPoisha > 0) l.adminPaidTowards(f.money(p.paidPoisha)),
-          if (p.attempt > 1) l.adminAttempt(f.num(p.attempt)),
-        ].join(' · '),
-      ),
-      trailing: Text(f.money(p.amountPoisha), style: TextStyle(color: broken ? context.statusColors.of(AppStatus.overdue).fg : null)),
-      onTap: p.customerId.isEmpty ? null : () => context.push('/customers/${p.customerId}'),
-    );
-    return AdminGate(
-      title: l.adminPromisesTitle,
-      anyOf: const [Perm.promiseView],
-      builder: (context) => PullToRefresh(
-        onRefresh: () => adminRefresh(ref, adminPromisesProvider),
-        child: AdminBody(
-          value: ref.watch(adminPromisesProvider),
-          onRetry: () => ref.invalidate(adminPromisesProvider),
-          builder: (d) => [
-            SectionHeader(l.adminBrokenNoFollowUp, count: f.num(d.brokenNoFollowUp.length), color: context.statusColors.of(AppStatus.overdue).fg),
-            if (d.brokenNoFollowUp.isEmpty) emptyLine(l.adminNothingHere) else RowsCard(children: [for (final p in d.brokenNoFollowUp) tile(p, broken: true)]),
-            SectionHeader(l.adminPromisesDue, count: f.num(d.dueToday.length)),
-            if (d.dueToday.isEmpty) emptyLine(l.adminNothingHere) else RowsCard(children: [for (final p in d.dueToday) tile(p)]),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Inbox ───────────────────────────────────────────────────────────────────
-
-class AdminInboxScreen extends ConsumerWidget {
-  const AdminInboxScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    final sem = context.semanticColors;
-    return AdminGate(
-      title: l.adminInboxTitle,
-      anyOf: const [Perm.inboxView],
-      builder: (context) => PullToRefresh(
-        onRefresh: () => adminRefresh(ref, adminInboxProvider),
-        child: AdminBody<List<InboxRow>>(
-          value: ref.watch(adminInboxProvider),
-          onRetry: () => ref.invalidate(adminInboxProvider),
-          builder: (rows) => [
-            if (rows.isEmpty)
-              EmptyState(key: const Key('admin-inbox-empty'), icon: Icons.task_alt_rounded, title: l.adminInboxEmpty, body: '')
-            else
-              RowsCard(
-                children: [
-                  for (final r in rows)
-                    ListTile(
-                      key: Key('admin-inbox-${r.id}'),
-                      minVerticalPadding: Space.s8,
-                      leading: Icon(
-                        r.rank <= 1 ? Icons.priority_high_rounded : Icons.info_outline_rounded,
-                        color: r.rank <= 1 ? sem.danger.fg : sem.info.fg,
-                        semanticLabel: r.severity,
-                      ),
-                      title: Text(r.summary.isEmpty ? r.type : r.summary),
-                      subtitle: Text([r.type, if (r.createdAt != null) f.dateTime(r.createdAt!)].join(' · ')),
-                      trailing: IconButton(
-                        key: Key('admin-inbox-resolve-${r.id}'),
-                        tooltip: l.adminInboxResolve,
-                        icon: const Icon(Icons.done_rounded),
-                        onPressed: () async {
-                          final ok = await askDecision(context, title: l.adminInboxResolve, details: [r.summary], confirmLabel: l.adminInboxResolve);
-                          if (ok == null || !context.mounted) return;
-                          if (await runDecision(context, ref, () => ref.read(adminOpsServiceProvider).resolveInbox(r.id), done: l.adminInboxResolved)) {
-                            ref.invalidate(adminInboxProvider);
-                          }
-                        },
-                      ),
                     ),
                 ],
               ),

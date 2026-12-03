@@ -452,6 +452,17 @@ class FieldApi {
   Future<void> resolveInbox(String id, {String? reason}) =>
       _call(() => _dio.post<dynamic>('/inbox/$id/resolve', data: {'reason': ?reason}), (_) {});
 
+  /// `snoozeInbox` (inbox.view): hide an item until [until]; it comes back as open then.
+  Future<void> snoozeInbox(String id, DateTime until) =>
+      _call(() => _dio.post<dynamic>('/inbox/$id/snooze', data: {'until': until.toUtc().toIso8601String()}), (_) {});
+
+  /// `brokenPromiseReport` (report.view, 1.62.0): broken and partly kept promises in [from, to] grouped by customer
+  /// (or staff).
+  Future<Json> brokenPromises({String? branchId, String? from, String? to, String groupBy = 'customer'}) => _call(
+        () => _dio.get<dynamic>('/reports/broken-promises', queryParameters: {'branchId': ?branchId, 'from': ?from, 'to': ?to, 'groupBy': groupBy}),
+        (d) => d as Json,
+      );
+
   /// `globalSearch`: customers, users and receipts matching [q] (≥ 2 characters).
   Future<List<Json>> search(String q, {String? types}) =>
       _call(() => _dio.get<dynamic>('/search', queryParameters: {'q': q, 'types': ?types}), (d) => (d as List).cast<Json>());

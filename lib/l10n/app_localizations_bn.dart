@@ -6811,4 +6811,117 @@ class AppLocalizationsBn extends AppLocalizations {
   String snapshotStopped(String count) {
     return 'ডাউনলোড থেমে আছে · এ পর্যন্ত $count';
   }
+
+  @override
+  String get adminInboxOpen => 'খোলা';
+
+  @override
+  String get adminInboxSnoozed => 'পরে দেখব';
+
+  @override
+  String get adminInboxNoneSnoozed => 'পরে দেখার জন্য কিছু রাখা নেই।';
+
+  @override
+  String adminInboxDue(String amount, String date) {
+    return '$amount, $date এ দেওয়ার কথা';
+  }
+
+  @override
+  String adminBrokeTimes(String n) {
+    return '$n বার কথা রাখেননি';
+  }
+
+  @override
+  String get adminSeverity => 'গুরুত্ব';
+
+  @override
+  String get adminSeverityCritical => 'জরুরি';
+
+  @override
+  String get adminSeverityHigh => 'বেশি';
+
+  @override
+  String get adminSeverityMedium => 'মাঝারি';
+
+  @override
+  String get adminSeverityLow => 'কম';
+
+  @override
+  String get adminCustomer => 'গ্রাহক';
+
+  @override
+  String get adminPromisedAmount => 'দেওয়ার কথা';
+
+  @override
+  String get adminPromisedDate => 'যেদিন দেওয়ার কথা';
+
+  @override
+  String get adminBreakCount => 'কথা না রাখা';
+
+  @override
+  String get adminRaisedAt => 'কখন উঠেছে';
+
+  @override
+  String get adminOpenCustomer => 'গ্রাহক খুলুন';
+
+  @override
+  String get adminOpenStaff => 'স্টাফ খুলুন';
+
+  @override
+  String get adminOpenItem => 'খুলুন';
+
+  @override
+  String get adminSnooze => 'পরে দেখব';
+
+  @override
+  String get adminSnoozeHour => '1 ঘণ্টা পরে';
+
+  @override
+  String get adminSnoozeTomorrow => 'কাল সকাল 9টায়';
+
+  @override
+  String get adminSnoozeThreeDays => '3 দিন পরে';
+
+  @override
+  String adminInboxSnoozedUntil(String time) {
+    return '$time পর্যন্ত সরিয়ে রাখা হলো।';
+  }
+
+  @override
+  String get adminPromisesToday => 'আজ';
+
+  @override
+  String get adminPromisesByCustomer => 'গ্রাহক অনুযায়ী';
+
+  @override
+  String adminBrokenPeriod(String from, String to) {
+    return 'কথা না রাখা, $from – $to';
+  }
+
+  @override
+  String adminBrokenTotals(String customers, String broken, String partial) {
+    return '$customers জন গ্রাহক · $brokenটি ভাঙা · $partialটি আংশিক';
+  }
+
+  @override
+  String get adminBrokenNotBalance =>
+      'টাকার অঙ্ক প্রতিশ্রুতির, বকেয়া হিসাব নয়।';
+
+  @override
+  String adminBrokenCounts(String broken, String partial) {
+    return '$brokenটি ভাঙা, $partialটি আংশিক';
+  }
+
+  @override
+  String adminBrokenAllTime(String n) {
+    return 'মোট $nটি';
+  }
+
+  @override
+  String adminLastPromise(String date) {
+    return 'শেষ $date';
+  }
+
+  @override
+  String get adminBrokenTruncated => 'শুধু বড় 500টি দেখানো হচ্ছে।';
 }
