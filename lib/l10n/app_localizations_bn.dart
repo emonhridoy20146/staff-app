@@ -6781,6 +6781,38 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get bootstrapFailedOffline =>
+      'ইন্টারনেট সংযোগ নেই। সংযোগ দিয়ে আবার চেষ্টা করুন; যা নামানো হয়েছে সেখান থেকে চলবে।';
+
+  @override
+  String get bootstrapFailedSlow =>
+      'সার্ভার ধীরে উত্তর দিচ্ছে। আবার চেষ্টা করুন; যেখানে থেমেছে সেখান থেকে চলবে।';
+
+  @override
+  String get bootstrapFailedServer =>
+      'সার্ভারে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String bootstrapFailedOther(String code) {
+    return 'ডাউনলোড হয়নি ($code)। আবার চেষ্টা করুন।';
+  }
+
+  @override
+  String bootstrapResumeNote(String count) {
+    return '$countটি রেকর্ড ফোনে রাখা হয়ে গেছে।';
+  }
+
+  @override
+  String snapshotRunning(String count) {
+    return 'ডাউনলোড চলছে · এ পর্যন্ত $count';
+  }
+
+  @override
+  String snapshotStopped(String count) {
+    return 'ডাউনলোড থেমে আছে · এ পর্যন্ত $count';
+  }
+
+  @override
   String get adminInboxOpen => 'খোলা';
 
   @override

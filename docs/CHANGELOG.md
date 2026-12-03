@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-03: first login stayed on "connecting", then a network error; FR-M-094 amended, ADR-M56)
+- **Cause:** field-api fills a `/sync/bootstrap` page within a 15 s work budget and a Vercel call may run 60 s, but the app gave up after 30 s (`receiveTimeout`). The snapshot never retried a page and kept its cursor only in memory, so one slow page (a cold start, a branch's customers) failed the whole first download, Retry began again at page 1, and the screen said "check internet" for any error.
+- **Fix:**
+  - snapshot (and pull) pages wait 75 s (`syncLongTimeout`) and ask for `limit=50`
+  - each page is retried on a timeout, a 5xx or a lost connection (2 s, 5 s, 10 s)
+  - the cursor and counts are saved after every page (`sync.snapshotCursor`, `sync.snapshotProgress`), so Retry, the next kick, a killed app and a restart continue where it stopped; a saved cursor the server refuses (400) starts over once; a 410 starts over
+  - the failure says which kind it was: no internet / the server slow / a server problem / the code, with "N records are already saved"
+- **Progressive first download:**
+  - the app opens after the snapshot's first page (permissions, flags, settings, today's attendance; `sync.snapshotEssentials`)
+  - the rest continues in the background through the same engine (periodic, foreground and background sync), with "ডাউনলোড চলছে · এ পর্যন্ত 1,240" under the Home header, or "ডাউনলোড থেমে আছে" with a tap to continue
+  - the outbox is pushed before a background snapshot continues
+  - the server sends no totals, so the chip shows the count so far (a total needs field-api first)
+- `syncStatusProvider` now starts with the engine's current status, so a screen opened after a run sees how it ended; the HR re-check skips that first value.
+- 7 strings (bn, en). Tests: `test/flows/first_run_test.dart` (8): limit and timeout; a page timing out twice; failing after the first page lets the user in and the next run resumes at the saved cursor; the first page failing (offline / timeout / server) keeps the screen with the right words; a refused saved cursor; push before a background snapshot; the Home chip; the download screen's words.
+
 ### Changed (owner request 2026-12-03: needs attention with context, promises by customer; FR-M-099 amended, contract 1.62.0)
 - **Needs attention:**
   - each item shows its `typeLabel` ("কথা রাখেননি", not `promise.broken`) and a context line: "সজীব আহমেদ · BRL01 · হাসান আলী (C-1006) · ৳3,000, 12 নভেম্বর এ দেওয়ার কথা · 3 বার কথা রাখেননি", then the summary and the time; the severity icon is coloured and read out in words

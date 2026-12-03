@@ -6833,6 +6833,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bootstrapFailedOffline =>
+      'No internet connection. Connect and try again; it continues from what is already downloaded.';
+
+  @override
+  String get bootstrapFailedSlow =>
+      'The server is answering slowly. Try again; it continues from where it stopped.';
+
+  @override
+  String get bootstrapFailedServer =>
+      'The server had a problem. Try again in a moment.';
+
+  @override
+  String bootstrapFailedOther(String code) {
+    return 'Could not download ($code). Try again.';
+  }
+
+  @override
+  String bootstrapResumeNote(String count) {
+    return '$count records are already saved on the phone.';
+  }
+
+  @override
+  String snapshotRunning(String count) {
+    return 'Downloading · $count so far';
+  }
+
+  @override
+  String snapshotStopped(String count) {
+    return 'Download paused · $count so far';
+  }
+
+  @override
   String get adminInboxOpen => 'Open';
 
   @override

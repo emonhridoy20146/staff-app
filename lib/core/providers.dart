@@ -153,6 +153,9 @@ final myTargetProvider = StateProvider<MyTarget?>((ref) => null);
 /// What the phone says about itself with every sync (contract 1.57.0, FR-M-089).
 final deviceStateReaderProvider = Provider<DeviceStateReader>((ref) => DeviceStateReader(ref.watch(databaseProvider)));
 
+/// Waits before each retry of a failed snapshot page (overridden to zero in tests).
+final snapshotRetryDelaysProvider = Provider<List<Duration>>((ref) => const [Duration(seconds: 2), Duration(seconds: 5), Duration(seconds: 10)]);
+
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final db = ref.watch(databaseProvider);
   final engine = SyncEngine(
@@ -162,6 +165,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     handlers: ref.watch(syncHandlerRegistryProvider),
     deviceId: ref.watch(deviceIdentityProvider).deviceId,
     deviceState: ref.watch(deviceStateReaderProvider).read,
+    snapshotRetryDelays: ref.watch(snapshotRetryDelaysProvider),
     onSnapshot: (s) {
       if (s.permissions != null || s.flags != null) {
         ref.read(accessProvider.notifier).set(permissions: s.permissions, flags: s.flags);
@@ -197,10 +201,18 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
   return engine;
 });
 
-final syncStatusProvider = StreamProvider<SyncStatus>((ref) {
+/// The engine's status, starting with the current one: a screen opened after a run still sees how it ended.
+final syncStatusProvider = StreamProvider<SyncStatus>((ref) async* {
   final e = ref.watch(syncEngineProvider);
-  return e.status;
+  yield e.current;
+  yield* e.status;
 });
+
+/// True while a first download (or a full resync) is still filling in the background after its first page.
+final snapshotUnderWayProvider = StreamProvider<bool>((ref) => ref.watch(syncEngineProvider).watchSnapshotUnderWay());
+
+/// What that background download has stored so far.
+final snapshotProgressProvider = StreamProvider<BootstrapProgress>((ref) => ref.watch(syncEngineProvider).watchSnapshotProgress());
 
 final pendingCountProvider = StreamProvider<int>((ref) => ref.watch(outboxReaderProvider).watchPendingCount());
 final failedCountProvider = StreamProvider<int>((ref) => ref.watch(outboxReaderProvider).watchFailedCount());

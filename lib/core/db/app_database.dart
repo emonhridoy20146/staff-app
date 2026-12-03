@@ -376,6 +376,8 @@ class AppDatabase extends _$AppDatabase {
   Future<void> kvSet(String key, String valueJson) =>
       into(kvSettings).insertOnConflictUpdate(KvSettingsCompanion.insert(key: key, valueJson: valueJson));
 
+  Future<void> kvDelete(String key) => (delete(kvSettings)..where((t) => t.key.equals(key))).go();
+
   Stream<String?> kvWatch(String key) => (select(kvSettings)..where((t) => t.key.equals(key)))
       .watchSingleOrNull()
       .map((r) => r?.valueJson);
