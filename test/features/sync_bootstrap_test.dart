@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/api/api_models.dart';
 import 'package:staff_app/core/db/app_database.dart';
 import 'package:staff_app/core/providers.dart';
+import 'package:staff_app/core/sync/sync_engine.dart';
 import 'package:staff_app/features/visits/src/visits.dart';
 
 import '../flows/helpers.dart';
@@ -71,6 +72,36 @@ void main() {
     expect(push, greaterThanOrEqualTo(0), reason: 'sent although the download failed');
     expect(push < snap, isTrue, reason: 'before the download');
     h.api.bootstrapFailures = 0;
+    await h.dispose();
+  });
+
+  test('a record the phone cannot store is skipped; the first download still finishes (owner report 2026-12-05)', () async {
+    final h = Harness();
+    h.api.bootstrapBadItem = true;
+    await h.signIn();
+    final engine = h.read(syncEngineProvider);
+    final db = h.read(databaseProvider);
+    expect((await db.select(db.syncMeta).get()).single.bootstrapDone, isTrue);
+    expect(engine.skippedRecords, greaterThan(0));
+    expect((await db.select(db.customers).get()).map((c) => c.serverId), isNot(contains('bad-1')));
+    expect((await db.select(db.customers).get()), isNotEmpty, reason: 'the good records are stored');
+    expect(engine.current.phase, SyncPhase.idle);
+    await h.dispose();
+  });
+
+  test('an answer the phone cannot read ends the run with an error, not "connecting 0%" for ever', () async {
+    final h = Harness();
+    h.api.bootstrapGarbage = true;
+    await h.signIn();
+    final engine = h.read(syncEngineProvider);
+    expect(engine.current.phase, SyncPhase.idle, reason: 'no longer left at bootstrapping');
+    expect(engine.current.lastErrorCode, SyncEngine.clientErrorCode);
+    // "আবার চেষ্টা" after the server answers properly finishes the download.
+    h.api.bootstrapGarbage = false;
+    await engine.kick();
+    final db = h.read(databaseProvider);
+    expect((await db.select(db.syncMeta).get()).single.bootstrapDone, isTrue);
+    expect(engine.current.lastErrorCode, isNull);
     await h.dispose();
   });
 

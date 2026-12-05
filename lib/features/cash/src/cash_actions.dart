@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,6 +47,7 @@ class CashActionsService {
     }
     await (_db.update(_db.collections)..where((t) => t.serverId.equals(collectionId))).write(CollectionsCompanion(status: const Value('voided'), voidedKind: const Value('withdrawn'), voidedReason: Value(reason)));
     await _movePending(customerId, -amountPoisha);
+    _refreshCash();
     return null;
   }
 
@@ -63,8 +66,13 @@ class CashActionsService {
       payerName: payerName == null ? const Value.absent() : Value(payerName),
     ));
     if (amountPoisha != null) await _movePending(customerId, amountPoisha - oldAmountPoisha);
+    _refreshCash();
     return null;
   }
+
+  /// Owner report 2026-12-05 (deposit refused after an edit): the server's cash in hand changed with the edit or
+  /// withdraw, and a deposit must hand in exactly that. A sync brings the new figure before the next deposit.
+  void _refreshCash() => unawaited(_ref.read(syncEngineProvider).kick(reason: 'money').catchError((Object _) {}));
 
   /// FR-M-059: handed in by a deposit (a deposit still waiting to be sent locks everything in hand).
   Future<bool> _locked(String collectionId) async {

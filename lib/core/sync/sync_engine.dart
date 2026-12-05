@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../api/api_models.dart';
 import '../api/field_api.dart';
@@ -240,6 +241,20 @@ class SyncEngine {
         // Only a missing connection is "offline": a timeout or a 5xx means the server was reached (or is just slow)
         // and the outbox retries it anyway (owner report 2026-12-03, mobile data shown as offline).
         _emit(_current.copyWith(phase: SyncPhase.idle, online: !e.isOffline, lastErrorCode: e.code, lastErrorKind: e.kind));
+        return;
+      } catch (e) {
+        // Anything else (an answer the phone cannot read, a local storage error) used to leave the phase at
+        // "bootstrapping" with no error: the first download stood on "সংযোগ হচ্ছে… ০%" for ever, with no retry
+        // (owner report 2026-12-05). Now it is an error like any other, shown with "আবার চেষ্টা".
+        // Stopped (sign-out, the database closed): nothing is left to report to.
+        if (_disposed) return;
+        debugPrint('sync: run failed: $e');
+        try {
+          await _updateMeta(const SyncMetaCompanion(lastError: Value(clientErrorCode)));
+        } catch (_) {
+          // The database itself failing: the status below still ends the spinner.
+        }
+        _emit(_current.copyWith(phase: SyncPhase.idle, lastErrorCode: clientErrorCode, lastErrorKind: ApiFailureKind.client));
         return;
       }
     } while (_again && !_disposed);
@@ -604,10 +619,17 @@ class SyncEngine {
       for (final c in page.changes) {
         final h = _handlers.pullFor(c.entity);
         if (h == null) continue; // entity of a disabled / unknown feature
-        if (c.op == 'delete') {
-          await h.delete(_db, c.id, reason: c.reason);
-        } else if (c.data != null) {
-          await h.upsert(_db, c.id, c.data!);
+        // Owner report 2026-12-05 (fresh installs stuck on "সংযোগ হচ্ছে… ০%"): one server record the phone cannot
+        // store must not stop the whole download. It is skipped (server data, never unsynced local data) and counted.
+        try {
+          if (c.op == 'delete') {
+            await h.delete(_db, c.id, reason: c.reason);
+          } else if (c.data != null) {
+            await h.upsert(_db, c.id, c.data!);
+          }
+        } catch (e) {
+          skippedRecords++;
+          debugPrint('sync: skipped ${c.entity} ${c.id}: $e');
         }
       }
       await _updateMeta(
@@ -639,4 +661,10 @@ class SyncEngine {
   }
 
   bool _disposed = false;
+
+  /// Server records skipped because the phone could not store them (see [_applyPage]).
+  int skippedRecords = 0;
+
+  /// [SyncStatus.lastErrorCode] of a run that failed on the phone itself, not on the API.
+  static const clientErrorCode = 'APP_ERROR';
 }
