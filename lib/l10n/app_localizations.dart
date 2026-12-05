@@ -6023,8 +6023,20 @@ abstract class AppLocalizations {
   /// No description provided for @cashDepositCash.
   ///
   /// In en, this message translates to:
-  /// **'Cash (all you hold)'**
+  /// **'Cash in hand'**
   String get cashDepositCash;
+
+  /// No description provided for @cashDepositAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to deposit'**
+  String get cashDepositAmountLabel;
+
+  /// No description provided for @cashDepositAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter more than ৳0 and at most {max}.'**
+  String cashDepositAmountInvalid(String max);
 
   /// No description provided for @cashDepositNonCash.
   ///
@@ -6047,7 +6059,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashDepositAllHint.
   ///
   /// In en, this message translates to:
-  /// **'No part deposits: all the cash you hold and every mobile or bank collection go together, and then go to the ERP.'**
+  /// **'Cash is deposited oldest collection first. A collection is sent to the ERP once its whole amount is deposited; one that is only partly covered stays in hand with the rest and cannot be changed or deleted. Every mobile or bank collection goes with any deposit.'**
   String get cashDepositAllHint;
 
   /// No description provided for @cashDepositNothing.

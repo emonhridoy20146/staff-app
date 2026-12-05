@@ -94,6 +94,42 @@ void main() {
     expect(await failedCount(), 0);
   });
 
+  test('a partial deposit covers the oldest cash; the collection it only covers in part stays in hand and cannot be changed, a second deposit takes it', () async {
+    await h.signIn();
+    final cash = await collect(150000, PaymentMethod.cash);
+    await h.read(syncEngineProvider).kick();
+    final rd = h.read(recordDepositProvider);
+    final all = await rd.plan();
+    // ৳8,200 the server already had + ৳1,500 now
+    expect([all.onHandPoisha, all.cashPoisha], [970000, 970000]);
+
+    // ৳9,000: the older ৳8,200 whole and ৳800 of the ৳1,500 one
+    h.api.offline = true;
+    expect(await rd.call(shown: all.withAmount(900000), destination: 'branch_cashier'), DepositSaveResult.saved);
+    final first = await onlyDeposit();
+    expect([(await deposit(first)).amountPoisha, (await deposit(first)).collectionCount], [900000, 0]);
+    expect((await row(cash)).depositId, isNull);
+    expect(await readCashOnHand(db(), h.read(serverCashProvider)?.onHandPoisha ?? 0), 70000);
+
+    h.api.offline = false;
+    await h.read(syncEngineProvider).kick();
+    expect([(await deposit(first)).syncState, (await deposit(first)).status], ['synced', 'submitted']);
+    expect(h.read(serverCashProvider)?.onHandPoisha, 70000);
+    expect((await row(cash)).depositId, isNull);
+    // partly covered: the server refuses a change
+    final svc = h.read(cashActionsServiceProvider);
+    expect(await svc.edit((await row(cash)).serverId!, customerId: 'c-1001', oldAmountPoisha: 150000, amountPoisha: 100000), CashActionError.covered);
+
+    // the rest goes with the next deposit, and now the collection is deposited
+    final rest = await rd.plan();
+    expect([rest.onHandPoisha, rest.cashPoisha, rest.cashCount], [70000, 70000, 1]);
+    expect(await rd.call(shown: rest, destination: 'manager'), DepositSaveResult.saved);
+    await h.read(syncEngineProvider).kick();
+    expect(h.read(serverCashProvider)?.onHandPoisha, 0);
+    expect([(await row(cash)).depositId, (await row(cash)).status], ['dep-2', 'posted']);
+    expect(await failedCount(), 0);
+  });
+
   test('a pull while the deposit is still on the phone keeps the lock', () async {
     await h.signIn();
     final a = await collect(150000, PaymentMethod.cash);

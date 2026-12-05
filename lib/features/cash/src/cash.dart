@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_models.dart';
 import '../../../core/db/app_database.dart';
+import '../../../core/format/money.dart';
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
@@ -95,7 +96,9 @@ final unsentDepositProvider = StreamProvider<bool>((ref) => ref.watch(outboxRead
 final depositPlanProvider = StreamProvider<DepositPlan>((ref) {
   final cash = ref.watch(cashOnHandProvider).value;
   final db = ref.watch(databaseProvider);
-  final q = db.select(db.collections)..where((t) => t.depositId.isNull() & t.status.isIn(inHandStatuses));
+  final q = db.select(db.collections)
+    ..where((t) => t.depositId.isNull() & t.status.isIn(inHandStatuses))
+    ..orderBy([(t) => OrderingTerm.asc(t.recordedAt)]);
   return q.watch().map((rows) => planDeposit(cashOnHandPoisha: cash?.onHand ?? 0, inHand: [for (final r in rows) (method: r.method, amountPoisha: r.amountPoisha)]));
 });
 
@@ -287,6 +290,8 @@ class _DepositSheet extends ConsumerStatefulWidget {
 
 class _DepositSheetState extends ConsumerState<_DepositSheet> {
   final _ref = TextEditingController();
+  final _amount = TextEditingController();
+  bool _amountSet = false;
   String _dest = 'branch_cashier';
   bool _busy = false;
 
@@ -303,11 +308,25 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
   @override
   void dispose() {
     _ref.dispose();
+    _amount.dispose();
     super.dispose();
   }
 
-  Future<void> _submit(DepositPlan plan) async {
+  /// The typed amount (Taka → poisha, FR-M-059) if 0 < amount ≤ cash in hand; null otherwise. With no cash in hand there is no amount to type.
+  int? _typed(DepositPlan all) {
+    if (all.onHandPoisha <= 0) return 0;
+    final v = parseMoneyInput(_amount.text);
+    return v != null && v > 0 && v <= all.onHandPoisha ? v : null;
+  }
+
+  Future<void> _submit(DepositPlan all) async {
     final l = AppLocalizations.of(context);
+    final typed = _typed(all);
+    if (typed == null) {
+      setState(() {});
+      return;
+    }
+    final plan = all.withAmount(typed);
     final slip = _needsSlip ? _slip : null;
     if (_needsSlip && slip == null) {
       showAppSnack(context, l.cashSlipNeeded, icon: Icons.error_outline_rounded);
@@ -341,6 +360,13 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     final cs = Theme.of(context).colorScheme;
     final f = ref.watch(fmtProvider);
     final plan = ref.watch(depositPlanProvider).value;
+    if (plan != null && !_amountSet) {
+      // prefilled with all the cash in hand
+      _amountSet = true;
+      final c = plan.onHandPoisha;
+      _amount.text = c <= 0 ? '' : (c % 100 == 0 ? '${c ~/ 100}' : '${c ~/ 100}.${(c % 100).toString().padLeft(2, '0')}');
+    }
+    final typed = plan == null ? null : _typed(plan);
     return Padding(
       padding: EdgeInsets.fromLTRB(Space.s24, 0, Space.s24, MediaQuery.of(context).viewInsets.bottom + Space.s24),
       child: SingleChildScrollView(
@@ -352,10 +378,23 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
           else if (plan.isEmpty)
             Text(l.cashDepositNothing, style: t.bodyLarge)
           else ...[
-            // The amount is fixed: all the cash in hand (the server refuses anything else).
+            // The cash to deposit: any amount up to the cash in hand (the server refuses more).
             Text(l.cashDepositCash, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-            MoneyText(plan.cashPoisha, style: t.headlineSmall),
-            if (plan.cashPoisha > 0) Text(f.words(plan.cashPoisha), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+            MoneyText(plan.onHandPoisha, style: t.headlineSmall),
+            if (plan.onHandPoisha > 0) ...[
+              const SizedBox(height: Space.s8),
+              TextField(
+                controller: _amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l.cashDepositAmountLabel,
+                  prefixText: '৳ ',
+                  errorText: typed == null ? l.cashDepositAmountInvalid(f.money(plan.onHandPoisha)) : null,
+                  helperText: typed == null ? null : f.words(typed),
+                ),
+              ),
+            ],
             const SizedBox(height: Space.s12),
             Text(l.cashDepositNonCash, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
             Row(children: [
@@ -404,7 +443,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
           TextField(controller: _ref, decoration: InputDecoration(labelText: l.cashReference)),
           const SizedBox(height: Space.s24),
           FilledButton.icon(
-            onPressed: plan == null || plan.isEmpty || _busy || (_needsSlip && _slip == null) ? null : () => _submit(plan),
+            onPressed: plan == null || plan.isEmpty || typed == null || _busy || (_needsSlip && _slip == null) ? null : () => _submit(plan),
             // FR-M-096: a spinner while the deposit is saved.
             icon: _busy ? const ButtonSpinner() : const Icon(Icons.savings_rounded),
             label: Text(l.cashDepositSubmit),

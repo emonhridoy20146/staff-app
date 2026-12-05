@@ -3415,7 +3415,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusDepositFailed => 'জমা হয়নি';
 
   @override
-  String get cashDepositCash => 'নগদ (হাতে থাকা সব)';
+  String get cashDepositCash => 'হাতে থাকা নগদ';
+
+  @override
+  String get cashDepositAmountLabel => 'জমার পরিমাণ';
+
+  @override
+  String cashDepositAmountInvalid(String max) {
+    return '০ টাকার বেশি এবং সর্বোচ্চ $max লিখুন।';
+  }
 
   @override
   String get cashDepositNonCash => 'মোবাইল / ব্যাংক';
@@ -3432,7 +3440,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get cashDepositAllHint =>
-      'আংশিক জমা হয় না: হাতে থাকা সব নগদ আর সব মোবাইল/ব্যাংক আদায় একসাথে জমা হয়, তারপর ইআরপিতে যায়।';
+      'নগদ পুরনো আদায় থেকে জমা হয়। একটি আদায়ের পুরো টাকা জমা হলে তবেই সেটি ইআরপিতে যায়; আংশিক জমা হলে বাকিটা হাতে থাকে এবং সেটি আর বদলানো বা মুছে ফেলা যায় না। যেকোনো জমার সাথে সব মোবাইল/ব্যাংক আদায় যায়।';
 
   @override
   String get cashDepositNothing => 'জমা দেওয়ার মতো কিছু হাতে নেই।';

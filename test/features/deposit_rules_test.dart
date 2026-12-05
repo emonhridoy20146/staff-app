@@ -37,6 +37,44 @@ void main() {
     });
   });
 
+  group('partial deposit (contract 1.69.0)', () {
+    const inHand = [
+      (method: 'cash', amountPoisha: 300000),
+      (method: 'bkash', amountPoisha: 120000),
+      (method: 'cash', amountPoisha: 200000),
+      (method: 'cash', amountPoisha: 400000),
+    ];
+
+    test('the amount is all the cash by default; a lower amount covers the oldest collections whole', () {
+      final all = planDeposit(cashOnHandPoisha: 900000, inHand: inHand);
+      expect([all.cashPoisha, all.onHandPoisha, all.cashCount], [900000, 900000, 3]);
+      // ৳6,000: the first two cash collections whole, ৳1,000 of the third (it stays in hand)
+      final p = planDeposit(cashOnHandPoisha: 900000, inHand: inHand, amountPoisha: 600000);
+      expect([p.cashPoisha, p.onHandPoisha, p.cashCount, p.nonCashPoisha, p.nonCashCount, p.collectionCount, p.isEmpty], [600000, 900000, 2, 120000, 1, 3, false]);
+    });
+
+    test('an amount inside the first collection locks no cash collection, but the mobile one still goes', () {
+      final p = planDeposit(cashOnHandPoisha: 900000, inHand: inHand, amountPoisha: 100000);
+      expect([p.cashPoisha, p.cashCount, p.collectionCount, p.isEmpty], [100000, 0, 1, false]);
+    });
+
+    test('cash on hand the phone does not hold is older and is covered first', () {
+      // ৳8,200 older on the server + ৳1,500 on this phone
+      final cash = [(method: 'cash', amountPoisha: 150000)];
+      expect(planDeposit(cashOnHandPoisha: 970000, inHand: cash, amountPoisha: 900000).cashCount, 0);
+      expect(planDeposit(cashOnHandPoisha: 970000, inHand: cash, amountPoisha: 970000).cashCount, 1);
+    });
+
+    test('withAmount clamps to 0..in hand and keeps the cash on hand', () {
+      final all = planDeposit(cashOnHandPoisha: 500000, inHand: const [(method: 'cash', amountPoisha: 500000)]);
+      expect(all.withAmount(900000).cashPoisha, 500000);
+      expect(all.withAmount(-5).cashPoisha, 0);
+      expect(all.withAmount(200000), isNot(all));
+      expect(all.withAmount(200000).onHandPoisha, 500000);
+      expect(all.withAmount(500000), all);
+    });
+  });
+
   group('lock', () {
     test('a collection of any method is in hand until a deposit has it', () {
       expect(isInHand(status: 'queued', depositId: null), isTrue);

@@ -3428,7 +3428,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusDepositFailed => 'Not deposited';
 
   @override
-  String get cashDepositCash => 'Cash (all you hold)';
+  String get cashDepositCash => 'Cash in hand';
+
+  @override
+  String get cashDepositAmountLabel => 'Amount to deposit';
+
+  @override
+  String cashDepositAmountInvalid(String max) {
+    return 'Enter more than ৳0 and at most $max.';
+  }
 
   @override
   String get cashDepositNonCash => 'Mobile / bank';
@@ -3445,7 +3453,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cashDepositAllHint =>
-      'No part deposits: all the cash you hold and every mobile or bank collection go together, and then go to the ERP.';
+      'Cash is deposited oldest collection first. A collection is sent to the ERP once its whole amount is deposited; one that is only partly covered stays in hand with the rest and cannot be changed or deleted. Every mobile or bank collection goes with any deposit.';
 
   @override
   String get cashDepositNothing => 'Nothing in hand to deposit.';
