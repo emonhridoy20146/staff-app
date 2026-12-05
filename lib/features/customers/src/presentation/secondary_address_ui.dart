@@ -124,14 +124,24 @@ class CustomerAddresses extends ConsumerWidget {
       ),
       if (second != null) ...[
         const SizedBox(height: Space.s12),
-        line(
+        // Own bordered card (owner 2026-12-05): the second address must not read as faint text.
+        Container(
+          key: const Key('detail-secondary-card'),
+          width: double.infinity,
+          padding: const EdgeInsets.all(Space.s12),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            border: Border.all(color: cs.outline),
+            borderRadius: Radii.brMd,
+          ),
+          child: line(
           label: Wrap(spacing: Space.s8, runSpacing: Space.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             _SourceLabel(l.addrSecondaryLabel, erp: false),
             if (second.local) _Chip(l.addrWaitingSend, status: AppStatus.pending, icon: Icons.cloud_upload_rounded),
             if (pending != null) _Chip(l.addrPendingChip, status: AppStatus.dueToday, icon: Icons.hourglass_top_rounded),
           ]),
           body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(second.text, key: const Key('detail-secondary-address'), style: t.bodyMedium),
+            Text(second.text, key: const Key('detail-secondary-address'), style: t.bodyLarge),
             if (second.by != null)
               Text(
                 [
@@ -143,6 +153,7 @@ class CustomerAddresses extends ConsumerWidget {
                 style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant),
               ),
           ]),
+          ),
         ),
       ],
       if (pending != null) ...[
