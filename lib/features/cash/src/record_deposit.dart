@@ -20,10 +20,11 @@ enum DepositSaveResult { saved, changed, nothing, slipRequired }
 /// The media kind of a bank deposit slip (contract media kinds).
 const depositSlipKind = 'deposit_slip';
 
-/// Records "deposit everything in hand" offline-first (FR-M-059, contract 1.35.0).
+/// Records a deposit of an amount of the cash in hand (default all) offline-first (FR-M-059, contract 1.35.0).
 ///
-/// In one transaction: the deposit row (`submitted`), the lock on every collection of mine still
-/// in hand (its `depositId` = this deposit's clientId, so nothing can be changed or deleted from
+/// In one transaction: the deposit row (`submitted`), the lock on the cash collections the amount
+/// covers whole (oldest first; one covered only in part stays in hand, the server refuses its edit with
+/// COVERED_BY_DEPOSIT) and on every non-cash collection of mine still in hand (its `depositId` = this deposit's clientId, so nothing can be changed or deleted from
 /// this moment, offline too) and the outbox mutation. The clientId is a UUIDv7 made once here and
 /// is the server's idempotency key. When the server refuses the deposit, [DepositPushHandler]
 /// takes the lock off again; nothing is ever deleted.
@@ -57,7 +58,8 @@ class RecordDeposit {
     final slip = needsSlip ? await processPhoto(slipPhoto!, watermark: await _watermark(at, fix)) : null;
     var result = DepositSaveResult.saved;
     await _db.transaction(() async {
-      final p = await plan();
+      // the plan for the amount that was confirmed (the in-hand cash may have changed meanwhile)
+      final p = (await plan()).withAmount(shown.cashPoisha);
       if (p.isEmpty) {
         result = DepositSaveResult.nothing;
         return;
@@ -81,7 +83,19 @@ class RecordDeposit {
             nonCashPoisha: Value(p.nonCashPoisha),
             nonCashCount: Value(p.nonCashCount),
           ));
-      await (_db.update(_db.collections)..where((t) => t.depositId.isNull() & t.status.isIn(inHandStatuses)))
+      // Locked: the oldest cash the amount covers whole, and every non-cash collection.
+      final held = await _ref.read(collectionRepositoryProvider).inHand();
+      final lock = <String>[];
+      var cashLeft = p.cashCount;
+      for (final r in held) {
+        if (r.method != 'cash') {
+          lock.add(r.clientId);
+        } else if (cashLeft > 0) {
+          lock.add(r.clientId);
+          cashLeft--;
+        }
+      }
+      await (_db.update(_db.collections)..where((t) => t.clientId.isIn(lock) & t.depositId.isNull() & t.status.isIn(inHandStatuses)))
           .write(CollectionsCompanion(depositId: Value(id), depositedAt: Value(at)));
       // A bank deposit waits (held) for its slip; see [linkDepositSlip].
       await _ref.read(outboxWriterProvider).enqueue(mutationId: id, entity: 'deposit', held: slip != null, payload: {

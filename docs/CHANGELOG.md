@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed (owner decision 2026-12-05: partial cash deposits; FR-M-059, master FR-CASH-010, contract 1.69.0; no schema change)
+- The deposit sheet has an amount field (Taka, prefilled with all the cash in hand, editable); 0 < amount <= cash in hand, else a bn/en error. The confirm names the amount; the amount goes into the plan, the deposit row and the outbox `amountPoisha`.
+- Cash is covered oldest-first: only the cash collections the amount covers whole are locked (`depositId`) with the deposit, plus every mobile/bank collection. One covered only in part stays unlocked; the server refuses its edit/withdraw (`COVERED_BY_DEPOSIT`) and it goes with the deposit that covers the rest.
+- `planDeposit(amountPoisha:)`, `DepositPlan.withAmount`, `coveredCashCount` (deposit_rules.dart); fake API deposit rule follows the server. Strings: `cashDepositAmountLabel`, `cashDepositAmountInvalid` (new); `cashDepositCash`, `cashDepositAllHint` reworded.
+
 ### Fixed (owner report 2026-12-03: cash collected offline did not show in "cash on hand"; FR-M-049, offline-first)
 - **"হাতে কত নগদ" works with no network.** The total and the list now come from this phone first (ADR-M08 online-only removed for this screen):
   - the total is this phone's figure (last server figure + cash saved here and not sent − deposits saved here and not sent), the same one Home and Cash show;

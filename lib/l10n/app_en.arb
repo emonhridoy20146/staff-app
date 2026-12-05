@@ -2071,7 +2071,14 @@
   "gpsRequiredForWorkOut": "GPS must be turned on to end work.",
   "statusDeposited": "Deposited",
   "statusDepositFailed": "Not deposited",
-  "cashDepositCash": "Cash (all you hold)",
+  "cashDepositCash": "Cash in hand",
+  "cashDepositAmountLabel": "Amount to deposit",
+  "cashDepositAmountInvalid": "Enter more than ৳0 and at most {max}.",
+  "@cashDepositAmountInvalid": {
+    "placeholders": {
+      "max": { "type": "String" }
+    }
+  },
   "cashDepositNonCash": "Mobile / bank",
   "cashDepositNonCashCount": "{count} collections",
   "@cashDepositNonCashCount": {
@@ -2085,7 +2092,7 @@
       "count": { "type": "String" }
     }
   },
-  "cashDepositAllHint": "No part deposits: all the cash you hold and every mobile or bank collection go together, and then go to the ERP.",
+  "cashDepositAllHint": "Cash is deposited oldest collection first. A collection is sent to the ERP once its whole amount is deposited; one that is only partly covered stays in hand with the rest and cannot be changed or deleted. Every mobile or bank collection goes with any deposit.",
   "cashDepositNothing": "Nothing in hand to deposit.",
   "cashDepositSubmit": "Deposit",
   "cashDepositConfirmTitle": "Confirm the deposit",

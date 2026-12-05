@@ -1918,7 +1918,7 @@ class FakeFieldApi implements HttpClientAdapter {
     return (200, c);
   }
 
-  /// 1.35.0 (FR-CASH-010): a deposit hands in all the cash and every other collection not handed in
+  /// 1.35.0 (FR-CASH-010, 1.69.0 partial): a deposit hands in an amount of the cash and every other collection not handed in
   /// yet; it is `submitted` and final, and each collection then goes to the ERP.
   Json _deposit(String mutationId, Json payload) {
     final amount = payload['amountPoisha'] as int;
@@ -1926,10 +1926,20 @@ class FakeFieldApi implements HttpClientAdapter {
       return {'mutationId': mutationId, 'result': 'rejected', 'error': _rule('SLIP_REQUIRED')};
     }
     if (amount > _cashOnHand) return {'mutationId': mutationId, 'result': 'rejected', 'error': _rule('DEPOSIT_EXCEEDS_ON_HAND', {'onHandPoisha': _cashOnHand})};
-    if (amount < _cashOnHand) return {'mutationId': mutationId, 'result': 'rejected', 'error': _rule('DEPOSIT_MUST_BE_ALL', {'onHandPoisha': _cashOnHand})};
-    final cash = _cashOnHand > 0 ? [for (final c in _cashRows.toList()) if (_inHandOf(c) > 0) c] : const <Json>[];
+    // 1.69.0: any amount up to the cash in hand, oldest cash first; a collection goes in only when covered whole.
+    final cash = <Json>[];
+    var left = amount;
+    if (_cashOnHand > 0) {
+      for (final c in _cashRows.toList()) {
+        final part = _inHandOf(c);
+        if (part <= 0) continue;
+        if (left < part) break;
+        left -= part;
+        cash.add(c);
+      }
+    }
     final other = _srvCollections.where((c) => c['method'] != 'cash' && c['status'] == 'received' && c['depositId'] == null).toList();
-    if (cash.isEmpty && other.isEmpty) return {'mutationId': mutationId, 'result': 'rejected', 'error': _rule('NOTHING_TO_DEPOSIT')};
+    if (cash.isEmpty && other.isEmpty && left == 0) return {'mutationId': mutationId, 'result': 'rejected', 'error': _rule('NOTHING_TO_DEPOSIT')};
     final id = 'dep-${++_depositSeq}';
     final at = clock.nowUtc().toIso8601String();
     for (final c in [...cash, ...other]) {
@@ -1940,7 +1950,7 @@ class FakeFieldApi implements HttpClientAdapter {
       c['erpReceiptNo'] = 'ERP-${c['receiptNo']}';
       _collectionChanged(c);
     }
-    _cashOnHand = 0;
+    _cashOnHand -= amount;
     final nonCash = other.fold<int>(0, (n, c) => n + (c['amountPoisha'] as int));
     serverChange('deposit', id, {
       ...payload, 'id': id, 'userId': user['id'], 'status': 'submitted',
