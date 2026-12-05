@@ -10,6 +10,12 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get todayDeposited => 'আজ জমা দিয়েছি';
+
+  @override
+  String get todayCashInHand => 'হাতে নগদ';
+
+  @override
   String get appName => 'হাওলাদার ইলেকট্রনিক্স';
 
   @override
@@ -2735,6 +2741,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get phoneRemoveNotAllowed => 'এই নম্বরটি সরানো যাবে না।';
+
+  @override
+  String get phoneRequestChange => 'পরিবর্তনের অনুরোধ';
 
   @override
   String get phoneEdit => 'নম্বর বদলান';

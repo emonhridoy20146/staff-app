@@ -10,6 +10,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get todayDeposited => 'Deposited today';
+
+  @override
+  String get todayCashInHand => 'Cash in hand';
+
+  @override
   String get appName => 'Howlader Electronics';
 
   @override
@@ -2744,6 +2750,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneRemoveNotAllowed => 'This number cannot be removed.';
+
+  @override
+  String get phoneRequestChange => 'Request change';
 
   @override
   String get phoneEdit => 'Edit number';

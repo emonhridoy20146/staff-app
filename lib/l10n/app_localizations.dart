@@ -884,6 +884,18 @@ abstract class AppLocalizations {
   /// **'Work ended at {time}'**
   String dutyEnded(String time);
 
+  /// No description provided for @todayDeposited.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited today'**
+  String get todayDeposited;
+
+  /// No description provided for @todayCashInHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in hand'**
+  String get todayCashInHand;
+
   /// No description provided for @todayCollected.
   ///
   /// In en, this message translates to:
@@ -4867,6 +4879,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This number cannot be removed.'**
   String get phoneRemoveNotAllowed;
+
+  /// No description provided for @phoneRequestChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Request change'**
+  String get phoneRequestChange;
 
   /// No description provided for @phoneEdit.
   ///

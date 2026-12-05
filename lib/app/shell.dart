@@ -119,8 +119,12 @@ class DemoRibbon extends ConsumerWidget {
   }
 }
 
+/// Share of the bar's row for the branch name and for the online dot, GPS icon and bell (owner request 2026-12-05).
+const int branchFlex = 3;
+const int trailingFlex = 2;
+
 /// Colored branch selector bar shown when the user has access to > 1 branch.
-/// Layout: store icon + 2/3-width dropdown | spacer | bell with badge.
+/// Layout: store icon + 3/5-width dropdown | 2/5-width online dot, GPS and bell.
 class _BranchBar extends StatelessWidget {
   const _BranchBar({
     required this.branches,
@@ -159,9 +163,9 @@ class _BranchBar extends StatelessWidget {
           child: Row(children: [
             Icon(Icons.store_rounded, size: 20, color: cs.onPrimaryContainer),
             const SizedBox(width: Space.s8),
-            // 2/3 of remaining width
+            // Owner request 2026-12-05: the branch name gets 3/5 of the row, the online dot, GPS and bell 2/5.
             Expanded(
-              flex: 2,
+              flex: branchFlex,
               child: pickBranch
                   ? DropdownButton<String?>(
                       value: selectedBranch,
@@ -186,19 +190,29 @@ class _BranchBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
             ),
-            const Spacer(),
-            // Online / offline, just left of the GPS icon (owner request 2026-11-23; was a strip at the bottom).
-            OnlineDot(color: cs.onPrimaryContainer),
-            const GpsStatusIcon(),
-            IconButton(
-              icon: Badge(
-                isLabelVisible: notificationCount > 0,
-                label: Text(countLabel),
-                child: const Icon(Icons.notifications_rounded),
+            Expanded(
+              flex: trailingFlex,
+              // scaleDown: on a narrow phone the three icons shrink instead of overflowing.
+              child: FittedBox(
+                key: const Key('branch-bar-trailing'),
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  // Online / offline, just left of the GPS icon (owner request 2026-11-23; was a strip at the bottom).
+                  OnlineDot(color: cs.onPrimaryContainer),
+                  const GpsStatusIcon(),
+                  IconButton(
+                    icon: Badge(
+                      isLabelVisible: notificationCount > 0,
+                      label: Text(countLabel),
+                      child: const Icon(Icons.notifications_rounded),
+                    ),
+                    color: cs.onPrimaryContainer,
+                    onPressed: onBellTap,
+                    tooltip: l.alertsTitle,
+                  ),
+                ]),
               ),
-              color: cs.onPrimaryContainer,
-              onPressed: onBellTap,
-              tooltip: l.alertsTitle,
             ),
           ]),
         ),

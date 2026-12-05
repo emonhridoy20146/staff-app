@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-05: Home "Collected today", the branch bar, and who may edit the second phone / address; FR-M-102, master FR-CUS-016 / FR-CUS-025; no schema change)
+- Home "Collected today" card shows, from this phone's database only: the total collected and the number of collections, then four tiles: cash collected, mobile / bank collected, deposited today and cash in hand (the last two only with the cash module). Still collapsible; the details now hold the visit target, visits and the cash meter. New `todayDepositedProvider` (a failed, rejected or deleted deposit does not count; Dhaka day). Strings `todayDeposited`, `todayCashInHand` (bn + en). Tiles are at least 48 dp and scale with the font.
+- Home top bar: the branch dropdown takes 3/5 of the row (`Expanded` flex 3, long names end in an ellipsis) and the online dot, GPS icon and bell 2/5 (flex 2, scale down on a narrow phone).
+- Second phone number: the pencil and delete on an added number now need `customer.phone.change` (super admin only, field-api PR 102); everyone else with `customer.phone.manage` gets "Request change", which opens a new request for the customer. The second address already used `customer.address.manage` for direct change; field-api now gives that key to the super admin only, so staff and managers use the request-with-reason path.
+- Tests: `test/features/home_collected_test.dart`.
+
 ### Changed (owner decision 2026-12-05: partial cash deposits; FR-M-059, master FR-CASH-010, contract 1.69.0; no schema change)
 - The deposit sheet has an amount field (Taka, prefilled with all the cash in hand, editable); 0 < amount <= cash in hand, else a bn/en error. The confirm names the amount; the amount goes into the plan, the deposit row and the outbox `amountPoisha`.
 - Cash is covered oldest-first: only the cash collections the amount covers whole are locked (`depositId`) with the deposit, plus every mobile/bank collection. One covered only in part stays unlocked; the server refuses its edit/withdraw (`COVERED_BY_DEPOSIT`) and it goes with the deposit that covers the rest.

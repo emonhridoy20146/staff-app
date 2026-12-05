@@ -9,6 +9,9 @@ abstract final class Perm {
   static const customerLocationPropose = 'customer.location.propose';
   static const customerLocationApprove = 'customer.location.approve';
   static const customerPhoneManage = 'customer.phone.manage';
+
+  /// Change or remove an extra phone number directly (super admin only); everyone else asks through a request.
+  static const customerPhoneChange = 'customer.phone.change';
   static const tagView = 'tag.view';
   static const tagSet = 'tag.set';
   static const collectionRecord = 'collection.record';
@@ -80,7 +83,7 @@ abstract final class Perm {
     prospectCreate, prospectView, requestCreate, reportView, locationView, attendanceView, attendanceOverride, userView, locationHistoryView,
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
     payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync, targetManage,
-    customerAddressRequest, customerAddressApprove, customerAddressManage,
+    customerAddressRequest, customerAddressApprove, customerAddressManage, customerPhoneChange,
   ];
 }
 

@@ -239,6 +239,8 @@
       }
     }
   },
+  "todayDeposited": "Deposited today",
+  "todayCashInHand": "Cash in hand",
   "todayCollected": "Collected today",
   "todayOfTarget": "of {target}",
   "@todayOfTarget": {
@@ -1675,6 +1677,7 @@
   "phoneRemoved": "Number removed",
   "phoneRemoveOffline": "Internet is needed to remove a number. Try again when online.",
   "phoneRemoveNotAllowed": "This number cannot be removed.",
+  "phoneRequestChange": "Request change",
   "phoneEdit": "Edit number",
   "phoneEditTitle": "Edit this number",
   "phoneNumber": "Mobile number",
