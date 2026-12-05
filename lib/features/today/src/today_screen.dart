@@ -765,6 +765,8 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
             ),
             const SizedBox(height: Space.s16),
           ],
+          CollectedTiles(cash: totals.cash, nonCash: totals.mobile),
+          const SizedBox(height: Space.s12),
           _Metric(
             icon: Icons.where_to_vote_outlined,
             label: l.todayVisits,
@@ -816,17 +818,16 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
                       ExpandHint(open: _open),
                     ]),
                     const SizedBox(height: Space.s8),
-                    MoneyText(totals.total, style: t.headlineMedium!.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: Space.s2),
-                    Text(l.boardCount(f.num(totals.count)), key: const Key('collected-count'), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-                    const SizedBox(height: Space.s12),
-                    CollectedTiles(
-                      cash: totals.cash,
-                      nonCash: totals.mobile,
-                      deposited: showCash ? ref.watch(todayDepositedProvider).value ?? 0 : null,
-                      inHand: showCash ? cash?.onHand ?? 0 : null,
-                    ),
-                    const SizedBox(height: Space.s8),
+                    Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                      MoneyText(totals.total, style: t.headlineMedium!.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(width: Space.s8),
+                      Flexible(child: Text(l.boardCount(f.num(totals.count)), key: const Key('collected-count'), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    ]),
+                    if (showCash) ...[
+                      const SizedBox(height: Space.s4),
+                      CollectedGlance(deposited: ref.watch(todayDepositedProvider).value ?? 0, inHand: cash?.onHand ?? 0),
+                    ],
+                    const SizedBox(height: Space.s4),
                     Wrap(spacing: Space.s8, runSpacing: Space.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       Text(
                         target > 0 ? l.todayOfTarget(f.money(target)) : (offDay ? l.todayOffDay : l.todayNoTarget),
@@ -994,6 +995,33 @@ class _TargetMet extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// The collapsed card's one-line money glance: deposited today and cash in hand (owner request 2026-12-05).
+/// The cash / non-cash split lives in the opened details so the card stays compact.
+class CollectedGlance extends ConsumerWidget {
+  const CollectedGlance({super.key, required this.deposited, required this.inHand});
+  final int deposited;
+  final int inHand;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    Widget item(String key, String label, int v) => Text.rich(
+          TextSpan(children: [
+            TextSpan(text: '$label ', style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+            TextSpan(text: f.money(v), style: AppTheme.tabular(t.titleSmall!)),
+          ]),
+          key: Key(key),
+        );
+    return Wrap(spacing: Space.s16, runSpacing: Space.s2, children: [
+      item('collected-deposited', l.todayDeposited, deposited),
+      item('collected-inhand', l.todayCashInHand, inHand),
+    ]);
   }
 }
 

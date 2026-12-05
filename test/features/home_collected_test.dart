@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/permissions/permission_service.dart';
 import 'package:staff_app/app/shell.dart' show branchFlex, trailingFlex;
 import 'package:staff_app/features/today/src/collected_summary.dart';
-import 'package:staff_app/features/today/src/today_screen.dart' show CollectedTiles;
+import 'package:staff_app/features/today/src/today_screen.dart' show CollectedTiles, CollectedGlance;
 import 'package:staff_app/l10n/app_localizations.dart';
 
 typedef Dep = ({DateTime at, int amountPoisha, String status, String syncState});
@@ -76,5 +76,13 @@ void main() {
     expect(find.byKey(const Key('collected-cash')), findsOneWidget);
     expect(find.byKey(const Key('collected-deposited')), findsNothing);
     expect(find.byKey(const Key('collected-inhand')), findsNothing);
+  });
+
+  testWidgets('the collapsed glance is a short row with deposited and cash in hand (en, font scale 1.3)', (tester) async {
+    await pump(tester, const CollectedGlance(deposited: 300000, inHand: 200000));
+    expect(find.byKey(const Key('collected-deposited')), findsOneWidget);
+    expect(find.byKey(const Key('collected-inhand')), findsOneWidget);
+    expect(tester.getSize(find.byType(CollectedGlance)).height, lessThan(80));
+    expect(tester.takeException(), isNull);
   });
 }
