@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-05: second address clearly visible; FR-M-101)
+- The second address is shown in its own bordered card (outline token, larger text) on the customer page. Editing it was already there ("ঠিকানা বদলের অনুরোধ" for staff, direct edit for managers); unchanged.
+- **Second phone number: not editable yet.** field-api has only add (`POST /customers/{id}/phones`) and remove (`DELETE .../phones/{number}`, field-added numbers only; ERP numbers give `PHONE_FROM_ERP`). There is no change/replace phone endpoint or sync mutation; it must be added to field-api first.
+
 ### Fixed (owner report 2026-12-05: every fresh install stuck on "সংযোগ হচ্ছে… ০%"; FR-M-094, FR-SYNC-006)
 - **The first download no longer hangs for ever.** The sync run caught only API errors; anything else (a server record the phone could not store, an answer it could not read) left the phase at "bootstrapping" with no error, so the screen showed "সংযোগ হচ্ছে… ০%" with no "আবার চেষ্টা". Phones already set up were not affected (they only pull).
   - One record the phone cannot store is now skipped (server data only; nothing unsynced is touched) and the download carries on.
