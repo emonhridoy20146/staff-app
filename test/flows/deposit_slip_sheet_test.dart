@@ -56,6 +56,8 @@ void main() {
     expect(find.text('আবার তুলুন'), findsOneWidget);
     expect(submit(t).onPressed, isNotNull);
 
+    await t.ensureVisible(find.text('জমা দিন').last); // the sheet has an amount field now
+    await settle(t);
     await t.tap(find.text('জমা দিন').last);
     await settle(t);
     expect(find.byType(DepositConfirmDialog), findsOneWidget);
