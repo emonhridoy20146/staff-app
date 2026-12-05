@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-05: every fresh install stuck on "সংযোগ হচ্ছে… ০%"; FR-M-094, FR-SYNC-006)
+- **The first download no longer hangs for ever.** The sync run caught only API errors; anything else (a server record the phone could not store, an answer it could not read) left the phase at "bootstrapping" with no error, so the screen showed "সংযোগ হচ্ছে… ০%" with no "আবার চেষ্টা". Phones already set up were not affected (they only pull).
+  - One record the phone cannot store is now skipped (server data only; nothing unsynced is touched) and the download carries on.
+  - Any other failure ends the run with error `APP_ERROR`, shown with "আবার চেষ্টা" like a network error.
+- Tests: `test/features/sync_bootstrap_test.dart` (a bad record is skipped and the download finishes; an unreadable page shows an error, then a retry finishes).
+
 ### Fixed (owner report 2026-12-03: cash collected offline did not show in "cash on hand"; FR-M-049, offline-first)
 - **"হাতে কত নগদ" works with no network.** The total and the list now come from this phone first (ADR-M08 online-only removed for this screen):
   - the total is this phone's figure (last server figure + cash saved here and not sent − deposits saved here and not sent), the same one Home and Cash show;
