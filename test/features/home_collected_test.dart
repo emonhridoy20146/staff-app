@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/permissions/permission_service.dart';
@@ -7,9 +7,9 @@ import 'package:staff_app/features/today/src/collected_summary.dart';
 import 'package:staff_app/features/today/src/today_screen.dart' show CollectedTiles;
 import 'package:staff_app/l10n/app_localizations.dart';
 
-typedef _D = ({DateTime at, int amountPoisha, String status, String syncState});
+typedef Dep = ({DateTime at, int amountPoisha, String status, String syncState});
 
-_D dep(String iso, int amount, {String status = 'submitted', String sync = 'synced'}) => (at: DateTime.parse(iso), amountPoisha: amount, status: status, syncState: sync);
+Dep dep(String iso, int amount, {String status = 'submitted', String sync = 'synced'}) => (at: DateTime.parse(iso), amountPoisha: amount, status: status, syncState: sync);
 
 /// Owner request 2026-12-05: Home "Collected today" shows collected, deposited and cash in hand;
 /// the branch bar gives the name 3/5 of the row.
