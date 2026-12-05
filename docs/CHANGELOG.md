@@ -7,6 +7,8 @@
   - One record the phone cannot store is now skipped (server data only; nothing unsynced is touched) and the download carries on.
   - Any other failure ends the run with error `APP_ERROR`, shown with "আবার চেষ্টা" like a network error.
 - Tests: `test/features/sync_bootstrap_test.dart` (a bad record is skipped and the download finishes; an unreadable page shows an error, then a retry finishes).
+### Fixed (owner report 2026-12-05: a deposit right after editing or withdrawing a collection was refused; FR-M-058/059)
+- After an edit or withdraw (online), the phone syncs at once, so the server's new cash-in-hand figure is here before the next deposit. A deposit must hand in exactly the server's figure; with the old figure it was refused (`DEPOSIT_MUST_BE_ALL` / `DEPOSIT_EXCEEDS_ON_HAND`). Server side: field-api now sends the cash figure to managers who collect too.
 
 ### Fixed (owner report 2026-12-03: cash collected offline did not show in "cash on hand"; FR-M-049, offline-first)
 - **"হাতে কত নগদ" works with no network.** The total and the list now come from this phone first (ADR-M08 online-only removed for this screen):
