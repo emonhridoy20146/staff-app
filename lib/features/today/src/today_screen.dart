@@ -24,6 +24,7 @@ import '../../cash/cash.dart';
 import '../../collections/collections.dart';
 import '../../customers/customers.dart';
 import '../../visits/visits.dart';
+import 'collected_summary.dart';
 import 'home_work.dart';
 
 /// How many overdue customers the "All" list shows before "N more".
@@ -736,6 +737,7 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
     final visitRatio = visitTarget <= 0 ? 0.0 : (credit / visitTarget).clamp(0.0, 1.0);
     final offDay = mine != null && !mine.workingDay;
     final showCash = access.flag('module.cash') && access.can(Perm.cashView);
+    final cash = ref.watch(cashOnHandProvider).value;
     final done = context.semanticColors.success.fg;
     final p = widget.priorities;
     final st = context.statusColors;
@@ -763,20 +765,14 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
             ),
             const SizedBox(height: Space.s16),
           ],
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _Metric(icon: Icons.payments_outlined, label: l.cashTodayCash, value: f.money(totals.cash))),
-            const SizedBox(width: Space.s8),
-            Expanded(child: _Metric(icon: Icons.phone_android_rounded, label: l.cashTodayMobile, value: f.money(totals.mobile))),
-            const SizedBox(width: Space.s8),
-            Expanded(
-              child: _Metric(
-                icon: Icons.where_to_vote_outlined,
-                label: l.todayVisits,
-                value: f.num(visits),
-                hint: split.coWork > 0 ? l.todayVisitsJoint(f.num(split.coWork)) : null,
-              ),
-            ),
-          ]),
+          CollectedTiles(cash: totals.cash, nonCash: totals.mobile),
+          const SizedBox(height: Space.s12),
+          _Metric(
+            icon: Icons.where_to_vote_outlined,
+            label: l.todayVisits,
+            value: f.num(visits),
+            hint: split.coWork > 0 ? l.todayVisitsJoint(f.num(split.coWork)) : null,
+          ),
           if (showCash) ...[
             const Divider(height: Space.s32),
             const CashMeter(compact: true),
@@ -822,8 +818,16 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
                       ExpandHint(open: _open),
                     ]),
                     const SizedBox(height: Space.s8),
-                    MoneyText(totals.total, style: t.headlineMedium!.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: Space.s2),
+                    Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                      MoneyText(totals.total, style: t.headlineMedium!.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(width: Space.s8),
+                      Flexible(child: Text(l.boardCount(f.num(totals.count)), key: const Key('collected-count'), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    ]),
+                    if (showCash) ...[
+                      const SizedBox(height: Space.s4),
+                      CollectedGlance(deposited: ref.watch(todayDepositedProvider).value ?? 0, inHand: cash?.onHand ?? 0),
+                    ],
+                    const SizedBox(height: Space.s4),
                     Wrap(spacing: Space.s8, runSpacing: Space.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       Text(
                         target > 0 ? l.todayOfTarget(f.money(target)) : (offDay ? l.todayOffDay : l.todayNoTarget),
@@ -989,6 +993,97 @@ class _TargetMet extends StatelessWidget {
           const SizedBox(width: Space.s4),
           Flexible(child: Text(label, style: Theme.of(context).textTheme.labelMedium!.copyWith(color: st.fg), maxLines: 1, overflow: TextOverflow.ellipsis)),
         ]),
+      ),
+    );
+  }
+}
+
+/// The collapsed card's one-line money glance: deposited today and cash in hand (owner request 2026-12-05).
+/// The cash / non-cash split lives in the opened details so the card stays compact.
+class CollectedGlance extends ConsumerWidget {
+  const CollectedGlance({super.key, required this.deposited, required this.inHand});
+  final int deposited;
+  final int inHand;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    Widget item(String key, String label, int v) => Text.rich(
+          TextSpan(children: [
+            TextSpan(text: '$label ', style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+            TextSpan(text: f.money(v), style: AppTheme.tabular(t.titleSmall!)),
+          ]),
+          key: Key(key),
+        );
+    return Wrap(spacing: Space.s16, runSpacing: Space.s2, children: [
+      item('collected-deposited', l.todayDeposited, deposited),
+      item('collected-inhand', l.todayCashInHand, inHand),
+    ]);
+  }
+}
+
+/// Today's money in four plain numbers (owner request 2026-12-05): collected as cash, collected as mobile / bank,
+/// deposited, and cash still in hand. [deposited] and [inHand] are null when the cash module is off for the user.
+class CollectedTiles extends ConsumerWidget {
+  const CollectedTiles({super.key, required this.cash, required this.nonCash, this.deposited, this.inHand});
+  final int cash;
+  final int nonCash;
+  final int? deposited;
+  final int? inHand;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final tiles = <Widget>[
+      _MoneyTile(tileKey: 'collected-cash', icon: Icons.payments_outlined, label: l.cashTodayCash, value: f.money(cash)),
+      _MoneyTile(tileKey: 'collected-noncash', icon: Icons.phone_android_rounded, label: l.cashTodayMobile, value: f.money(nonCash)),
+      if (deposited != null) _MoneyTile(tileKey: 'collected-deposited', icon: Icons.account_balance_rounded, label: l.todayDeposited, value: f.money(deposited!)),
+      if (inHand != null) _MoneyTile(tileKey: 'collected-inhand', icon: Icons.account_balance_wallet_outlined, label: l.todayCashInHand, value: f.money(inHand!)),
+    ];
+    return Wrap(spacing: Space.s8, runSpacing: Space.s8, children: [for (final w in tiles) SizedBox(width: _tileWidth(context), child: w)]);
+  }
+
+  // Two tiles per row, so Bangla digits and "৳ 1,25,000.00" stay on one line at font scale 1.3.
+  double _tileWidth(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width - 2 * (Space.screen + Space.s16);
+    return ((w - Space.s8) / 2).floorToDouble().clamp(120.0, 600.0);
+  }
+}
+
+class _MoneyTile extends StatelessWidget {
+  const _MoneyTile({required this.tileKey, required this.icon, required this.label, required this.value});
+  final String tileKey;
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      label: '$label $value',
+      child: ExcludeSemantics(
+        child: Container(
+          key: Key(tileKey),
+          constraints: const BoxConstraints(minHeight: Sizes.minTarget),
+          padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
+          decoration: BoxDecoration(color: cs.surfaceContainerLow, borderRadius: Radii.brMd, border: Border.all(color: cs.outlineVariant)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(icon, size: 16, color: cs.onSurfaceVariant),
+              const SizedBox(width: Space.s4),
+              Flexible(child: Text(label, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ]),
+            const SizedBox(height: Space.s2),
+            FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(value, style: AppTheme.tabular(t.titleMedium!))),
+          ]),
+        ),
       ),
     );
   }

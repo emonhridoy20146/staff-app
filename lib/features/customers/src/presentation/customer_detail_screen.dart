@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -462,7 +463,12 @@ class _PhonesRow extends ConsumerWidget {
     final f = ref.watch(fmtProvider);
     final numbers = [for (final p in phones) p.number];
     // FR-M-053: an added number that reached the server can be removed again (online; ERP numbers never).
-    final canRemove = ref.watch(accessProvider).can(Perm.customerPhoneManage);
+    final access = ref.watch(accessProvider);
+    final canRemove = access.can(Perm.customerPhoneManage);
+    // Owner request 2026-12-05: only the super admin changes or removes a number directly; others send a request.
+    final canChange = access.can(Perm.customerPhoneChange);
+    final canAsk = !canChange && access.can(Perm.requestCreate);
+    final lang = Localizations.localeOf(context).languageCode;
     if (phones.length == 1 && phones.first.fromErp) {
       return OutlinedButton.icon(
         onPressed: () => callAndLog(context, ref, customerId: customer.id, phones: numbers),
@@ -507,19 +513,26 @@ class _PhonesRow extends ConsumerWidget {
                 ),
               ]),
               )),
-              if (canRemove && !phones[i].fromErp && !phones[i].pending)
+              if (canChange && !phones[i].fromErp && !phones[i].pending)
                 IconButton(
                   key: Key('phone-edit-${phones[i].number}'),
                   tooltip: l.phoneEdit,
                   onPressed: () => showEditPhoneDialog(context, ref, customerId: customer.id, phone: phones[i], existing: phones),
                   icon: const Icon(Icons.edit_outlined),
                 ),
-              if (canRemove && !phones[i].fromErp && !phones[i].pending)
+              if (canChange && !phones[i].fromErp && !phones[i].pending)
                 IconButton(
                   key: Key('phone-remove-${phones[i].number}'),
                   tooltip: l.phoneRemove,
                   onPressed: () => confirmRemovePhone(context, ref, customerId: customer.id, phone: phones[i]),
                   icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              if (canAsk && canRemove && !phones[i].fromErp && !phones[i].pending)
+                IconButton(
+                  key: Key('phone-request-${phones[i].number}'),
+                  tooltip: l.phoneRequestChange,
+                  onPressed: () => context.push(Uri(path: '/requests/new', queryParameters: {'customerId': customer.id, 'customerName': customer.nameOf(lang)}).toString()),
+                  icon: const Icon(Icons.edit_note_rounded),
                 ),
             ]),
           ),

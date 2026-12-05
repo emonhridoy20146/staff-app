@@ -23,7 +23,7 @@ import 'src/presentation/secondary_address_ui.dart';
 FeatureManifest customersManifest(SyncHandlerRegistry Function() registry) => FeatureManifest(
       name: 'customers',
       flag: 'module.customers',
-      permissions: const [Perm.customerView, Perm.customerLocationPropose, Perm.customerPhoneManage, Perm.customerAddressRequest, Perm.customerAddressManage],
+      permissions: const [Perm.customerView, Perm.customerLocationPropose, Perm.customerPhoneManage, Perm.customerAddressRequest, Perm.customerAddressManage, Perm.customerPhoneChange],
       routes: [
         GoRoute(path: '/customers/:id/address-history', builder: (_, s) => AddressHistoryScreen(customerId: s.pathParameters['id']!)),
         GoRoute(path: '/customers/:id/pin', builder: (_, s) => MapPinScreen(customerId: s.pathParameters['id']!)),

@@ -20,6 +20,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Item | Status |
 |---|---|
 | Customers (list, search, filters, detail, timeline), Map with pins and sheet | ✅ (tile cache not yet) |
+| Home "Collected today": collected (cash / mobile), count, deposited today, cash in hand from the local DB; branch bar 3/5 + 2/5; second phone edit / remove only with `customer.phone.change` (super admin), others "Request change" (FR-M-102) | ✅ 2026-12-05 unit and widget tests; ☐ real phone check; ☐ needs field-api PR 102 deployed |
 | Search by invoice number and by mobile typed with spaces / Bangla digits; one-time offline re-index (FR-M-076, schema 19) | ✅ 2026-11-26 unit and migration tests; ☐ real phone check on an upgraded install |
 | Returned invoices hidden: deleted on pull from `returnedPlanIds`, customer and unsynced work kept, search text rebuilt (FR-M-080, contract 1.50.0) | ✅ 2026-11-26 unit and flow tests |
 | Returned invoices shown, never counted: own table, "Returned invoices" section with payments, timeline marks, "ফেরত পণ্যের customer" marker on every list and pin, only-returned rows and pins do not open, returned numbers found by search; tokens v1.4, schema 21 (FR-M-085, contract 1.53.0) | ✅ 2026-11-26 unit, migration, flow tests + screenshots (bn/en, light/dark, 1.3); ☐ real phone check |
