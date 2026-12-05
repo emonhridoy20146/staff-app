@@ -99,4 +99,15 @@ void main() {
       expect(r.hasError, isTrue);
     });
   });
+
+  group('checkPhoneEdit (FR-M-102)', () {
+    const existing = [CustomerPhone(number: '01711000001', primary: true), CustomerPhone(number: '01811000004', fromErp: false)];
+    test('same rules as add; the same number is unchanged', () {
+      expect(checkPhoneEdit(old: '01811000004', typed: ' 01811000004 ', existing: existing).unchanged, isTrue);
+      expect(checkPhoneEdit(old: '01811000004', typed: '+880 1911-000002', existing: existing).number, '01911000002');
+      expect(checkPhoneEdit(old: '01811000004', typed: 'abc', existing: existing).error, PhoneDraftError.invalid);
+      expect(checkPhoneEdit(old: '01811000004', typed: '01711000001', existing: existing).error, PhoneDraftError.duplicate);
+      expect(checkPhoneEdit(old: '01811000004', typed: '০১৯১১০০০০০২', existing: existing).ok, isTrue);
+    });
+  });
 }

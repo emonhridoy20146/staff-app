@@ -96,4 +96,39 @@ void main() {
     expect((await phones()).map((p) => p.number), isNot(contains('01911000006')));
     expect((await phones()).first.number, erp);
   });
+
+  test('FR-M-102: an added number is changed in place with one customer_phone_edit mutation, also offline; ERP number and a duplicate are not', () async {
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    Future<List<CustomerPhone>> phones() async =>
+        decodePhones((await (db.select(db.customers)..where((c) => c.serverId.equals('c-1002'))).getSingle()).phonesJson);
+    final svc = h.read(customerPhoneServiceProvider);
+    final erp = (await phones()).first.number;
+    expect(await svc.add(customerId: 'c-1002', phones: [(number: '01911000006', label: 'son')]), 1);
+    await h.read(syncEngineProvider).syncNow();
+    final outbox0 = (await db.select(db.outbox).get()).length;
+
+    // not queued: unchanged, an ERP number, a number the customer already has
+    expect(await svc.edit(customerId: 'c-1002', old: '01911000006', number: '01911000006'), isFalse);
+    expect(await svc.edit(customerId: 'c-1002', old: erp, number: '01911000008'), isFalse);
+    expect(await svc.edit(customerId: 'c-1002', old: '01911000006', number: erp), isFalse);
+    expect((await db.select(db.outbox).get()).length, outbox0);
+
+    h.api.offline = true;
+    expect(await svc.edit(customerId: 'c-1002', old: '01911000006', number: '01911000007'), isTrue);
+    var now = await phones();
+    expect(now.map((p) => p.number), isNot(contains('01911000006')));
+    final edited = now.firstWhere((p) => p.number == '01911000007');
+    expect((edited.pending, edited.label, edited.fromErp), (true, 'son', false));
+    expect(now.first.number, erp);
+    expect((await db.select(db.outbox).get()).length, outbox0 + 1);
+
+    h.api.offline = false;
+    await h.read(syncEngineProvider).syncNow();
+    final sent = h.api.appliedPayloads.values.singleWhere((x) => x.containsKey('oldNumber'));
+    expect(sent, {'customerId': 'c-1002', 'oldNumber': '01911000006', 'newNumber': '01911000007'});
+    now = await phones();
+    expect(now.any((p) => p.pending), isFalse);
+    expect(now.where((p) => !p.fromErp).map((p) => p.number), ['01911000007']);
+  });
 }

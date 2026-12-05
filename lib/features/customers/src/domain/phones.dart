@@ -162,3 +162,26 @@ DraftCheck checkPhoneDrafts(List<PhoneDraft> drafts, List<CustomerPhone> existin
 
 /// How many more numbers can be added to this customer.
 int phoneRoom(List<CustomerPhone> existing) => maxExtraPhones - existing.where((p) => !p.fromErp).length;
+
+/// Result of checking one edited number (edit = add the new, then remove the old).
+class EditCheck {
+  const EditCheck({this.error, this.number, this.unchanged = false});
+  final PhoneDraftError? error;
+
+  /// The new number, normalized (null when invalid or unchanged).
+  final String? number;
+
+  /// Typed the same number as before: nothing to do.
+  final bool unchanged;
+  bool get ok => error == null && !unchanged && number != null;
+}
+
+/// Same rules as the add sheet. `old` is the number being replaced; typing it
+/// again is "unchanged", typing another number the customer has is `duplicate`.
+EditCheck checkPhoneEdit({required String old, required String typed, required List<CustomerPhone> existing}) {
+  final n = normalizeMobile(typed);
+  if (n == null) return const EditCheck(error: PhoneDraftError.invalid);
+  if (n == old) return const EditCheck(unchanged: true);
+  if (existing.any((p) => p.number == n)) return const EditCheck(error: PhoneDraftError.duplicate);
+  return EditCheck(number: n);
+}

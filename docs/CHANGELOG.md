@@ -6,9 +6,15 @@
 - The deposit sheet has an amount field (Taka, prefilled with all the cash in hand, editable); 0 < amount <= cash in hand, else a bn/en error. The confirm names the amount; the amount goes into the plan, the deposit row and the outbox `amountPoisha`.
 - Cash is covered oldest-first: only the cash collections the amount covers whole are locked (`depositId`) with the deposit, plus every mobile/bank collection. One covered only in part stays unlocked; the server refuses its edit/withdraw (`COVERED_BY_DEPOSIT`) and it goes with the deposit that covers the rest.
 - `planDeposit(amountPoisha:)`, `DepositPlan.withAmount`, `coveredCashCount` (deposit_rules.dart); fake API deposit rule follows the server. Strings: `cashDepositAmountLabel`, `cashDepositAmountInvalid` (new); `cashDepositCash`, `cashDepositAllHint` reworded.
+### Added (owner request 2026-12-05: edit the second phone number; FR-M-102, master FR-CUS-016, contract 1.70.0 pinned; no schema change)
+- A number added in the field can be edited: a pencil next to it opens a prefilled dialog with the same checks as "add number". The new number replaces the old one on the phone at once (marked as waiting) and ONE `customer_phone_edit` mutation is queued (offline-first, its UUIDv7 made once at save). Unchanged number: nothing is queued. If the server refuses, the old number comes back.
+- ERP numbers have no pencil and no delete; a short note says they cannot be changed from the app.
+- Replaces the earlier plan "add + remove": field-api 1.70.0 now has `PATCH /customers/{id}/phones/{number}` and the sync mutation `customer_phone_edit`. `docs/contract/openapi.yaml` is pinned to 1.70.0. The app has no generated client; the hand-written `FieldApi` needed no new call because the edit goes through sync.
+- Tests: `test/flows/customer_phone_flow_test.dart` (edit in place offline, one mutation, ERP/duplicate/unchanged not queued), `test/features/customer_phones_test.dart` (`checkPhoneEdit`).
+
 ### Changed (owner request 2026-12-05: second address clearly visible; FR-M-101)
 - The second address is shown in its own bordered card (outline token, larger text) on the customer page. Editing it was already there ("ঠিকানা বদলের অনুরোধ" for staff, direct edit for managers); unchanged.
-- **Second phone number: not editable yet.** field-api has only add (`POST /customers/{id}/phones`) and remove (`DELETE .../phones/{number}`, field-added numbers only; ERP numbers give `PHONE_FROM_ERP`). There is no change/replace phone endpoint or sync mutation; it must be added to field-api first.
+- **Second phone number: not editable yet (done in the entry above).** field-api has only add (`POST /customers/{id}/phones`) and remove (`DELETE .../phones/{number}`, field-added numbers only; ERP numbers give `PHONE_FROM_ERP`). There is no change/replace phone endpoint or sync mutation; it must be added to field-api first.
 
 ### Fixed (owner report 2026-12-05: every fresh install stuck on "সংযোগ হচ্ছে… ০%"; FR-M-094, FR-SYNC-006)
 - **The first download no longer hangs for ever.** The sync run caught only API errors; anything else (a server record the phone could not store, an answer it could not read) left the phase at "bootstrapping" with no error, so the screen showed "সংযোগ হচ্ছে… ০%" with no "আবার চেষ্টা". Phones already set up were not affected (they only pull).

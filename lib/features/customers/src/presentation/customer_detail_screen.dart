@@ -509,12 +509,24 @@ class _PhonesRow extends ConsumerWidget {
               )),
               if (canRemove && !phones[i].fromErp && !phones[i].pending)
                 IconButton(
+                  key: Key('phone-edit-${phones[i].number}'),
+                  tooltip: l.phoneEdit,
+                  onPressed: () => showEditPhoneDialog(context, ref, customerId: customer.id, phone: phones[i], existing: phones),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+              if (canRemove && !phones[i].fromErp && !phones[i].pending)
+                IconButton(
                   key: Key('phone-remove-${phones[i].number}'),
                   tooltip: l.phoneRemove,
                   onPressed: () => confirmRemovePhone(context, ref, customerId: customer.id, phone: phones[i]),
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
             ]),
+          ),
+        if (canRemove && phones.any((p) => p.fromErp))
+          Padding(
+            padding: const EdgeInsets.only(top: Space.s8),
+            child: Text(l.phoneErpReadOnly, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
           ),
       ],
     );

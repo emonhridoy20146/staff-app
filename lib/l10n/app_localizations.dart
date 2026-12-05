@@ -4868,6 +4868,42 @@ abstract class AppLocalizations {
   /// **'This number cannot be removed.'**
   String get phoneRemoveNotAllowed;
 
+  /// No description provided for @phoneEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit number'**
+  String get phoneEdit;
+
+  /// No description provided for @phoneEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit this number'**
+  String get phoneEditTitle;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get phoneNumber;
+
+  /// No description provided for @phoneEditSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get phoneEditSave;
+
+  /// No description provided for @phoneEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Number changed'**
+  String get phoneEdited;
+
+  /// No description provided for @phoneErpReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'ERP numbers cannot be changed from the app.'**
+  String get phoneErpReadOnly;
+
   /// No description provided for @receiptView.
   ///
   /// In en, this message translates to:
