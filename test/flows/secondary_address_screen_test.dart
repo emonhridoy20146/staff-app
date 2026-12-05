@@ -60,6 +60,7 @@ void main() {
     await t.enterText(find.byKey(const Key('address-text')), 'পুরান বাজার, মসজিদের পাশে');
     await t.tap(find.byKey(const Key('address-save')));
     await settle(t);
+    expect(find.byKey(const Key('detail-secondary-card')), findsOneWidget, reason: 'second address sits in its own bordered card');
     expect(find.byKey(const Key('detail-secondary-address')), findsOneWidget);
     expect(find.text('পুরান বাজার, মসজিদের পাশে'), findsOneWidget);
     expect(find.text('পাঠানোর অপেক্ষায়'), findsOneWidget);
