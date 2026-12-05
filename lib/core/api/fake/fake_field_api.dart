@@ -2110,6 +2110,20 @@ class FakeFieldApi implements HttpClientAdapter {
           }
           r = {...r, 'entityId': cid};
         }
+        if (entity == 'customer_phone_edit') {
+          // Server rules (1.70.0): only a field-added number changes, in place; a repeat changes nothing.
+          final cid = payload['customerId'] as String;
+          final c = _customer(cid);
+          if (c != null) {
+            final details = [for (final d in ((c['phoneDetails'] as List?) ?? const []).cast<Json>()) {...d}];
+            final i = details.indexWhere((d) => d['number'] == payload['oldNumber'] && d['source'] == 'field');
+            if (i >= 0 && !details.any((d) => d['number'] == payload['newNumber'])) {
+              details[i]['number'] = payload['newNumber'];
+              serverChange('customer', cid, {...c, 'phones': [for (final d in details) d['number']], 'phoneDetails': details});
+            }
+          }
+          r = {...r, 'entityId': cid};
+        }
         if (entity == 'location_proposal') {
           // Server rules (1.11.0): a pin for a customer without a usable pin
           // applies at once under `when_missing`, unless the phone is mocked.

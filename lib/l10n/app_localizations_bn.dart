@@ -2737,6 +2737,24 @@ class AppLocalizationsBn extends AppLocalizations {
   String get phoneRemoveNotAllowed => 'এই নম্বরটি সরানো যাবে না।';
 
   @override
+  String get phoneEdit => 'নম্বর বদলান';
+
+  @override
+  String get phoneEditTitle => 'এই নম্বরটি বদলান';
+
+  @override
+  String get phoneNumber => 'মোবাইল নম্বর';
+
+  @override
+  String get phoneEditSave => 'সংরক্ষণ';
+
+  @override
+  String get phoneEdited => 'নম্বর বদলানো হয়েছে';
+
+  @override
+  String get phoneErpReadOnly => 'ERP-র নম্বর অ্যাপ থেকে বদলানো যায় না।';
+
+  @override
   String get receiptView => 'রসিদ';
 
   @override

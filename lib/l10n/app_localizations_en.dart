@@ -2746,6 +2746,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneRemoveNotAllowed => 'This number cannot be removed.';
 
   @override
+  String get phoneEdit => 'Edit number';
+
+  @override
+  String get phoneEditTitle => 'Edit this number';
+
+  @override
+  String get phoneNumber => 'Mobile number';
+
+  @override
+  String get phoneEditSave => 'Save';
+
+  @override
+  String get phoneEdited => 'Number changed';
+
+  @override
+  String get phoneErpReadOnly => 'ERP numbers cannot be changed from the app.';
+
+  @override
   String get receiptView => 'Receipt';
 
   @override

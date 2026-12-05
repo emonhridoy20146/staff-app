@@ -58,12 +58,40 @@ Future<int> addCustomerPhones(Ref ref, {required String customerId, required Lis
   return saved;
 }
 
+Future<bool> editCustomerPhone(Ref ref, {required String customerId, required String old, required String number}) async {
+  if (old == number) return false;
+  final db = ref.read(databaseProvider);
+  final id = const Uuid().v7(); // made once; the same id is sent on every retry
+  var queued = false;
+  await db.transaction(() async {
+    final row = await (db.select(db.customers)..where((t) => t.serverId.equals(customerId))).getSingleOrNull();
+    if (row == null) return;
+    final list = decodePhones(row.phonesJson);
+    final at = list.indexWhere((p) => p.number == old && !p.fromErp && !p.pending);
+    if (at < 0 || list.any((p) => p.number == number)) return;
+    final next = [...list];
+    next[at] = CustomerPhone(number: number, fromErp: false, label: list[at].label, pending: true);
+    queued = true;
+    await (db.update(db.customers)..where((t) => t.serverId.equals(customerId))).write(CustomersCompanion(
+      phonesJson: Value(encodePhones(next)),
+      searchText: Value(addToSearchText(row.searchText, number)),
+    ));
+    await ref.read(outboxWriterProvider).enqueue(mutationId: id, entity: 'customer_phone_edit', payload: {
+      'customerId': customerId,
+      'oldNumber': old,
+      'newNumber': number,
+    });
+  });
+  if (queued) unawaited(ref.read(syncEngineProvider).kick(reason: 'phone'));
+  return queued;
+}
+
 /// After the server answered: an accepted number is no longer "waiting"; a
 /// refused one (no permission, customer gone) leaves the list again. The
 /// refusal itself stays visible in the sync centre's Problems.
 class CustomerPhonePushHandler implements PushResultHandler {
   @override
-  Set<String> get mutationTypes => const {'customer_phone'};
+  Set<String> get mutationTypes => const {'customer_phone', 'customer_phone_edit'};
 
   @override
   Future<void> onResult(AppDatabase db, OutboxRow m, SyncPushResult r) async {
@@ -71,7 +99,8 @@ class CustomerPhonePushHandler implements PushResultHandler {
     final payload = jsonDecode(m.payloadJson) as Json;
     final customerId = payload['customerId'] as String?;
     if (customerId == null) return;
-    final sent = {for (final p in (payload['phones'] as List? ?? const [])) if (p is Map) p['number']};
+    final isEdit = m.entity == 'customer_phone_edit';
+    final sent = isEdit ? {payload['newNumber']} : {for (final p in (payload['phones'] as List? ?? const [])) if (p is Map) p['number']};
     final row = await (db.select(db.customers)..where((t) => t.serverId.equals(customerId))).getSingleOrNull();
     if (row == null) return;
     final refused = r.result == 'rejected';
@@ -80,7 +109,10 @@ class CustomerPhonePushHandler implements PushResultHandler {
         if (!(p.pending && sent.contains(p.number)))
           p
         else if (!refused)
-          CustomerPhone(number: p.number, fromErp: false, label: p.label),
+          CustomerPhone(number: p.number, fromErp: false, label: p.label)
+        else if (isEdit && payload['oldNumber'] is String)
+          // refused: the old number comes back where it was
+          CustomerPhone(number: payload['oldNumber'] as String, fromErp: false, label: p.label),
     ];
     await (db.update(db.customers)..where((t) => t.serverId.equals(customerId))).write(CustomersCompanion(phonesJson: Value(encodePhones(next))));
   }
@@ -94,6 +126,11 @@ class CustomerPhoneService {
   CustomerPhoneService(this._ref);
   final Ref _ref;
   Future<int> add({required String customerId, required List<PhoneToAdd> phones}) => addCustomerPhones(_ref, customerId: customerId, phones: phones);
+
+  /// Changes a field-added number (FR-M-102, contract 1.70.0): the new number replaces the old one on
+  /// the phone at once (marked as waiting) and one `customer_phone_edit` mutation goes out, with its
+  /// own id made here once. Returns false when nothing was queued (unchanged, or the old number is gone).
+  Future<bool> edit({required String customerId, required String old, required String number}) => editCustomerPhone(_ref, customerId: customerId, old: old, number: number);
 
   /// FR-M-053: removes a number added in the field. Online only (ADR-M08
   /// exception, like the admin panel): the server is asked first, then the
@@ -140,6 +177,53 @@ Future<void> confirmRemovePhone(BuildContext context, WidgetRef ref, {required S
     PhoneRemoveError.failed => l.errorGeneric,
   };
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+}
+
+/// Edit dialog for a field-added number (FR-M-102). Prefilled; same checks as add.
+Future<void> showEditPhoneDialog(BuildContext context, WidgetRef ref, {required String customerId, required CustomerPhone phone, required List<CustomerPhone> existing}) async {
+  final l = AppLocalizations.of(context);
+  final number = TextEditingController(text: phone.number);
+  var tried = false;
+  final typed = await showDialog<String>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(builder: (ctx, setState) {
+      final check = checkPhoneEdit(old: phone.number, typed: number.text, existing: existing);
+      final err = switch (check.error) {
+        PhoneDraftError.invalid => l.phoneErrInvalid,
+        PhoneDraftError.duplicate => l.phoneErrDuplicate,
+        _ => null,
+      };
+      return AlertDialog(
+        title: Text(l.phoneEditTitle),
+        content: TextField(
+          key: const Key('phone-edit-field'),
+          controller: number,
+          autofocus: true,
+          keyboardType: TextInputType.phone,
+          inputFormatters: [LengthLimitingTextInputFormatter(30)],
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(labelText: l.phoneNumber, hintText: '01XXXXXXXXX', errorText: tried ? err : null, errorMaxLines: 2),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l.actionCancel)),
+          FilledButton(
+            key: const Key('phone-edit-save'),
+            onPressed: () {
+              setState(() => tried = true);
+              if (check.unchanged) return Navigator.of(ctx).pop();
+              if (check.ok) Navigator.of(ctx).pop(check.number);
+            },
+            child: Text(l.phoneEditSave),
+          ),
+        ],
+      );
+    }),
+  );
+  number.dispose();
+  if (typed == null || !context.mounted) return;
+  final queued = await ref.read(customerPhoneServiceProvider).edit(customerId: customerId, old: phone.number, number: typed);
+  if (!context.mounted || !queued) return;
+  showAppSnack(context, l.phoneEdited);
 }
 
 Future<void> showAddPhonesSheet(BuildContext context, {required String customerId, required List<CustomerPhone> existing}) => showModalBottomSheet<void>(
