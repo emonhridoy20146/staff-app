@@ -246,8 +246,14 @@ class SyncEngine {
         // Anything else (an answer the phone cannot read, a local storage error) used to leave the phase at
         // "bootstrapping" with no error: the first download stood on "সংযোগ হচ্ছে… ০%" for ever, with no retry
         // (owner report 2026-12-05). Now it is an error like any other, shown with "আবার চেষ্টা".
+        // Stopped (sign-out, the database closed): nothing is left to report to.
+        if (_disposed) return;
         debugPrint('sync: run failed: $e');
-        await _updateMeta(const SyncMetaCompanion(lastError: Value(clientErrorCode)));
+        try {
+          await _updateMeta(const SyncMetaCompanion(lastError: Value(clientErrorCode)));
+        } catch (_) {
+          // The database itself failing: the status below still ends the spinner.
+        }
         _emit(_current.copyWith(phase: SyncPhase.idle, lastErrorCode: clientErrorCode, lastErrorKind: ApiFailureKind.client));
         return;
       }
