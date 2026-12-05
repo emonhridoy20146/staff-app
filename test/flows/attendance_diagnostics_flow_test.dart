@@ -242,6 +242,8 @@ void main() {
 
     await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
     await settle();
+    // The Collected-today card above it now carries deposited and cash in hand, so the banner can sit below the fold.
+    await t.scrollUntilVisible(find.byType(SyncProblemsBanner), 200, scrollable: find.byType(Scrollable).first);
     expect(find.byType(SyncProblemsBanner), findsOneWidget);
     h.read(routerProvider).go('/sync');
     await settle();
