@@ -54,6 +54,12 @@ class FakeFieldApi implements HttpClientAdapter {
   int bootstrapFailures = 0;
   String bootstrapFailKind = 'timeout';
 
+  /// A snapshot page carries one record the phone cannot store (real data the fake never had).
+  bool bootstrapBadItem = false;
+
+  /// A snapshot page the phone cannot read at all.
+  bool bootstrapGarbage = false;
+
   /// Only snapshot pages at or after this cursor fail (0 = from the first page).
   int bootstrapFailFrom = 0;
 
@@ -1433,6 +1439,8 @@ class FakeFieldApi implements HttpClientAdapter {
         final end = int.parse(page.remove('nextCursor') as String);
         final more = page.remove('hasMore') as bool;
         page['items'] = page.remove('changes');
+        if (bootstrapBadItem) (page['items'] as List).insert(0, {'entity': 'customer', 'op': 'upsert', 'id': 'bad-1', 'data': {'id': 'bad-1', 'name': 42}});
+        if (bootstrapGarbage) return _json(200, 'not a snapshot page');
         page['nextCursor'] = more ? 'b$end' : null;
         if (!more) page['pullCursor'] = '$end';
         return _json(200, page);

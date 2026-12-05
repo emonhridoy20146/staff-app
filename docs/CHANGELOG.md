@@ -6,6 +6,13 @@
 - The deposit sheet has an amount field (Taka, prefilled with all the cash in hand, editable); 0 < amount <= cash in hand, else a bn/en error. The confirm names the amount; the amount goes into the plan, the deposit row and the outbox `amountPoisha`.
 - Cash is covered oldest-first: only the cash collections the amount covers whole are locked (`depositId`) with the deposit, plus every mobile/bank collection. One covered only in part stays unlocked; the server refuses its edit/withdraw (`COVERED_BY_DEPOSIT`) and it goes with the deposit that covers the rest.
 - `planDeposit(amountPoisha:)`, `DepositPlan.withAmount`, `coveredCashCount` (deposit_rules.dart); fake API deposit rule follows the server. Strings: `cashDepositAmountLabel`, `cashDepositAmountInvalid` (new); `cashDepositCash`, `cashDepositAllHint` reworded.
+### Fixed (owner report 2026-12-05: every fresh install stuck on "সংযোগ হচ্ছে… ০%"; FR-M-094, FR-SYNC-006)
+- **The first download no longer hangs for ever.** The sync run caught only API errors; anything else (a server record the phone could not store, an answer it could not read) left the phase at "bootstrapping" with no error, so the screen showed "সংযোগ হচ্ছে… ০%" with no "আবার চেষ্টা". Phones already set up were not affected (they only pull).
+  - One record the phone cannot store is now skipped (server data only; nothing unsynced is touched) and the download carries on.
+  - Any other failure ends the run with error `APP_ERROR`, shown with "আবার চেষ্টা" like a network error.
+- Tests: `test/features/sync_bootstrap_test.dart` (a bad record is skipped and the download finishes; an unreadable page shows an error, then a retry finishes).
+### Fixed (owner report 2026-12-05: a deposit right after editing or withdrawing a collection was refused; FR-M-058/059)
+- After an edit or withdraw (online), the phone syncs at once, so the server's new cash-in-hand figure is here before the next deposit. A deposit must hand in exactly the server's figure; with the old figure it was refused (`DEPOSIT_MUST_BE_ALL` / `DEPOSIT_EXCEEDS_ON_HAND`). Server side: field-api now sends the cash figure to managers who collect too.
 
 ### Fixed (owner report 2026-12-03: cash collected offline did not show in "cash on hand"; FR-M-049, offline-first)
 - **"হাতে কত নগদ" works with no network.** The total and the list now come from this phone first (ADR-M08 online-only removed for this screen):
