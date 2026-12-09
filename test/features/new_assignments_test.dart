@@ -10,7 +10,7 @@ import 'package:staff_app/features/customers/customers.dart';
 import 'package:staff_app/features/customers/src/new_assignments.dart';
 import 'package:staff_app/l10n/app_localizations.dart';
 
-/// FR-ASG-006 / FR-M-103: the phone notes when a customer becomes mine, Home lists the last 7 days, a
+/// FR-ASG-006 / FR-M-104: the phone notes when a customer becomes mine, Home lists the last 7 days, a
 /// `customer.assigned` tap opens the right screen.
 void main() {
   const me = 'u-me';

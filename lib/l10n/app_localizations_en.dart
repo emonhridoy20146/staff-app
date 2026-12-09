@@ -10,12 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get todayDeposited => 'Deposited today';
-
-  @override
-  String get todayCashInHand => 'Cash in hand';
-
-  @override
   String get appName => 'Howlader Electronics';
 
   @override
@@ -460,6 +454,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String dutyEnded(String time) {
     return 'Work ended at $time';
   }
+
+  @override
+  String get todayDeposited => 'Deposited today';
+
+  @override
+  String get todayCashInHand => 'Cash in hand';
 
   @override
   String get todayCollected => 'Collected today';
@@ -2665,6 +2665,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planRemainingInstallments(String n) {
     return '$n remaining';
+  }
+
+  @override
+  String planInvoiceDate(String date) {
+    return 'Invoice $date';
+  }
+
+  @override
+  String planExpiry(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String planNextInstallment(String date, String amount) {
+    return 'Next installment $date · $amount';
+  }
+
+  @override
+  String planMissed(String n, String amount) {
+    return 'Missed $n · $amount';
   }
 
   @override

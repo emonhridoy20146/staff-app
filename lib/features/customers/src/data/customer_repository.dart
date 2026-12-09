@@ -161,7 +161,7 @@ class CustomerPullHandler implements PullHandler {
             secondaryAddressPendingJson: Value(secondaryPendingJson),
           ),
         );
-    // FR-M-103: the phone notes when a customer becomes mine, for Home's "new assignments" line.
+    // FR-M-104: the phone notes when a customer becomes mine, for Home's "new assignments" line.
     await noteAssignment(db, customerId: id, existing: existing, after: assignee?['id'] as String?);
 
     // FR-CUS-023: only ERP-derived rows go (plans, schedule lines). Collections, outbox and media that name a
@@ -322,6 +322,12 @@ class PlanWithSchedule {
 
   /// Open installments and the overdue money of this invoice (unpaid part only).
   PlanDues get dues => planDues(visibleSchedule.map((s) => (status: s.status, amountPoisha: s.amountPoisha, paidPoisha: s.paidPoisha)));
+
+  /// Next installment and missed lines as of [today] (Dhaka business date).
+  PlanGlance glance(String today) => planGlance(visibleSchedule.map((s) => (dueDate: s.dueDate, status: s.status, amountPoisha: s.amountPoisha, paidPoisha: s.paidPoisha)), today);
+
+  /// The invoice date: the sale date, else the first installment date.
+  String? get invoiceDate => (plan.saleDate != null && plan.saleDate!.isNotEmpty) ? plan.saleDate : (plan.startDate.isNotEmpty ? plan.startDate : null);
 
   /// Installments to show: the visible lines when the ERP sent a schedule, else the plan's count.
   int get shownCount => schedule.isEmpty ? plan.installmentCount : visibleSchedule.length;

@@ -4736,6 +4736,30 @@ abstract class AppLocalizations {
   /// **'{n} remaining'**
   String planRemainingInstallments(String n);
 
+  /// No description provided for @planInvoiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {date}'**
+  String planInvoiceDate(String date);
+
+  /// No description provided for @planExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String planExpiry(String date);
+
+  /// No description provided for @planNextInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next installment {date} · {amount}'**
+  String planNextInstallment(String date, String amount);
+
+  /// No description provided for @planMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed {n} · {amount}'**
+  String planMissed(String n, String amount);
+
   /// No description provided for @phoneErpPrimary.
   ///
   /// In en, this message translates to:
@@ -5129,7 +5153,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashInHandServerFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not get the server's list — showing what this phone holds.'**
+  /// **'Could not get the server\'s list — showing what this phone holds.'**
   String get cashInHandServerFailed;
 
   /// No description provided for @boardTabCollection.

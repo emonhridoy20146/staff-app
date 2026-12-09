@@ -15,7 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import 'customer_providers.dart';
 import 'domain/customer.dart';
 
-/// "New assignments" (field-api 1.78.0, FR-ASG-006, FR-M-103).
+/// "New assignments" (field-api 1.78.0, FR-ASG-006, FR-M-104).
 ///
 /// The customer payload carries no assignment date, so the phone notes it itself: when a pull gives a customer
 /// whose assignee is now me and was not before, [noteAssignment] saves the time under `assigned_to_me/<customerId>`
