@@ -51,6 +51,9 @@ class TokenStore implements TokenProvider {
   Future<String?> Function(String refreshToken)? refresher;
   void Function()? onSessionExpired;
 
+  /// FR-M-110: 401 ACCOUNT_DISABLED / DEVICE_REVOKED from any call (refresh included). Set by the session.
+  void Function(String code)? onAccessRevoked;
+
   static const _kAccess = 'access_token';
   static const _kRefresh = 'refresh_token';
 
@@ -107,6 +110,7 @@ final dioProvider = Provider<Dio>((ref) {
     ),
     tokens: ref.watch(tokenStoreProvider),
     onUpgradeRequired: (_) => ref.read(upgradeRequiredProvider.notifier).state = true,
+    onAccessRevoked: (code) => ref.read(tokenStoreProvider).onAccessRevoked?.call(code),
     adapter: ref.watch(fakeApiProvider),
   );
 });
@@ -125,6 +129,8 @@ final fieldApiProvider = Provider<FieldApi>((ref) {
       }
       return r.accessToken;
     } on ApiException catch (e) {
+      // FR-M-110: deactivated account or removed phone: the session ends for good (unsynced data stays).
+      if (accessRevokedCodes.contains(e.code)) tokens.onAccessRevoked?.call(e.code);
       // Offline: keep the session, just fail this request.
       if (e.isNetwork) return null;
       return null;
