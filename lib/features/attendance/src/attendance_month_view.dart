@@ -178,6 +178,8 @@ class MonthDateTile extends ConsumerWidget {
       mark = markOfStatus(row.status, lateKind: kind, halfDay: halfDay);
     }
     final late = !future && lateMin > 0 && kind != LateKind.none;
+    final overBreakMin = row?.overBreakMin ?? 0;
+    final overtimeMin = row?.overtimeMin ?? 0;
     // Today's override is already the first thing under the header.
     final override = future || isToday ? null : entry.day?.override;
     final muted = future ? cs.outline : null;
@@ -211,8 +213,16 @@ class MonthDateTile extends ConsumerWidget {
                 if (isToday) Text(l.attMonthToday, key: const Key('month-today'), style: t.labelLarge!.copyWith(color: cs.primary, fontWeight: FontWeight.w700)),
                 if (late) ...[
                   LateBadge(kind: kind),
-                  Text(lateText(l, f, lateMin: lateMin, kind: kind), key: const Key('month-late'), style: t.bodyMedium!.copyWith(color: lateTone(context, kind).fg, fontWeight: FontWeight.w600)),
+                  _DayMark(key: const Key('day-mark-late'), text: lateText(l, f, lateMin: lateMin, kind: kind), tone: lateTone(context, kind)),
                 ],
+                // FR-M-051: the server's marks of the day: break over the limit and overtime (work on a day off).
+                if (!future && overBreakMin > 0) _DayMark(key: const Key('day-mark-over_break'), text: l.attHubOverBreak(f.minutes(overBreakMin)), tone: context.semanticColors.warning),
+                if (!future && overtimeMin > 0)
+                  _DayMark(
+                    key: const Key('day-mark-overtime'),
+                    text: mark == DayMark.weeklyOff || mark == DayMark.holiday ? l.attHubOffDayWork(f.minutes(overtimeMin)) : l.attHubOvertime(f.minutes(overtimeMin)),
+                    tone: context.semanticColors.success,
+                  ),
               ]),
               if (!future && firstIn != null) ...[
                 const SizedBox(height: Space.s4),
@@ -344,4 +354,18 @@ class _Cell extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// One small mark on a day row: late, break over the limit, overtime (FR-M-051). Words, not only colour.
+class _DayMark extends StatelessWidget {
+  const _DayMark({super.key, required this.text, required this.tone});
+  final String text;
+  final StatusStyle tone;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.s8, vertical: Space.s2),
+        decoration: BoxDecoration(color: tone.bg, borderRadius: Radii.brSm),
+        child: Text(text, style: Theme.of(context).textTheme.labelLarge!.copyWith(color: tone.fg, fontWeight: FontWeight.w600)),
+      );
 }
