@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:staff_app/core/db/app_database.dart';
 import 'package:staff_app/core/db/colleague_activity.dart' show saveUserId;
+import 'package:staff_app/core/ui/common.dart' show InfoBanner;
 import 'package:staff_app/features/customers/customers.dart';
 import 'package:staff_app/features/customers/src/new_assignments.dart';
 import 'package:staff_app/l10n/app_localizations.dart';
@@ -123,7 +124,7 @@ void main() {
     testWidgets('hidden at zero', (t) async {
       await pump(t, 0, const Locale('en'));
       expect(find.byKey(const Key('new-assignments')), findsNothing);
-      expect(t.getSize(find.byType(Scaffold)).height, 800);
+      expect(find.byType(InfoBanner), findsNothing);
     });
   });
 }
