@@ -144,6 +144,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone is new. An approval request has been sent to the office. Sign in again once your manager approves it.';
 
   @override
+  String get loginAccountDisabled =>
+      'Your account has been turned off by the office. You can\'t collect money or do other work in the app. Work not yet sent stays safely on this phone and will be sent when the office turns the account back on. Talk to your branch manager.';
+
+  @override
+  String get loginDeviceRevoked =>
+      'The office has removed this phone from your account. You can\'t collect money or do other work on it. Work not yet sent stays safely on this phone. Ask your branch manager to approve the phone again, then sign in.';
+
+  @override
   String get loginRetry => 'Try again';
 
   @override
@@ -933,6 +941,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptHotline => 'Hotline';
+
+  @override
+  String get receiptInvoice => 'Invoice';
+
+  @override
+  String get receiptInvoiceTotal => 'Total bill';
+
+  @override
+  String get receiptPaidToday => 'Paid today';
+
+  @override
+  String get receiptRemainingAfter => 'Due after this payment';
+
+  @override
+  String get receiptRemainingNote =>
+      'Field estimate · final when the ERP updates';
 
   @override
   String get visitTitle => 'Visit check-in';

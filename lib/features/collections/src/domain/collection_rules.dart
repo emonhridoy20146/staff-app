@@ -93,3 +93,23 @@ bool isInHand({required String status, required String? depositId}) => depositId
 
 /// Locked: a deposit has handed it in, so it goes to the ERP and cannot be changed or deleted.
 bool isLockedByDeposit(String? depositId) => depositId != null;
+
+/// FR-M-105: statuses of my collections whose money the ERP does not have yet, so the cached invoice
+/// (`plans.outstanding_poisha`, from the ERP) does not count it: saved here, taken by the server, or posting.
+const pendingInErpStatuses = {'queued', 'received', 'posting'};
+
+/// FR-M-105: what was still due on an invoice just before a payment, as this phone sees it at save time: the
+/// ERP's outstanding minus my other collections on it that the ERP does not have yet. Never below 0.
+/// Field-calculated: a receipt shows it only with the "final when the ERP updates" label, never as an
+/// official balance.
+int invoiceDueBefore({required int erpOutstandingPoisha, Iterable<int> pendingLocalPoisha = const []}) {
+  final due = erpOutstandingPoisha - pendingLocalPoisha.fold<int>(0, (a, b) => a + b);
+  return due < 0 ? 0 : due;
+}
+
+/// FR-M-105: what remains due after this payment (field-calculated, see [invoiceDueBefore]); never below 0
+/// (money above the due is the office's to place, the collection carries `over_outstanding`).
+int invoiceRemainingAfter({required int dueBeforePoisha, required int paidNowPoisha}) {
+  final left = dueBeforePoisha - paidNowPoisha;
+  return left < 0 ? 0 : left;
+}

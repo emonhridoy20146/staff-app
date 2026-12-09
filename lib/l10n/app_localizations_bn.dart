@@ -144,6 +144,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই ফোনটি নতুন। অনুমোদনের অনুরোধ অফিসে পাঠানো হয়েছে। ম্যানেজার অনুমোদন দিলে আবার লগইন করুন।';
 
   @override
+  String get loginAccountDisabled =>
+      'অফিস আপনার অ্যাকাউন্ট বন্ধ করেছে। অ্যাপে টাকা আদায় বা অন্য কোনো কাজ করা যাবে না। যে কাজ এখনো পাঠানো হয়নি তা এই ফোনে নিরাপদে থাকবে, অফিস অ্যাকাউন্ট আবার চালু করলে পাঠানো হবে। ব্রাঞ্চ ম্যানেজারের সাথে কথা বলুন।';
+
+  @override
+  String get loginDeviceRevoked =>
+      'অফিস এই ফোনটি আপনার অ্যাকাউন্ট থেকে সরিয়ে দিয়েছে। এই ফোনে টাকা আদায় বা অন্য কোনো কাজ করা যাবে না। যে কাজ এখনো পাঠানো হয়নি তা এই ফোনে নিরাপদে থাকবে। ব্রাঞ্চ ম্যানেজারকে ফোনটি আবার অনুমোদন দিতে বলুন, তারপর লগইন করুন।';
+
+  @override
   String get loginRetry => 'আবার চেষ্টা';
 
   @override
@@ -932,6 +940,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get receiptHotline => 'হটলাইন';
+
+  @override
+  String get receiptInvoice => 'ইনভয়েস';
+
+  @override
+  String get receiptInvoiceTotal => 'মোট বিল';
+
+  @override
+  String get receiptPaidToday => 'আজকের পরিশোধ';
+
+  @override
+  String get receiptRemainingAfter => 'এই পরিশোধের পর বাকি';
+
+  @override
+  String get receiptRemainingNote => 'মাঠের হিসাব · ERP তে আপডেট হলে চূড়ান্ত';
 
   @override
   String get visitTitle => 'ভিজিট চেক-ইন';

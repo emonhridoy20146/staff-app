@@ -217,7 +217,7 @@ Large header (surfaceContainer): name bn (titleLarge) + en (bodyMedium), code, p
 1. **Amount:** customer + plan selector (if > 1 plan) at top; quick chips: "কিস্তি ৳৯,৬৬৭", "বকেয়া ৳৮,৫০০", "প্রতিশ্রুতি ৳৩,৫০০"; large keypad (digits in Bangla or Latin per setting), amount in `displaySmall`; warning if amount > outstanding (allowed, flagged); warning `InfoBanner` (event-repeat icon) when the chosen installment invoice already has a payment today (0.10.0, OD-27), also repeated on the review step. Only collectable invoices are offered, named "INV-… · product".
 2. **Method:** segmented large tiles: নগদ · বিকাশ · নগদ (Nagad) · রকেট · ব্যাংক · অন্যান্য, each with brand-neutral icon (no third-party logos unless licensed); transaction ID field (auto-uppercase, validated) for non-cash; optional physical receipt no., payer name, note; optional photo.
 3. **Review:** summary card (customer, plan, amount in words in Bangla — "পাঁচ হাজার টাকা", method, txn, receipt no.), GPS status ("অবস্থান ১২ মি নির্ভুল"), slide-to-confirm or hold-to-confirm button (prevents accidental taps).
-**Success:** check animation (respect reduced motion), amount, receipt no. (mono), "ফোনে সংরক্ষিত · সিঙ্ক হবে" or "সার্ভারে পৌঁছেছে", buttons: রসিদ শেয়ার (image), নতুন প্রতিশ্রুতি, শেষ.
+**Success:** check animation (respect reduced motion), amount, receipt no. (mono), "ফোনে সংরক্ষিত · সিঙ্ক হবে" or "সার্ভারে পৌঁছেছে", buttons: রসিদ শেয়ার (image), নতুন প্রতিশ্রুতি, শেষ. **শেষ opens the customer's page** (FR-M-105): it pops back to it when the collection started there, otherwise it replaces the receipt, so there is never a second copy and Android back returns where the collection started.
 
 ### 5.5 Visit check-in
 Camera screen (custom, camera package) with overlay guide; shutter 72 dp; after capture: preview with watermark (date-time, staff code, lat/lng), retake/use; outcome chips (large); note field; save. If GPS accuracy > 50 m: shows "অবস্থান খোঁজা হচ্ছে…" up to 20 s then allows save with flag.
@@ -321,7 +321,7 @@ Full-screen card: date, shift, GPS status, optional selfie (front camera), big b
 - Amount in words (Bangla and English) helper for review screen and receipts.
 
 ## 10. Receipt image (share)
-1080 × 1350 px PNG rendered offscreen: brand header, "Field receipt / মাঠ রসিদ", receipt no. (mono), date-time, customer name & code, plan/product, amount (large) + in words, method + txn ref, collector name & code, status note "ইআরপি-তে পোস্টের অপেক্ষায়" if not posted, hotline, QR with signed verification link (P4). Shared via Android share sheet (WhatsApp, Messenger, SMS).
+1080 × 1350 px PNG rendered offscreen: brand header, "Field receipt / মাঠ রসিদ", receipt no. (mono), date-time, customer name & code, plan/product, amount (large) + in words, method + txn ref, collector name & code, then (FR-M-105, when an invoice was chosen) a divider and the invoice lines "ইনভয়েস", "মোট বিল", "আজকের পরিশোধ", "এই পরিশোধের পর বাকি" with the small italic note "মাঠের হিসাব · ERP তে আপডেট হলে চূড়ান্ত" (field-calculated at save time, never an official balance), status note "ইআরপি-তে পোস্টের অপেক্ষায়" if not posted, hotline, QR with signed verification link (P4). Shared via Android share sheet (WhatsApp, Messenger, SMS).
 
 ## 11. App icon & splash
 Adaptive icon: brand.600 background, white mark; monochrome layer for Android 13 themed icons. Splash (Android 12 SplashScreen API): brand mark on neutral.0 (dark: neutral.950); no long animations.

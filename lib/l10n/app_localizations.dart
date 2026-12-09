@@ -344,6 +344,18 @@ abstract class AppLocalizations {
   /// **'This phone is new. An approval request has been sent to the office. Sign in again once your manager approves it.'**
   String get loginDeviceNotApproved;
 
+  /// No description provided for @loginAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been turned off by the office. You can\'t collect money or do other work in the app. Work not yet sent stays safely on this phone and will be sent when the office turns the account back on. Talk to your branch manager.'**
+  String get loginAccountDisabled;
+
+  /// No description provided for @loginDeviceRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'The office has removed this phone from your account. You can\'t collect money or do other work on it. Work not yet sent stays safely on this phone. Ask your branch manager to approve the phone again, then sign in.'**
+  String get loginDeviceRevoked;
+
   /// No description provided for @loginRetry.
   ///
   /// In en, this message translates to:
@@ -1723,6 +1735,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hotline'**
   String get receiptHotline;
+
+  /// No description provided for @receiptInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get receiptInvoice;
+
+  /// No description provided for @receiptInvoiceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total bill'**
+  String get receiptInvoiceTotal;
+
+  /// No description provided for @receiptPaidToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid today'**
+  String get receiptPaidToday;
+
+  /// No description provided for @receiptRemainingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Due after this payment'**
+  String get receiptRemainingAfter;
+
+  /// No description provided for @receiptRemainingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Field estimate · final when the ERP updates'**
+  String get receiptRemainingNote;
 
   /// No description provided for @visitTitle.
   ///

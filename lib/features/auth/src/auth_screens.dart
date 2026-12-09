@@ -81,6 +81,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: Space.s16),
                       InfoBanner(icon: Icons.lock_clock_rounded, text: l.pinLockedOut, tone: BannerTone.warning),
                     ],
+                    // FR-M-110: the office turned the account off or removed this phone; unsynced work is kept.
+                    if (s.revokedCode case final code? when _failure == null) ...[
+                      const SizedBox(height: Space.s16),
+                      InfoBanner(
+                        key: const ValueKey('login-access-revoked'),
+                        icon: code == 'DEVICE_REVOKED' ? Icons.phonelink_erase_rounded : Icons.person_off_rounded,
+                        text: code == 'DEVICE_REVOKED' ? l.loginDeviceRevoked : l.loginAccountDisabled,
+                        tone: BannerTone.danger,
+                      ),
+                    ],
                     const SizedBox(height: Space.s24),
                     TextField(
                       controller: _phone,
@@ -166,6 +176,7 @@ String loginFailureText(LoginFailure f, AppLocalizations l, Fmt fmt, Clock clock
             ),
         },
       LoginError.deviceNotApproved => l.loginDeviceNotApproved,
+      LoginError.accountDisabled => l.loginAccountDisabled,
       LoginError.otherUserUnsynced => l.loginErrorOtherUserUnsynced,
       LoginError.forbidden => l.loginErrorForbidden(f.code ?? 'HTTP_403'),
       LoginError.other => l.errorGeneric,

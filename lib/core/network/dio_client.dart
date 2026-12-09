@@ -20,13 +20,25 @@ class ClientInfo {
   final String Function() language;
 }
 
+/// 401 codes (contract 1.79.0, FR-AUTH-011) that end the session for good: the office deactivated the account or
+/// removed this phone. A refresh cannot help, so the app does not try one.
+const accessRevokedCodes = {'ACCOUNT_DISABLED', 'DEVICE_REVOKED'};
+
+/// The problem `code` of an error response, if any.
+String? problemCodeOf(Response<dynamic>? r) {
+  final d = r?.data;
+  return d is Map && d['code'] is String ? d['code'] as String : null;
+}
+
 /// Builds the app's dio with the contract's interceptors (05-api-contract):
 /// client headers → auth (single-flight refresh) → 426 version gate.
+/// [onAccessRevoked] gets `ACCOUNT_DISABLED` / `DEVICE_REVOKED` (FR-M-110).
 Dio buildDio({
   required String baseUrl,
   required ClientInfo client,
   required TokenProvider tokens,
   required void Function(Map<String, dynamic>? problem) onUpgradeRequired,
+  void Function(String code)? onAccessRevoked,
   HttpClientAdapter? adapter,
 }) {
   final dio = Dio(
@@ -42,7 +54,7 @@ Dio buildDio({
   if (adapter != null) dio.httpClientAdapter = adapter;
   dio.interceptors.addAll([
     ClientHeadersInterceptor(client),
-    AuthInterceptor(dio, tokens),
+    AuthInterceptor(dio, tokens, onAccessRevoked: onAccessRevoked),
     VersionGateInterceptor(onUpgradeRequired),
   ]);
   return dio;
@@ -72,9 +84,12 @@ class ClientHeadersInterceptor extends Interceptor {
 /// Attaches the bearer token; on 401 refreshes **once** for all concurrent
 /// requests (single-flight) and retries each original request once.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor(this._dio, this._tokens);
+  AuthInterceptor(this._dio, this._tokens, {this.onAccessRevoked});
   final Dio _dio;
   final TokenProvider _tokens;
+
+  /// FR-M-110: the account was deactivated or this phone removed; no refresh, the session ends (queue kept).
+  final void Function(String code)? onAccessRevoked;
   Future<String?>? _inflight;
 
   @override
@@ -89,6 +104,11 @@ class AuthInterceptor extends Interceptor {
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     final req = err.requestOptions;
     final is401 = err.response?.statusCode == 401;
+    final code = is401 ? problemCodeOf(err.response) : null;
+    if (code != null && accessRevokedCodes.contains(code)) {
+      onAccessRevoked?.call(code);
+      return handler.next(err);
+    }
     if (!is401 || req.extra['skipAuth'] == true || req.extra['retried'] == true) {
       return handler.next(err);
     }
