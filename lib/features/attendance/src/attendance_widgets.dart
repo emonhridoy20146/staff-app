@@ -85,7 +85,29 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
     return false;
   }
   if (savedSnack) showAppSnack(context, type == AttendanceEventType.workOut ? l.attendanceSavedOut : l.attendanceSavedIn, icon: Icons.check_circle_rounded);
+  // FR-M-103: after work-out the user is told how the upload ended. Never awaited: check-out never waits for the network.
+  final flush = service.lastFlush;
+  if (type == AttendanceEventType.workOut && flush != null) unawaited(showCheckOutUploadResult(context, flush, service.flushNow, ref.read(fmtProvider).count));
   return true;
+}
+
+/// FR-M-103: waits for the upload that follows check-out, then says "all uploaded" or how many items still wait,
+/// with "আবার চেষ্টা" (runs the upload again and says the new result). A snack, never a dialog; unknown count: silent.
+Future<void> showCheckOutUploadResult(BuildContext context, Future<int> upload, Future<int> Function() retry, String Function(int) count) async {
+  final left = await upload;
+  if (!context.mounted || left < 0) return;
+  final l = AppLocalizations.of(context);
+  if (left == 0) {
+    showAppSnack(context, l.attendanceUploadedAll, icon: Icons.cloud_done_rounded);
+    return;
+  }
+  showAppSnack(
+    context,
+    l.attendanceUploadLeft(count(left)),
+    icon: Icons.cloud_off_rounded,
+    actionLabel: l.attendanceUploadRetry,
+    onAction: () => unawaited(showCheckOutUploadResult(context, retry(), retry, count)),
+  );
 }
 
 /// Duty summary on Today (FR-M-004): one line while closed; tap to open the

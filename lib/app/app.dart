@@ -82,7 +82,8 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
   /// Network back → sync now (the dot turns green once the server answers); no network → grey dot at once.
   void _onNetwork(List<ConnectivityResult> r) {
     if (r.any((x) => x != ConnectivityResult.none)) {
-      _kick('online');
+      // FR-M-103: back online → queued work goes at once, past its backoff (`failed` items stay as they are).
+      _syncNowOnline();
       unawaited(ref.read(pushServiceProvider).retry().catchError((Object _) {}));
       // Photos that failed only for want of a network go now, not after their backoff (FR-M-089).
       if (ref.read(sessionProvider).stage == SessionStage.ready) {
@@ -113,6 +114,11 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
   }
 
   void _recoverMedia() => unawaited(ref.read(mediaServiceProvider).recover().catchError((Object _) {}));
+
+  void _syncNowOnline() {
+    if (ref.read(sessionProvider).stage != SessionStage.ready) return;
+    unawaited(ref.read(syncEngineProvider).syncNow().catchError((Object _) {}));
+  }
 
   void _kick(String reason) {
     if (ref.read(sessionProvider).stage != SessionStage.ready) return;
