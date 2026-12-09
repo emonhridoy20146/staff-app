@@ -344,6 +344,18 @@ abstract class AppLocalizations {
   /// **'This phone is new. An approval request has been sent to the office. Sign in again once your manager approves it.'**
   String get loginDeviceNotApproved;
 
+  /// No description provided for @loginAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been turned off by the office. You can\'t collect money or do other work in the app. Work not yet sent stays safely on this phone and will be sent when the office turns the account back on. Talk to your branch manager.'**
+  String get loginAccountDisabled;
+
+  /// No description provided for @loginDeviceRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'The office has removed this phone from your account. You can\'t collect money or do other work on it. Work not yet sent stays safely on this phone. Ask your branch manager to approve the phone again, then sign in.'**
+  String get loginDeviceRevoked;
+
   /// No description provided for @loginRetry.
   ///
   /// In en, this message translates to:
@@ -1723,6 +1735,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hotline'**
   String get receiptHotline;
+
+  /// No description provided for @receiptInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get receiptInvoice;
+
+  /// No description provided for @receiptInvoiceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total bill'**
+  String get receiptInvoiceTotal;
+
+  /// No description provided for @receiptPaidToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid today'**
+  String get receiptPaidToday;
+
+  /// No description provided for @receiptRemainingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Due after this payment'**
+  String get receiptRemainingAfter;
+
+  /// No description provided for @receiptRemainingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Field estimate · final when the ERP updates'**
+  String get receiptRemainingNote;
 
   /// No description provided for @visitTitle.
   ///
@@ -9637,6 +9679,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Present: {days} days'**
   String attMonthPresent(String days);
+
+  /// No description provided for @attMarkPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attMarkPresent;
+
+  /// No description provided for @attMarkLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get attMarkLate;
+
+  /// No description provided for @attMarkHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half day'**
+  String get attMarkHalfDay;
+
+  /// No description provided for @attMarkAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get attMarkAbsent;
+
+  /// No description provided for @attMarkLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get attMarkLeave;
+
+  /// No description provided for @attMarkHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get attMarkHoliday;
+
+  /// No description provided for @attMarkWeeklyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off'**
+  String get attMarkWeeklyOff;
+
+  /// No description provided for @attMarkNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get attMarkNoData;
+
+  /// No description provided for @attMarkUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get attMarkUpcoming;
+
+  /// No description provided for @attMonthToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get attMonthToday;
+
+  /// No description provided for @attColIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get attColIn;
+
+  /// No description provided for @attColOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get attColOut;
+
+  /// No description provided for @attColBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get attColBreak;
+
+  /// No description provided for @attBreakCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} ({count})'**
+  String attBreakCount(String duration, String count);
+
+  /// No description provided for @attMonthStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — last updated {time}'**
+  String attMonthStale(String time);
+
+  /// No description provided for @attMonthNotFetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — this month has not been fetched yet'**
+  String get attMonthNotFetched;
+
+  /// No description provided for @attDayFutureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, upcoming day: {mark}'**
+  String attDayFutureLabel(String date, String mark);
 
   /// No description provided for @syncEntityCowork.
   ///

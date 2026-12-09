@@ -21,7 +21,7 @@ enum SessionStage { loading, signedOut, mustChangePassword, needsPin, needsConse
 
 @immutable
 class SessionState {
-  const SessionState({required this.stage, this.user, this.pinFailures = 0, this.lockedOut = false, this.canReturnToPin = false});
+  const SessionState({required this.stage, this.user, this.pinFailures = 0, this.lockedOut = false, this.canReturnToPin = false, this.revokedCode});
   final SessionStage stage;
   final ApiUser? user;
   final int pinFailures;
@@ -34,12 +34,17 @@ class SessionState {
   /// or on a first login. Not carried over by [copyWith]: any other change of state ends it.
   final bool canReturnToPin;
 
+  /// FR-M-110 (contract 1.79.0): `ACCOUNT_DISABLED` or `DEVICE_REVOKED` when the office ended this session for good.
+  /// The login screen says why; unsynced data stays on the phone. Kept until a login succeeds.
+  final String? revokedCode;
+
   SessionState copyWith({SessionStage? stage, ApiUser? user, int? pinFailures, bool? lockedOut, bool canReturnToPin = false}) => SessionState(
         stage: stage ?? this.stage,
         user: user ?? this.user,
         pinFailures: pinFailures ?? this.pinFailures,
         lockedOut: lockedOut ?? this.lockedOut,
         canReturnToPin: canReturnToPin,
+        revokedCode: revokedCode,
       );
 }
 
@@ -55,6 +60,9 @@ enum LoginError {
 
   /// 403 `DEVICE_NOT_APPROVED`: the server has already asked the office to approve this phone. Not an error.
   deviceNotApproved,
+
+  /// 401 `ACCOUNT_DISABLED` (1.79.0): right password, but the office deactivated the account.
+  accountDisabled,
 
   /// Another user's unsynced data is still on this phone (never deleted, CLAUDE.md §2.3).
   otherUserUnsynced,
@@ -86,6 +94,7 @@ class LoginFailure implements Exception {
     if (e.isNetwork) return const LoginFailure(LoginError.network);
     final code = e.problem?.code;
     final details = e.problem?.details ?? const <String, dynamic>{};
+    if (e.statusCode == 401 && code == 'ACCOUNT_DISABLED') return LoginFailure(LoginError.accountDisabled, code: code);
     if (e.statusCode == 401) return const LoginFailure(LoginError.invalid);
     // The lock is read from the code first; a 423 without one is still a lock.
     if (code == 'ACCOUNT_LOCKED' || e.statusCode == 423) {
@@ -119,6 +128,7 @@ class SessionController extends Notifier<SessionState> {
   static const _kPinSalt = 'pin_salt';
   static const _kPinFails = 'pin_failures';
   static const _kLockedUser = 'locked_user_id';
+  static const _kRevoked = 'access_revoked';
 
   PinHasher get _hasher => ref.read(pinHasherProvider);
 
@@ -131,6 +141,8 @@ class SessionController extends Notifier<SessionState> {
     final tokens = ref.read(tokenStoreProvider);
     await tokens.load();
     tokens.onSessionExpired = _onExpired;
+    tokens.onAccessRevoked = (code) => unawaited(onAccessRevoked(code));
+    final revoked = await store.read(_kRevoked);
     final userJson = await store.read(_kUser);
     final db = ref.read(databaseProvider);
     final access = await db.kvGet('access');
@@ -151,7 +163,12 @@ class SessionController extends Notifier<SessionState> {
     if (target != null) ref.read(myTargetProvider.notifier).state = MyTarget.fromJson(jsonDecode(target) as Json);
     final fails = int.tryParse(await store.read(_kPinFails) ?? '0') ?? 0;
     if (!tokens.hasSession || userJson == null) {
-      state = SessionState(stage: SessionStage.signedOut, lockedOut: (await store.read(_kLockedUser)) != null);
+      state = SessionState(
+        stage: SessionStage.signedOut,
+        user: revoked == null || userJson == null ? null : ApiUser.fromJson(jsonDecode(userJson) as Json),
+        lockedOut: (await store.read(_kLockedUser)) != null,
+        revokedCode: revoked,
+      );
       return;
     }
     final user = ApiUser.fromJson(jsonDecode(userJson) as Json);
@@ -210,6 +227,7 @@ class SessionController extends Notifier<SessionState> {
     await store.write(_kUser, jsonEncode(r.user.toJson()));
     await store.write(_kPinFails, '0');
     await store.delete(_kLockedUser);
+    await store.delete(_kRevoked);
     ref.read(accessProvider.notifier).set(permissions: r.permissions, flags: r.flags);
     await ref.read(databaseProvider).kvSet('access', jsonEncode({'permissions': r.permissions, 'flags': r.flags}));
     ref.read(attendanceRequiredProvider.notifier).state = r.attendanceRequired ?? true;
@@ -313,6 +331,28 @@ class SessionController extends Notifier<SessionState> {
   /// App came back from background after [appLockAfter].
   void lock() {
     if (state.stage == SessionStage.ready) state = state.copyWith(stage: SessionStage.locked);
+  }
+
+  /// FR-M-110 (contract 1.79.0, field-api ADR-082): the office deactivated the account (`ACCOUNT_DISABLED`) or
+  /// removed this phone (`DEVICE_REVOKED`). Ends the session at once, whatever the stage: no new collection or other
+  /// action can start (the router shows the login screen with the reason), location stops, push stops. NEVER deletes
+  /// unsynced data (CLAUDE.md §2.3): the outbox, collections, media queue and the native service's buffered points stay
+  /// for when the office turns the account or phone back on and the same user logs in again. Idempotent.
+  Future<void> onAccessRevoked(String code) async {
+    if (state.stage == SessionStage.signedOut && state.revokedCode == code) return;
+    // The stage first, synchronously: the router leaves any open form before anything else can be saved.
+    state = SessionState(stage: SessionStage.signedOut, user: state.user, revokedCode: code);
+    final store = ref.read(secureStoreProvider);
+    await store.write(_kRevoked, code);
+    await ref.read(tokenStoreProvider).clear();
+    await ref.read(trackingTokenStoreProvider).clear();
+    try {
+      await NativeTrackingService.stop();
+      await NativeTrackingService.clearCredentials();
+    } catch (_) {}
+    try {
+      await ref.read(pushServiceProvider).stop();
+    } catch (_) {}
   }
 
   void _onExpired() {

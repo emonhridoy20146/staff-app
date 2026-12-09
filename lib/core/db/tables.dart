@@ -260,6 +260,15 @@ class Collections extends Table {
   TextColumn get flagsJson => text().withDefault(const Constant('[]'))();
   TextColumn get syncState => text().withDefault(const Constant('queued'))();
 
+  /// The invoice this money was taken for, as the phone saw it at save time (v27, FR-M-104): its number, its
+  /// total bill and what was still due on it before this payment (the ERP's outstanding minus this phone's other
+  /// collections on it still waiting for the ERP). Field-calculated, shown on the receipt only with the
+  /// "final when the ERP updates" label; never an official balance. Null = no invoice chosen, or a collection
+  /// from before v27 / pulled from the server (the receipt then has no invoice lines).
+  TextColumn get planInvoiceNo => text().nullable()();
+  IntColumn get planTotalPoisha => integer().nullable()();
+  IntColumn get planDueBeforePoisha => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {clientId};
 }

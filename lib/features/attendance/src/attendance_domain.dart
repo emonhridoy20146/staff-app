@@ -270,6 +270,88 @@ String shiftMonth(String ym, int delta) {
   return '${total ~/ 12}-${(total % 12 + 1).toString().padLeft(2, '0')}';
 }
 
+// ── the whole month on the attendance screen (FR-M-107, field-api FR-ATT-019, contract 1.79.0) ──────────────────
+//
+// Every date of a month is listed: the past ones and today from the days the phone holds, the dates still to come
+// muted, with the kind of day the server says they will be (weekly off, holiday, approved leave).
+
+/// Every date (`YYYY-MM-DD`) of a `YYYY-MM` month, oldest first.
+List<String> datesOfMonth(String month) {
+  final p = month.split('-').map(int.parse).toList();
+  final last = DateTime.utc(p[0], p[1] + 1, 0).day;
+  return [for (var d = 1; d <= last; d++) '$month-${d.toString().padLeft(2, '0')}'];
+}
+
+/// Weekday of a business date, 1 = Monday … 7 = Sunday (as [DateTime.weekday]).
+int weekdayOf(String ymd) => DateTime.parse('${ymd}T00:00:00Z').weekday;
+
+enum DateTense { past, today, future }
+
+/// [today] is the Dhaka business date (core/time clock), so the row turns at Dhaka midnight.
+DateTense tenseOf(String date, String today) {
+  final c = date.compareTo(today);
+  return c < 0 ? DateTense.past : (c == 0 ? DateTense.today : DateTense.future);
+}
+
+/// What a date row says first. Words and an icon, never colour alone.
+enum DayMark { present, late, halfDay, absent, leave, holiday, weeklyOff, onDuty, onBreak, offDuty, notStarted, noData, upcoming }
+
+/// The mark of a day the server (or this phone, for today) knows, from its wire `status`
+/// (not_started, on_duty, on_break, off_duty, present, late, absent, leave, holiday, weekly_off).
+/// An admin's override is already in the server's status.
+DayMark markOfStatus(String? status, {LateKind lateKind = LateKind.none, bool halfDay = false}) => switch (status) {
+      'absent' => DayMark.absent,
+      'leave' => DayMark.leave,
+      'holiday' => DayMark.holiday,
+      'weekly_off' => DayMark.weeklyOff,
+      'on_duty' => DayMark.onDuty,
+      'on_break' => DayMark.onBreak,
+      'off_duty' => DayMark.offDuty,
+      'not_started' => DayMark.notStarted,
+      'present' || 'late' => halfDay ? DayMark.halfDay : (lateKind != LateKind.none || status == 'late' ? DayMark.late : DayMark.present),
+      null => DayMark.noData,
+      _ => DayMark.present,
+    };
+
+/// The mark of a date still to come from the server's `upcoming[].kind`; a plain working day (or an older server
+/// that sends nothing) is just "upcoming".
+DayMark plannedMark(String? kind) => switch (kind) {
+      'weekly_off' => DayMark.weeklyOff,
+      'holiday' => DayMark.holiday,
+      'leave' => DayMark.leave,
+      _ => DayMark.upcoming,
+    };
+
+/// One date of the month on the attendance screen; [T] is the stored day (the data layer's month day).
+class MonthDateEntry<T> {
+  const MonthDateEntry({required this.date, required this.tense, this.day, this.plannedKind});
+  final String date;
+  final DateTense tense;
+
+  /// The day the phone holds (past days and today); null when none was synced or fetched.
+  final T? day;
+
+  /// A date still to come: the server's `kind` (working, weekly_off, holiday, leave); null when unknown.
+  final String? plannedKind;
+}
+
+/// Every date of [month]: past dates and today with the stored day (or none), dates after [today] with their planned
+/// kind. [days] are the phone's days of the month by date, [upcoming] the server's kinds of the dates to come.
+List<MonthDateEntry<T>> monthDates<T>(String month, {required String today, required Map<String, T> days, Map<String, String> upcoming = const {}}) => [
+      for (final d in datesOfMonth(month))
+        switch (tenseOf(d, today)) {
+          DateTense.future => MonthDateEntry<T>(date: d, tense: DateTense.future, plannedKind: upcoming[d]),
+          final t => MonthDateEntry<T>(date: d, tense: t, day: days[d]),
+        },
+    ];
+
+/// The server's `upcoming` (contract 1.79.0) as date → kind; empty for an older server.
+Map<String, String> upcomingKinds(Object? json) => {
+      if (json is List)
+        for (final x in json.whereType<Map<String, dynamic>>())
+          if (x['businessDate'] is String && x['kind'] is String) x['businessDate'] as String: x['kind'] as String,
+    };
+
 // ── admin override (FR-M-093, contract 1.60.0) ───────────────────────────────
 //
 // An admin can set a day's result (present, half day, absent, leave, …) with a reason. The server's day then carries

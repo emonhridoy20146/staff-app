@@ -70,6 +70,11 @@ class FakeFieldApi implements HttpClientAdapter {
   final bootstrapQueries = <Map<String, dynamic>>[];
   /// A refusal `POST /auth/login` answers with a right password (status + problem body), e.g. 403 DEVICE_NOT_APPROVED.
   ({int status, Json body})? loginRefusal;
+
+  /// FR-M-110 (contract 1.79.0): `ACCOUNT_DISABLED` / `DEVICE_REVOKED` — the office turned the account off or removed
+  /// this phone. Every authenticated call and refresh answers 401 with it (login too for `ACCOUNT_DISABLED`).
+  String? accessRevokedCode;
+  int revokedCalls = 0;
   bool expireCursor = false;
 
   /// `POST /customers/{id}/refresh` calls (FR-M-063 tests).
@@ -1375,6 +1380,10 @@ class FakeFieldApi implements HttpClientAdapter {
     if (serverDown && !public.contains(path)) {
       return _json(503, {..._problem(503, 'ERP_UNAVAILABLE', 'The ERP did not answer'), 'details': {'reason': 'TIMEOUT'}});
     }
+    if (accessRevokedCode case final code? when (auth != null || path == '/auth/refresh') && path != '/auth/login') {
+      revokedCalls++;
+      return _json(401, _problem(401, code, 'Access revoked'));
+    }
     if (!public.contains(path) && !authed) {
       return _json(401, _problem(401, 'TOKEN_EXPIRED', 'Unauthorized'));
     }
@@ -1400,6 +1409,7 @@ class FakeFieldApi implements HttpClientAdapter {
           return _json(401, _problem(401, 'INVALID_CREDENTIALS', 'Phone or password is wrong'));
         }
         if (loginRefusal case final r?) return _json(r.status, r.body);
+        if (accessRevokedCode == 'ACCOUNT_DISABLED') return _json(401, _problem(401, 'ACCOUNT_DISABLED', 'Account disabled'));
         return _json(200, _loginBody());
       case ('POST', '/auth/refresh'):
         return _json(200, _loginBody());
@@ -1647,8 +1657,23 @@ class FakeFieldApi implements HttpClientAdapter {
           meMonthCalls++;
           final m = o.queryParameters['month'] as String;
           // A month not set here: no days and a zero summary (summary null would mean a user exempt from attendance).
+          // 1.79.0 (FR-ATT-019): the dates after today with their kind (Friday off, the holiday list).
+          final today = clock.businessDate();
+          final p = m.split('-').map(int.parse).toList();
+          final upcoming = <Json>[
+            for (var d = 1; d <= DateTime.utc(p[0], p[1] + 1, 0).day; d++)
+              if ('$m-${d.toString().padLeft(2, '0')}'.compareTo(today) > 0)
+                {
+                  'businessDate': '$m-${d.toString().padLeft(2, '0')}',
+                  'kind': holidays.any((h) => h['date'] == '$m-${d.toString().padLeft(2, '0')}')
+                      ? 'holiday'
+                      : (DateTime.utc(p[0], p[1], d).weekday == DateTime.friday ? 'weekly_off' : 'working'),
+                },
+          ];
           return _json(200, myMonths[m] ?? {
             'month': m,
+            'today': today,
+            'upcoming': upcoming,
             'days': const <Json>[],
             'summary': {'smallLateCount': 0, 'bigLateCount': 0, 'bigLateHalfDays': 0, 'smallLateAbsences': 0, 'bigLateAbsentDays': 0, 'lateDeductionDays': 0},
             'rules': {'bigLateAfterMin': 120, 'smallLatesPerAbsent': 3, 'bigLateIsHalfDay': true},
