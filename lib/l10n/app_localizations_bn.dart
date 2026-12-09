@@ -934,6 +934,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get receiptHotline => 'হটলাইন';
 
   @override
+  String get receiptInvoice => 'ইনভয়েস';
+
+  @override
+  String get receiptInvoiceTotal => 'মোট বিল';
+
+  @override
+  String get receiptPaidToday => 'আজকের পরিশোধ';
+
+  @override
+  String get receiptRemainingAfter => 'এই পরিশোধের পর বাকি';
+
+  @override
+  String get receiptRemainingNote => 'মাঠের হিসাব · ERP তে আপডেট হলে চূড়ান্ত';
+
+  @override
   String get visitTitle => 'ভিজিট চেক-ইন';
 
   @override
