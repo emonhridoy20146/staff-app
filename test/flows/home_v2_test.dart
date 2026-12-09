@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -9,6 +10,7 @@ import 'package:staff_app/app/router.dart';
 import 'package:staff_app/core/db/app_database.dart';
 import 'package:staff_app/core/permissions/permission_service.dart';
 import 'package:staff_app/core/providers.dart';
+import 'package:staff_app/core/settings/ui_prefs.dart';
 import 'package:staff_app/features/customers/customers.dart';
 import 'package:staff_app/features/notices/src/notices_data.dart' show unreadNoticesProvider;
 import 'package:staff_app/features/notices/src/notices_screens.dart' show NoticesTodayBanner;
@@ -63,7 +65,7 @@ void main() {
     bool picked(HomeFilter f) => t.widget<FilterChip>(chip(f)).selected;
     int rows() => find.byType(CustomerWorkRow).evaluate().length;
     Finder row(Customer c) => find.byKey(ValueKey('home-row-${c.id}'));
-    final card = find.byKey(const Key('today-progress-card'));
+    final card = find.byKey(const Key('home-work-counts'));
     // The chip row scrolls sideways: bring a chip on screen before tapping it.
     Future<void> pick(HomeFilter f) async {
       await t.ensureVisible(chip(f));
@@ -113,7 +115,9 @@ void main() {
     await settle(t);
     expect(picked(HomeFilter.overdue), isTrue);
 
-    // A count in the summary card picks its filter.
+    // A work count picks its filter (back at the top of the page first: the pick above brought the list up).
+    t.state<ScrollableState>(find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first).position.jumpTo(0);
+    await settle(t, rounds: 2);
     await t.tap(find.descendant(of: card, matching: find.text('${p.due.length}')));
     await settle(t);
     expect(picked(HomeFilter.due), isTrue);
@@ -161,7 +165,7 @@ void main() {
     expect(inSight(HomeFilter.badTag), isTrue);
 
     // A count in the summary card (on the first screen of a small phone) does the same for its own chip.
-    await t.tap(find.descendant(of: find.byKey(const Key('today-progress-card')), matching: find.text('${w.priorities.promised.length}')));
+    await t.tap(find.descendant(of: find.byKey(const Key('home-work-counts')), matching: find.text('${w.priorities.promised.length}')));
     await settle(t, rounds: 8);
     expect(h.read(homeFilterProvider), HomeFilter.promised);
     expect(inSight(HomeFilter.promised), isTrue);
@@ -169,14 +173,14 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('quick actions: nine equal cells in three rows with state and badges; fewer features reflow to 6 and 3; alerts sit above', (t) async {
+  testWidgets('quick actions: nine equal cells in three rows with state and badges; fewer features reflow to 6 and 3; alerts sit under', (t) async {
     final h = await start(t);
     final grid = find.byKey(const Key('quick-grid'));
     List<String> ids() => [for (final e in find.descendant(of: grid, matching: find.byType(InkWell)).evaluate()) (e.widget.key! as ValueKey<String>).value];
     Finder cell(String id) => find.byKey(ValueKey('quick-$id'));
 
     // FR-M-086 (owner request 2026-11-30): Promise leads the grid; Leave, the least used, moved to the bench.
-    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-cash', 'quick-tasks', 'quick-notices', 'quick-requests', 'quick-prospects', 'quick-performance']);
+    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-deposit', 'quick-tasks', 'quick-notices', 'quick-requests', 'quick-prospects', 'quick-performance']);
     final sizes = [for (final id in ids()) t.getSize(find.byKey(ValueKey(id)))];
     for (final s in sizes) {
       expect(s.width, moreOrLessEquals(sizes.first.width, epsilon: 0.5));
@@ -190,30 +194,156 @@ void main() {
     final unread = h.read(unreadNoticesProvider).length;
     expect(unread, greaterThan(0));
     expect(find.descendant(of: cell('notices'), matching: find.text('$unread')), findsOneWidget);
-    expect(find.descendant(of: cell('cash'), matching: find.text('হাতে নগদ')), findsOneWidget);
+    // Owner request 2026-12-09: "জমা" (Deposit) replaced "হাতে নগদ" (Cash in hand).
+    expect(find.descendant(of: cell('deposit'), matching: find.text('জমা')), findsOneWidget);
+    expect(cell('cash'), findsNothing);
 
-    // What is wrong or waiting comes before the shortcuts.
-    expect(t.getTopLeft(find.byType(NoticesTodayBanner)).dy, lessThan(t.getTopLeft(grid).dy));
+    // Owner request 2026-12-09: the shortcuts come first, what is wrong or waiting right under them.
+    expect(t.getTopLeft(find.byType(NoticesTodayBanner)).dy, greaterThan(t.getBottomLeft(grid).dy));
 
     final router = h.read(routerProvider);
-    await t.tap(cell('cash'));
+    await t.tap(cell('deposit'));
     await settle(t);
-    expect(router.routerDelegate.currentConfiguration.last.matchedLocation, '/cash/in-hand');
+    expect(router.routerDelegate.currentConfiguration.last.matchedLocation, '/cash/deposit');
     router.pop();
     await settle(t);
 
     // Two features off: the others move up and the bench fills the grid.
     setFlags(h, {'module.tasks': false, 'module.prospects': false});
     await settle(t);
-    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-cash', 'quick-notices', 'quick-requests', 'quick-performance', 'quick-leave', 'quick-leaderboard']);
+    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-deposit', 'quick-notices', 'quick-requests', 'quick-performance', 'quick-leave', 'quick-leaderboard']);
     // Seven left: two full rows.
     setFlags(h, {'module.requests': false, 'module.cowork': false, 'module.reports': false, 'module.handovers': false});
     await settle(t);
-    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-cash', 'quick-notices', 'quick-leave']);
+    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-deposit', 'quick-notices', 'quick-leave']);
     // Five left: one full row; the rest stays in Me.
     setFlags(h, {'module.notifications': false, 'module.promises': false});
     await settle(t);
-    expect(ids(), ['quick-attendance', 'quick-today-work', 'quick-cash']);
+    expect(ids(), ['quick-attendance', 'quick-today-work', 'quick-deposit']);
     expect(t.takeException(), isNull);
+  });
+
+  group('owner request 2026-12-09', () {
+    /// The page's scroll view (not the filter chips' sideways one).
+    ScrollPosition page(WidgetTester t) => t.state<ScrollableState>(find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first).position;
+
+    for (final (f, kpi) in [
+      (HomeFilter.promised, 'promised'),
+      (HomeFilter.due, 'due'),
+      (HomeFilter.overdue, 'overdue'),
+      (HomeFilter.brokenPromise, 'broken'),
+    ]) {
+      testWidgets('a work count ($kpi) lands on its own section header, right under the filter bar (360 x 780)', (t) async {
+        final h = await start(t, size: const Size(360, 780));
+        final w = h.read(homeWorkProvider).value!;
+        expect(w.count(f), greaterThan(0), reason: 'the demo day has $kpi customers');
+        final counts = find.byKey(const Key('home-work-counts'));
+        final tile = kpi == 'broken' ? find.byKey(const Key('home-kpi-broken')) : find.descendant(of: counts, matching: find.text('${w.count(f)}'));
+        await t.tap(tile.first);
+        await settle(t, rounds: 10);
+        expect(h.read(homeFilterProvider), f);
+        final header = find.byKey(ValueKey('today-section-${f.name}'));
+        expect(header, findsOneWidget);
+        final bar = t.getRect(find.byKey(const Key('home-filters')));
+        final top = t.getTopLeft(header).dy;
+        // The header sits just under the pinned chips (not hidden under them, not further down the page).
+        expect(top, greaterThanOrEqualTo(bar.bottom - 1));
+        expect(top, lessThan(bar.bottom + 16));
+        expect(find.byKey(const Key('today-overview')).hitTestable(), findsNothing, reason: 'the cards above are scrolled away');
+        expect(t.takeException(), isNull);
+      });
+    }
+
+    testWidgets('"N more" lands on the Overdue header too, after the page was already scrolled', (t) async {
+      await start(t, size: const Size(360, 780));
+      await t.scrollUntilVisible(find.byKey(const Key('today-more')), 300, scrollable: find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first);
+      await settle(t);
+      await t.tap(find.byKey(const Key('today-more')));
+      await settle(t, rounds: 10);
+      final bar = t.getRect(find.byKey(const Key('home-filters')));
+      final top = t.getTopLeft(find.byKey(const ValueKey('today-section-overdue'))).dy;
+      expect(top, greaterThanOrEqualTo(bar.bottom - 1));
+      expect(top, lessThan(bar.bottom + 16));
+      expect(page(t).pixels, lessThanOrEqualTo(page(t).maxScrollExtent));
+    });
+
+    testWidgets('360 x 800: the ERP age is on the date line and six shortcuts show without scrolling', (t) async {
+      await start(t, size: const Size(360, 800));
+      expect(page(t).pixels, 0);
+      final grid = find.byKey(const Key('quick-grid'));
+      final cells = [for (final e in find.descendant(of: grid, matching: find.byType(InkWell)).evaluate()) e.widget.key!];
+      expect(cells.length, 9);
+      final navTop = t.getTopLeft(find.byType(NavigationBar)).dy;
+      for (final k in cells.take(6)) {
+        expect(t.getRect(find.byKey(k)).bottom, lessThanOrEqualTo(navTop), reason: '$k is on the first screen');
+      }
+      // The ERP age, once known, sits on the same line as the date.
+      // (A pull-to-refresh tells the ERP time; pumped to its end like erp_fresh_pull_test.dart.)
+      var done = false;
+      unawaited(t.widget<RefreshIndicator>(find.byType(RefreshIndicator).first).onRefresh().whenComplete(() => done = true));
+      for (var i = 0; i < 60 && !done; i++) {
+        await settle(t, rounds: 1);
+      }
+      expect(done, isTrue);
+      await settle(t, rounds: 2);
+      final erp = find.byKey(const Key('home-erp-updated'));
+      expect(erp, findsOneWidget);
+      final line = t.getRect(find.byKey(const Key('home-date-line')));
+      final date = t.getRect(find.byIcon(Icons.calendar_today_rounded));
+      expect(t.getRect(erp).top, lessThan(date.bottom), reason: 'on the same line as the date');
+      expect(t.getRect(erp).bottom, lessThanOrEqualTo(line.bottom));
+      await t.pump(const Duration(seconds: 10)); // the result snack goes away
+      expect(t.takeException(), isNull);
+    });
+
+    for (final (lang, scale, dark) in [('bn', 1.0, false), ('en', 1.0, true), ('bn', 1.3, false), ('en', 1.3, true)]) {
+      testWidgets('overview tabs: one opens full width under both, the other stays plain; again closes ($lang, ${scale}x, ${dark ? 'dark' : 'light'})', (t) async {
+        final h = Harness();
+        await t.runAsync(h.signIn);
+        await t.runAsync(() => h.read(uiPrefsProvider.notifier).update(UiPrefs(language: lang, themeMode: dark ? ThemeMode.dark : ThemeMode.light)));
+        t.view.physicalSize = const Size(360, 1600) * 2;
+        t.view.devicePixelRatio = 2;
+        t.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
+        await settle(t, rounds: 12);
+        final collected = find.byKey(const Key('overview-collected'));
+        final attendance = find.byKey(const Key('overview-attendance'));
+        final cRect = t.getRect(collected), aRect = t.getRect(attendance);
+        expect(cRect.top, moreOrLessEquals(aRect.top));
+        expect(cRect.height, moreOrLessEquals(aRect.height));
+        expect(cRect.width, moreOrLessEquals(aRect.width, epsilon: 1));
+        expect(cRect.height, greaterThanOrEqualTo(48));
+        bool openTab(Finder f) => t.widget<Semantics>(find.ancestor(of: f, matching: find.byType(Semantics)).first).properties.expanded ?? false;
+
+        await t.tap(collected);
+        await settle(t);
+        final panel = find.byKey(const Key('overview-collected-panel'));
+        expect(panel, findsOneWidget);
+        expect(t.getRect(panel).width, moreOrLessEquals(cRect.width * 2 + 8, epsilon: 1));
+        expect(t.getTopLeft(panel).dy, greaterThan(cRect.bottom));
+        expect(openTab(collected), isTrue);
+        expect(openTab(attendance), isFalse);
+        expect(find.byKey(const Key('collected-cash')), findsOneWidget);
+
+        await t.tap(attendance);
+        await settle(t);
+        expect(panel, findsNothing);
+        expect(find.byKey(const Key('overview-attendance-panel')), findsOneWidget);
+        expect(openTab(attendance), isTrue);
+        // Times on one line each: every duty row is a single line of text tall (no wrapping), even at 1.3.
+        for (final id in ['shift', 'out']) {
+          final row = find.byKey(Key('duty-row-$id'));
+          expect(row, findsOneWidget);
+          expect(t.getSize(row).height, lessThan(24 * scale + 16), reason: id);
+        }
+        await t.tap(attendance);
+        await settle(t);
+        expect(find.byKey(const Key('overview-attendance-panel')), findsNothing);
+        expect(collected, findsOneWidget);
+        expect(t.takeException(), isNull);
+      });
+    }
   });
 }

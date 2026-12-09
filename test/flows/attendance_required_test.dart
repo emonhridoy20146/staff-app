@@ -80,9 +80,9 @@ void main() {
     await settle(t);
   }
 
-  testWidgets('super admin: no duty card or attendance tile on Home, no attendance card in Me, no work-in button', (t) async {
+  testWidgets('super admin: no attendance overview tab or attendance tile on Home, no attendance card in Me, no work-in button', (t) async {
     final h = await start(t, required: false);
-    expect(find.byType(DutyCard), findsNothing);
+    expect(find.byType(DutyGlance), findsNothing);
     await showGrid(t);
     expect(find.byKey(const ValueKey('quick-today-work')), findsOneWidget); // the grid is there
     expect(find.byKey(const ValueKey('quick-attendance')), findsNothing);
@@ -96,9 +96,9 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
-  testWidgets('field staff: the duty card is there as before', (t) async {
+  testWidgets('field staff: the attendance overview tab is there as before', (t) async {
     await start(t);
-    expect(find.byType(DutyCard), findsOneWidget);
+    expect(find.byType(DutyGlance), findsOneWidget);
     await showGrid(t);
     expect(find.byKey(const ValueKey('quick-attendance')), findsOneWidget);
     expect(find.text('উপস্থিতি'), findsWidgets);

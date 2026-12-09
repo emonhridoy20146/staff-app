@@ -11,7 +11,8 @@ import '../../../core/ui/money_text.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../customers/customers.dart';
-import 'promises.dart' show latestMakerLabel, latestOwnerLabel;
+import '../../../core/permissions/permission_service.dart';
+import 'promises.dart' show latestMakerLabel, latestOwnerLabel, PromiseFollowUpButton, showPromiseSheet;
 
 /// The tabs of the Promise screen (FR-M-086), in this order.
 enum PromiseTab { broken, today, upcoming, all }
@@ -73,6 +74,9 @@ final promiseListsProvider = Provider<AsyncValue<PromiseLists>>((ref) {
 /// The Promise screen (FR-M-086, owner request 2026-11-30), opened from the Home quick action: ভাঙা (broken and
 /// partly kept, newest break first, with days since, ×N, who took the promise and paid of promised) · আজ · আসছে ·
 /// সব, each with its count. A row opens the customer. Everything from the phone, offline; pull down syncs.
+/// Owner request 2026-12-09: the screen carries the promise actions that left Home — "নতুন প্রতিশ্রুতি" (pick a
+/// customer, then the promise sheet; a broken customer's new promise is its follow-up) and, on each broken row,
+/// "নতুন প্রতিশ্রুতি (ফলো-আপ)".
 class PromisesScreen extends ConsumerWidget {
   const PromisesScreen({super.key, this.initialTab = PromiseTab.broken});
   final PromiseTab initialTab;
@@ -83,6 +87,7 @@ class PromisesScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final f = ref.watch(fmtProvider);
     final lists = ref.watch(promiseListsProvider);
+    final canCreate = ref.watch(accessProvider).can(Perm.promiseCreate);
     String label(PromiseTab t) => switch (t) {
           PromiseTab.broken => l.promiseTabBroken,
           PromiseTab.today => l.promiseTabToday,
@@ -116,10 +121,21 @@ class PromisesScreen extends ConsumerWidget {
             ],
           ),
         ),
+        floatingActionButton: canCreate
+            ? FloatingActionButton.extended(
+                key: const Key('promise-new'),
+                onPressed: () async {
+                  final id = await context.push<String>('/promises/new');
+                  if (id != null && context.mounted) await showPromiseSheet(context, id);
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l.promiseNewAction),
+              )
+            : null,
         body: lists.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => PullToRefresh(child: PullableFill(child: EmptyState(icon: Icons.error_outline_rounded, title: l.errorGeneric, body: ''))),
-          data: (p) => TabBarView(children: [for (final t in PromiseTab.values) _TabList(tab: t, customers: p.of(t))]),
+          data: (p) => TabBarView(children: [for (final t in PromiseTab.values) _TabList(tab: t, customers: p.of(t), followUp: canCreate && t == PromiseTab.broken)]),
         ),
       ),
     );
@@ -127,9 +143,12 @@ class PromisesScreen extends ConsumerWidget {
 }
 
 class _TabList extends StatelessWidget {
-  const _TabList({required this.tab, required this.customers});
+  const _TabList({required this.tab, required this.customers, required this.followUp});
   final PromiseTab tab;
   final List<Customer> customers;
+
+  /// The broken tab, for a user who may take promises: each row has its follow-up action (moved from Home).
+  final bool followUp;
 
   @override
   Widget build(BuildContext context) {
@@ -150,14 +169,28 @@ class _TabList extends StatelessWidget {
       child: ListView.separated(
         key: ValueKey('promise-list-${tab.name}'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(Space.screen, Space.s12, Space.screen, Space.s48),
+        // Room under the last row for the "new promise" button.
+        padding: const EdgeInsets.fromLTRB(Space.screen, Space.s12, Space.screen, Space.s48 + Sizes.primaryButton),
         itemCount: customers.length,
         separatorBuilder: (_, _) => const SizedBox(height: Space.s8),
         itemBuilder: (context, i) => DecoratedBox(
           decoration: BoxDecoration(color: cs.surface, borderRadius: Radii.brXl, border: Border.all(color: cs.outlineVariant)),
           child: ClipRRect(
             borderRadius: Radii.brXl,
-            child: Material(type: MaterialType.transparency, child: PromiseCustomerRow(key: ValueKey('promise-row-${customers[i].id}'), customer: customers[i])),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                PromiseCustomerRow(key: ValueKey('promise-row-${customers[i].id}'), customer: customers[i]),
+                if (followUp)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.s8, 0, Space.s8, Space.s4),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: PromiseFollowUpButton(key: ValueKey('promise-follow-up-${customers[i].id}'), customerId: customers[i].id),
+                    ),
+                  ),
+              ]),
+            ),
           ),
         ),
       ),
@@ -224,6 +257,56 @@ class PromiseCustomerRow extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "নতুন প্রতিশ্রুতি" (owner request 2026-12-09): pick the customer (today's promised, due and overdue first, then the
+/// rest of the work scope; search by name, code or phone). It pops with the customer's id; the Promise screen then
+/// opens the promise sheet.
+/// From the phone's own database, offline.
+class PromiseCustomerPicker extends ConsumerStatefulWidget {
+  const PromiseCustomerPicker({super.key});
+  @override
+  ConsumerState<PromiseCustomerPicker> createState() => _PromiseCustomerPickerState();
+}
+
+class _PromiseCustomerPickerState extends ConsumerState<PromiseCustomerPicker> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final all = ref.watch(promiseScopeCustomersProvider).value ?? const <Customer>[];
+    final p = prioritize(all, ref.watch(todayProvider), myUserId: ref.watch(myCustomerUserIdProvider));
+    final first = {...p.promised, ...p.due, ...p.overdue};
+    final ordered = [...first, ...all.where((c) => !first.contains(c))].where((c) => !c.onlyReturned).toList();
+    final q = SearchQuery(_q);
+    final items = q.isEmpty ? ordered : ordered.where((c) => q.matches(c.row.searchText)).toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(l.promisePickCustomer)),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.s8),
+          child: TextField(
+            key: const Key('promise-pick-search'),
+            onChanged: (v) => setState(() => _q = v),
+            decoration: InputDecoration(hintText: l.customersSearch, prefixIcon: const Icon(Icons.search_rounded)),
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const Divider(indent: 76, height: 1),
+            itemBuilder: (_, i) => CustomerTile(
+              key: ValueKey('promise-pick-${items[i].id}'),
+              customer: items[i],
+              // Back on the Promise screen first: the sheet opens over it (see [PromisesScreen]).
+              onTap: () => context.pop(items[i].id),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

@@ -1,8 +1,9 @@
-import 'package:flutter/rendering.dart' show RenderShiftedBox, BoxParentData;
+import 'package:flutter/rendering.dart' show RenderShiftedBox, BoxParentData, RenderAbstractViewport;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api/api_models.dart' show MyTarget;
 import '../../../core/feature/feature_manifest.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
@@ -15,7 +16,6 @@ import '../../../core/ui/sync_progress.dart';
 import '../../../core/ui/chips.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/erp_freshness.dart';
-import '../../../core/ui/expand_hint.dart';
 import '../../../core/ui/money_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../attendance/attendance.dart';
@@ -33,7 +33,9 @@ const todayOverdueLimit = 8;
 String greetingFor(AppLocalizations l, int dhakaHour, String name) =>
     dhakaHour < 12 ? l.greetingMorning(name) : (dhakaHour < 17 ? l.greetingAfternoon(name) : l.greetingEvening(name));
 
-/// Today (FR-M-004, FR-M-005). Home v2 (owner request 2026-11-26, design guide §5.1, `docs/design/home-settings-v2.md`):
+/// Today (FR-M-004, FR-M-005). Home v3 (owner request 2026-12-09, FR-M-106): header (greeting, sync; date and ERP
+/// age on one line) → Collected today | Attendance tabs → the four work counts → the quick-action grid → alerts →
+/// the features' cards → the work list. Before, Home v2 (owner request 2026-11-26, design guide §5.1, `docs/design/home-settings-v2.md`):
 /// header (greeting, date, sync) → summary card (today's collection and the three work counts) → duty → what is
 /// wrong or waiting (alerts) → the quick-action grid → the features' cards → the work list with its filter
 /// chips. A filter shows only that list; All keeps the three sections in priority order. Skeleton rows while
@@ -47,16 +49,41 @@ class TodayScreen extends ConsumerStatefulWidget {
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   final _listKey = GlobalKey(debugLabel: 'today-work-list');
+  final _sectionKeys = {for (final f in HomeFilter.values) f: GlobalKey(debugLabel: 'today-section-${f.name}')};
 
-  /// A count in the summary card, "N more" and "show all" pick a filter and bring the work list up.
+  /// Where the work list (its pinned filter bar) starts in the page, from the last layout: the tail space under the
+  /// list is sized from it so any section can be brought up under the filter bar, however short the list is.
+  double _listTop = 0;
+
+  /// A count on Home, "N more" and "show all" pick a filter and bring its section up (owner report 2026-12-09):
+  /// the section's own header lands right under the pinned filter bar, measured after the frame that built it.
   void _show(HomeFilter f) {
     ref.read(homeFilterProvider.notifier).pick(f);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _listKey.currentContext;
-      if (!mounted || ctx == null) return;
-      final reduce = MediaQuery.disableAnimationsOf(context);
-      Scrollable.ensureVisible(ctx, duration: reduce ? Duration.zero : Motion.slow, curve: Motion.standard);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(f, settle: true));
+  }
+
+  /// Scrolls the page so [f]'s section header sits under the filter bar (All: the list title at the top). A second
+  /// pass after the scroll corrects for anything that changed size meanwhile (e.g. a card above that loaded late).
+  Future<void> _reveal(HomeFilter f, {required bool settle}) async {
+    if (!mounted) return;
+    final header = _sectionKeys[f]?.currentContext;
+    final ctx = f == HomeFilter.all ? _listKey.currentContext : (header ?? _listKey.currentContext);
+    final box = ctx?.findRenderObject();
+    if (ctx == null || box == null || !box.attached) return;
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    final position = Scrollable.maybeOf(ctx)?.position;
+    if (viewport == null || position == null) return;
+    // The filter bar stays pinned over the top of the list, so a section header goes just under it.
+    final under = ctx == header ? homeFilterBarExtent : 0.0;
+    final to = (viewport.getOffsetToReveal(box, 0).offset - under).clamp(position.minScrollExtent, position.maxScrollExtent);
+    if ((position.pixels - to).abs() < 0.5) return;
+    final still = !settle || MediaQuery.disableAnimationsOf(context);
+    if (still) {
+      position.jumpTo(to);
+    } else {
+      await position.animateTo(to, duration: Motion.slow, curve: Motion.standard);
+    }
+    if (settle && mounted) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(f, settle: false));
   }
 
   @override
@@ -91,37 +118,55 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, 0),
               sliver: SliverList.list(children: [
-                _ProgressCard(
-                  priorities: work.value?.priorities,
-                  // FR-M-086: the broken-promise count, while promises are on for this user (its filter is offered).
-                  broken: filters.contains(HomeFilter.brokenPromise) ? work.value?.brokenPromise.length : null,
-                  onKpi: _show,
-                ),
-                if (ref.watch(attendanceShownProvider)) const _Gap(child: DutyCard()),
-                // v2: what is wrong or waiting comes before the shortcuts, so nine tiles never push it under the fold.
+                // Owner request 2026-12-09: Collected today and Attendance as two compact tabs, one open at a time.
+                const _OverviewPair(),
+                if (ref.watch(attendanceShownProvider)) const _Gap(child: DutyOfficeOverStrip()),
+                if (work.value case final w?)
+                  _Gap(
+                    child: _WorkCounts(
+                      priorities: w.priorities,
+                      // FR-M-086: the broken-promise count, while promises are on for this user (its filter is offered).
+                      broken: filters.contains(HomeFilter.brokenPromise) ? w.brokenPromise.length : null,
+                      onKpi: _show,
+                    ),
+                  ),
+                // Owner request 2026-12-09: the shortcuts come up so two rows show on a 360 x 800 phone without
+                // scrolling; what is wrong or waiting follows right under them.
+                const _Gap(child: _QuickGrid()),
                 for (final c in cards)
                   if (c.alert) _Gap(child: c.builder(context)),
                 const _CashWarning(),
-                const _Gap(child: _QuickGrid()),
                 for (final c in cards)
                   if (!c.alert) _Gap(child: c.builder(context)),
               ]),
             ),
             SliverToBoxAdapter(child: KeyedSubtree(key: _listKey, child: const _WorkListTitle())),
             ...work.when(
-              loading: () => [const SliverToBoxAdapter(child: _WorkSkeleton())],
+              loading: () => [const SliverToBoxAdapter(child: _WorkSkeleton()), const SliverToBoxAdapter(child: SizedBox(height: Space.s48))],
               error: (_, _) => [
                 SliverToBoxAdapter(child: _CalmCard(child: EmptyState(icon: Icons.error_outline_rounded, title: l.errorGeneric, body: ''))),
+                const SliverToBoxAdapter(child: SizedBox(height: Space.s48)),
               ],
               data: (w) => [
+                // Marks where the list starts, for the tail space below.
+                SliverLayoutBuilder(builder: (context, c) {
+                  _listTop = c.precedingScrollExtent;
+                  return const SliverToBoxAdapter(child: SizedBox.shrink());
+                }),
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _FilterBarDelegate(background: cs.surfaceContainerLowest, child: _FilterBar(filters: filters, picked: filter, work: w)),
                 ),
                 ..._list(context, w, filter, canCollect),
+                // Space under a short list, so a picked section can still come up under the filter bar (B, owner
+                // report 2026-12-09: "Promised today" stopped inside the cards above). Never less than 48 dp.
+                SliverLayoutBuilder(builder: (context, c) {
+                  final below = c.precedingScrollExtent - _listTop;
+                  final fill = c.viewportMainAxisExtent - below;
+                  return SliverToBoxAdapter(child: SizedBox(key: const Key('today-tail'), height: fill > Space.s48 ? fill : Space.s48));
+                }),
               ],
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: Space.s48)),
           ],
         ),
       ),
@@ -176,7 +221,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     if (list.isEmpty) return const [];
     final look = _lookOf(context, group);
     return [
-      SliverToBoxAdapter(child: _ToneHeader(title: look.title, icon: look.icon, count: total ?? list.length, style: look.style)),
+      SliverToBoxAdapter(child: KeyedSubtree(key: _sectionKeys[group], child: _ToneHeader(key: ValueKey('today-section-${group.name}'), title: look.title, icon: look.icon, count: total ?? list.length, style: look.style))),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: Space.screen),
         sliver: _RowsCard(customers: list, canCollect: canCollect),
@@ -296,13 +341,16 @@ class _FilterBarState extends ConsumerState<_FilterBar> {
   }
 }
 
+/// The height of the pinned filter bar: a 48 dp chip and its padding.
+const homeFilterBarExtent = Sizes.minTarget + Space.s8;
+
 /// Keeps the filter chips under the top bar while the list scrolls; a hairline shows once rows pass under it.
 class _FilterBarDelegate extends SliverPersistentHeaderDelegate {
   _FilterBarDelegate({required this.background, required this.child});
   final Color background;
   final Widget child;
 
-  static const _height = Sizes.minTarget + Space.s8;
+  static const _height = homeFilterBarExtent;
 
   @override
   double get minExtent => _height;
@@ -367,7 +415,9 @@ class _RowsCard extends StatelessWidget {
   }
 }
 
-/// Greeting, date and sync state; the greeting may wrap at large text sizes instead of being cut.
+/// Greeting and sync state, then one quiet line with the date and when the office last read the ERP (owner request
+/// 2026-12-09: the ERP age moved onto the date line so the overview sits higher). The greeting may wrap at large
+/// text sizes instead of being cut; on the date line the ERP age gives way first (ends in "…").
 class _HomeHeader extends ConsumerWidget {
   const _HomeHeader();
 
@@ -383,30 +433,36 @@ class _HomeHeader extends ConsumerWidget {
     final now = ref.watch(clockProvider).nowDhaka();
     final name = user?.name.of(lang).split(' ').first ?? '';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.screen, Space.s20, Space.s12, Space.s16),
+      padding: const EdgeInsets.fromLTRB(Space.screen, Space.s12, Space.s12, Space.s12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Semantics(
-                header: true,
-                child: Text(greetingFor(l, now.hour, name), style: t.headlineSmall!.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
-              ),
-              const SizedBox(height: Space.s2),
-              Row(children: [
-                Icon(Icons.calendar_today_rounded, size: 16, color: cs.onSurfaceVariant),
-                const SizedBox(width: Space.s4),
-                Flexible(
-                  child: Text(f.date(ref.watch(todayProvider), withYear: true), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
-                ),
-              ]),
-              // FR-M-088: when the office last read the ERP, quietly under the date.
-              ErpUpdatedLine(now: ref.watch(clockProvider).nowUtc()),
-            ]),
+            child: Semantics(
+              header: true,
+              child: Text(greetingFor(l, now.hour, name), style: t.headlineSmall!.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
+            ),
           ),
           const SizedBox(width: Space.s8),
           SyncChip(onTap: () => context.push('/sync')),
         ]),
+        const SizedBox(height: Space.s2),
+        Padding(
+          padding: const EdgeInsets.only(right: Space.s4),
+          // One line: the date keeps its room (up to 55 %), the ERP age takes the rest and ends in "…" when it must.
+          child: LayoutBuilder(
+            builder: (context, box) => Row(key: const Key('home-date-line'), children: [
+              Icon(Icons.calendar_today_rounded, size: 16, color: cs.onSurfaceVariant),
+              const SizedBox(width: Space.s4),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.55),
+                child: Text(f.date(ref.watch(todayProvider), withYear: true), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: Space.s12),
+              // FR-M-088: when the office last read the ERP.
+              Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: ErpUpdatedLine(now: ref.watch(clockProvider).nowUtc()))),
+            ]),
+          ),
+        ),
         // Owner report 2026-12-03: the first download continues here after its first page.
         const Padding(padding: EdgeInsets.only(right: Space.s4), child: SnapshotDownloadChip()),
       ]),
@@ -436,7 +492,7 @@ class _WorkListTitle extends StatelessWidget {
 
 /// Section header: a toned icon square, the title and a toned count pill.
 class _ToneHeader extends ConsumerWidget {
-  const _ToneHeader({required this.title, required this.icon, required this.count, required this.style});
+  const _ToneHeader({super.key, required this.title, required this.icon, required this.count, required this.style});
   final String title;
   final IconData icon;
   final int count;
@@ -477,7 +533,7 @@ class _ToneHeader extends ConsumerWidget {
 
 /// The one card style of Home: surface, 16 dp corners, hairline border, a soft shadow in light mode.
 class _SurfaceCard extends StatelessWidget {
-  const _SurfaceCard({required this.child});
+  const _SurfaceCard({super.key, required this.child});
   final Widget child;
 
   @override
@@ -699,23 +755,23 @@ class _QuickCell extends ConsumerWidget {
   }
 }
 
-/// The summary card (the Home's "hero"). Owner request 2026-11-23: compact by default (amount, target and its
-/// bar); a tap opens the visit target, cash / mobile / visits and the cash meter. The "Details ▾" pill says it can
-/// be opened. 2026-11-26: the three work counts (promised / due / overdue) sit under the bar as KPI tiles in their
-/// status colours; a tap scrolls to that section.
-class _ProgressCard extends ConsumerStatefulWidget {
-  const _ProgressCard({required this.priorities, required this.onKpi, this.broken});
-  final TodayPriorities? priorities;
-  final ValueChanged<HomeFilter> onKpi;
+/// Which overview tab is open on Home (one at a time, or none).
+enum _Overview { collected, attendance }
 
-  /// How many customers are in the broken list (FR-M-086); null when promises are off for this user.
-  final int? broken;
+/// Collected today and Attendance (owner request 2026-12-09, FR-M-004 / FR-M-005): two compact tabs side by side,
+/// each a title, one key figure and a "View details" pill. A tap opens that tab's details full width under both;
+/// the open tab is filled and joined to its panel, the other stays plain. A second tap closes it. Without
+/// attendance for this user, Collected today is the only tab.
+class _OverviewPair extends ConsumerStatefulWidget {
+  const _OverviewPair();
   @override
-  ConsumerState<_ProgressCard> createState() => _ProgressCardState();
+  ConsumerState<_OverviewPair> createState() => _OverviewPairState();
 }
 
-class _ProgressCardState extends ConsumerState<_ProgressCard> {
-  bool _open = false;
+class _OverviewPairState extends ConsumerState<_OverviewPair> {
+  _Overview? _open;
+
+  void _toggle(_Overview o) => setState(() => _open = _open == o ? null : o);
 
   @override
   Widget build(BuildContext context) {
@@ -723,13 +779,191 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final f = ref.watch(fmtProvider);
+    final totals = ref.watch(todayTotalsProvider).value ?? const DayTotals();
+    final target = _myTarget(ref)?.amountPoisha ?? 0;
+    final ratio = target <= 0 ? 0.0 : (totals.total / target).clamp(0.0, 1.0);
+    final withDuty = ref.watch(attendanceShownProvider);
+    final open = withDuty || _open != _Overview.attendance ? _open : null;
+
+    final collected = _OverviewTab(
+      tabKey: 'overview-collected',
+      icon: Icons.account_balance_wallet_rounded,
+      title: l.todayCollected,
+      a11y: l.todayCollectedDetails,
+      open: open == _Overview.collected,
+      onTap: () => _toggle(_Overview.collected),
+      figure: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: MoneyText(totals.total, key: const Key('collected-total'), style: AppTheme.tabular(t.titleLarge!).copyWith(fontWeight: FontWeight.w700)),
+        ),
+        Text(
+          target > 0 ? l.homeTargetPct(f.num((ratio * 100).floor())) : l.boardCount(f.num(totals.count)),
+          key: const Key('collected-count'),
+          style: t.labelMedium!.copyWith(color: ratio >= 1 ? context.semanticColors.success.fg : cs.onSurfaceVariant),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ]),
+    );
+    final attendance = _OverviewTab(
+      tabKey: 'overview-attendance',
+      icon: Icons.event_available_rounded,
+      title: l.meAttendance,
+      a11y: l.dutyDetails,
+      open: open == _Overview.attendance,
+      onTap: () => _toggle(_Overview.attendance),
+      figure: const DutyGlance(),
+    );
+
+    return Column(key: const Key('today-overview'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: collected),
+          if (withDuty) ...[const SizedBox(width: Space.s8), Expanded(child: attendance)],
+        ]),
+      ),
+      AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Motion.base,
+        curve: Motion.standard,
+        alignment: Alignment.topCenter,
+        child: open == null
+            ? const SizedBox(width: double.infinity)
+            : Padding(
+                padding: const EdgeInsets.only(top: Space.s8),
+                child: _OverviewPanel(
+                  panelKey: open == _Overview.collected ? 'overview-collected-panel' : 'overview-attendance-panel',
+                  child: open == _Overview.collected ? const _CollectedDetails() : const _AttendanceDetails(),
+                ),
+              ),
+      ),
+    ]);
+  }
+}
+
+/// My target for today (1.10.0, from the last pull; ignored once stale or with targets off).
+MyTarget? _myTarget(WidgetRef ref) {
+  final my = ref.watch(myTargetProvider);
+  return ref.watch(accessProvider).flag('module.targets') && my != null && my.businessDate == ref.watch(todayProvider) ? my : null;
+}
+
+/// One overview tab: icon and title, the key figure, and the "View details ▾ / Hide ▴" pill. The whole tab is the
+/// button (at least 48 dp). Open: filled in the primary container colour with a primary outline, like its panel.
+class _OverviewTab extends StatelessWidget {
+  const _OverviewTab({required this.tabKey, required this.icon, required this.title, required this.a11y, required this.open, required this.onTap, required this.figure});
+  final String tabKey;
+  final IconData icon;
+  final String title;
+  final String a11y;
+  final bool open;
+  final VoidCallback onTap;
+  final Widget figure;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final fg = open ? cs.onPrimaryContainer : cs.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: open,
+      expanded: open,
+      label: a11y,
+      child: Material(
+        key: Key(tabKey),
+        color: open ? cs.primaryContainer : cs.surface,
+        shape: RoundedRectangleBorder(borderRadius: Radii.brXl, side: BorderSide(color: open ? cs.primary : cs.outlineVariant, width: open ? 1.5 : 1)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Sizes.minTarget),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Space.s12, Space.s8, Space.s8, Space.s8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Icon(icon, size: 16, color: open ? cs.onPrimaryContainer : cs.primary),
+                  const SizedBox(width: Space.s4),
+                  Expanded(child: Text(title, style: t.labelLarge!.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ]),
+                const SizedBox(height: Space.s2),
+                figure,
+                const Spacer(),
+                const SizedBox(height: Space.s4),
+                ExcludeSemantics(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: open ? cs.primary : cs.primary.withValues(alpha: 0.12),
+                      borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(Space.s8, Space.s2, Space.s4, Space.s2),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Flexible(
+                          child: Text(
+                            open ? l.expandHide : l.homeViewDetails,
+                            style: t.labelMedium!.copyWith(color: open ? cs.onPrimary : cs.primary, fontWeight: FontWeight.w600),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        AnimatedRotation(
+                          turns: open ? 0.5 : 0,
+                          duration: Motion.base,
+                          child: Icon(Icons.expand_more_rounded, size: 18, color: open ? cs.onPrimary : cs.primary),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The open tab's details: the card style of Home with the open tab's primary outline.
+class _OverviewPanel extends StatelessWidget {
+  const _OverviewPanel({required this.panelKey, required this.child});
+  final String panelKey;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      key: Key(panelKey),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: Radii.brXl,
+        border: Border.all(color: cs.primary, width: 1.5),
+        boxShadow: Shadows.of(Theme.of(context).brightness, Shadows.sm),
+      ),
+      child: Padding(padding: const EdgeInsets.all(Space.s12), child: child),
+    );
+  }
+}
+
+/// Collected today, opened: the target and its bar, today's money in four plain numbers (two by two), the visits
+/// (with the visit target when there is one) and the way to the Deposit screen.
+class _CollectedDetails extends ConsumerWidget {
+  const _CollectedDetails();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final f = ref.watch(fmtProvider);
     final access = ref.watch(accessProvider);
     final totals = ref.watch(todayTotalsProvider).value ?? const DayTotals();
     final split = ref.watch(todayVisitSplitProvider).value ?? (solo: 0, coWork: 0);
-    final visits = split.solo + split.coWork;
-    // My target for today (1.10.0, from the last pull; ignored once stale).
-    final my = ref.watch(myTargetProvider);
-    final mine = access.flag('module.targets') && my != null && my.businessDate == ref.watch(todayProvider) ? my : null;
+    final mine = _myTarget(ref);
     final target = mine?.amountPoisha ?? 0;
     final ratio = target <= 0 ? 0.0 : (totals.total / target).clamp(0.0, 1.0);
     final visitTarget = mine?.visits ?? 0.0;
@@ -737,150 +971,126 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
     final visitRatio = visitTarget <= 0 ? 0.0 : (credit / visitTarget).clamp(0.0, 1.0);
     final offDay = mine != null && !mine.workingDay;
     final showCash = access.flag('module.cash') && access.can(Perm.cashView);
-    final cash = ref.watch(cashOnHandProvider).value;
     final done = context.semanticColors.success.fg;
-    final p = widget.priorities;
-    final st = context.statusColors;
 
-    final details = <Widget>[
-      const SizedBox(height: Space.s16),
-      Container(
-        padding: const EdgeInsets.all(Space.s12),
-        decoration: BoxDecoration(color: cs.surfaceContainerLow, borderRadius: Radii.brLg, border: Border.all(color: cs.outlineVariant)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (visitTarget > 0) ...[
-            Row(children: [
-              Icon(Icons.where_to_vote_outlined, size: 18, color: cs.onSurfaceVariant),
-              const SizedBox(width: Space.s4),
-              Expanded(child: Text(l.todayVisitTarget, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant))),
-              Text(
-                l.todayVisitTargetOf(f.dec(credit), f.dec(visitTarget)),
-                style: AppTheme.tabular(t.titleSmall!).copyWith(color: visitRatio >= 1 ? done : null),
-              ),
-            ]),
-            const SizedBox(height: Space.s4),
-            ClipRRect(
-              borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
-              child: LinearProgressIndicator(value: visitRatio, minHeight: 6, color: visitRatio >= 1 ? done : cs.primary),
-            ),
-            const SizedBox(height: Space.s16),
-          ],
-          CollectedTiles(cash: totals.cash, nonCash: totals.mobile),
-          const SizedBox(height: Space.s12),
-          _Metric(
-            icon: Icons.where_to_vote_outlined,
-            label: l.todayVisits,
-            value: f.num(visits),
-            hint: split.coWork > 0 ? l.todayVisitsJoint(f.num(split.coWork)) : null,
+    Widget bar(double v, Color c) => ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
+          child: LinearProgressIndicator(value: v, minHeight: 6, color: c),
+        );
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Target: words on the left, the share met on the right, the bar under both.
+      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(
+          child: Wrap(spacing: Space.s8, runSpacing: Space.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(target > 0 ? l.todayOfTarget(f.money(target)) : (offDay ? l.todayOffDay : l.todayNoTarget), style: AppTheme.tabular(t.bodyMedium!).copyWith(color: cs.onSurfaceVariant)),
+            if (ratio >= 1)
+              _TargetMet(label: l.todayTargetMet)
+            else if (mine?.source == 'personal' && target > 0)
+              Text(l.todayTargetPersonal, style: t.labelMedium!.copyWith(color: cs.primary)),
+          ]),
+        ),
+        if (target > 0) Text(l.homeTargetPct(f.num((ratio * 100).floor())), style: AppTheme.tabular(t.labelLarge!).copyWith(color: ratio >= 1 ? done : cs.onSurfaceVariant)),
+      ]),
+      if (target > 0) ...[const SizedBox(height: Space.s4), bar(ratio, ratio >= 1 ? done : cs.primary)],
+      const SizedBox(height: Space.s12),
+      CollectedTiles(
+        cash: totals.cash,
+        nonCash: totals.mobile,
+        deposited: showCash ? ref.watch(todayDepositedProvider).value ?? 0 : null,
+        inHand: showCash ? ref.watch(cashOnHandProvider).value?.onHand ?? 0 : null,
+      ),
+      const SizedBox(height: Space.s12),
+      Row(children: [
+        Icon(Icons.where_to_vote_outlined, size: 18, color: cs.onSurfaceVariant),
+        const SizedBox(width: Space.s8),
+        Expanded(
+          child: Text(
+            [l.todayVisits, if (split.coWork > 0) l.todayVisitsJoint(f.num(split.coWork))].join(' · '),
+            style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          if (showCash) ...[
-            const Divider(height: Space.s32),
-            const CashMeter(compact: true),
-          ],
-        ]),
-      ),
-    ];
+        ),
+        const SizedBox(width: Space.s8),
+        Text(
+          visitTarget > 0 ? l.todayVisitTargetOf(f.dec(credit), f.dec(visitTarget)) : f.num(split.solo + split.coWork),
+          key: const Key('collected-visits'),
+          style: AppTheme.tabular(t.titleSmall!).copyWith(color: visitTarget > 0 && visitRatio >= 1 ? done : null),
+        ),
+      ]),
+      if (visitTarget > 0) ...[const SizedBox(height: Space.s4), bar(visitRatio, visitRatio >= 1 ? done : cs.primary)],
+      if (showCash) ...[
+        const SizedBox(height: Space.s8),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            key: const Key('collected-open-deposit'),
+            style: TextButton.styleFrom(minimumSize: const Size(Sizes.minTarget, Sizes.minTarget)),
+            onPressed: () => context.push('/cash/deposit'),
+            icon: const Icon(Icons.savings_rounded),
+            label: Text(l.homeOpenDeposit),
+          ),
+        ),
+      ],
+    ]);
+  }
+}
 
-    return DecoratedBox(
-      key: const Key('today-progress-card'),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: Radii.brXl,
-        border: Border.all(color: cs.outlineVariant),
-        boxShadow: Shadows.of(Theme.of(context).brightness, Shadows.md),
+/// Attendance, opened: the day's facts and the way to the Attendance screen (where work starts and ends).
+class _AttendanceDetails extends StatelessWidget {
+  const _AttendanceDetails();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const DutyDetails(),
+      const SizedBox(height: Space.s4),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TextButton.icon(
+          key: const Key('attendance-open'),
+          style: TextButton.styleFrom(minimumSize: const Size(Sizes.minTarget, Sizes.minTarget)),
+          onPressed: () => context.push('/attendance'),
+          icon: const Icon(Icons.arrow_forward_rounded),
+          label: Text(l.homeOpenAttendance),
+        ),
       ),
-      child: ClipRRect(
-        borderRadius: Radii.brXl,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // A brand stripe on top: the one place Home uses the primary colour as a surface accent.
-            Container(height: Space.s4, color: cs.primary),
-            Semantics(
-              button: true,
-              expanded: _open,
-              label: l.todayCollectedDetails,
-              child: InkWell(
-                onTap: () => setState(() => _open = !_open),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.s16, Space.s12, Space.s12, Space.s16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Container(
-                        width: Space.s32,
-                        height: Space.s32,
-                        decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: Radii.brMd),
-                        child: Icon(Icons.account_balance_wallet_rounded, size: 18, color: cs.onPrimaryContainer),
-                      ),
-                      const SizedBox(width: Space.s8),
-                      Expanded(child: Text(l.todayCollected, style: t.titleSmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis)),
-                      const SizedBox(width: Space.s8),
-                      ExpandHint(open: _open),
-                    ]),
-                    const SizedBox(height: Space.s8),
-                    Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                      MoneyText(totals.total, style: t.headlineMedium!.copyWith(fontWeight: FontWeight.w700)),
-                      const SizedBox(width: Space.s8),
-                      Flexible(child: Text(l.boardCount(f.num(totals.count)), key: const Key('collected-count'), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    ]),
-                    if (showCash) ...[
-                      const SizedBox(height: Space.s4),
-                      CollectedGlance(deposited: ref.watch(todayDepositedProvider).value ?? 0, inHand: cash?.onHand ?? 0),
-                    ],
-                    const SizedBox(height: Space.s4),
-                    Wrap(spacing: Space.s8, runSpacing: Space.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text(
-                        target > 0 ? l.todayOfTarget(f.money(target)) : (offDay ? l.todayOffDay : l.todayNoTarget),
-                        style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant),
-                      ),
-                      if (ratio >= 1)
-                        _TargetMet(label: l.todayTargetMet)
-                      else if (mine?.source == 'personal' && target > 0)
-                        Text(l.todayTargetPersonal, style: t.labelMedium!.copyWith(color: cs.primary)),
-                    ]),
-                    if (target > 0) ...[
-                      const SizedBox(height: Space.s12),
-                      Row(children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
-                            child: LinearProgressIndicator(value: ratio, minHeight: 10, color: ratio >= 1 ? done : cs.primary),
-                          ),
-                        ),
-                        const SizedBox(width: Space.s12),
-                        Text(l.homeTargetPct(f.num((ratio * 100).floor())), style: AppTheme.tabular(t.labelMedium!).copyWith(color: ratio >= 1 ? done : cs.onSurfaceVariant)),
-                      ]),
-                    ],
-                    AnimatedSize(
-                      duration: Motion.base,
-                      curve: Motion.standard,
-                      alignment: Alignment.topCenter,
-                      child: _open ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: details) : const SizedBox(width: double.infinity),
-                    ),
-                  ]),
-                ),
-              ),
-            ),
-            if (p != null) ...[
-              Divider(height: 1, color: cs.outlineVariant),
-              Padding(
-                padding: const EdgeInsets.all(Space.s12),
-                child: IntrinsicHeight(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Expanded(child: _Kpi(label: l.homeKpiPromised, count: p.promised.length, style: st.of(AppStatus.promised), onTap: () => widget.onKpi(HomeFilter.promised))),
-                    const SizedBox(width: Space.s8),
-                    Expanded(child: _Kpi(label: l.homeKpiDue, count: p.due.length, style: st.of(AppStatus.dueToday), onTap: () => widget.onKpi(HomeFilter.due))),
-                    const SizedBox(width: Space.s8),
-                    Expanded(child: _Kpi(label: l.homeKpiOverdue, count: p.overdue.length, style: st.of(AppStatus.overdue), onTap: () => widget.onKpi(HomeFilter.overdue))),
-                  ]),
-                ),
-              ),
-              if (widget.broken != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.s12, 0, Space.s12, Space.s12),
-                  child: _BrokenKpi(count: widget.broken!, onTap: () => widget.onKpi(HomeFilter.brokenPromise)),
-                ),
-            ],
+    ]);
+  }
+}
+
+/// The four work counts (owner request 2026-12-09: their own row): promised today, due today, overdue and broken
+/// promise, in their status colours. A tap picks that filter of the work list and brings its section up; a zero
+/// is quiet and does nothing. Without promises for this user, three.
+class _WorkCounts extends StatelessWidget {
+  const _WorkCounts({required this.priorities, required this.onKpi, this.broken});
+  final TodayPriorities priorities;
+  final ValueChanged<HomeFilter> onKpi;
+
+  /// How many customers are in the broken list (FR-M-086); null when promises are off for this user.
+  final int? broken;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final st = context.statusColors;
+    final p = priorities;
+    final tiles = <Widget>[
+      _Kpi(label: l.homeKpiPromised, count: p.promised.length, style: st.of(AppStatus.promised), onTap: () => onKpi(HomeFilter.promised)),
+      _Kpi(label: l.homeKpiDue, count: p.due.length, style: st.of(AppStatus.dueToday), onTap: () => onKpi(HomeFilter.due)),
+      _Kpi(label: l.homeKpiOverdue, count: p.overdue.length, style: st.of(AppStatus.overdue), onTap: () => onKpi(HomeFilter.overdue)),
+      if (broken != null)
+        _Kpi(kpiKey: const Key('home-kpi-broken'), label: l.homeKpiBroken, count: broken!, style: context.semanticColors.danger, onTap: () => onKpi(HomeFilter.brokenPromise)),
+    ];
+    return _SurfaceCard(
+      key: const Key('home-work-counts'),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.s8),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var i = 0; i < tiles.length; i++) ...[if (i > 0) const SizedBox(width: Space.s8), Expanded(child: tiles[i])],
           ]),
         ),
       ),
@@ -890,7 +1100,8 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
 
 /// One work count in its status colour (a zero is shown quietly, in the neutral tone).
 class _Kpi extends ConsumerWidget {
-  const _Kpi({required this.label, required this.count, required this.style, required this.onTap});
+  const _Kpi({this.kpiKey, required this.label, required this.count, required this.style, required this.onTap});
+  final Key? kpiKey;
   final String label;
   final int count;
   final StatusStyle style;
@@ -909,50 +1120,8 @@ class _Kpi extends ConsumerWidget {
       label: l.homeKpiLabel(label, n),
       excludeSemantics: true,
       child: Material(
+        key: kpiKey,
         color: zero ? cs.surfaceContainer : style.bg,
-        borderRadius: Radii.brLg,
-        child: InkWell(
-          borderRadius: Radii.brLg,
-          onTap: count == 0 ? null : onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Sizes.minTarget),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.s8, vertical: Space.s8),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(n, style: AppTheme.tabular(t.titleLarge!).copyWith(color: fg, fontWeight: FontWeight.w700), maxLines: 1),
-                Text(label, style: t.labelSmall!.copyWith(color: fg), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-              ]),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The broken-promise count of the summary card (FR-M-086): one full-width line under the three work counts, red
-/// while anyone is in the broken list, quiet at zero. A tap picks the Broken promise filter, like the counts above.
-class _BrokenKpi extends ConsumerWidget {
-  const _BrokenKpi({required this.count, required this.onTap});
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final l = AppLocalizations.of(context);
-    final n = ref.watch(fmtProvider).num(count);
-    final zero = count == 0;
-    final st = context.semanticColors.danger;
-    final fg = zero ? cs.onSurfaceVariant : st.fg;
-    return Semantics(
-      button: true,
-      label: l.homeKpiLabel(l.homeKpiBroken, n),
-      excludeSemantics: true,
-      child: Material(
-        key: const Key('home-kpi-broken'),
-        color: zero ? cs.surfaceContainer : st.bg,
         borderRadius: Radii.brLg,
         child: InkWell(
           borderRadius: Radii.brLg,
@@ -960,14 +1129,10 @@ class _BrokenKpi extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: Sizes.minTarget),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
-              child: Row(children: [
-                Icon(Icons.heart_broken_rounded, size: 20, color: fg),
-                const SizedBox(width: Space.s8),
-                Expanded(child: Text(l.homeKpiBroken, style: t.labelLarge!.copyWith(color: fg), maxLines: 2, overflow: TextOverflow.ellipsis)),
-                const SizedBox(width: Space.s8),
-                Text(n, style: AppTheme.tabular(t.titleMedium!).copyWith(color: fg, fontWeight: FontWeight.w700)),
-                if (!zero) Icon(Icons.chevron_right_rounded, size: 20, color: fg),
+              padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s8),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(n, style: AppTheme.tabular(t.titleLarge!).copyWith(color: fg, fontWeight: FontWeight.w700), maxLines: 1),
+                Text(label, style: t.labelSmall!.copyWith(color: fg), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
               ]),
             ),
           ),
@@ -998,35 +1163,9 @@ class _TargetMet extends StatelessWidget {
   }
 }
 
-/// The collapsed card's one-line money glance: deposited today and cash in hand (owner request 2026-12-05).
-/// The cash / non-cash split lives in the opened details so the card stays compact.
-class CollectedGlance extends ConsumerWidget {
-  const CollectedGlance({super.key, required this.deposited, required this.inHand});
-  final int deposited;
-  final int inHand;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    Widget item(String key, String label, int v) => Text.rich(
-          TextSpan(children: [
-            TextSpan(text: '$label ', style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-            TextSpan(text: f.money(v), style: AppTheme.tabular(t.titleSmall!)),
-          ]),
-          key: Key(key),
-        );
-    return Wrap(spacing: Space.s16, runSpacing: Space.s2, children: [
-      item('collected-deposited', l.todayDeposited, deposited),
-      item('collected-inhand', l.todayCashInHand, inHand),
-    ]);
-  }
-}
-
-/// Today's money in four plain numbers (owner request 2026-12-05): collected as cash, collected as mobile / bank,
-/// deposited, and cash still in hand. [deposited] and [inHand] are null when the cash module is off for the user.
+/// Today's money in four plain numbers (owner request 2026-12-05; restyled 2026-12-09): collected as cash, collected
+/// as mobile / bank, deposited, and cash still in hand, two by two on soft tiles with tabular figures that shrink
+/// rather than wrap. [deposited] and [inHand] are null when the cash module is off for the user.
 class CollectedTiles extends ConsumerWidget {
   const CollectedTiles({super.key, required this.cash, required this.nonCash, this.deposited, this.inHand});
   final int cash;
@@ -1044,13 +1183,18 @@ class CollectedTiles extends ConsumerWidget {
       if (deposited != null) _MoneyTile(tileKey: 'collected-deposited', icon: Icons.account_balance_rounded, label: l.todayDeposited, value: f.money(deposited!)),
       if (inHand != null) _MoneyTile(tileKey: 'collected-inhand', icon: Icons.account_balance_wallet_outlined, label: l.todayCashInHand, value: f.money(inHand!)),
     ];
-    return Wrap(spacing: Space.s8, runSpacing: Space.s8, children: [for (final w in tiles) SizedBox(width: _tileWidth(context), child: w)]);
-  }
-
-  // Two tiles per row, so Bangla digits and "৳ 1,25,000.00" stay on one line at font scale 1.3.
-  double _tileWidth(BuildContext context) {
-    final w = MediaQuery.sizeOf(context).width - 2 * (Space.screen + Space.s16);
-    return ((w - Space.s8) / 2).floorToDouble().clamp(120.0, 600.0);
+    return Column(children: [
+      for (var i = 0; i < tiles.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: Space.s8),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: tiles[i]),
+            const SizedBox(width: Space.s8),
+            Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox.shrink()),
+          ]),
+        ),
+      ],
+    ]);
   }
 }
 
@@ -1073,44 +1217,19 @@ class _MoneyTile extends StatelessWidget {
           key: Key(tileKey),
           constraints: const BoxConstraints(minHeight: Sizes.minTarget),
           padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
-          decoration: BoxDecoration(color: cs.surfaceContainerLow, borderRadius: Radii.brMd, border: Border.all(color: cs.outlineVariant)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          decoration: BoxDecoration(color: cs.surfaceContainerLow, borderRadius: Radii.brMd),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
             Row(children: [
               Icon(icon, size: 16, color: cs.onSurfaceVariant),
               const SizedBox(width: Space.s4),
               Flexible(child: Text(label, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
             ]),
             const SizedBox(height: Space.s2),
-            FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(value, style: AppTheme.tabular(t.titleMedium!))),
+            FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(value, maxLines: 1, style: AppTheme.tabular(t.titleMedium!))),
           ]),
         ),
       ),
     );
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({required this.icon, required this.label, required this.value, this.hint});
-  final IconData icon;
-  final String label;
-  final String value;
-
-  /// Small line under the value (e.g. "4 joint").
-  final String? hint;
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Icon(icon, size: 16, color: cs.onSurfaceVariant),
-        const SizedBox(width: Space.s4),
-        Flexible(child: Text(label, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
-      ]),
-      const SizedBox(height: 2),
-      Text(value, style: AppTheme.tabular(t.titleMedium!)),
-      if (hint != null) Text(hint!, style: t.bodySmall!.copyWith(color: cs.primary), maxLines: 1, overflow: TextOverflow.ellipsis),
-    ]);
   }
 }
 
@@ -1129,7 +1248,7 @@ class _CashWarning extends ConsumerWidget {
         icon: Icons.account_balance_wallet_rounded,
         tone: s == CashState.exceeded ? BannerTone.danger : BannerTone.warning,
         text: AppLocalizations.of(context).todayCashWarning(ref.watch(fmtProvider).num(pct)),
-        onTap: () => showDepositSheet(context),
+        onTap: () => context.push('/cash/deposit'),
       ),
     );
   }

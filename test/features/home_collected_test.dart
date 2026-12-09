@@ -4,14 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/permissions/permission_service.dart';
 import 'package:staff_app/app/shell.dart' show branchFlex, trailingFlex;
 import 'package:staff_app/features/today/src/collected_summary.dart';
-import 'package:staff_app/features/today/src/today_screen.dart' show CollectedTiles, CollectedGlance;
+import 'package:staff_app/features/today/src/today_screen.dart' show CollectedTiles;
 import 'package:staff_app/l10n/app_localizations.dart';
 
 typedef Dep = ({DateTime at, int amountPoisha, String status, String syncState});
 
 Dep dep(String iso, int amount, {String status = 'submitted', String sync = 'synced'}) => (at: DateTime.parse(iso), amountPoisha: amount, status: status, syncState: sync);
 
-/// Owner request 2026-12-05: Home "Collected today" shows collected, deposited and cash in hand;
+/// Owner request 2026-12-05: Home "Collected today" shows collected, deposited and cash in hand (2026-12-09: in the
+/// opened Collected today tab, two by two);
 /// the branch bar gives the name 3/5 of the row.
 void main() {
   group('deposited today', () {
@@ -54,7 +55,7 @@ void main() {
   Future<void> pump(WidgetTester tester, Widget w, {Locale locale = const Locale('en')}) => tester.pumpWidget(ProviderScope(
         child: MaterialApp(
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: AppLocalizations.supportedLocales,
           home: MediaQuery(data: const MediaQueryData(size: Size(360, 800), textScaler: TextScaler.linear(1.3)), child: Scaffold(body: w)),
         ),
@@ -78,11 +79,14 @@ void main() {
     expect(find.byKey(const Key('collected-inhand')), findsNothing);
   });
 
-  testWidgets('the collapsed glance is a short row with deposited and cash in hand (en, font scale 1.3)', (tester) async {
-    await pump(tester, const CollectedGlance(deposited: 300000, inHand: 200000));
-    expect(find.byKey(const Key('collected-deposited')), findsOneWidget);
-    expect(find.byKey(const Key('collected-inhand')), findsOneWidget);
-    expect(tester.getSize(find.byType(CollectedGlance)).height, lessThan(80));
+  testWidgets('tiles sit two by two, equal in size, figures on one line (bn, font scale 1.3)', (tester) async {
+    await pump(tester, const CollectedTiles(cash: 12500000, nonCash: 120000, deposited: 300000, inHand: 12320000), locale: const Locale('bn'));
+    final r = [for (final k in ['collected-cash', 'collected-noncash', 'collected-deposited', 'collected-inhand']) tester.getRect(find.byKey(Key(k)))];
+    expect(r[0].top, r[1].top);
+    expect(r[2].top, r[3].top);
+    expect(r[2].top, greaterThan(r[0].bottom));
+    expect(r[0].width, moreOrLessEquals(r[1].width, epsilon: 0.5));
+    expect(r[0].height, moreOrLessEquals(r[1].height, epsilon: 0.5));
     expect(tester.takeException(), isNull);
   });
 }

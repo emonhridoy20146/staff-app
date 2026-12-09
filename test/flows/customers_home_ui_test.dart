@@ -232,22 +232,24 @@ void main() {
     expect(h.read(routerProvider).routerDelegate.currentConfiguration.last.matchedLocation, '/collect/${c[3].serverId}');
   });
 
-  testWidgets('Home: the collection card is compact with a "বিস্তারিত" hint and opens on tap (owner request 2026-11-23)', (t) async {
+  testWidgets('Home: Collected today is a compact tab with "বিস্তারিত দেখুন"; it opens its details under the tabs and closes (owner request 2026-12-09)', (t) async {
     await start(t);
-    final card = find.byKey(const Key('today-progress-card'));
-    expect(card, findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('বিস্তারিত')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('আজ নগদ')), findsNothing);
-    final closed = t.getRect(card).height;
+    final tab = find.byKey(const Key('overview-collected'));
+    expect(tab, findsOneWidget);
+    expect(find.descendant(of: tab, matching: find.text('বিস্তারিত দেখুন')), findsOneWidget);
+    expect(find.text('আজ নগদ'), findsNothing);
+    final closed = t.getRect(tab).height;
 
-    await t.tap(find.descendant(of: card, matching: find.text('আজকের আদায়')));
+    await t.tap(tab);
     await settle(t, rounds: 3);
-    expect(find.descendant(of: card, matching: find.text('আজ নগদ')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('লুকান')), findsOneWidget);
-    expect(t.getRect(card).height, greaterThan(closed));
+    final panel = find.byKey(const Key('overview-collected-panel'));
+    expect(find.descendant(of: panel, matching: find.text('আজ নগদ')), findsOneWidget);
+    expect(find.descendant(of: tab, matching: find.text('লুকান')), findsOneWidget);
+    expect(t.getRect(tab).height, closed, reason: 'the tab keeps its size; the details open below');
 
-    await t.tap(find.descendant(of: card, matching: find.text('আজকের আদায়')));
+    await t.tap(tab);
     await settle(t, rounds: 3);
-    expect(find.descendant(of: card, matching: find.text('আজ নগদ')), findsNothing);
+    expect(panel, findsNothing);
+    expect(find.text('আজ নগদ'), findsNothing);
   });
 }

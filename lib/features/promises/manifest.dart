@@ -24,6 +24,8 @@ final promisesManifest = FeatureManifest(
   routes: [
     // FR-M-086: the Promise screen (broken · today · upcoming · all) and one customer's full promise history.
     GoRoute(path: '/promises', builder: (_, _) => const PromisesScreen()),
+    // Owner request 2026-12-09: "নতুন প্রতিশ্রুতি" on the Promise screen picks the customer first.
+    GoRoute(path: '/promises/new', builder: (_, _) => const PromiseCustomerPicker()),
     GoRoute(path: '/promises/history/:customerId', builder: (_, s) => PromiseHistoryScreen(customerId: s.pathParameters['customerId']!)),
   ],
   pullHandlers: [PromisePullHandler()],
@@ -64,8 +66,8 @@ final promisesManifest = FeatureManifest(
       ],
     ),
   ],
-  // FR-M-072: broken promises without a follow-up, on Home.
-  todayCards: [TodayCardDef(id: 'broken-promises', order: 15, permission: Perm.promiseCreate, builder: (_) => const BrokenPromisesCard())],
+  // FR-M-072's broken list left Home (owner request 2026-12-09): the Promise screen's ভাঙা tab has it, with the
+  // follow-up action; Home keeps the counts (the grid badge and the broken-promise count).
   workLogSources: const [WorkLogSourceDef(id: 'promises', watch: watchPromiseWorkLog)],
   timelineSources: [
     TimelineSourceDef(
