@@ -320,6 +320,12 @@ class PlanWithSchedule {
   /// Open installments and the overdue money of this invoice (unpaid part only).
   PlanDues get dues => planDues(visibleSchedule.map((s) => (status: s.status, amountPoisha: s.amountPoisha, paidPoisha: s.paidPoisha)));
 
+  /// Next installment and missed lines as of [today] (Dhaka business date).
+  PlanGlance glance(String today) => planGlance(visibleSchedule.map((s) => (dueDate: s.dueDate, status: s.status, amountPoisha: s.amountPoisha, paidPoisha: s.paidPoisha)), today);
+
+  /// The invoice date: the sale date, else the first installment date.
+  String? get invoiceDate => (plan.saleDate != null && plan.saleDate!.isNotEmpty) ? plan.saleDate : (plan.startDate.isNotEmpty ? plan.startDate : null);
+
   /// Installments to show: the visible lines when the ERP sent a schedule, else the plan's count.
   int get shownCount => schedule.isEmpty ? plan.installmentCount : visibleSchedule.length;
 

@@ -65,3 +65,47 @@ PlanDues planDues(Iterable<({String status, int amountPoisha, int paidPoisha})> 
   }
   return PlanDues(remainingCount: remaining, overdueCount: overdueCount, overduePoisha: overdue);
 }
+
+/// The next installment to collect on an invoice (FR-M-103).
+class NextInstallment {
+  const NextInstallment({required this.dueDate, required this.leftPoisha});
+  final String dueDate;
+
+  /// What is still unpaid on that line (a partly paid line shows only the rest).
+  final int leftPoisha;
+}
+
+/// What the invoice card shows at a glance: the next installment and the missed ones (FR-M-103).
+class PlanGlance {
+  const PlanGlance({required this.next, required this.missedCount, required this.missedPoisha});
+
+  /// The earliest line with money left that is due today or later; null when none.
+  final NextInstallment? next;
+
+  /// Lines with money left that are past their date.
+  final int missedCount;
+
+  /// The unpaid part of those lines.
+  final int missedPoisha;
+}
+
+/// [today] is the Dhaka business date (`Clock.businessDate()`), passed in so this stays pure.
+///
+/// A line counts as missed when the server says `overdue` **or** its date is before [today] with money
+/// left: the stored status can lag behind Dhaka midnight until the next pull, and the card must not show
+/// a line due yesterday as "next". Dates are `YYYY-MM-DD`, so string order is date order.
+PlanGlance planGlance(Iterable<({String dueDate, String status, int amountPoisha, int paidPoisha})> lines, String today) {
+  NextInstallment? next;
+  var missed = 0, missedPoisha = 0;
+  for (final l in lines) {
+    final left = lineMoney(amountPoisha: l.amountPoisha, paidPoisha: l.paidPoisha).leftPoisha;
+    if (left == 0) continue;
+    if (l.status == 'overdue' || l.dueDate.compareTo(today) < 0) {
+      missed++;
+      missedPoisha += left;
+    } else if (next == null || l.dueDate.compareTo(next.dueDate) < 0) {
+      next = NextInstallment(dueDate: l.dueDate, leftPoisha: left);
+    }
+  }
+  return PlanGlance(next: next, missedCount: missed, missedPoisha: missedPoisha);
+}
