@@ -62,6 +62,8 @@
     }
   },
   "loginDeviceNotApproved": "This phone is new. An approval request has been sent to the office. Sign in again once your manager approves it.",
+  "loginAccountDisabled": "Your account has been turned off by the office. You can't collect money or do other work in the app. Work not yet sent stays safely on this phone and will be sent when the office turns the account back on. Talk to your branch manager.",
+  "loginDeviceRevoked": "The office has removed this phone from your account. You can't collect money or do other work on it. Work not yet sent stays safely on this phone. Ask your branch manager to approve the phone again, then sign in.",
   "loginRetry": "Try again",
   "loginErrorOtherUserUnsynced": "This phone still has data from the previous user that hasn't been sent to the office. Ask that user to sign in on this phone and send everything, then sign in again.",
   "loginErrorForbidden": "Can't sign in (code: {code}). Tell your branch manager this code.",

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Security (owner question 2026-12-09: can a deactivated user still collect money? FR-M-110, master FR-AUTH-011, field-api contract 1.79.0, ADR-M60; no schema change)
+- 401 `ACCOUNT_DISABLED` / `DEVICE_REVOKED` (any call or refresh): no refresh attempt; the session ends at once (login screen, so no new collection or action can start), the reason is kept in secure storage (`access_revoked`) and shown as a red banner after a restart; access/refresh and tracking tokens are dropped, the native location service and push stop. Nothing unsynced is deleted (outbox, collections, media queue, buffered points); the user record and PIN stay, so only the same user signs in again, and the queue is sent once after the office re-enables the account or approves the phone.
+- Login with the right password of a deactivated account shows "account turned off by the office" instead of "wrong password" (`LoginError.accountDisabled`).
+- Strings `loginAccountDisabled`, `loginDeviceRevoked` (bn + en). Fake API: `accessRevokedCode`. Tests: `test/flows/access_revoked_flow_test.dart` (both codes, restart, re-activation sends once, revoked refresh, banner bn/en).
+
 ### Changed (owner request 2026-12-09: invoice lines on the receipt, Done goes to the customer; FR-M-105; schema 27; no contract change)
 - Receipt (success screen, receipt screen, and so the shared image and the PDF, which are pictures of the same card): under the collector, for the invoice the money was taken for, "ইনভয়েস" (number), "মোট বিল" (the invoice's total payable), "আজকের পরিশোধ" (this payment) and "এই পরিশোধের পর বাকি", with "মাঠের হিসাব · ERP তে আপডেট হলে চূড়ান্ত" under it. Never an official balance (CLAUDE.md §2.4).
 - Taken at save time by `RecordCollection` from the local `plans` row: total = `total_payable_poisha`; due before = `outstanding_poisha` minus my other collections on that invoice the ERP does not have yet (`queued`, `received`, `posting`; `invoiceDueBefore`); due after = due before minus the amount, never below 0 (`invoiceRemainingAfter`, computed when shown, so a later amount change in cash in hand moves it). No invoice chosen, or a collection saved before this version / pulled from the server: no invoice lines.
