@@ -2668,6 +2668,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planInvoiceDate(String date) {
+    return 'Invoice $date';
+  }
+
+  @override
+  String planExpiry(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String planNextInstallment(String date, String amount) {
+    return 'Next installment $date · $amount';
+  }
+
+  @override
+  String planMissed(String n, String amount) {
+    return 'Missed $n · $amount';
+  }
+
+  @override
   String get phoneErpPrimary => 'ERP';
 
   @override

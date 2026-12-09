@@ -1635,6 +1635,14 @@
       "n": { "type": "String" }
     }
   },
+  "planInvoiceDate": "Invoice {date}",
+  "@planInvoiceDate": { "placeholders": { "date": { "type": "String" } } },
+  "planExpiry": "Expires {date}",
+  "@planExpiry": { "placeholders": { "date": { "type": "String" } } },
+  "planNextInstallment": "Next installment {date} · {amount}",
+  "@planNextInstallment": { "placeholders": { "date": { "type": "String" }, "amount": { "type": "String" } } },
+  "planMissed": "Missed {n} · {amount}",
+  "@planMissed": { "placeholders": { "n": { "type": "String" }, "amount": { "type": "String" } } },
   "phoneErpPrimary": "ERP",
   "phoneAdded": "Added",
   "phoneAddNumber": "Add number",

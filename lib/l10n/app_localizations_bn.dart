@@ -2660,6 +2660,26 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String planInvoiceDate(String date) {
+    return 'ইনভয়েস $date';
+  }
+
+  @override
+  String planExpiry(String date) {
+    return 'মেয়াদ শেষ $date';
+  }
+
+  @override
+  String planNextInstallment(String date, String amount) {
+    return 'পরের কিস্তি $date · $amount';
+  }
+
+  @override
+  String planMissed(String n, String amount) {
+    return 'মিস $nটি · $amount';
+  }
+
+  @override
   String get phoneErpPrimary => 'ইআরপি';
 
   @override

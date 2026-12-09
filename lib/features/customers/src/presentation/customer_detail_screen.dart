@@ -39,6 +39,7 @@ import '../domain/schedule.dart';
 import '../domain/work_marks.dart';
 import '../phone_numbers.dart';
 import 'bad_tag_frame.dart';
+import 'invoice_summary.dart';
 import 'invoice_kind_label.dart';
 import 'secondary_address_ui.dart';
 import 'returned_mark.dart';
@@ -927,30 +928,7 @@ class _Plans extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: Space.s4),
-                    Text(
-                      [
-                        // A cash sale has no due date (contract 1.44.0); the sale date stands instead when known.
-                        if (p.cash)
-                          ?(p.plan.saleDate == null ? null : f.date(p.plan.saleDate!, withYear: true))
-                        else
-                          p.credit ? l.planPayBy(f.date(p.plan.finalDueDate, withYear: true)) : l.detailFinalDue(f.date(p.plan.finalDueDate, withYear: true)),
-                        if (p.plan.writtenOffPoisha > 0) l.planWrittenOff(f.money(p.plan.writtenOffPoisha)),
-                      ].join(' · '),
-                      style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                    if (!p.closedInErp && p.dues.remainingCount > 0) ...[
-                      const SizedBox(height: Space.s4),
-                      Text(
-                        [
-                          if (!p.credit && !p.cash) l.planRemainingInstallments(f.num(p.dues.remainingCount)),
-                          if (p.dues.overduePoisha > 0) l.collectChipOverdue(f.money(p.dues.overduePoisha)),
-                        ].join(' · '),
-                        style: t.bodySmall!.copyWith(
-                          color: p.dues.overduePoisha > 0 ? context.statusColors.of(AppStatus.overdue).fg : cs.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                    InvoiceSummary(plan: p, today: ref.watch(clockProvider).businessDate()),
                     const SizedBox(height: Space.s12),
                     _InvoiceSummary(plan: p),
                     const SizedBox(height: Space.s4),
