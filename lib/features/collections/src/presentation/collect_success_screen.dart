@@ -128,7 +128,7 @@ class _CollectSuccessScreenState extends ConsumerState<CollectSuccessScreen> wit
                       ),
                     ),
                     const SizedBox(width: Space.s8),
-                    Expanded(child: FilledButton(onPressed: () => context.pop(), child: Text(l.actionDone))),
+                    Expanded(child: FilledButton(key: const Key('receipt-done'), onPressed: () => returnToCustomer(context, row.customerId), child: Text(l.actionDone))),
                   ]),
                 ],
               ),
@@ -137,6 +137,21 @@ class _CollectSuccessScreenState extends ConsumerState<CollectSuccessScreen> wit
         ),
       ),
     );
+  }
+}
+
+/// FR-M-105: Done on the success screen goes to the customer's page. When that page is right under the receipt
+/// (the collection was started there) the receipt is popped, so the page is not there twice; otherwise (from the
+/// customer picker, the map, Today) the receipt is replaced by it, and Android back then goes where the collection
+/// started from.
+void returnToCustomer(BuildContext context, String customerId) {
+  final target = '/customers/$customerId';
+  final matches = GoRouter.of(context).routerDelegate.currentConfiguration.matches;
+  final below = matches.length >= 2 ? matches[matches.length - 2].matchedLocation : null;
+  if (below == target) {
+    context.pop();
+  } else {
+    context.pushReplacement(target);
   }
 }
 
@@ -286,6 +301,25 @@ class ReceiptCard extends ConsumerWidget {
                     _line(context, l.collectReviewCustomer, '${row.customerName} · ${row.customerCode}'),
                     _line(context, l.collectReviewMethod, row.transactionRef == null ? methodLabel(l, method) : '${methodLabel(l, method)} · ${row.transactionRef}'),
                     if (user != null) _line(context, l.receiptCollector, user),
+                    // FR-M-105: the invoice this money went to, as the phone saw it at save time.
+                    if (row.planTotalPoisha != null && row.planDueBeforePoisha != null) ...[
+                      const SizedBox(height: Space.s12),
+                      const Divider(color: Neutral.c200, height: 1),
+                      if (row.planInvoiceNo != null) _line(context, l.receiptInvoice, row.planInvoiceNo!),
+                      _line(context, l.receiptInvoiceTotal, f.money(row.planTotalPoisha!), key: const Key('receipt-invoice-total')),
+                      _line(context, l.receiptPaidToday, f.money(row.amountPoisha), key: const Key('receipt-paid-today')),
+                      _line(
+                        context,
+                        l.receiptRemainingAfter,
+                        f.money(invoiceRemainingAfter(dueBeforePoisha: row.planDueBeforePoisha!, paidNowPoisha: row.amountPoisha)),
+                        key: const Key('receipt-remaining'),
+                      ),
+                      // Never an official balance (CLAUDE.md money rule): the ERP's figure replaces it.
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.s4),
+                        child: Text(l.receiptRemainingNote, style: t.bodySmall!.copyWith(color: Neutral.c600, fontStyle: FontStyle.italic)),
+                      ),
+                    ],
                     if (!posted)
                       Container(
                         margin: const EdgeInsets.only(top: Space.s12),
@@ -294,7 +328,7 @@ class ReceiptCard extends ConsumerWidget {
                         child: Row(children: [
                           const Icon(Icons.schedule_rounded, size: 16, color: Color(0xFF475569)),
                           const SizedBox(width: Space.s8),
-                          Text(l.receiptPendingErp, style: t.bodySmall!.copyWith(color: const Color(0xFF475569), fontWeight: FontWeight.w600)),
+                          Flexible(child: Text(l.receiptPendingErp, style: t.bodySmall!.copyWith(color: const Color(0xFF475569), fontWeight: FontWeight.w600))),
                         ]),
                       ),
                     if (settings['hotline'] != null) ...[
@@ -311,9 +345,10 @@ class ReceiptCard extends ConsumerWidget {
     );
   }
 
-  Widget _line(BuildContext context, String k, String v) {
+  Widget _line(BuildContext context, String k, String v, {Key? key}) {
     final t = Theme.of(context).textTheme;
     return Padding(
+      key: key,
       padding: const EdgeInsets.only(top: Space.s8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(width: 96, child: Text(k, style: t.bodySmall!.copyWith(color: Neutral.c600))),

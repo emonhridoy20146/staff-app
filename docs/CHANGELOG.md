@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed (owner request 2026-12-09: invoice lines on the receipt, Done goes to the customer; FR-M-105; schema 27; no contract change)
+- Receipt (success screen, receipt screen, and so the shared image and the PDF, which are pictures of the same card): under the collector, for the invoice the money was taken for, "ইনভয়েস" (number), "মোট বিল" (the invoice's total payable), "আজকের পরিশোধ" (this payment) and "এই পরিশোধের পর বাকি", with "মাঠের হিসাব · ERP তে আপডেট হলে চূড়ান্ত" under it. Never an official balance (CLAUDE.md §2.4).
+- Taken at save time by `RecordCollection` from the local `plans` row: total = `total_payable_poisha`; due before = `outstanding_poisha` minus my other collections on that invoice the ERP does not have yet (`queued`, `received`, `posting`; `invoiceDueBefore`); due after = due before minus the amount, never below 0 (`invoiceRemainingAfter`, computed when shown, so a later amount change in cash in hand moves it). No invoice chosen, or a collection saved before this version / pulled from the server: no invoice lines.
+- Schema 27: `collections.plan_invoice_no`, `plan_total_poisha`, `plan_due_before_poisha` (nullable, added only when missing; nothing unsynced touched).
+- Done on the success screen now opens the customer's page: when the collection started there it pops back to it (no second copy), otherwise (customer picker, map, Today) the receipt is replaced by the customer page and Android back goes where the collection started (`returnToCustomer`).
+- Fixed: the receipt's "waiting to post in ERP" chip could overflow on a narrow card or with large text (now wraps).
+- Strings `receiptInvoice`, `receiptInvoiceTotal`, `receiptPaidToday`, `receiptRemainingAfter`, `receiptRemainingNote` (bn + en). Tests: `test/features/receipt_invoice_test.dart` (rules), `test/flows/receipt_invoice_flow_test.dart` (save-time snapshot, receipt lines bn/en, Done from the customer page and from the picker with Android back), migration test from schema 26.
+
 ### Added (owner report 2026-12-09: customers assigned in admin-web were silent on the phone; FR-M-104, master FR-ASG-006, field-api contract 1.78.0; no schema change)
 - Push `customer.assigned` (`count`, `customerIds` = first 20): handled by the customers feature (`PushMessageDef`): it pulls at once (also covered by the data-only `sync` push field-api now sends, `reason: assignment`), and a tap opens the customer when `count` is 1, else my customers (`/customers-mine`, the list with the "Mine" filter set; `CustomerListScreen.initialFilter`). The visible text is the server's (bn / en by the user's language).
 - Home line "নতুন দায়িত্ব (গত ৭ দিনে): N জন কাস্টমার" (customers extension point `todayCards`, `order: 8`, not an alert so it sits after the quick actions and never pushes the other cards down). One `InfoBanner` row; hidden at zero; tap opens the customer (1) or the list. It lists customers assigned to me in the last 7 days and still mine.
