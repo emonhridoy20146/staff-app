@@ -13259,6 +13259,108 @@ abstract class AppLocalizations {
   /// **'Your address request was decided'**
   String get addrDecidedNotice;
 
+  /// No description provided for @adminVisitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get adminVisitsTitle;
+
+  /// No description provided for @adminVisitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Who visited whom, from where, how far from the pin'**
+  String get adminVisitsHint;
+
+  /// No description provided for @adminVisitsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits of {name}'**
+  String adminVisitsOf(String name);
+
+  /// No description provided for @adminVisitDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} from the pin'**
+  String adminVisitDistance(String distance);
+
+  /// No description provided for @adminVisitNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer has no pin'**
+  String get adminVisitNoPin;
+
+  /// No description provided for @adminVisitNoPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get adminVisitNoPoint;
+
+  /// No description provided for @adminVisitOffDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'Off duty, location not kept'**
+  String get adminVisitOffDuty;
+
+  /// No description provided for @adminVisitMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake GPS'**
+  String get adminVisitMock;
+
+  /// No description provided for @adminVisitAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy {distance}'**
+  String adminVisitAccuracy(String distance);
+
+  /// No description provided for @adminVisitFixAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Location taken at {time}'**
+  String adminVisitFixAt(String time);
+
+  /// No description provided for @adminVisitOpenCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get adminVisitOpenCustomer;
+
+  /// No description provided for @adminVisitOpenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the route map'**
+  String get adminVisitOpenMap;
+
+  /// No description provided for @adminVisitMapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the visit point and the customer pin'**
+  String get adminVisitMapLabel;
+
+  /// No description provided for @adminVisitPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer pin'**
+  String get adminVisitPin;
+
+  /// No description provided for @adminVisitPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit point'**
+  String get adminVisitPoint;
+
+  /// No description provided for @adminStaffVisitsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s visits'**
+  String get adminStaffVisitsToday;
+
+  /// No description provided for @visitOffDutyNoGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on duty: no location is taken; the visit is still saved'**
+  String get visitOffDutyNoGps;
+
   /// No description provided for @quickDeposit.
   ///
   /// In en, this message translates to:

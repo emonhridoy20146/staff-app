@@ -7664,6 +7664,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addrDecidedNotice => 'Your address request was decided';
 
   @override
+  String get adminVisitsTitle => 'Visits';
+
+  @override
+  String get adminVisitsHint =>
+      'Who visited whom, from where, how far from the pin';
+
+  @override
+  String adminVisitsOf(String name) {
+    return 'Visits of $name';
+  }
+
+  @override
+  String adminVisitDistance(String distance) {
+    return '$distance from the pin';
+  }
+
+  @override
+  String get adminVisitNoPin => 'The customer has no pin';
+
+  @override
+  String get adminVisitNoPoint => 'No location';
+
+  @override
+  String get adminVisitOffDuty => 'Off duty, location not kept';
+
+  @override
+  String get adminVisitMock => 'Fake GPS';
+
+  @override
+  String adminVisitAccuracy(String distance) {
+    return 'Accuracy $distance';
+  }
+
+  @override
+  String adminVisitFixAt(String time) {
+    return 'Location taken at $time';
+  }
+
+  @override
+  String get adminVisitOpenCustomer => 'Customer';
+
+  @override
+  String get adminVisitOpenMap => 'Open on the route map';
+
+  @override
+  String get adminVisitMapLabel =>
+      'Map of the visit point and the customer pin';
+
+  @override
+  String get adminVisitPin => 'Customer pin';
+
+  @override
+  String get adminVisitPoint => 'Visit point';
+
+  @override
+  String get adminStaffVisitsToday => 'Today\'s visits';
+
+  @override
+  String get visitOffDutyNoGps =>
+      'Not on duty: no location is taken; the visit is still saved';
+
+  @override
   String get quickDeposit => 'Deposit';
 
   @override

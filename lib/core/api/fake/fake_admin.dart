@@ -463,12 +463,29 @@ class FakeAdmin {
   /// Every `POST /inbox/{id}/snooze` as (id, until).
   final snoozes = <(String, String)>[];
 
+  /// `GET /visits` of [date] (contract 1.81.0, FR-VIS-007): one near the pin, one far, one off duty (no point kept).
+  List<Json> visits(String date) {
+    Json v(String id, String user, String userName, String customer, String bn, String en, String time, {Json? geo, Json? pin, int? dist, String? reason, List<String> flags = const []}) => {
+          'id': id, 'clientId': '0190a0b0-0000-7000-8000-00000000000${id.substring(id.length - 1)}', 'customerId': customer, 'userId': user, 'userName': userName,
+          'checkInAt': '${date}T$time:00+06:00', 'checkOutAt': null, 'outcome': 'not_home', 'geo': geo, 'geoUnavailableReason': ?reason,
+          'customerPin': pin, 'distanceToPinM': dist, 'flags': flags, 'photoMediaIds': const <String>[], 'source': 'manual', 'coWork': null,
+          'customer': {'id': customer, 'name': {'bn': bn, 'en': en}, 'code': 'C-${customer.substring(2)}'}, 'user': {'id': user, 'name': userName},
+          'businessDate': date, 'checkInLocalTime': time,
+        };
+    return [
+      v('vi-3', 'u-fs-022', 'মিতু আক্তার', 'c-1006', 'হাসান আলী', 'Hasan Ali', '20:10', pin: {'lat': 22.1640, 'lng': 90.4250}, reason: 'off_duty', flags: const ['off_duty']),
+      v('vi-2', 'u-fs-022', 'মিতু আক্তার', 'c-1002', 'ফাতেমা বেগম', 'Fatema Begum', '11:40', geo: {'lat': 22.1625, 'lng': 90.4210, 'accuracyM': 18, 'mock': false, 'fixAt': '${date}T05:40:00Z'}, pin: {'lat': 22.1588, 'lng': 90.4199}, dist: 420, flags: const ['far_from_pin']),
+      v('vi-1', 'u-fs-021', 'সজীব আহমেদ', 'c-1001', 'রহিম উদ্দিন', 'Rahim Uddin', '10:15', geo: {'lat': 22.1653, 'lng': 90.4272, 'accuracyM': 9, 'mock': false, 'fixAt': '${date}T04:15:00Z'}, pin: {'lat': 22.1652, 'lng': 90.4271}, dist: 14),
+    ];
+  }
+
   bool _isAdminPromiseList(Map<String, dynamic> q) => q['customerId'] == null;
 
   String? _opsKey(String method, String path, Map<String, dynamic> q) => switch ((method, path)) {
         ('GET', '/collections') || ('GET', '/collections/conflicts') => 'collection.view',
         ('GET', '/cash/positions') || ('GET', '/cash/deposits') => 'cash.view',
         ('GET', '/promises') when _isAdminPromiseList(q) => 'promise.view',
+        ('GET', '/visits') => 'visit.view',
         ('GET', '/inbox') => 'inbox.view',
         ('GET', '/search') => 'customer.view',
         ('GET', '/location-proposals') => 'customer.location.approve',
@@ -509,6 +526,8 @@ class FakeAdmin {
         ]);
       case ('GET', '/cash/deposits'):
         return (200, {'items': [{'id': 'dp-1', 'userId': 'u-fs-022', 'userName': 'মিতু আক্তার', 'amountPoisha': 3200000, 'nonCashPoisha': 450000, 'status': 'submitted', 'destination': 'branch_cashier', 'depositedAt': '2026-11-14T11:00:00Z'}], 'nextCursor': null});
+      case ('GET', '/visits'):
+        return (200, {'items': [for (final v in visits(clock.businessDate())) if (q['userId'] == null || v['userId'] == q['userId']) if (q['date'] == null || q['date'] == clock.businessDate()) v], 'nextCursor': null});
       case ('GET', '/promises'):
         final broken = q['brokenWithoutFollowUp'] == 'true';
         return (200, {

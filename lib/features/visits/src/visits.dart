@@ -24,6 +24,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../attendance/attendance.dart';
 import '../../cowork/cowork.dart';
 import '../../customers/customers.dart';
 
@@ -129,16 +130,26 @@ Future<void> linkVisitPhotos(OutboxWriter outbox, AppDatabase db, String visitCl
   );
 }
 
+/// FR-M-108 (field-api FR-VIS-007, CLAUDE.md §2.6): whether a visit may take a GPS fix now. Someone who does
+/// attendance takes one only on duty — on a break only when the office lets tracking run during breaks
+/// (`location.trackDuringBreak`), as for tracking points. Someone without attendance (super admin, attendance off)
+/// has no duty hours, so always. [dayStatus] is `DayStatus.name` of today, null before the day is known.
+bool visitMayTakeFix({required bool attendanceApplies, required String? dayStatus, required bool trackDuringBreak}) {
+  if (!attendanceApplies) return true;
+  return dayStatus == 'onDuty' || (dayStatus == 'onBreak' && trackDuringBreak);
+}
+
 /// Saves a visit offline. [cowork] = the session it was made in (joint
 /// visit, FR-CW-003); the server works out who took part.
-Future<String> recordVisit(WidgetRef ref, {required Customer customer, required String outcome, required GeoFix? fix, Uint8List? photo, String? note, CoworkSession? cowork}) =>
-    ref.read(visitServiceProvider).record(customer: customer, outcome: outcome, fix: fix, photo: photo, note: note, cowork: cowork);
+Future<String> recordVisit(WidgetRef ref, {required Customer customer, required String outcome, required GeoFix? fix, String? geoReason, Uint8List? photo, String? note, CoworkSession? cowork}) =>
+    ref.read(visitServiceProvider).record(customer: customer, outcome: outcome, fix: fix, geoReason: geoReason, photo: photo, note: note, cowork: cowork);
 
 class VisitService {
   VisitService(this._ref);
   final Ref _ref;
 
-  Future<String> record({required Customer customer, required String outcome, required GeoFix? fix, Uint8List? photo, String? note, CoworkSession? cowork}) async {
+  /// [geoReason] says why [fix] is null when the caller knows better than the engine (`off_duty`, FR-M-108).
+  Future<String> record({required Customer customer, required String outcome, required GeoFix? fix, String? geoReason, Uint8List? photo, String? note, CoworkSession? cowork}) async {
     final ref = _ref;
     final db = ref.read(databaseProvider);
     final clock = ref.read(clockProvider);
@@ -166,7 +177,7 @@ class VisitService {
         'checkInAt': at.toIso8601String(),
         'deviceTime': clock.deviceNowUtc().toIso8601String(),
         'outcome': outcome,
-        ...geoFields(fix, ref.read(locationEngineProvider).lastFailureReason),
+        ...geoFields(fix, geoReason ?? ref.read(locationEngineProvider).lastFailureReason),
         'source': 'manual',
         'coWorkSessionId': ?cowork?.id,
       });
@@ -269,8 +280,35 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
   String? _outcome;
   Uint8List? _photo;
   final _note = TextEditingController();
-  late Future<GeoFix?> _fix = ref.read(locationEngineProvider).currentFix();
+  late Future<GeoFix?> _fix = _takeFix();
   bool _busy = false;
+
+  /// Off duty: no fix is taken at all and the visit says why (`off_duty`); it is never held back for it (FR-M-108).
+  bool _offDuty = false;
+
+  Future<GeoFix?> _takeFix() async {
+    final applies = ref.read(attendanceShownProvider);
+    final may = visitMayTakeFix(
+      attendanceApplies: applies,
+      dayStatus: applies ? await _todayStatus() : null,
+      trackDuringBreak: ref.read(serverSettingsProvider)['location.trackDuringBreak'] == true,
+    );
+    if (!may) {
+      if (mounted) setState(() => _offDuty = true);
+      return null;
+    }
+    if (_offDuty && mounted) setState(() => _offDuty = false);
+    return ref.read(locationEngineProvider).currentFix();
+  }
+
+  /// Today's duty state from the phone's own attendance (works offline); null when it cannot be read.
+  Future<String?> _todayStatus() async {
+    try {
+      return (await ref.read(todayAttendanceProvider.future).timeout(const Duration(seconds: 3))).status.name;
+    } catch (_) {
+      return ref.read(todayAttendanceProvider).value?.status.name;
+    }
+  }
   bool _joint = true; // joint visit when I have an accepted partner today
 
   @override
@@ -308,6 +346,7 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                 return InfoBanner(icon: Icons.my_location_rounded, text: l.collectGpsSearching);
               }
               final g = s.data;
+              if (g == null && _offDuty) return InfoBanner(key: const Key('visit-off-duty'), icon: Icons.work_off_rounded, text: l.visitOffDutyNoGps);
               if (g == null) return InfoBanner(icon: Icons.location_disabled_rounded, text: l.collectGpsNone, tone: BannerTone.warning);
               if (g.mock) return InfoBanner(icon: Icons.gpp_maybe_rounded, text: l.collectGpsMock, tone: BannerTone.danger);
               final d = c.hasPin ? distanceMeters(g.lat, g.lng, c.row.lat!, c.row.lng!) : null;
@@ -374,11 +413,11 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                     // FR-M-090: tracking.requireLocationForActions — no visit without a location; a new fix is
                     // looked for after the staff member fixed the cause.
                     if (!context.mounted) return;
-                    if (!await allowActionWithFix(context, ref, fix)) {
+                    if (!_offDuty && !await allowActionWithFix(context, ref, fix)) {
                       if (mounted) {
                         setState(() {
                           _busy = false;
-                          _fix = ref.read(locationEngineProvider).currentFix();
+                          _fix = _takeFix();
                         });
                       }
                       return;
@@ -393,7 +432,7 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                       }
                     }
                     final cowork = _joint ? ref.read(coworkForVisitProvider) : null;
-                    await recordVisit(ref, customer: c, outcome: _outcome!, fix: fix, photo: _photo, note: _note.text, cowork: cowork);
+                    await recordVisit(ref, customer: c, outcome: _outcome!, fix: fix, geoReason: _offDuty ? 'off_duty' : null, photo: _photo, note: _note.text, cowork: cowork);
                     if (!context.mounted) return;
                     showAppSnack(context, l.visitSaved);
                     if (_outcome == 'paid' || _outcome == 'partial_paid') {

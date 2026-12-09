@@ -635,3 +635,92 @@ class TargetRow {
   final bool personal;
   final bool workingDay;
 }
+
+/// Where a visit was recorded, as the office reads it (FR-VIS-007, FR-M-108): worst first.
+enum VisitPlaceKind { mock, offDuty, none, far, near }
+
+/// One row of `GET /visits` (contract 1.81.0): the point the phone took, the customer pin it was measured to and the
+/// distance between them. A point taken off duty is never stored (`geoUnavailableReason: off_duty`).
+class AdminVisit {
+  const AdminVisit({
+    required this.id,
+    required this.customerId,
+    required this.customerName,
+    required this.customerCode,
+    required this.userId,
+    required this.userName,
+    required this.checkInAt,
+    required this.outcome,
+    this.lat,
+    this.lng,
+    this.accuracyM,
+    this.mock = false,
+    this.fixAt,
+    this.pinLat,
+    this.pinLng,
+    this.serverDistanceM,
+    this.geoUnavailableReason,
+    this.flags = const [],
+  });
+
+  factory AdminVisit.fromJson(Json j, String lang) {
+    final c = _obj(j['customer']);
+    final u = _obj(j['user']);
+    final g = j['geo'] is Json ? j['geo'] as Json : null;
+    final pin = j['customerPin'] is Json ? j['customerPin'] as Json : null;
+    double? d(Object? v) => (v as num?)?.toDouble();
+    return AdminVisit(
+      id: _str(j['id']),
+      customerId: _str(c['id']).isNotEmpty ? _str(c['id']) : _str(j['customerId']),
+      customerName: i18n(c['name'], lang),
+      customerCode: _str(c['code']),
+      userId: _str(u['id']).isNotEmpty ? _str(u['id']) : _str(j['userId']),
+      userName: _str(u['name']).isNotEmpty ? _str(u['name']) : _str(j['userName']),
+      checkInAt: _time(j['checkInAt']),
+      outcome: _str(j['outcome']),
+      lat: d(g?['lat']),
+      lng: d(g?['lng']),
+      accuracyM: d(g?['accuracyM']),
+      mock: g?['mock'] == true,
+      fixAt: _time(g?['fixAt']),
+      pinLat: d(pin?['lat']),
+      pinLng: d(pin?['lng']),
+      serverDistanceM: _intOrNull(j['distanceToPinM']),
+      geoUnavailableReason: j['geoUnavailableReason'] as String?,
+      flags: [for (final f in (j['flags'] as List?) ?? const []) if (f is String) f],
+    );
+  }
+
+  final String id;
+  final String customerId;
+  final String customerName;
+  final String customerCode;
+  final String userId;
+  final String userName;
+  final DateTime? checkInAt;
+  final String outcome;
+  final double? lat;
+  final double? lng;
+  final double? accuracyM;
+  final bool mock;
+  final DateTime? fixAt;
+  final double? pinLat;
+  final double? pinLng;
+  final int? serverDistanceM;
+  final String? geoUnavailableReason;
+  final List<String> flags;
+
+  bool get hasPoint => lat != null && lng != null;
+  bool get hasPin => pinLat != null && pinLng != null;
+
+  /// The server's distance; worked out here only for an older server that sent none.
+  int? get distanceM => serverDistanceM ?? (hasPoint && hasPin ? distanceMeters(lat!, lng!, pinLat!, pinLng!) : null);
+
+  VisitPlaceKind kind({int farM = 300}) {
+    if (mock || flags.contains('mock_location')) return VisitPlaceKind.mock;
+    if (!hasPoint) return geoUnavailableReason == 'off_duty' || flags.contains('off_duty') ? VisitPlaceKind.offDuty : VisitPlaceKind.none;
+    final d = distanceM;
+    if (flags.contains('far_from_pin') || (d != null && d > farM)) return VisitPlaceKind.far;
+    return VisitPlaceKind.near;
+  }
+}

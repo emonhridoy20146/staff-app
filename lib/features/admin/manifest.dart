@@ -15,6 +15,7 @@ import 'src/admin_pin_screens.dart';
 import 'src/admin_stats_domain.dart' show StatsKind, StatsPeriod, statsKindOf;
 import 'src/admin_stats_screens.dart';
 import 'src/admin_targets_screens.dart';
+import 'src/admin_visits_screen.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55): the admin-web screens an office user (super admin first) needs on the
 /// phone, under the "Admin" tab of the shell. Phase 1: monitoring — dashboard KPIs, live staff with GPS health,
@@ -35,6 +36,8 @@ final adminManifest = FeatureManifest(
     GoRoute(path: '/admin/dashboard', builder: (_, _) => const AdminDashboardScreen()),
     GoRoute(path: '/admin/live', builder: (_, _) => const AdminLiveScreen()),
     GoRoute(path: '/admin/live/:userId/route', builder: (_, st) => AdminRouteScreen(userId: st.pathParameters['userId']!, name: st.uri.queryParameters['name'], date: st.uri.queryParameters['date'])),
+    // FR-M-108 (contract 1.81.0): visits with where they were recorded.
+    GoRoute(path: '/admin/visits', builder: (_, st) => AdminVisitsScreen(userId: st.uri.queryParameters['userId'], name: st.uri.queryParameters['name'], date: st.uri.queryParameters['date'])),
     GoRoute(path: '/admin/attendance', builder: (_, st) => AdminAttendanceScreen(date: st.uri.queryParameters['date'])),
     GoRoute(
       path: '/admin/attendance/:userId/:date',

@@ -62,6 +62,16 @@ final adminEntries = <AdminEntry>[
     anyOf: const [Perm.locationView, Perm.attendanceView],
   ),
   AdminEntry(
+    id: 'visits',
+    section: AdminSection.today,
+    icon: Icons.where_to_vote_rounded,
+    tone: ActionTone.teal,
+    title: (l) => l.adminVisitsTitle,
+    hint: (l) => l.adminVisitsHint,
+    route: '/admin/visits',
+    anyOf: const [Perm.visitView],
+  ),
+  AdminEntry(
     id: 'attendance',
     section: AdminSection.today,
     icon: Icons.how_to_reg_rounded,

@@ -7607,6 +7607,66 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addrDecidedNotice => 'আপনার ঠিকানার অনুরোধের সিদ্ধান্ত হয়েছে';
 
   @override
+  String get adminVisitsTitle => 'ভিজিট';
+
+  @override
+  String get adminVisitsHint => 'কে কোথা থেকে কার কাছে গেছে, পিন থেকে দূরত্ব';
+
+  @override
+  String adminVisitsOf(String name) {
+    return '$name-এর ভিজিট';
+  }
+
+  @override
+  String adminVisitDistance(String distance) {
+    return 'দূরত্ব $distance';
+  }
+
+  @override
+  String get adminVisitNoPin => 'কাস্টমারের পিন নেই';
+
+  @override
+  String get adminVisitNoPoint => 'লোকেশন পাওয়া যায়নি';
+
+  @override
+  String get adminVisitOffDuty => 'ডিউটির বাইরে, লোকেশন রাখা হয়নি';
+
+  @override
+  String get adminVisitMock => 'নকল লোকেশন';
+
+  @override
+  String adminVisitAccuracy(String distance) {
+    return 'নির্ভুলতা $distance';
+  }
+
+  @override
+  String adminVisitFixAt(String time) {
+    return 'লোকেশন নেওয়া $time-এ';
+  }
+
+  @override
+  String get adminVisitOpenCustomer => 'কাস্টমার';
+
+  @override
+  String get adminVisitOpenMap => 'ম্যাপে রুট দেখুন';
+
+  @override
+  String get adminVisitMapLabel => 'ভিজিটের জায়গা ও কাস্টমারের পিনের ম্যাপ';
+
+  @override
+  String get adminVisitPin => 'কাস্টমারের পিন';
+
+  @override
+  String get adminVisitPoint => 'ভিজিটের জায়গা';
+
+  @override
+  String get adminStaffVisitsToday => 'আজকের ভিজিট';
+
+  @override
+  String get visitOffDutyNoGps =>
+      'ডিউটিতে নেই: লোকেশন নেওয়া হচ্ছে না, ভিজিট সেভ হবে';
+
+  @override
   String get quickDeposit => 'জমা';
 
   @override

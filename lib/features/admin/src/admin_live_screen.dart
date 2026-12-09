@@ -564,6 +564,16 @@ class StaffLiveSheet extends ConsumerWidget {
                 icon: const Icon(Icons.how_to_reg_rounded),
                 label: Text(l.adminBoardTitle),
               ),
+            if (access.can(Perm.visitView))
+              OutlinedButton.icon(
+                key: const Key('admin-sheet-visits'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  context.push(Uri(path: '/admin/visits', queryParameters: {'userId': userId, 'name': name}).toString());
+                },
+                icon: const Icon(Icons.where_to_vote_rounded),
+                label: Text(l.adminStaffVisitsToday),
+              ),
             if (access.can(Perm.locationHistoryView))
               OutlinedButton.icon(
                 key: const Key('admin-sheet-route'),
@@ -610,7 +620,7 @@ class _AdminRouteScreenState extends ConsumerState<AdminRouteScreen> {
           : Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 IconButton(key: const Key('admin-day-prev'), tooltip: l.adminPrevDay, icon: const Icon(Icons.chevron_left_rounded), onPressed: () => setState(() => _date = shiftDate(_date, -1))),
-                Text(_date == today ? l.adminTodayDate(f.date(_date)) : f.date(_date, withYear: true), style: Theme.of(context).textTheme.titleSmall),
+                Flexible(child: Text(_date == today ? l.adminTodayDate(f.date(_date)) : f.date(_date, withYear: true), style: Theme.of(context).textTheme.titleSmall, textAlign: TextAlign.center)),
                 IconButton(
                   key: const Key('admin-day-next'),
                   tooltip: l.adminNextDay,
