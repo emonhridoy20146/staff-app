@@ -6,6 +6,7 @@ import '../../../../core/api/api_models.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/sync/sync_handlers.dart';
 import '../../../../core/text/search_text.dart';
+import '../new_assignments.dart' show noteAssignment;
 import '../domain/customer.dart';
 import '../domain/month_people.dart';
 import '../domain/phones.dart';
@@ -160,6 +161,8 @@ class CustomerPullHandler implements PullHandler {
             secondaryAddressPendingJson: Value(secondaryPendingJson),
           ),
         );
+    // FR-M-104: the phone notes when a customer becomes mine, for Home's "new assignments" line.
+    await noteAssignment(db, customerId: id, existing: existing, after: assignee?['id'] as String?);
 
     // FR-CUS-023: only ERP-derived rows go (plans, schedule lines). Collections, outbox and media that name a
     // returned plan stay (CLAUDE.md §2.3); the server answers them with PLAN_CLOSED, shown in Problems.

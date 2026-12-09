@@ -10,11 +10,14 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth.dart' show sessionProvider;
 import 'src/contact_attempts.dart';
 import 'src/phone_numbers.dart';
+import 'src/new_assignments.dart';
 import 'src/pin_correction.dart';
 import 'src/secondary_address_service.dart';
 import 'src/work_log.dart';
 import 'src/data/customer_repository.dart';
+import 'src/domain/customer.dart' show CustomerFilter;
 import 'src/presentation/customer_detail_screen.dart';
+import 'src/presentation/customer_list_screen.dart' show CustomerListScreen;
 import 'src/presentation/map_pin_screen.dart';
 import 'src/presentation/secondary_address_ui.dart';
 
@@ -25,13 +28,20 @@ FeatureManifest customersManifest(SyncHandlerRegistry Function() registry) => Fe
       flag: 'module.customers',
       permissions: const [Perm.customerView, Perm.customerLocationPropose, Perm.customerPhoneManage, Perm.customerAddressRequest, Perm.customerAddressManage, Perm.customerPhoneChange],
       routes: [
+        // The list filtered to my customers: what a `customer.assigned` tap and the Home line open.
+        GoRoute(path: newAssignmentsRoute, builder: (_, _) => const CustomerListScreen(initialFilter: CustomerFilter.mine)),
         GoRoute(path: '/customers/:id/address-history', builder: (_, s) => AddressHistoryScreen(customerId: s.pathParameters['id']!)),
         GoRoute(path: '/customers/:id/pin', builder: (_, s) => MapPinScreen(customerId: s.pathParameters['id']!)),
         GoRoute(path: '/customers/:id', builder: (_, s) => CustomerDetailScreen(customerId: s.pathParameters['id']!, initialAction: s.uri.queryParameters['action'])),
       ],
       pullHandlers: [CustomerPullHandler(registry), ContactAttemptPullHandler(), LocationProposalPullHandler()],
       pushHandlers: [ContactAttemptPushHandler(), LocationProposalPushHandler(), CustomerPhonePushHandler(), SecondaryAddressPushHandler()],
-      pushMessages: const [PushMessageDef(id: addressDecidedType, handle: handleAddressDecidedPush, openRoute: addressDecidedRoute)],
+      pushMessages: const [
+        PushMessageDef(id: addressDecidedType, handle: handleAddressDecidedPush, openRoute: addressDecidedRoute),
+        PushMessageDef(id: customerAssignedType, handle: handleCustomerAssignedPush, openRoute: customerAssignedRoute),
+      ],
+      // Not an alert: it sits after the quick actions, one slim line, and is hidden when nothing was assigned lately.
+      todayCards: [TodayCardDef(id: 'new-assignments', order: 8, permission: Perm.customerView, builder: (_) => const NewAssignmentsTodayCard())],
       customerActions: [
         CustomerActionDef(
           id: 'pin',

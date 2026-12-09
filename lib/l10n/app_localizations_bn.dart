@@ -3338,6 +3338,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String todayNewAssigned(String n) {
+    return 'নতুন দায়িত্ব (গত ৭ দিনে): $n জন কাস্টমার';
+  }
+
+  @override
   String todayTasksNew(String n) {
     return 'অফিস থেকে নতুন কাজ: $nটি';
   }

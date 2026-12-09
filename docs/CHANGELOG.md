@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (owner report 2026-12-09: customers assigned in admin-web were silent on the phone; FR-M-104, master FR-ASG-006, field-api contract 1.78.0; no schema change)
+- Push `customer.assigned` (`count`, `customerIds` = first 20): handled by the customers feature (`PushMessageDef`): it pulls at once (also covered by the data-only `sync` push field-api now sends, `reason: assignment`), and a tap opens the customer when `count` is 1, else my customers (`/customers-mine`, the list with the "Mine" filter set; `CustomerListScreen.initialFilter`). The visible text is the server's (bn / en by the user's language).
+- Home line "নতুন দায়িত্ব (গত ৭ দিনে): N জন কাস্টমার" (customers extension point `todayCards`, `order: 8`, not an alert so it sits after the quick actions and never pushes the other cards down). One `InfoBanner` row; hidden at zero; tap opens the customer (1) or the list. It lists customers assigned to me in the last 7 days and still mine.
+- How "assigned lately" is known: the customer payload has no assignment date, so the customer pull handler notes the time under `kv_settings` key `assigned_to_me/<customerId>` when a pulled customer's assignee becomes `my_user_id` and was not before (also a customer row first seen after the first download). The first download is skipped (`sync_state.bootstrap_done`). No schema change. Time = device clock at pull; the 7-day window needs no precision.
+- Strings: `todayNewAssigned` (bn + en). Tests: `test/features/new_assignments_test.dart` (rules, bootstrap guard, tap routes, widget bn / en, light / dark, font scale 1.3, hidden at zero).
+
 ### Fixed (owner report 2026-12-09: attendance did not sync at once, and work did not upload at check-out; FR-M-103; no schema change)
 - Every attendance event (work in, break start / end, work out) now clears the backoff of queued `pending` outbox items (`syncNow`) instead of a plain `kick`, and uploads every queued photo (not only this event's selfie), then links them. Before, work that failed offline in the field sat in backoff (up to 15 min) and an attendance event did not move it.
 - After work out a non-blocking snack says "সব কাজ আপলোড হয়েছে" when nothing is left (outbox + photos), else "N টি কাজ এখনো বাকি — নেট পেলে নিজে থেকে যাবে" with "আবার চেষ্টা" (uploads again, then says the new result). Check-out never waits for the network. Strings `attendanceUploadedAll`, `attendanceUploadLeft`, `attendanceUploadRetry` (bn + en).

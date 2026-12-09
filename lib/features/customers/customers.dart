@@ -22,3 +22,4 @@ export 'src/presentation/secondary_address_ui.dart' show addressChangeKindLabel;
 export 'src/domain/promise_cycle.dart' show PersonRef, PromiseCycle, PromiseCycleLatest, PromiseMonth, PromiseState, PromiseMarker, promiseMarkerOf;
 export 'src/domain/work_marks.dart' show WorkMarks;
 export 'src/presentation/promise_cycle_mark.dart' show PromiseCycleMark, PromiseMarkerChip, promiseMarkerText, promiseMarkerStyle, promiseMarkerIcon;
+export 'src/new_assignments.dart' show newlyAssignedProvider, newlyAssignedOf, newAssignmentDays, NewAssignmentsBanner;
