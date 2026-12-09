@@ -5533,6 +5533,63 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get attMarkPresent => 'উপস্থিত';
+
+  @override
+  String get attMarkLate => 'দেরি';
+
+  @override
+  String get attMarkHalfDay => 'অর্ধেক দিন';
+
+  @override
+  String get attMarkAbsent => 'অনুপস্থিত';
+
+  @override
+  String get attMarkLeave => 'ছুটি';
+
+  @override
+  String get attMarkHoliday => 'ছুটির দিন';
+
+  @override
+  String get attMarkWeeklyOff => 'সাপ্তাহিক ছুটি';
+
+  @override
+  String get attMarkNoData => 'তথ্য নেই';
+
+  @override
+  String get attMarkUpcoming => 'সামনে';
+
+  @override
+  String get attMonthToday => 'আজ';
+
+  @override
+  String get attColIn => 'শুরু';
+
+  @override
+  String get attColOut => 'শেষ';
+
+  @override
+  String get attColBreak => 'বিরতি';
+
+  @override
+  String attBreakCount(String duration, String count) {
+    return '$duration ($countটি)';
+  }
+
+  @override
+  String attMonthStale(String time) {
+    return 'অফলাইন — শেষ আপডেট $time';
+  }
+
+  @override
+  String get attMonthNotFetched => 'অফলাইন — এই মাস এখনো আনা হয়নি';
+
+  @override
+  String attDayFutureLabel(String date, String mark) {
+    return '$date, সামনের দিন: $mark';
+  }
+
+  @override
   String get syncEntityCowork => 'একসাথে কাজ';
 
   @override

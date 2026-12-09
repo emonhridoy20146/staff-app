@@ -9,7 +9,7 @@ import 'package:staff_app/core/providers.dart';
 import 'package:staff_app/features/attendance/attendance.dart';
 import 'package:staff_app/features/attendance/src/attendance_data.dart';
 import 'package:staff_app/features/attendance/src/attendance_domain.dart';
-import 'package:staff_app/features/attendance/src/attendance_month_screen.dart';
+import 'package:staff_app/features/attendance/src/attendance_hub_screen.dart';
 
 import 'helpers.dart';
 
@@ -193,21 +193,21 @@ void main() {
       await h.read(attendanceServiceProvider).record(AttendanceEventType.workIn, selfie: testJpeg());
     }
 
-    testWidgets('hub: today\'s big late in words with its badge, and the month card with the rule', (t) async {
+    testWidgets('hub: today\'s big late in words with its badge, and the month card without the rule text', (t) async {
       final h = await open(t, '/attendance', setup: bigLateToday);
       expect(find.text('আজ 2 ঘণ্টা 10 মিনিট late · অর্ধেক duty'), findsOneWidget);
       expect(find.descendant(of: find.byKey(const Key('late-today')), matching: find.byKey(const Key('late-badge-big'))), findsOneWidget);
       expect(find.bySemanticsLabel('বড় late. আজ 2 ঘণ্টা 10 মিনিট late · অর্ধেক duty'), findsOneWidget);
       expect(find.text('ছোট late 2/3 · বড় late 1/2 · কাটা যাবে 1.5 দিন'), findsOneWidget);
-      expect(
-        find.text('15 মিনিট পর্যন্ত late নয় · 2 ঘণ্টা-এর কম late: প্রতি 3টিতে ১ দিন অনুপস্থিত · 2 ঘণ্টা বা বেশি late: সেদিন অর্ধেক duty (½ দিন কাটা) · প্রতি মাসে নতুন করে গোনা'),
-        findsOneWidget,
-      );
+      // FR-M-107 (owner request 2026-12-09): no rule texts on the attendance screen.
+      expect(find.byKey(const Key('late-rule')), findsNothing);
+      expect(find.textContaining('পর্যন্ত late নয়'), findsNothing);
       expect(t.getSize(find.byKey(const Key('late-summary'))).height, greaterThanOrEqualTo(48));
       expect(t.takeException(), isNull, reason: 'the hub header grows with the late line');
-      await t.tap(find.byKey(const Key('late-summary')));
-      await settle(t);
-      expect(find.byType(AttendanceMonthScreen), findsOneWidget);
+      // The month is on the same screen: today's row says on duty and the big late.
+      final today = find.byKey(const Key('month-day-2026-11-15'));
+      expect(find.descendant(of: today, matching: find.byKey(const Key('month-mark-onDuty'))), findsOneWidget);
+      expect(find.descendant(of: today, matching: find.text('2 ঘণ্টা 10 মিনিট late · অর্ধেক duty')), findsOneWidget);
       expect(t.takeException(), isNull);
       await close(t, h);
     });
@@ -223,14 +223,16 @@ void main() {
       expect(find.byKey(const Key('late-badge-small')), findsNWidgets(5));
       // 4 small lates per absent day this time: 5 → 1 towards the next, and the 4th (11 Nov) made the absent day.
       expect(find.text('ছোট late 1/4 · বড় late 1/2 · কাটা যাবে 1.5 দিন'), findsOneWidget);
-      expect(find.textContaining('1 ঘণ্টা 30 মিনিট-এর কম late: প্রতি 4টিতে'), findsOneWidget);
+      expect(find.byKey(const Key('late-rule')), findsNothing, reason: 'FR-M-107: no rule text on the attendance screen');
       expect(find.descendant(of: find.byKey(const Key('month-day-2026-11-11')), matching: find.byKey(const Key('late-makes-absent'))), findsOneWidget);
       expect(find.byKey(const Key('late-makes-absent')), findsOneWidget);
       // Back a month: nothing on the phone, offline estimate says so.
       h.api.offline = true;
       await t.tap(find.byKey(const Key('month-prev')));
       await settle(t);
-      expect(find.text('এ মাসের কোনো দিন এই ফোনে নেই'), findsOneWidget);
+      expect(find.text('অফলাইন — এই মাস এখনো আনা হয়নি'), findsOneWidget);
+      expect(find.byKey(const Key('month-day-2026-10-31')), findsOneWidget, reason: 'every date of the month, also without data');
+      expect(find.byKey(const Key('month-mark-noData')), findsNWidgets(31));
       expect(find.text('এ মাসে কোনো late নেই'), findsOneWidget);
       expect(find.text('অফলাইন: এই ফোনের দিনগুলো থেকে হিসাব। নেট এলে সার্ভারের হিসাব আসবে।'), findsOneWidget);
       expect(t.takeException(), isNull);

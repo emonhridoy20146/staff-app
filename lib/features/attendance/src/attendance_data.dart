@@ -37,6 +37,9 @@ class AttendanceDayPullHandler implements PullHandler {
           lateMin: Value((d['lateMin'] as num?)?.toInt() ?? 0),
           overtimeMin: Value((d['overtimeMin'] as num?)?.toInt() ?? 0),
           overBreakMin: Value((d['overBreakMin'] as num?)?.toInt() ?? 0),
+          // FR-M-107: the day's breaks (start / end), so the month shows how many breaks were taken. The column was
+          // there since schema 1 but never filled.
+          breaksJson: Value(jsonEncode(d['breaks'] is List ? d['breaks'] : const <Object>[])),
           // 1.55.0 (FR-ATT-015): small / big late and the half day. An older server sends neither: the kind
           // stays null and is worked out from lateMin (FR-M-087).
           lateKind: Value(LateKindX.fromWire(d['lateKind'])?.wire),
@@ -357,9 +360,13 @@ class MonthDay {
 /// and the month's late summary: the server's answer when one was fetched (cached), otherwise worked out from
 /// the days on the phone ([fromServer] false).
 class MonthView {
-  const MonthView({required this.month, required this.days, required this.summary, required this.rules, required this.fromServer, this.fetchedAt, this.exempt = false});
+  const MonthView({required this.month, required this.days, required this.summary, required this.rules, required this.fromServer, this.fetchedAt, this.exempt = false, this.upcoming = const {}});
   final String month;
   final List<MonthDay> days;
+
+  /// FR-M-107 (contract 1.79.0): the kind of each date still to come (working, weekly_off, holiday, leave) from the
+  /// last fetch; empty when never fetched or from an older server.
+  final Map<String, String> upcoming;
   final LateMonthSummary summary;
   final LateRules rules;
   final bool fromServer;
@@ -393,6 +400,8 @@ extension AttendanceMonthService on AttendanceService {
       await _db.kvSet(_monthKey(month), jsonEncode({
         'summary': j['summary'],
         'rules': j['rules'],
+        // 1.79.0 (FR-ATT-019, FR-M-107): the dates still to come with their kind, so the month shows offline too.
+        'upcoming': j['upcoming'],
         'fetchedAt': _clock.nowUtc().toIso8601String(),
       }));
     });
@@ -455,6 +464,7 @@ final attendanceMonthProvider = Provider.autoDispose.family<MonthView?, String>(
     fromServer: server != null,
     fetchedAt: DateTime.tryParse((cached?['fetchedAt'] as String?) ?? '')?.toUtc(),
     exempt: cached != null && cached.containsKey('summary') && cached['summary'] == null,
+    upcoming: upcomingKinds(cached?['upcoming']),
   );
 });
 

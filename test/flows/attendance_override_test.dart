@@ -10,7 +10,7 @@ import 'package:staff_app/core/providers.dart';
 import 'package:staff_app/features/attendance/attendance.dart';
 import 'package:staff_app/features/attendance/src/attendance_data.dart';
 import 'package:staff_app/features/attendance/src/attendance_domain.dart';
-import 'package:staff_app/features/attendance/src/attendance_month_screen.dart';
+import 'package:staff_app/features/attendance/src/attendance_hub_screen.dart';
 
 import 'attendance_late_tiers_test.dart' show lateDay, novemberAnswer;
 import 'fcm_push_flow_test.dart' show FakePushTransport;
@@ -184,7 +184,7 @@ void main() {
       await settle(t);
       h.read(pushOpenRequestsProvider).add('/attendance/month?month=2026-11&day=2026-11-13');
       await settle(t);
-      expect(find.byType(AttendanceMonthScreen), findsOneWidget);
+      expect(find.byType(AttendanceHubScreen), findsOneWidget);
       // Owner request 2026-12-03: the opened day in one sentence at the top.
       expect(find.byKey(const Key('att-override-sentence')), findsOneWidget);
       expect(find.text('13 নভেম্বর তারিখে আপনার হাজিরা রফিক (অ্যাডমিন) "অনুপস্থিত" করেছেন: ভুল GPS, অফিসে ছিলেন না'), findsOneWidget);

@@ -5575,6 +5575,64 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get attMarkPresent => 'Present';
+
+  @override
+  String get attMarkLate => 'Late';
+
+  @override
+  String get attMarkHalfDay => 'Half day';
+
+  @override
+  String get attMarkAbsent => 'Absent';
+
+  @override
+  String get attMarkLeave => 'Leave';
+
+  @override
+  String get attMarkHoliday => 'Holiday';
+
+  @override
+  String get attMarkWeeklyOff => 'Weekly off';
+
+  @override
+  String get attMarkNoData => 'No data';
+
+  @override
+  String get attMarkUpcoming => 'Upcoming';
+
+  @override
+  String get attMonthToday => 'Today';
+
+  @override
+  String get attColIn => 'In';
+
+  @override
+  String get attColOut => 'Out';
+
+  @override
+  String get attColBreak => 'Break';
+
+  @override
+  String attBreakCount(String duration, String count) {
+    return '$duration ($count)';
+  }
+
+  @override
+  String attMonthStale(String time) {
+    return 'Offline — last updated $time';
+  }
+
+  @override
+  String get attMonthNotFetched =>
+      'Offline — this month has not been fetched yet';
+
+  @override
+  String attDayFutureLabel(String date, String mark) {
+    return '$date, upcoming day: $mark';
+  }
+
+  @override
   String get syncEntityCowork => 'Joint work';
 
   @override

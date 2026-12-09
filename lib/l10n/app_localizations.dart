@@ -9638,6 +9638,108 @@ abstract class AppLocalizations {
   /// **'Present: {days} days'**
   String attMonthPresent(String days);
 
+  /// No description provided for @attMarkPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attMarkPresent;
+
+  /// No description provided for @attMarkLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get attMarkLate;
+
+  /// No description provided for @attMarkHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half day'**
+  String get attMarkHalfDay;
+
+  /// No description provided for @attMarkAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get attMarkAbsent;
+
+  /// No description provided for @attMarkLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get attMarkLeave;
+
+  /// No description provided for @attMarkHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get attMarkHoliday;
+
+  /// No description provided for @attMarkWeeklyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off'**
+  String get attMarkWeeklyOff;
+
+  /// No description provided for @attMarkNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get attMarkNoData;
+
+  /// No description provided for @attMarkUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get attMarkUpcoming;
+
+  /// No description provided for @attMonthToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get attMonthToday;
+
+  /// No description provided for @attColIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get attColIn;
+
+  /// No description provided for @attColOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get attColOut;
+
+  /// No description provided for @attColBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get attColBreak;
+
+  /// No description provided for @attBreakCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} ({count})'**
+  String attBreakCount(String duration, String count);
+
+  /// No description provided for @attMonthStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — last updated {time}'**
+  String attMonthStale(String time);
+
+  /// No description provided for @attMonthNotFetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — this month has not been fetched yet'**
+  String get attMonthNotFetched;
+
+  /// No description provided for @attDayFutureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, upcoming day: {mark}'**
+  String attDayFutureLabel(String date, String mark);
+
   /// No description provided for @syncEntityCowork.
   ///
   /// In en, this message translates to:
