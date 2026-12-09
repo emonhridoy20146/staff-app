@@ -31,6 +31,7 @@ System journeys J-1…J-12 and the FR traceability matrix: `field-api/docs/07-te
 Devices (minimum set): **Xiaomi Redmi (MIUI/HyperOS, 2–3 GB)**, **Samsung Galaxy A0x/A1x**, **Realme or Oppo (ColorOS)**, **Vivo (Funtouch)**, **one Android 8/9 device**, **one Android 14/15 device**.
 
 **Install & onboarding**
+- [ ] Visit place (FR-M-108): off duty record a visit → banner "ডিউটিতে নেই", saved without a location dialog; on duty → saved with a fix; Admin → ভিজিট shows "দূরত্ব X মি" and the sheet map with both points on tiles, "ম্যাপে রুট দেখুন" opens the route of that day.
 - [ ] Live build (`Live API (release)` or `staff-app-live-apk`): no demo ribbon, login with a staff user from the admin panel, first sync pulls the staff's customers; a second phone on the same account waits for approval under Devices
 - [ ] Fresh install, permissions primer, "While using the app" location flow works per Android version (no background permission asked)
 - [ ] Battery optimisation guide opens the correct OEM settings page

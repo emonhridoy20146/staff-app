@@ -75,6 +75,10 @@ void main() {
       await settleShot(t);
     });
   });
+  // Visits with where they were recorded (FR-M-108, contract 1.81.0).
+  testWidgets('admin visits bn light', (t) => shot(t, 'admin/visits-bn-light', '/admin/visits', height: 900));
+  testWidgets('admin visits en dark', (t) => shot(t, 'admin/visits-en-dark', '/admin/visits', lang: 'en', dark: true, height: 900));
+  testWidgets('admin visits bn light, text 1.3', (t) => shot(t, 'admin/visits-bn-light-scale130', '/admin/visits', textScale: 1.3, height: 1100));
   testWidgets('admin route bn light', (t) => shot(t, 'admin/route-bn-light', '/admin/live/u-fs-021/route?name=সজীব আহমেদ', height: 1200));
   testWidgets('admin route en dark', (t) => shot(t, 'admin/route-en-dark', '/admin/live/u-fs-021/route?name=Sajib Ahmed', lang: 'en', dark: true, height: 1200));
   testWidgets('admin route bn light, text 1.3', (t) => shot(t, 'admin/route-bn-light-scale130', '/admin/live/u-fs-021/route?name=সজীব আহমেদ', textScale: 1.3, height: 1500));

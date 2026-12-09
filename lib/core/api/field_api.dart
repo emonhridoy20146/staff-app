@@ -487,6 +487,13 @@ class FieldApi {
         (d) => d as Json,
       );
 
+  /// `listVisits` (visit.view): visits in scope of one Dhaka [date], newest first, each with who made it, the point
+  /// and the customer pin it was measured to (contract 1.81.0, FR-VIS-007).
+  Future<Json> listVisits({String? branchId, String? userId, String? date, String? cursor, int limit = 100}) => _call(
+        () => _dio.get<dynamic>('/visits', queryParameters: {'branchId': ?branchId, 'userId': ?userId, 'date': ?date, 'cursor': ?cursor, 'limit': limit}),
+        (d) => d as Json,
+      );
+
   /// `listPromises` (promise.view): promises in scope; [brokenWithoutFollowUp] lists the broken ones nobody followed up.
   Future<Json> listPromises({String? branchId, String? from, String? to, String? status, bool brokenWithoutFollowUp = false, String? cursor, int limit = 50}) => _call(
         () => _dio.get<dynamic>('/promises', queryParameters: {

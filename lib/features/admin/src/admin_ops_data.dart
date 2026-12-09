@@ -68,6 +68,20 @@ final adminCashProvider = StreamProvider.autoDispose<AdminResult<CashView>>((ref
   );
 });
 
+/// One Dhaka day of visits, of one staff member when [userId] is set (FR-M-108, contract 1.81.0).
+typedef VisitsAsk = ({String? userId, String date});
+
+final adminVisitsProvider = StreamProvider.autoDispose.family<AdminResult<Rows<AdminVisit>>, VisitsAsk>((ref, ask) {
+  final branch = ref.watch(adminBranchProvider);
+  final lang = _lang(ref);
+  return adminStream<Rows<AdminVisit>>(
+    ref,
+    'visits.$branch.${ask.userId ?? ''}.${ask.date}',
+    (api, _) => api.listVisits(branchId: branch, userId: ask.userId, date: ask.date),
+    (raw) => [for (final j in _items(raw)) AdminVisit.fromJson(j, lang)],
+  );
+});
+
 typedef PromisesView = ({Rows<PromiseRow> dueToday, Rows<PromiseRow> brokenNoFollowUp});
 
 /// Promises due today and the broken ones nobody followed up.
