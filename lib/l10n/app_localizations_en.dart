@@ -935,6 +935,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptHotline => 'Hotline';
 
   @override
+  String get receiptInvoice => 'Invoice';
+
+  @override
+  String get receiptInvoiceTotal => 'Total bill';
+
+  @override
+  String get receiptPaidToday => 'Paid today';
+
+  @override
+  String get receiptRemainingAfter => 'Due after this payment';
+
+  @override
+  String get receiptRemainingNote =>
+      'Field estimate · final when the ERP updates';
+
+  @override
   String get visitTitle => 'Visit check-in';
 
   @override

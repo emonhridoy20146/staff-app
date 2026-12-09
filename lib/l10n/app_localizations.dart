@@ -1724,6 +1724,36 @@ abstract class AppLocalizations {
   /// **'Hotline'**
   String get receiptHotline;
 
+  /// No description provided for @receiptInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get receiptInvoice;
+
+  /// No description provided for @receiptInvoiceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total bill'**
+  String get receiptInvoiceTotal;
+
+  /// No description provided for @receiptPaidToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid today'**
+  String get receiptPaidToday;
+
+  /// No description provided for @receiptRemainingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Due after this payment'**
+  String get receiptRemainingAfter;
+
+  /// No description provided for @receiptRemainingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Field estimate · final when the ERP updates'**
+  String get receiptRemainingNote;
+
   /// No description provided for @visitTitle.
   ///
   /// In en, this message translates to:

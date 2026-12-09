@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -271,6 +271,14 @@ class AppDatabase extends _$AppDatabase {
             await _ensureColumn(m, customers, customers.secondaryAddressJson);
             await _ensureColumn(m, customers, customers.secondaryAddressPendingJson);
             await _ensureColumn(m, adminCache, adminCache.etag);
+          }
+          // v27 (FR-M-105, owner request 2026-12-09): the invoice lines of a receipt (invoice number, total bill, due
+          // before this payment) as the phone saw them at save time. Three nullable columns; older collections keep
+          // null and their receipts show no invoice lines. Nothing unsynced moves.
+          if (from < 27) {
+            for (final c in [collections.planInvoiceNo, collections.planTotalPoisha, collections.planDueBeforePoisha]) {
+              await _ensureColumn(m, collections, c);
+            }
           }
         },
         beforeOpen: (details) async {

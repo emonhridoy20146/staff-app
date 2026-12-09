@@ -7368,6 +7368,38 @@ class $CollectionsTable extends Collections
     requiredDuringInsert: false,
     defaultValue: const Constant('queued'),
   );
+  static const VerificationMeta _planInvoiceNoMeta = const VerificationMeta(
+    'planInvoiceNo',
+  );
+  @override
+  late final GeneratedColumn<String> planInvoiceNo = GeneratedColumn<String>(
+    'plan_invoice_no',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _planTotalPoishaMeta = const VerificationMeta(
+    'planTotalPoisha',
+  );
+  @override
+  late final GeneratedColumn<int> planTotalPoisha = GeneratedColumn<int>(
+    'plan_total_poisha',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _planDueBeforePoishaMeta =
+      const VerificationMeta('planDueBeforePoisha');
+  @override
+  late final GeneratedColumn<int> planDueBeforePoisha = GeneratedColumn<int>(
+    'plan_due_before_poisha',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     clientId,
@@ -7405,6 +7437,9 @@ class $CollectionsTable extends Collections
     resolutionText,
     flagsJson,
     syncState,
+    planInvoiceNo,
+    planTotalPoisha,
+    planDueBeforePoisha,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7696,6 +7731,33 @@ class $CollectionsTable extends Collections
         syncState.isAcceptableOrUnknown(data['sync_state']!, _syncStateMeta),
       );
     }
+    if (data.containsKey('plan_invoice_no')) {
+      context.handle(
+        _planInvoiceNoMeta,
+        planInvoiceNo.isAcceptableOrUnknown(
+          data['plan_invoice_no']!,
+          _planInvoiceNoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('plan_total_poisha')) {
+      context.handle(
+        _planTotalPoishaMeta,
+        planTotalPoisha.isAcceptableOrUnknown(
+          data['plan_total_poisha']!,
+          _planTotalPoishaMeta,
+        ),
+      );
+    }
+    if (data.containsKey('plan_due_before_poisha')) {
+      context.handle(
+        _planDueBeforePoishaMeta,
+        planDueBeforePoisha.isAcceptableOrUnknown(
+          data['plan_due_before_poisha']!,
+          _planDueBeforePoishaMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7845,6 +7907,18 @@ class $CollectionsTable extends Collections
         DriftSqlType.string,
         data['${effectivePrefix}sync_state'],
       )!,
+      planInvoiceNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_invoice_no'],
+      ),
+      planTotalPoisha: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_total_poisha'],
+      ),
+      planDueBeforePoisha: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_due_before_poisha'],
+      ),
     );
   }
 
@@ -7902,6 +7976,15 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
   final String? resolutionText;
   final String flagsJson;
   final String syncState;
+
+  /// The invoice this money was taken for, as the phone saw it at save time (v27, FR-M-104): its number, its
+  /// total bill and what was still due on it before this payment (the ERP's outstanding minus this phone's other
+  /// collections on it still waiting for the ERP). Field-calculated, shown on the receipt only with the
+  /// "final when the ERP updates" label; never an official balance. Null = no invoice chosen, or a collection
+  /// from before v27 / pulled from the server (the receipt then has no invoice lines).
+  final String? planInvoiceNo;
+  final int? planTotalPoisha;
+  final int? planDueBeforePoisha;
   const CollectionRow({
     required this.clientId,
     this.serverId,
@@ -7938,6 +8021,9 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     this.resolutionText,
     required this.flagsJson,
     required this.syncState,
+    this.planInvoiceNo,
+    this.planTotalPoisha,
+    this.planDueBeforePoisha,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8019,6 +8105,15 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     }
     map['flags_json'] = Variable<String>(flagsJson);
     map['sync_state'] = Variable<String>(syncState);
+    if (!nullToAbsent || planInvoiceNo != null) {
+      map['plan_invoice_no'] = Variable<String>(planInvoiceNo);
+    }
+    if (!nullToAbsent || planTotalPoisha != null) {
+      map['plan_total_poisha'] = Variable<int>(planTotalPoisha);
+    }
+    if (!nullToAbsent || planDueBeforePoisha != null) {
+      map['plan_due_before_poisha'] = Variable<int>(planDueBeforePoisha);
+    }
     return map;
   }
 
@@ -8095,6 +8190,15 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           : Value(resolutionText),
       flagsJson: Value(flagsJson),
       syncState: Value(syncState),
+      planInvoiceNo: planInvoiceNo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planInvoiceNo),
+      planTotalPoisha: planTotalPoisha == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planTotalPoisha),
+      planDueBeforePoisha: planDueBeforePoisha == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planDueBeforePoisha),
     );
   }
 
@@ -8145,6 +8249,11 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       resolutionText: serializer.fromJson<String?>(json['resolutionText']),
       flagsJson: serializer.fromJson<String>(json['flagsJson']),
       syncState: serializer.fromJson<String>(json['syncState']),
+      planInvoiceNo: serializer.fromJson<String?>(json['planInvoiceNo']),
+      planTotalPoisha: serializer.fromJson<int?>(json['planTotalPoisha']),
+      planDueBeforePoisha: serializer.fromJson<int?>(
+        json['planDueBeforePoisha'],
+      ),
     );
   }
   @override
@@ -8186,6 +8295,9 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       'resolutionText': serializer.toJson<String?>(resolutionText),
       'flagsJson': serializer.toJson<String>(flagsJson),
       'syncState': serializer.toJson<String>(syncState),
+      'planInvoiceNo': serializer.toJson<String?>(planInvoiceNo),
+      'planTotalPoisha': serializer.toJson<int?>(planTotalPoisha),
+      'planDueBeforePoisha': serializer.toJson<int?>(planDueBeforePoisha),
     };
   }
 
@@ -8225,6 +8337,9 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     Value<String?> resolutionText = const Value.absent(),
     String? flagsJson,
     String? syncState,
+    Value<String?> planInvoiceNo = const Value.absent(),
+    Value<int?> planTotalPoisha = const Value.absent(),
+    Value<int?> planDueBeforePoisha = const Value.absent(),
   }) => CollectionRow(
     clientId: clientId ?? this.clientId,
     serverId: serverId.present ? serverId.value : this.serverId,
@@ -8275,6 +8390,15 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
         : this.resolutionText,
     flagsJson: flagsJson ?? this.flagsJson,
     syncState: syncState ?? this.syncState,
+    planInvoiceNo: planInvoiceNo.present
+        ? planInvoiceNo.value
+        : this.planInvoiceNo,
+    planTotalPoisha: planTotalPoisha.present
+        ? planTotalPoisha.value
+        : this.planTotalPoisha,
+    planDueBeforePoisha: planDueBeforePoisha.present
+        ? planDueBeforePoisha.value
+        : this.planDueBeforePoisha,
   );
   CollectionRow copyWithCompanion(CollectionsCompanion data) {
     return CollectionRow(
@@ -8353,6 +8477,15 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           : this.resolutionText,
       flagsJson: data.flagsJson.present ? data.flagsJson.value : this.flagsJson,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      planInvoiceNo: data.planInvoiceNo.present
+          ? data.planInvoiceNo.value
+          : this.planInvoiceNo,
+      planTotalPoisha: data.planTotalPoisha.present
+          ? data.planTotalPoisha.value
+          : this.planTotalPoisha,
+      planDueBeforePoisha: data.planDueBeforePoisha.present
+          ? data.planDueBeforePoisha.value
+          : this.planDueBeforePoisha,
     );
   }
 
@@ -8393,7 +8526,10 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           ..write('conflictMessage: $conflictMessage, ')
           ..write('resolutionText: $resolutionText, ')
           ..write('flagsJson: $flagsJson, ')
-          ..write('syncState: $syncState')
+          ..write('syncState: $syncState, ')
+          ..write('planInvoiceNo: $planInvoiceNo, ')
+          ..write('planTotalPoisha: $planTotalPoisha, ')
+          ..write('planDueBeforePoisha: $planDueBeforePoisha')
           ..write(')'))
         .toString();
   }
@@ -8435,6 +8571,9 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     resolutionText,
     flagsJson,
     syncState,
+    planInvoiceNo,
+    planTotalPoisha,
+    planDueBeforePoisha,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -8474,7 +8613,10 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           other.conflictMessage == this.conflictMessage &&
           other.resolutionText == this.resolutionText &&
           other.flagsJson == this.flagsJson &&
-          other.syncState == this.syncState);
+          other.syncState == this.syncState &&
+          other.planInvoiceNo == this.planInvoiceNo &&
+          other.planTotalPoisha == this.planTotalPoisha &&
+          other.planDueBeforePoisha == this.planDueBeforePoisha);
 }
 
 class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
@@ -8513,6 +8655,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
   final Value<String?> resolutionText;
   final Value<String> flagsJson;
   final Value<String> syncState;
+  final Value<String?> planInvoiceNo;
+  final Value<int?> planTotalPoisha;
+  final Value<int?> planDueBeforePoisha;
   final Value<int> rowid;
   const CollectionsCompanion({
     this.clientId = const Value.absent(),
@@ -8550,6 +8695,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.resolutionText = const Value.absent(),
     this.flagsJson = const Value.absent(),
     this.syncState = const Value.absent(),
+    this.planInvoiceNo = const Value.absent(),
+    this.planTotalPoisha = const Value.absent(),
+    this.planDueBeforePoisha = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CollectionsCompanion.insert({
@@ -8588,6 +8736,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.resolutionText = const Value.absent(),
     this.flagsJson = const Value.absent(),
     this.syncState = const Value.absent(),
+    this.planInvoiceNo = const Value.absent(),
+    this.planTotalPoisha = const Value.absent(),
+    this.planDueBeforePoisha = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientId = Value(clientId),
        customerId = Value(customerId),
@@ -8635,6 +8786,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Expression<String>? resolutionText,
     Expression<String>? flagsJson,
     Expression<String>? syncState,
+    Expression<String>? planInvoiceNo,
+    Expression<int>? planTotalPoisha,
+    Expression<int>? planDueBeforePoisha,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8675,6 +8829,10 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
       if (resolutionText != null) 'resolution_text': resolutionText,
       if (flagsJson != null) 'flags_json': flagsJson,
       if (syncState != null) 'sync_state': syncState,
+      if (planInvoiceNo != null) 'plan_invoice_no': planInvoiceNo,
+      if (planTotalPoisha != null) 'plan_total_poisha': planTotalPoisha,
+      if (planDueBeforePoisha != null)
+        'plan_due_before_poisha': planDueBeforePoisha,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8715,6 +8873,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Value<String?>? resolutionText,
     Value<String>? flagsJson,
     Value<String>? syncState,
+    Value<String?>? planInvoiceNo,
+    Value<int?>? planTotalPoisha,
+    Value<int?>? planDueBeforePoisha,
     Value<int>? rowid,
   }) {
     return CollectionsCompanion(
@@ -8753,6 +8914,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
       resolutionText: resolutionText ?? this.resolutionText,
       flagsJson: flagsJson ?? this.flagsJson,
       syncState: syncState ?? this.syncState,
+      planInvoiceNo: planInvoiceNo ?? this.planInvoiceNo,
+      planTotalPoisha: planTotalPoisha ?? this.planTotalPoisha,
+      planDueBeforePoisha: planDueBeforePoisha ?? this.planDueBeforePoisha,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8865,6 +9029,15 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     if (syncState.present) {
       map['sync_state'] = Variable<String>(syncState.value);
     }
+    if (planInvoiceNo.present) {
+      map['plan_invoice_no'] = Variable<String>(planInvoiceNo.value);
+    }
+    if (planTotalPoisha.present) {
+      map['plan_total_poisha'] = Variable<int>(planTotalPoisha.value);
+    }
+    if (planDueBeforePoisha.present) {
+      map['plan_due_before_poisha'] = Variable<int>(planDueBeforePoisha.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8909,6 +9082,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
           ..write('resolutionText: $resolutionText, ')
           ..write('flagsJson: $flagsJson, ')
           ..write('syncState: $syncState, ')
+          ..write('planInvoiceNo: $planInvoiceNo, ')
+          ..write('planTotalPoisha: $planTotalPoisha, ')
+          ..write('planDueBeforePoisha: $planDueBeforePoisha, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -31215,6 +31391,9 @@ typedef $$CollectionsTableCreateCompanionBuilder =
       Value<String?> resolutionText,
       Value<String> flagsJson,
       Value<String> syncState,
+      Value<String?> planInvoiceNo,
+      Value<int?> planTotalPoisha,
+      Value<int?> planDueBeforePoisha,
       Value<int> rowid,
     });
 typedef $$CollectionsTableUpdateCompanionBuilder =
@@ -31254,6 +31433,9 @@ typedef $$CollectionsTableUpdateCompanionBuilder =
       Value<String?> resolutionText,
       Value<String> flagsJson,
       Value<String> syncState,
+      Value<String?> planInvoiceNo,
+      Value<int?> planTotalPoisha,
+      Value<int?> planDueBeforePoisha,
       Value<int> rowid,
     });
 
@@ -31438,6 +31620,21 @@ class $$CollectionsTableFilterComposer
 
   ColumnFilters<String> get syncState => $composableBuilder(
     column: $table.syncState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get planInvoiceNo => $composableBuilder(
+    column: $table.planInvoiceNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get planTotalPoisha => $composableBuilder(
+    column: $table.planTotalPoisha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get planDueBeforePoisha => $composableBuilder(
+    column: $table.planDueBeforePoisha,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -31625,6 +31822,21 @@ class $$CollectionsTableOrderingComposer
     column: $table.syncState,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get planInvoiceNo => $composableBuilder(
+    column: $table.planInvoiceNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get planTotalPoisha => $composableBuilder(
+    column: $table.planTotalPoisha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get planDueBeforePoisha => $composableBuilder(
+    column: $table.planDueBeforePoisha,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CollectionsTableAnnotationComposer
@@ -31780,6 +31992,21 @@ class $$CollectionsTableAnnotationComposer
 
   GeneratedColumn<String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get planInvoiceNo => $composableBuilder(
+    column: $table.planInvoiceNo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get planTotalPoisha => $composableBuilder(
+    column: $table.planTotalPoisha,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get planDueBeforePoisha => $composableBuilder(
+    column: $table.planDueBeforePoisha,
+    builder: (column) => column,
+  );
 }
 
 class $$CollectionsTableTableManager
@@ -31848,6 +32075,9 @@ class $$CollectionsTableTableManager
                 Value<String?> resolutionText = const Value.absent(),
                 Value<String> flagsJson = const Value.absent(),
                 Value<String> syncState = const Value.absent(),
+                Value<String?> planInvoiceNo = const Value.absent(),
+                Value<int?> planTotalPoisha = const Value.absent(),
+                Value<int?> planDueBeforePoisha = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollectionsCompanion(
                 clientId: clientId,
@@ -31885,6 +32115,9 @@ class $$CollectionsTableTableManager
                 resolutionText: resolutionText,
                 flagsJson: flagsJson,
                 syncState: syncState,
+                planInvoiceNo: planInvoiceNo,
+                planTotalPoisha: planTotalPoisha,
+                planDueBeforePoisha: planDueBeforePoisha,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -31924,6 +32157,9 @@ class $$CollectionsTableTableManager
                 Value<String?> resolutionText = const Value.absent(),
                 Value<String> flagsJson = const Value.absent(),
                 Value<String> syncState = const Value.absent(),
+                Value<String?> planInvoiceNo = const Value.absent(),
+                Value<int?> planTotalPoisha = const Value.absent(),
+                Value<int?> planDueBeforePoisha = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CollectionsCompanion.insert(
                 clientId: clientId,
@@ -31961,6 +32197,9 @@ class $$CollectionsTableTableManager
                 resolutionText: resolutionText,
                 flagsJson: flagsJson,
                 syncState: syncState,
+                planInvoiceNo: planInvoiceNo,
+                planTotalPoisha: planTotalPoisha,
+                planDueBeforePoisha: planDueBeforePoisha,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

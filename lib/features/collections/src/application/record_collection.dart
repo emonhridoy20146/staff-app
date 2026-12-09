@@ -103,6 +103,7 @@ class RecordCollection {
 
     late ({String receiptNo, bool offline}) receipt;
     await _db.transaction(() async {
+      final invoice = await _invoiceSnapshot(input.erpPlanId);
       receipt = await _receipts.next(businessDate, fallbackPrefix: _prefix);
       if (receipt.offline) flags.add('offline_receipt');
       await _db.into(_db.collections).insert(CollectionsCompanion.insert(
@@ -127,6 +128,9 @@ class RecordCollection {
             mock: Value(fix?.mock ?? false),
             visitClientId: Value(input.visitClientId),
             flagsJson: Value('[${flags.map((f) => '"$f"').join(',')}]'),
+            planInvoiceNo: Value(invoice?.invoiceNo),
+            planTotalPoisha: Value(invoice?.totalPoisha),
+            planDueBeforePoisha: Value(invoice?.dueBeforePoisha),
           ));
       await _outbox.enqueue(
         mutationId: clientId,
@@ -153,5 +157,22 @@ class RecordCollection {
     });
     _kick();
     return CollectionResult(clientId: clientId, receiptNo: receipt.receiptNo, offlineReceipt: receipt.offline, fix: fix);
+  }
+
+  /// FR-M-105: the invoice as this phone sees it now, for the receipt's invoice lines. Read before this
+  /// collection is inserted, so its own amount is not among the pending ones. Null when no invoice was chosen
+  /// or it is not on the phone.
+  Future<({String? invoiceNo, int totalPoisha, int dueBeforePoisha})?> _invoiceSnapshot(String? erpPlanId) async {
+    if (erpPlanId == null) return null;
+    final plan = await (_db.select(_db.plans)..where((p) => p.erpPlanId.equals(erpPlanId))).getSingleOrNull();
+    if (plan == null) return null;
+    final pending = await (_db.select(_db.collections)
+          ..where((c) => c.erpPlanId.equals(erpPlanId) & c.status.isIn(pendingInErpStatuses)))
+        .get();
+    return (
+      invoiceNo: plan.invoiceNo,
+      totalPoisha: plan.totalPayablePoisha,
+      dueBeforePoisha: invoiceDueBefore(erpOutstandingPoisha: plan.outstandingPoisha, pendingLocalPoisha: [for (final c in pending) c.amountPoisha]),
+    );
   }
 }
