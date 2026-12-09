@@ -2389,5 +2389,18 @@
   "adminVisitPin": "কাস্টমারের পিন",
   "adminVisitPoint": "ভিজিটের জায়গা",
   "adminStaffVisitsToday": "আজকের ভিজিট",
-  "visitOffDutyNoGps": "ডিউটিতে নেই: লোকেশন নেওয়া হচ্ছে না, ভিজিট সেভ হবে"
+  "visitOffDutyNoGps": "ডিউটিতে নেই: লোকেশন নেওয়া হচ্ছে না, ভিজিট সেভ হবে",
+  "quickDeposit": "জমা",
+  "depositScreenTitle": "জমা",
+  "depositNow": "জমা দিন",
+  "depositPendingTitle": "জমা · ERP-তে পোস্টের অপেক্ষায়",
+  "depositPostedTitle": "জমা · ERP-তে পোস্ট হয়েছে",
+  "todayDepositedShort": "আজ জমা",
+  "homeViewDetails": "বিস্তারিত দেখুন",
+  "homeOpenDeposit": "জমা পাতা খুলুন",
+  "homeOpenAttendance": "হাজিরা পাতা খুলুন",
+  "dutyGlanceEnded": "কাজ শেষ",
+  "dutyGlanceNotStarted": "কাজ শুরু হয়নি",
+  "promiseNewAction": "নতুন প্রতিশ্রুতি",
+  "promisePickCustomer": "কার প্রতিশ্রুতি? গ্রাহক বাছুন"
 }

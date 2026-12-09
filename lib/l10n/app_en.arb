@@ -3694,5 +3694,18 @@
   "adminVisitPin": "Customer pin",
   "adminVisitPoint": "Visit point",
   "adminStaffVisitsToday": "Today's visits",
-  "visitOffDutyNoGps": "Not on duty: no location is taken; the visit is still saved"
+  "visitOffDutyNoGps": "Not on duty: no location is taken; the visit is still saved",
+  "quickDeposit": "Deposit",
+  "depositScreenTitle": "Deposit",
+  "depositNow": "Make a deposit",
+  "depositPendingTitle": "Deposits · pending in ERP",
+  "depositPostedTitle": "Deposits · posted in ERP",
+  "todayDepositedShort": "Deposited today",
+  "homeViewDetails": "View details",
+  "homeOpenDeposit": "Open Deposit",
+  "homeOpenAttendance": "Open Attendance",
+  "dutyGlanceEnded": "Work ended",
+  "dutyGlanceNotStarted": "Not started",
+  "promiseNewAction": "New promise",
+  "promisePickCustomer": "Promise for whom? Pick a customer"
 }

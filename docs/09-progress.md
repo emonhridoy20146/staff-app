@@ -166,6 +166,7 @@ My performance, targets progress, day route suggestion.
 | Readable settings (catalog: groups, labels, values in words, source, search, sheet) and audit (catalog groups, actor · branch → target, summary, diff sheet); contract 1.63.0 pinned (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ against the live 1.63.0 server |
 | "Name · branch code" on every admin list from the cached staff directory (`/users/directory`, `since` deltas), the row's own code without user.view (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ a large real directory (5000 rows) on a phone |
 | Needs attention with context (type in words, staff · branch, customer, amount, break count), open / snooze / handled sheet, Open / Snoozed; promises by customer (broken-promises report) (owner request 2026-12-03) | ✅ 2026-12-03 unit + flow tests + goldens; ☐ against the live 1.63.0 server |
+| Home v3 (FR-M-106, owner request 2026-12-09): Deposit shortcut + screen, scroll to the picked section, broken list moved to the Promise screen (new promise + follow-up there), ERP age on the date line, Collected / Attendance tabs, shortcuts before alerts | ✅ 2026-12-09 flow tests + goldens; ☐ on a real 360 × 800 phone |
 
 ## Phase 4 — Premium (as approved)
 Voice notes, offline map packs, Bluetooth printing, staff-initiated handover. (Broadcasts with acknowledgement and leave requests were brought forward to 0.9.0, owner request 2026-11-17.)

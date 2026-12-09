@@ -7665,4 +7665,43 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get visitOffDutyNoGps =>
       'ডিউটিতে নেই: লোকেশন নেওয়া হচ্ছে না, ভিজিট সেভ হবে';
+
+  @override
+  String get quickDeposit => 'জমা';
+
+  @override
+  String get depositScreenTitle => 'জমা';
+
+  @override
+  String get depositNow => 'জমা দিন';
+
+  @override
+  String get depositPendingTitle => 'জমা · ERP-তে পোস্টের অপেক্ষায়';
+
+  @override
+  String get depositPostedTitle => 'জমা · ERP-তে পোস্ট হয়েছে';
+
+  @override
+  String get todayDepositedShort => 'আজ জমা';
+
+  @override
+  String get homeViewDetails => 'বিস্তারিত দেখুন';
+
+  @override
+  String get homeOpenDeposit => 'জমা পাতা খুলুন';
+
+  @override
+  String get homeOpenAttendance => 'হাজিরা পাতা খুলুন';
+
+  @override
+  String get dutyGlanceEnded => 'কাজ শেষ';
+
+  @override
+  String get dutyGlanceNotStarted => 'কাজ শুরু হয়নি';
+
+  @override
+  String get promiseNewAction => 'নতুন প্রতিশ্রুতি';
+
+  @override
+  String get promisePickCustomer => 'কার প্রতিশ্রুতি? গ্রাহক বাছুন';
 }

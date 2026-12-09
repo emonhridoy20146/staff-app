@@ -46,7 +46,7 @@ void main() {
 
   String location(Harness h) => h.read(routerProvider).routerDelegate.currentConfiguration.last.matchedLocation;
 
-  testWidgets('Home: one broken list behind the filter, the summary count, the card and the Promise button badge', (t) async {
+  testWidgets('Home: one broken list behind the filter, the count and the Promise button badge; no list on Home', (t) async {
     final h = await start(t);
     final broken = h.read(brokenPromiseCustomersProvider).value!;
     // Newest break first: the partial one broke four days ago, the other nine.
@@ -58,7 +58,7 @@ void main() {
     // Quick actions: Promise leads the grid with the red badge; Leave moved to the bench (still nine, full rows).
     final grid = find.byKey(const Key('quick-grid'));
     List<String> ids() => [for (final e in find.descendant(of: grid, matching: find.byType(InkWell)).evaluate()) (e.widget.key! as ValueKey<String>).value];
-    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-cash', 'quick-tasks', 'quick-notices', 'quick-requests', 'quick-prospects', 'quick-performance']);
+    expect(ids(), ['quick-promises', 'quick-attendance', 'quick-today-work', 'quick-deposit', 'quick-tasks', 'quick-notices', 'quick-requests', 'quick-prospects', 'quick-performance']);
     final cell = find.byKey(const ValueKey('quick-promises'));
     expect(find.descendant(of: cell, matching: find.byType(Badge)), findsOneWidget);
     expect(t.widget<Badge>(find.descendant(of: cell, matching: find.byType(Badge))).isLabelVisible, isTrue);
@@ -66,7 +66,7 @@ void main() {
     expect(t.getSize(cell).height, greaterThanOrEqualTo(48));
     expect(find.bySemanticsLabel(RegExp('Promise.*2')), findsWidgets);
 
-    // The summary card's count picks the filter.
+    // The broken-promise count of the work counts picks the filter.
     final kpi = find.byKey(const Key('home-kpi-broken'));
     expect(find.descendant(of: kpi, matching: find.text('2')), findsOneWidget);
     expect(t.getSize(kpi).height, greaterThanOrEqualTo(48));
@@ -74,12 +74,20 @@ void main() {
     await settle(t);
     expect(h.read(homeFilterProvider), HomeFilter.brokenPromise);
 
-    // The card lists them with the count and leads to the Promise screen.
-    expect(find.descendant(of: find.byType(BrokenPromisesCard), matching: find.byKey(const Key('broken-card-count'))), findsOneWidget);
-    expect(find.descendant(of: find.byType(BrokenPromisesCard), matching: find.byType(PromiseFollowUpButton)), findsNWidgets(2));
+    // Owner request 2026-12-09: no broken list (and no follow-up buttons) on Home; the Promise button opens them.
+    expect(find.byType(PromiseFollowUpButton), findsNothing);
+    expect(find.text('ভাঙা প্রতিশ্রুতি: ফলো-আপ করুন'), findsNothing);
+    // The count brought the list up; back to the top for the shortcuts.
+    t.state<ScrollableState>(find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first).position.jumpTo(0);
+    await settle(t);
     await t.tap(find.byKey(const Key('quick-promises')));
     await settle(t);
     expect(location(h), '/promises');
+    // The broken tab carries the follow-up action on each row, and the screen has "New promise".
+    expect(find.byType(PromiseFollowUpButton), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('promise-follow-up-c-1013')), findsOneWidget);
+    expect(t.getSize(find.byKey(const ValueKey('promise-follow-up-c-1013'))).height, greaterThanOrEqualTo(48));
+    expect(find.byKey(const Key('promise-new')), findsOneWidget);
     expect(t.takeException(), isNull);
     await finish(t, h);
   });

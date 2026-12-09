@@ -127,6 +127,27 @@ Customer detail → Collect flow · Visit check-in (camera) · Promise sheet · 
 
 ## 5. Key screens (layout specs)
 
+### 5.1.0 Today (Home) v3 — 2026-12-09 (ADR-M59, FR-M-106; supersedes the order and summary card below)
+```
+│ শুভ সকাল, রাকিব                 ⟳ সিঙ্ক │  greeting headlineSmall w700 + SyncChip on one row
+│ 📅 ১৫ নভেম্বর ২০২৬   ⟲ ERP আপডেট ১০ মি আগে │  date line: date + ERP age (Wrap; age goes under only if needed)
+│ ┌ ▣ আজকের আদায় ──┐ ┌ ▣ হাজিরা ────────┐ │  OVERVIEW TABS: two equal surface tabs (xl radius, 1 px
+│ │ ৳৫,৫০০          │ │ 10:00 AM          │ │  outlineVariant); title labelLarge, key figure titleLarge w700
+│ │ ১৩% পূরণ         │ │ ● ডিউটিতে          │ │  tabular (shrinks, never wraps), caption labelMedium,
+│ │ [বিস্তারিত দেখুন ▾] │ │ [বিস্তারিত দেখুন ▾] │ │  pill primary @12 %. Whole tab = one button ≥ 48 dp.
+│ └────────────────┘ └──────────────────┘ │  Open tab: primaryContainer fill, 1.5 dp primary outline,
+│ ┌ panel (open tab's details) ─────────┐ │  filled pill "লুকান ▴"; panel full width 8 dp below, surface,
+│ └────────────────────────────────────┘ │  same 1.5 dp primary outline, 12 dp padding; tap again closes.
+│ [ ৫ প্রতিশ্রুতি ][ ৭ আজ দেয় ][ ১২ বকেয়া ][ ২ ভাঙা ] │  WORK COUNTS: one card, four equal tiles in status tones
+│ ┌ quick actions 3 × 3 ───────────────┐ │  shortcuts BEFORE alerts (two rows above the fold at 360 × 800)
+│ alerts · cash warning · feature cards   │
+│ আজকের কাজের তালিকা …                    │
+```
+- **Collected panel:** target words + "N% পূরণ" right, 6 dp bar; four money tiles two by two (surfaceContainerLow, `Radii.md`, no border, figure titleMedium tabular, scales down); visits row (visit target "x / y" with its bar); "জমা পাতা খুলুন" text button (cash module).
+- **Attendance panel:** rows icon 18 · label bodyMedium (one line, …) with an optional note under it (late / on time, over-break, toned) · value bodyMedium w600 tabular right-aligned, max 55 % of the row, `FittedBox` scale-down: a time never wraps. "হাজিরা পাতা খুলুন" text button. Office-time-over is a separate 48 dp warning strip under the tabs.
+- **Scroll to a section:** a count or "N more" picks the filter, then the section header is measured after layout and scrolled to sit right under the pinned filter bar (motion `slow`, none with reduced motion); a tail space under a short list makes that possible.
+- **Deposit screen** (`/cash/deposit`, "জমা" shortcut, `savings` icon, green): one `AppCard` (cash in hand headlineMedium w700 tabular + count; limit bar 8 dp in ok / warning / danger; today's cash · mobile · deposited in three columns; full-width 48 dp "জমা দিন"), then "জমা · ERP-তে পোস্টের অপেক্ষায়" and "জমা · ERP-তে পোস্ট হয়েছে" lists (`DepositTile` with its status badge), then the collections in hand.
+
 ### 5.1 Today (Home) — redesign 2026-11-26 (ADR-M41), v2 the same day (ADR-M45)
 ```
 ┌──────────────────────────────────────┐
