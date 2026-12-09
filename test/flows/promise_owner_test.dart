@@ -81,9 +81,10 @@ void main() {
     await close(t, h);
   });
 
-  testWidgets('the Home broken card names the maker too', (t) async {
+  // The broken list moved from Home to the Promise screen's broken tab (owner request 2026-12-09).
+  testWidgets('the broken list (Promise screen) names the maker too', (t) async {
     final h = await start(t, setup: colleagueBroke);
-    h.read(routerProvider).go('/today');
+    h.read(routerProvider).go('/promises');
     await settle(t);
     expect(find.textContaining('করিম উদ্দিন · BRL01'), findsWidgets);
     await close(t, h);

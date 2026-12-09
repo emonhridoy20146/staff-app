@@ -315,12 +315,11 @@ class _Tile extends ConsumerWidget {
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(lines.join(' · '), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
         Text(item.receiptNo, style: AppTheme.tabular(t.bodySmall!).copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (item.partly) Text(l.cashInHandPartOf(f.money(item.amountPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-          Text(f.money(item.inHandPoisha), style: AppTheme.tabular(t.titleMedium!)),
-          if (item.partly) Text(l.cashInHandPartOf(f.money(item.amountPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-        ]),
+        // One line at the end (the "left of" note sits under the receipt number): fits the tile at font scale 1.3.
+        Text(f.money(item.inHandPoisha), style: AppTheme.tabular(t.titleMedium!)),
         // Until a deposit covers it, the cash can still be changed or deleted (FR-M-058).
         if (!item.partly && item.collectionId.isNotEmpty && !locked)
           _ActionsMenu(

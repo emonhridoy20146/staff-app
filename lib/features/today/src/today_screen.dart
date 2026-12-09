@@ -801,7 +801,7 @@ class _OverviewPairState extends ConsumerState<_OverviewPair> {
         Text(
           target > 0 ? l.homeTargetPct(f.num((ratio * 100).floor())) : l.boardCount(f.num(totals.count)),
           key: const Key('collected-count'),
-          style: t.labelMedium!.copyWith(color: ratio >= 1 ? context.semanticColors.success.fg : cs.onSurfaceVariant),
+          style: t.labelMedium!.copyWith(color: ratio >= 1 ? context.semanticColors.success.fg : (open == _Overview.collected ? cs.onPrimaryContainer : cs.onSurfaceVariant)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -1077,12 +1077,15 @@ class _WorkCounts extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final st = context.statusColors;
     final p = priorities;
+    final n = broken == null ? 3 : 4;
+    // Screen margins, the card's padding and the gaps between tiles, then each tile's own padding.
+    final labelWidth = (MediaQuery.sizeOf(context).width - 2 * Space.screen - 2 * Space.s8 - (n - 1) * Space.s8) / n - 2 * Space.s4 - 2;
     final tiles = <Widget>[
-      _Kpi(label: l.homeKpiPromised, count: p.promised.length, style: st.of(AppStatus.promised), onTap: () => onKpi(HomeFilter.promised)),
-      _Kpi(label: l.homeKpiDue, count: p.due.length, style: st.of(AppStatus.dueToday), onTap: () => onKpi(HomeFilter.due)),
-      _Kpi(label: l.homeKpiOverdue, count: p.overdue.length, style: st.of(AppStatus.overdue), onTap: () => onKpi(HomeFilter.overdue)),
+      _Kpi(label: l.homeKpiPromised, count: p.promised.length, style: st.of(AppStatus.promised), labelWidth: labelWidth, onTap: () => onKpi(HomeFilter.promised)),
+      _Kpi(label: l.homeKpiDue, count: p.due.length, style: st.of(AppStatus.dueToday), labelWidth: labelWidth, onTap: () => onKpi(HomeFilter.due)),
+      _Kpi(label: l.homeKpiOverdue, count: p.overdue.length, style: st.of(AppStatus.overdue), labelWidth: labelWidth, onTap: () => onKpi(HomeFilter.overdue)),
       if (broken != null)
-        _Kpi(kpiKey: const Key('home-kpi-broken'), label: l.homeKpiBroken, count: broken!, style: context.semanticColors.danger, onTap: () => onKpi(HomeFilter.brokenPromise)),
+        _Kpi(kpiKey: const Key('home-kpi-broken'), label: l.homeKpiBroken, count: broken!, style: context.semanticColors.danger, labelWidth: labelWidth, onTap: () => onKpi(HomeFilter.brokenPromise)),
     ];
     return _SurfaceCard(
       key: const Key('home-work-counts'),
@@ -1100,8 +1103,11 @@ class _WorkCounts extends StatelessWidget {
 
 /// One work count in its status colour (a zero is shown quietly, in the neutral tone).
 class _Kpi extends ConsumerWidget {
-  const _Kpi({this.kpiKey, required this.label, required this.count, required this.style, required this.onTap});
+  const _Kpi({this.kpiKey, required this.label, required this.count, required this.style, required this.onTap, required this.labelWidth});
   final Key? kpiKey;
+
+  /// The room for the label (no LayoutBuilder: the row is measured with IntrinsicHeight).
+  final double labelWidth;
   final String label;
   final int count;
   final StatusStyle style;
@@ -1132,7 +1138,7 @@ class _Kpi extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s8),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(n, style: AppTheme.tabular(t.titleLarge!).copyWith(color: fg, fontWeight: FontWeight.w700), maxLines: 1),
-                Text(label, style: t.labelSmall!.copyWith(color: fg), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text(label, style: _wordsFit(context, label, t.labelSmall!.copyWith(color: fg), labelWidth), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
               ]),
             ),
           ),
@@ -1140,6 +1146,21 @@ class _Kpi extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// [style], made just small enough that the longest word of [text] fits [width]: a quarter-width tile at font
+/// scale 1.3 wraps between words ("Broken / promise") and never inside one ("Overdu / e").
+TextStyle _wordsFit(BuildContext context, String text, TextStyle style, double width) {
+  if (!width.isFinite || width <= 0) return style;
+  final scaler = MediaQuery.textScalerOf(context);
+  var longest = 0.0;
+  for (final w in text.split(' ')) {
+    final p = TextPainter(text: TextSpan(text: w, style: style), textDirection: Directionality.of(context), textScaler: scaler, maxLines: 1)..layout();
+    if (p.width > longest) longest = p.width;
+    p.dispose();
+  }
+  if (longest <= width) return style;
+  return style.copyWith(fontSize: (style.fontSize ?? 12) * width / longest * 0.98);
 }
 
 /// "Target met" pill (success tone).
