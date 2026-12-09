@@ -13,11 +13,16 @@ final cashManifest = FeatureManifest(
   name: 'cash',
   flag: 'module.cash',
   permissions: const [Perm.cashView, Perm.cashDepositRecord],
-  routes: [GoRoute(path: '/cash/in-hand', builder: (_, _) => const CashInHandScreen())],
+  routes: [
+    // Owner request 2026-12-09 (FR-M-106): one Deposit screen; the old cash-in-hand link lands on it.
+    GoRoute(path: '/cash/deposit', builder: (_, _) => const DepositScreen()),
+    GoRoute(path: '/cash/in-hand', redirect: (_, _) => '/cash/deposit'),
+  ],
   pullHandlers: [DepositPullHandler()],
   pushHandlers: [DepositPushHandler()],
   meEntries: [MeEntryDef(id: 'cash', order: 10, permission: Perm.cashView, builder: (_) => const CashCard())],
   quickActions: [
-    QuickActionDef(id: 'cash', order: 30, icon: Icons.account_balance_wallet_rounded, tone: ActionTone.green, label: (l) => l.quickCash, route: '/cash/in-hand', permission: Perm.cashView),
+    // Owner request 2026-12-09: "জমা" replaces "হাতে নগদ"; the Deposit screen shows the cash in hand too.
+    QuickActionDef(id: 'deposit', order: 30, icon: Icons.savings_rounded, tone: ActionTone.green, label: (l) => l.quickDeposit, route: '/cash/deposit', permission: Perm.cashView),
   ],
 );

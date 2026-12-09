@@ -95,7 +95,7 @@ void main() {
         child: MaterialApp(
           locale: locale,
           theme: dark ? ThemeData.dark() : ThemeData.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: AppLocalizations.supportedLocales,
           home: MediaQuery(data: const MediaQueryData(size: Size(360, 800), textScaler: TextScaler.linear(1.3)), child: Scaffold(body: NewAssignmentsBanner(count: count, countText: locale.languageCode == 'bn' ? '১২' : '$count', onTap: onTap))),
         ),

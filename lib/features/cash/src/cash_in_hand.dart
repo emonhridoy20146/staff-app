@@ -11,20 +11,26 @@ import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/db/app_database.dart';
 import '../../collections/collections.dart';
-import 'cash.dart' show unsentDepositProvider;
+import '../../../core/permissions/permission_service.dart';
+import '../../../core/theme/status_colors.dart';
+import 'cash.dart' show unsentDepositProvider, depositsProvider, showDepositSheet, DepositTile;
+import 'deposit_rules.dart' show DepositState, depositStateOf;
+import 'deposit_today.dart';
 import 'cash_actions.dart';
 import 'cash_in_hand_data.dart';
 
-/// "কোন আদায়ের টাকা হাতে আছে" (FR-M-049): the collections behind my cash on
-/// hand, each with its customer, invoice and receipt. A tap opens the
-/// customer.
-class CashInHandScreen extends ConsumerStatefulWidget {
-  const CashInHandScreen({super.key});
+/// The Deposit screen (owner request 2026-12-09, FR-M-106; was FR-M-049's "কোন আদায়ের টাকা হাতে আছে"): opened from
+/// Home's "জমা" shortcut. One place to deposit and see what it is about: cash in hand (with its limit), today's
+/// collected and deposited, the deposits still waiting to post in the ERP and those posted, then the collections behind
+/// the cash in hand, each with its customer, invoice and receipt (a tap opens the customer). Offline-first: every
+/// number is this phone's; the server's live list only adds what this phone does not hold.
+class DepositScreen extends ConsumerStatefulWidget {
+  const DepositScreen({super.key});
   @override
-  ConsumerState<CashInHandScreen> createState() => _CashInHandScreenState();
+  ConsumerState<DepositScreen> createState() => _DepositScreenState();
 }
 
-class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
+class _DepositScreenState extends ConsumerState<DepositScreen> {
   CashInHand? _data;
   CashInHandError? _error;
   bool _loading = true;
@@ -53,6 +59,7 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final lang = Localizations.localeOf(context).languageCode;
+    final access = ref.watch(accessProvider);
     final d = _data;
     // Offline-first (FR-M-049, owner report 2026-12-03): the total and the list come from this phone first.
     // The server's list, when it can be had, adds what this phone does not hold (e.g. from another device).
@@ -62,10 +69,17 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
     final locked = ref.watch(depositLockedIdsProvider).value ?? const <String>{};
     final nonCash = ref.watch(nonCashInHandProvider).value ?? const <CollectionRow>[];
     final localCash = ref.watch(cashInHandLocalProvider).value ?? const <CollectionRow>[];
+    final totals = ref.watch(todayTotalsProvider).value ?? const DayTotals();
+    final depositedToday = ref.watch(todayDepositedProvider).value ?? 0;
+    final deposits = ref.watch(depositsProvider).value ?? const <DepositRow>[];
+    final pending = [for (final x in deposits) if (depositStateOf(status: x.status, syncState: x.syncState) != DepositState.verified) x];
+    final posted = [for (final x in deposits) if (depositStateOf(status: x.status, syncState: x.syncState) == DepositState.verified) x];
+    final canDeposit = access.can(Perm.cashDepositRecord);
     final view = cashInHandView(server: d, local: local, localCash: localCash);
+    final limit = local?.limit ?? 0;
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
-      appBar: AppBar(title: Text(l.cashInHandTitle)),
+      appBar: AppBar(title: Text(l.depositScreenTitle)),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -86,17 +100,56 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
               const SizedBox(height: Space.cardGap),
             ],
             AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(l.cashOnHand, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-                Text(f.money(view.onHandPoisha), key: const Key('cash-in-hand-total'), style: AppTheme.tabular(t.headlineMedium!)),
-                Text(l.boardCount(f.num(view.count)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-                if (d != null && d.pendingDepositsPoisha > 0) ...[
+                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(f.money(view.onHandPoisha), key: const Key('cash-in-hand-total'), style: AppTheme.tabular(t.headlineMedium!).copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  const SizedBox(width: Space.s8),
+                  Text(l.boardCount(f.num(view.count)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+                ]),
+                if (limit > 0) ...[
                   const SizedBox(height: Space.s8),
+                  ClipRRect(
+                    borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
+                    child: LinearProgressIndicator(value: (view.onHandPoisha / limit).clamp(0.0, 1.0), minHeight: 8, color: _meterColor(context, view.onHandPoisha, limit)),
+                  ),
+                  const SizedBox(height: Space.s4),
+                  Text(l.cashLimit(f.money(limit)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+                ],
+                if (d != null && d.pendingDepositsPoisha > 0) ...[
+                  const SizedBox(height: Space.s4),
                   Text(l.cashInHandPendingDeposits(f.money(d.pendingDepositsPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
                 ],
                 if (d == null && _loading) ...[
                   const SizedBox(height: Space.s8),
                   const LinearProgressIndicator(),
+                ],
+                const SizedBox(height: Space.s12),
+                const Divider(height: 1),
+                const SizedBox(height: Space.s12),
+                // Today in three plain numbers, side by side (tabular figures; they shrink rather than wrap).
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: _Stat(statKey: 'deposit-today-cash', label: l.cashTodayCash, value: f.money(totals.cash))),
+                  const SizedBox(width: Space.s8),
+                  Expanded(child: _Stat(statKey: 'deposit-today-noncash', label: l.cashTodayMobile, value: f.money(totals.mobile))),
+                  const SizedBox(width: Space.s8),
+                  Expanded(child: _Stat(statKey: 'deposit-today-deposited', label: l.todayDepositedShort, value: f.money(depositedToday))),
+                ]),
+                if (canDeposit) ...[
+                  const SizedBox(height: Space.s16),
+                  FilledButton.icon(
+                    key: const Key('deposit-open-sheet'),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.minTarget)),
+                    onPressed: () => showDepositSheet(context),
+                    icon: const Icon(Icons.savings_rounded),
+                    label: Text(l.depositNow),
+                  ),
                 ],
               ]),
             ),
@@ -104,7 +157,16 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
               const SizedBox(height: Space.cardGap),
               InfoBanner(icon: Icons.cloud_upload_outlined, tone: BannerTone.warning, text: l.cashInHandUnsent),
             ],
-            const SizedBox(height: Space.cardGap),
+            // Deposits not posted in the ERP yet (FR-M-059): money rule — "pending in ERP" until posted.
+            if (pending.isNotEmpty) ...[
+              SectionHeader(l.depositPendingTitle, key: const Key('deposit-pending'), count: f.num(pending.length)),
+              _DepositList(deposits: pending),
+            ],
+            if (posted.isNotEmpty) ...[
+              SectionHeader(l.depositPostedTitle, key: const Key('deposit-posted'), count: f.num(posted.length)),
+              _DepositList(deposits: posted.take(10).toList()),
+            ],
+            SectionHeader(l.cashInHandTitle, count: f.num(view.count)),
             if (view.isEmpty)
               EmptyState(icon: Icons.account_balance_wallet_outlined, title: l.cashInHandEmpty, body: '')
             else
@@ -147,6 +209,56 @@ class _CashInHandScreenState extends ConsumerState<CashInHandScreen> {
       ),
     );
   }
+
+  Color _meterColor(BuildContext context, int onHand, int limit) {
+    final sem = context.semanticColors;
+    return switch (cashState(onHand, limit)) {
+      CashState.exceeded => sem.danger.fg,
+      CashState.warning => sem.warning.fg,
+      CashState.ok => Theme.of(context).colorScheme.primary,
+    };
+  }
+}
+
+/// A small label over a tabular figure; the figure scales down instead of wrapping (font scale 1.3, 360 dp).
+class _Stat extends StatelessWidget {
+  const _Stat({required this.statKey, required this.label, required this.value});
+  final String statKey;
+  final String label;
+  final String value;
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      label: '$label $value',
+      excludeSemantics: true,
+      child: Column(key: Key(statKey), crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis),
+        FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(value, maxLines: 1, style: AppTheme.tabular(t.titleSmall!))),
+      ]),
+    );
+  }
+}
+
+class _DepositList extends StatelessWidget {
+  const _DepositList({required this.deposits});
+  final List<DepositRow> deposits;
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.s16),
+          child: Column(children: [
+            for (var i = 0; i < deposits.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              DepositTile(deposits[i], key: ValueKey('deposit-${deposits[i].clientId}')),
+            ],
+          ]),
+        ),
+      );
 }
 
 /// What the cash-in-hand screen shows (FR-M-049), offline-first.
@@ -203,12 +315,11 @@ class _Tile extends ConsumerWidget {
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(lines.join(' · '), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
         Text(item.receiptNo, style: AppTheme.tabular(t.bodySmall!).copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (item.partly) Text(l.cashInHandPartOf(f.money(item.amountPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-          Text(f.money(item.inHandPoisha), style: AppTheme.tabular(t.titleMedium!)),
-          if (item.partly) Text(l.cashInHandPartOf(f.money(item.amountPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-        ]),
+        // One line at the end (the "left of" note sits under the receipt number): fits the tile at font scale 1.3.
+        Text(f.money(item.inHandPoisha), style: AppTheme.tabular(t.titleMedium!)),
         // Until a deposit covers it, the cash can still be changed or deleted (FR-M-058).
         if (!item.partly && item.collectionId.isNotEmpty && !locked)
           _ActionsMenu(

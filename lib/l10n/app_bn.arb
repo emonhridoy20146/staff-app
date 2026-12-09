@@ -2368,5 +2368,18 @@
   "adminAddressErp": "ERP: {text}",
   "@adminAddressErp": {"placeholders": {"text": {"type": "String"}}},
   "syncEntityAddress": "দ্বিতীয় ঠিকানা",
-  "addrDecidedNotice": "আপনার ঠিকানার অনুরোধের সিদ্ধান্ত হয়েছে"
+  "addrDecidedNotice": "আপনার ঠিকানার অনুরোধের সিদ্ধান্ত হয়েছে",
+  "quickDeposit": "জমা",
+  "depositScreenTitle": "জমা",
+  "depositNow": "জমা দিন",
+  "depositPendingTitle": "জমা · ERP-তে পোস্টের অপেক্ষায়",
+  "depositPostedTitle": "জমা · ERP-তে পোস্ট হয়েছে",
+  "todayDepositedShort": "আজ জমা",
+  "homeViewDetails": "বিস্তারিত দেখুন",
+  "homeOpenDeposit": "জমা পাতা খুলুন",
+  "homeOpenAttendance": "হাজিরা পাতা খুলুন",
+  "dutyGlanceEnded": "কাজ শেষ",
+  "dutyGlanceNotStarted": "কাজ শুরু হয়নি",
+  "promiseNewAction": "নতুন প্রতিশ্রুতি",
+  "promisePickCustomer": "কার প্রতিশ্রুতি? গ্রাহক বাছুন"
 }

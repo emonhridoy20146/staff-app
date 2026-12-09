@@ -118,7 +118,7 @@ void main() {
     }
   }
 
-  testWidgets('Home lists the broken promise; the customer page shows Broken with "New promise (follow-up)" and the chain', (t) async {
+  testWidgets('the Promise screen lists the broken promise with its follow-up; the customer page shows Broken with "New promise (follow-up)" and the chain', (t) async {
     final h = Harness();
     final first = await t.runAsync(() async {
       await h.signIn();
@@ -134,15 +134,18 @@ void main() {
     await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
     await settle(t);
 
-    // Home: since 1.54.0 (FR-M-086) the card is the broken list, from the customers' promise cycles; the server sent
-    // this customer as broken with the promise. The demo's two broken customers are in it too.
-    expect(find.byType(BrokenPromisesCard), findsOneWidget);
-    expect(find.text('ভাঙা প্রতিশ্রুতি: ফলো-আপ করুন'), findsOneWidget);
+    // The broken list (FR-M-086), from the customers' promise cycles; the server sent this customer as broken with
+    // the promise. The demo's two broken customers are in it too. Since 2026-12-09 it lives on the Promise screen's
+    // broken tab (not on Home), each row with "New promise (follow-up)".
+    expect(find.byType(PromiseFollowUpButton), findsNothing);
     final broken = [for (final c in h.read(brokenPromiseCustomersProvider).value!) c.id];
     expect(broken, contains(customer));
-    final homeButton = find.descendant(of: find.byType(BrokenPromisesCard), matching: find.byType(PromiseFollowUpButton));
-    expect(homeButton, findsNWidgets(broken.length));
-    expect(t.getSize(homeButton.first).height, greaterThanOrEqualTo(48));
+    h.read(routerProvider).go('/promises');
+    await settle(t);
+    final listButton = find.byType(PromiseFollowUpButton);
+    expect(listButton, findsNWidgets(broken.length));
+    expect(find.byKey(const ValueKey('promise-follow-up-$customer')), findsOneWidget);
+    expect(t.getSize(listButton.first).height, greaterThanOrEqualTo(48));
 
     // Customer page
     h.read(routerProvider).go('/customers/$customer');

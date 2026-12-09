@@ -13258,6 +13258,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your address request was decided'**
   String get addrDecidedNotice;
+
+  /// No description provided for @quickDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get quickDeposit;
+
+  /// No description provided for @depositScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get depositScreenTitle;
+
+  /// No description provided for @depositNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a deposit'**
+  String get depositNow;
+
+  /// No description provided for @depositPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits · pending in ERP'**
+  String get depositPendingTitle;
+
+  /// No description provided for @depositPostedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits · posted in ERP'**
+  String get depositPostedTitle;
+
+  /// No description provided for @todayDepositedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited today'**
+  String get todayDepositedShort;
+
+  /// No description provided for @homeViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get homeViewDetails;
+
+  /// No description provided for @homeOpenDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Deposit'**
+  String get homeOpenDeposit;
+
+  /// No description provided for @homeOpenAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Attendance'**
+  String get homeOpenAttendance;
+
+  /// No description provided for @dutyGlanceEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Work ended'**
+  String get dutyGlanceEnded;
+
+  /// No description provided for @dutyGlanceNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get dutyGlanceNotStarted;
+
+  /// No description provided for @promiseNewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New promise'**
+  String get promiseNewAction;
+
+  /// No description provided for @promisePickCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Promise for whom? Pick a customer'**
+  String get promisePickCustomer;
 }
 
 class _AppLocalizationsDelegate

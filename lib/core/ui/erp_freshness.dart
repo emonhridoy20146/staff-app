@@ -44,7 +44,7 @@ Future<void> freshPullFromGesture(BuildContext context, WidgetRef ref) async {
 /// When the server last finished an ERP sync, as the last pull-to-refresh said (FR-M-088).
 final erpLastSyncAtProvider = StreamProvider<DateTime?>((ref) => ref.watch(syncEngineProvider).watchErpLastSyncAt());
 
-/// A quiet "ERP আপডেট ১০ মিনিট আগে" line (Home header). Nothing until a pull-to-refresh has told the time.
+/// A quiet "ERP আপডেট ১০ মিনিট আগে" line (Home header, on the date line since 2026-12-09); only as wide as it needs. Nothing until a pull-to-refresh has told the time.
 class ErpUpdatedLine extends ConsumerWidget {
   const ErpUpdatedLine({super.key, required this.now});
 
@@ -62,7 +62,7 @@ class ErpUpdatedLine extends ConsumerWidget {
     return Semantics(
       label: l.homeErpUpdatedLabel(age),
       excludeSemantics: true,
-      child: Row(key: const Key('home-erp-updated'), children: [
+      child: Row(key: const Key('home-erp-updated'), mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.history_rounded, size: 16, color: cs.onSurfaceVariant),
         const SizedBox(width: Space.s4),
         Flexible(

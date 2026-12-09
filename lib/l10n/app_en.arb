@@ -3673,5 +3673,18 @@
   "adminAddressErp": "ERP: {text}",
   "@adminAddressErp": {"placeholders": {"text": {"type": "String"}}},
   "syncEntityAddress": "Second address",
-  "addrDecidedNotice": "Your address request was decided"
+  "addrDecidedNotice": "Your address request was decided",
+  "quickDeposit": "Deposit",
+  "depositScreenTitle": "Deposit",
+  "depositNow": "Make a deposit",
+  "depositPendingTitle": "Deposits · pending in ERP",
+  "depositPostedTitle": "Deposits · posted in ERP",
+  "todayDepositedShort": "Deposited today",
+  "homeViewDetails": "View details",
+  "homeOpenDeposit": "Open Deposit",
+  "homeOpenAttendance": "Open Attendance",
+  "dutyGlanceEnded": "Work ended",
+  "dutyGlanceNotStarted": "Not started",
+  "promiseNewAction": "New promise",
+  "promisePickCustomer": "Promise for whom? Pick a customer"
 }

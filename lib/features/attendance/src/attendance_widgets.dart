@@ -16,7 +16,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/busy.dart';
 import '../../../core/ui/chips.dart';
 import '../../../core/ui/common.dart';
-import '../../../core/ui/expand_hint.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/money_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../collections/collections.dart';
@@ -110,154 +110,207 @@ Future<void> showCheckOutUploadResult(BuildContext context, Future<int> upload, 
   );
 }
 
-/// Duty summary on Today (FR-M-004): one line while closed; tap to open the
-/// day's shift and attendance facts. It has no buttons: start work, break and
-/// end work live on the Attendance screen. Tapping outside closes it.
-class DutyCard extends ConsumerStatefulWidget {
-  const DutyCard({super.key});
+/// Today's duty facts, worked out once for Home's attendance overview (FR-M-004) and its details.
+typedef _Duty = ({
+  AttendanceDay day,
+  DutySettings rules,
+  DateTime now,
+  DateTime midnight,
+  String businessDate,
+  bool onDuty,
+  bool onBreak,
+  bool ended,
+  bool officeOver,
+});
 
-  @override
-  ConsumerState<DutyCard> createState() => _DutyCardState();
+_Duty? _dutyOf(WidgetRef ref) {
+  ref.watch(minuteTickerProvider);
+  final day = ref.watch(todayAttendanceProvider).value;
+  if (day == null) return null;
+  final clock = ref.watch(clockProvider);
+  final now = clock.nowUtc();
+  final rules = DutySettings.of(ref.watch(serverSettingsProvider));
+  final businessDate = clock.businessDate();
+  final midnight = businessDayStartUtc(businessDate);
+  final onDuty = day.status == DayStatus.onDuty;
+  final onBreak = day.status == DayStatus.onBreak;
+  return (
+    day: day,
+    rules: rules,
+    now: now,
+    midnight: midnight,
+    businessDate: businessDate,
+    onDuty: onDuty,
+    onBreak: onBreak,
+    ended: day.status == DayStatus.offDuty,
+    officeOver: (onDuty || onBreak) && now.isAfter(rules.endAt(midnight)),
+  );
 }
 
-class _DutyCardState extends ConsumerState<DutyCard> {
-  bool _open = false;
+/// The compact attendance overview on Home (owner request 2026-12-09, FR-M-004): the key figure (since when on
+/// duty, how long on break, when work ended, or "—") over a toned state word with its dot. One line each; the
+/// figure shrinks rather than wraps at large text. Nothing before today's attendance has loaded.
+class DutyGlance extends ConsumerWidget {
+  const DutyGlance({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = _dutyOf(ref);
+    if (d == null) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final sem = context.semanticColors;
-    ref.watch(minuteTickerProvider);
-    final day = ref.watch(todayAttendanceProvider).value;
-    if (day == null) return const SizedBox.shrink();
-    final now = ref.read(clockProvider).nowUtc();
-    final duty = DutySettings.of(ref.watch(serverSettingsProvider));
-    final businessDate = ref.watch(clockProvider).businessDate();
-    final midnight = businessDayStartUtc(businessDate);
-
-    final started = day.status != DayStatus.notStarted;
-    final onDuty = day.status == DayStatus.onDuty;
-    final onBreak = day.status == DayStatus.onBreak;
-    final ended = day.status == DayStatus.offDuty;
-    final br = day.openBreak;
-    final spans = [for (final b in day.breaks) (start: b.start, end: b.end)];
-    final overBreakMin = duty.overBreakMin(spans, businessDate: businessDate, dhakaMidnightUtc: midnight, now: now);
-    final overtimeMin = duty.overtimeMin(firstIn: day.firstIn, lastOut: day.lastOut, dhakaMidnightUtc: midnight, now: now);
-    final officeOver = (onDuty || onBreak) && now.isAfter(duty.endAt(midnight));
-    final tone = onBreak ? sem.warning : (onDuty ? sem.success : null);
+    final day = d.day;
+    final tone = d.officeOver ? sem.warning : (d.onBreak ? sem.warning : (d.onDuty ? sem.success : null));
     final fg = tone?.fg ?? cs.onSurfaceVariant;
-    final breakTaken = f.minutes(day.breakTotal(now).inMinutes);
-    final breakText = l.dutyBreakOf(breakTaken, f.minutes(duty.maxBreakMin));
-
-    final title = onBreak
-        ? l.dutyBreakSince(f.duration(br!.length(now)))
-        : onDuty
-            ? l.dutyOnSince(f.time(day.firstIn!))
-            : (ended && day.lastOut != null ? l.dutyEnded(f.time(day.lastOut!)) : l.dutyNotStarted);
-
-    Widget row(IconData icon, String label, String value, {Color? color}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.s4),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 18, color: color ?? cs.onSurfaceVariant),
-            const SizedBox(width: Space.s8),
-            Expanded(child: Text(label, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant))),
-            const SizedBox(width: Space.s8),
-            Flexible(child: Text(value, textAlign: TextAlign.end, style: t.bodyMedium!.copyWith(color: color, fontWeight: FontWeight.w600))),
-          ]),
-        );
-
-    return TapRegion(
-      onTapOutside: (_) {
-        if (_open) setState(() => _open = false);
-      },
-      child: Container(
-        decoration: BoxDecoration(color: tone?.bg ?? cs.surfaceContainer, borderRadius: Radii.brXl),
-        clipBehavior: Clip.antiAlias,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Semantics(
-            button: true,
-            expanded: _open,
-            label: l.dutyDetails,
-            child: InkWell(
-              onTap: () => setState(() => _open = !_open),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(Space.s16, Space.s12, Space.s12, Space.s12),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: Sizes.minTarget),
-                  child: Row(children: [
-                    if (onDuty || onBreak)
-                      _PulseDot(color: fg, animate: onDuty)
-                    else
-                      Icon(started ? Icons.check_circle_outline_rounded : Icons.wb_twilight_rounded, color: fg),
-                    const SizedBox(width: Space.s12),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(title, style: t.titleSmall!.copyWith(color: tone == null ? cs.onSurface : fg)),
-                        Text(f.date(businessDate, withYear: true), style: t.bodySmall!.copyWith(color: tone == null ? cs.onSurfaceVariant : fg)),
-                      ]),
-                    ),
-                    ExpandHint(open: _open, color: tone == null ? null : fg),
-                  ]),
-                ),
-              ),
-            ),
-          ),
-          if (officeOver)
-            InkWell(
-              onTap: () => context.push('/attendance'),
-              child: Container(
-                color: sem.warning.bg,
-                padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s8),
-                child: Row(children: [
-                  Icon(Icons.nights_stay_rounded, size: 18, color: sem.warning.fg),
-                  const SizedBox(width: Space.s8),
-                  Expanded(child: Text(l.dutyOfficeOver, style: t.bodySmall!.copyWith(color: sem.warning.fg, fontWeight: FontWeight.w600))),
-                ]),
-              ),
-            ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            alignment: Alignment.topCenter,
-            child: !_open
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.s16, 0, Space.s16, Space.s12),
-                    child: Column(children: [
-                      const Divider(height: Space.s16),
-                      row(Icons.schedule_rounded, l.dutyRowShift, '${f.time(duty.startAt(midnight))} – ${f.time(duty.endAt(midnight))}'),
-                      row(
-                        Icons.login_rounded,
-                        l.dutyRowIn,
-                        day.firstIn == null
-                            ? l.dutyNotYet
-                            : '${f.time(day.firstIn!)} · ${day.lateKind != LateKind.none ? lateText(l, f, lateMin: day.lateMin, kind: day.lateKind) : l.dutyOnTime}',
-                        color: day.lateKind != LateKind.none ? lateTone(context, day.lateKind).fg : null,
-                      ),
-                      row(
-                        Icons.coffee_rounded,
-                        l.dutyRowBreak,
-                        overBreakMin > 0 ? '$breakText · ${l.attHubOverBreak(f.minutes(overBreakMin))}' : breakText,
-                        color: overBreakMin > 0 ? sem.warning.fg : null,
-                      ),
-                      row(Icons.logout_rounded, l.dutyRowOut, day.lastOut == null ? l.dutyNotYet : f.time(day.lastOut!)),
-                      if (overtimeMin > 0) row(Icons.more_time_rounded, l.dutyRowOvertime, f.minutes(overtimeMin), color: sem.info.fg),
-                      if (onBreak) ...[
-                        const SizedBox(height: Space.s8),
-                        Row(children: [
-                          Icon(Icons.info_outline_rounded, size: 18, color: sem.warning.fg),
-                          const SizedBox(width: Space.s8),
-                          Expanded(child: Text(l.dutyEndBreakFirst, style: t.bodySmall!.copyWith(color: sem.warning.fg))),
-                        ]),
-                      ],
-                    ]),
-                  ),
-          ),
+    final figure = d.onBreak
+        ? f.duration(day.openBreak!.length(d.now))
+        : d.onDuty
+            ? f.time(day.firstIn!)
+            : (d.ended && day.lastOut != null ? f.time(day.lastOut!) : '—');
+    final state = d.onBreak ? l.dutyOnBreak : (d.onDuty ? l.dutyOn : (d.ended ? l.dutyGlanceEnded : l.dutyGlanceNotStarted));
+    return Semantics(
+      label: '$state, $figure',
+      excludeSemantics: true,
+      child: Column(key: const Key('duty-glance'), crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(figure, maxLines: 1, style: AppTheme.tabular(t.titleLarge!).copyWith(fontWeight: FontWeight.w700)),
+        ),
+        Row(children: [
+          if (d.onDuty || d.onBreak) _PulseDot(color: fg, animate: d.onDuty) else Icon(d.ended ? Icons.check_circle_outline_rounded : Icons.wb_twilight_rounded, size: 16, color: fg),
+          const SizedBox(width: Space.s4),
+          Flexible(child: Text(state, style: t.labelMedium!.copyWith(color: fg, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
         ]),
+      ]),
+    );
+  }
+}
+
+/// "Office time is over" (FR-M-004): a thin warning strip that opens Attendance, shown under Home's overview only
+/// while someone on duty is past the office end. Nothing otherwise.
+class DutyOfficeOverStrip extends ConsumerWidget {
+  const DutyOfficeOverStrip({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = _dutyOf(ref);
+    if (d == null || !d.officeOver) return const SizedBox.shrink();
+    final t = Theme.of(context).textTheme;
+    final w = context.semanticColors.warning;
+    return Material(
+      key: const Key('duty-office-over'),
+      color: w.bg,
+      borderRadius: Radii.brLg,
+      child: InkWell(
+        borderRadius: Radii.brLg,
+        onTap: () => context.push('/attendance'),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Sizes.minTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.s12, vertical: Space.s8),
+            child: Row(children: [
+              Icon(Icons.nights_stay_rounded, size: 18, color: w.fg),
+              const SizedBox(width: Space.s8),
+              Expanded(child: Text(AppLocalizations.of(context).dutyOfficeOver, style: t.bodySmall!.copyWith(color: w.fg, fontWeight: FontWeight.w600))),
+              Icon(Icons.chevron_right_rounded, size: 18, color: w.fg),
+            ]),
+          ),
+        ),
       ),
     );
+  }
+}
+
+/// The day's duty facts under Home's attendance overview (FR-M-004): office time, attendance (with late / on time
+/// under it), break (taken of allowed, over-break under it), work end and overtime. Labels on the left, times on
+/// the right in tabular figures: a time never breaks onto a second line; at large text it shrinks instead.
+/// No buttons: start work, break and end work live on the Attendance screen.
+class DutyDetails extends ConsumerWidget {
+  const DutyDetails({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = _dutyOf(ref);
+    if (d == null) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final sem = context.semanticColors;
+    final day = d.day;
+    final spans = [for (final b in day.breaks) (start: b.start, end: b.end)];
+    final overBreakMin = d.rules.overBreakMin(spans, businessDate: d.businessDate, dhakaMidnightUtc: d.midnight, now: d.now);
+    final overtimeMin = d.rules.overtimeMin(firstIn: day.firstIn, lastOut: day.lastOut, dhakaMidnightUtc: d.midnight, now: d.now);
+    final late = day.lateKind != LateKind.none;
+
+    return LayoutBuilder(builder: (context, box) {
+      // The time column may take up to 55 % of the row; the label gives way first (one line, then "…").
+      final valueMax = box.maxWidth * 0.55;
+      Widget row(String id, IconData icon, String label, String value, {Color? color, String? note, Color? noteColor}) => Semantics(
+            container: true,
+            label: [label, value, ?note].join(', '),
+            excludeSemantics: true,
+            child: Padding(
+              key: Key('duty-row-$id'),
+              padding: const EdgeInsets.symmetric(vertical: Space.s4),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 18, color: color ?? cs.onSurfaceVariant)),
+                const SizedBox(width: Space.s8),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(label, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    if (note != null) Text(note, style: t.bodySmall!.copyWith(color: noteColor ?? cs.onSurfaceVariant, fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ]),
+                ),
+                const SizedBox(width: Space.s8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: valueMax),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(value, maxLines: 1, softWrap: false, style: AppTheme.tabular(t.bodyMedium!).copyWith(color: color, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ]),
+            ),
+          );
+
+      return Column(key: const Key('duty-details'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        row('shift', Icons.schedule_rounded, l.dutyRowShift, '${f.time(d.rules.startAt(d.midnight))} – ${f.time(d.rules.endAt(d.midnight))}'),
+        row(
+          'in',
+          Icons.login_rounded,
+          l.dutyRowIn,
+          day.firstIn == null ? l.dutyNotYet : f.time(day.firstIn!),
+          color: late ? lateTone(context, day.lateKind).fg : null,
+          note: day.firstIn == null ? null : (late ? lateText(l, f, lateMin: day.lateMin, kind: day.lateKind) : l.dutyOnTime),
+          noteColor: late ? lateTone(context, day.lateKind).fg : sem.success.fg,
+        ),
+        row(
+          'break',
+          Icons.coffee_rounded,
+          l.dutyRowBreak,
+          l.dutyBreakOf(f.minutes(day.breakTotal(d.now).inMinutes), f.minutes(d.rules.maxBreakMin)),
+          color: overBreakMin > 0 ? sem.warning.fg : null,
+          note: overBreakMin > 0 ? l.attHubOverBreak(f.minutes(overBreakMin)) : null,
+          noteColor: sem.warning.fg,
+        ),
+        row('out', Icons.logout_rounded, l.dutyRowOut, day.lastOut == null ? l.dutyNotYet : f.time(day.lastOut!)),
+        if (overtimeMin > 0) row('overtime', Icons.more_time_rounded, l.dutyRowOvertime, f.minutes(overtimeMin), color: sem.info.fg),
+        if (d.onBreak) ...[
+          const SizedBox(height: Space.s4),
+          Row(children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: sem.warning.fg),
+            const SizedBox(width: Space.s8),
+            Expanded(child: Text(l.dutyEndBreakFirst, style: t.bodySmall!.copyWith(color: sem.warning.fg))),
+          ]),
+        ],
+      ]);
+    });
   }
 }
 

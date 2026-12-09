@@ -7662,4 +7662,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addrDecidedNotice => 'Your address request was decided';
+
+  @override
+  String get quickDeposit => 'Deposit';
+
+  @override
+  String get depositScreenTitle => 'Deposit';
+
+  @override
+  String get depositNow => 'Make a deposit';
+
+  @override
+  String get depositPendingTitle => 'Deposits · pending in ERP';
+
+  @override
+  String get depositPostedTitle => 'Deposits · posted in ERP';
+
+  @override
+  String get todayDepositedShort => 'Deposited today';
+
+  @override
+  String get homeViewDetails => 'View details';
+
+  @override
+  String get homeOpenDeposit => 'Open Deposit';
+
+  @override
+  String get homeOpenAttendance => 'Open Attendance';
+
+  @override
+  String get dutyGlanceEnded => 'Work ended';
+
+  @override
+  String get dutyGlanceNotStarted => 'Not started';
+
+  @override
+  String get promiseNewAction => 'New promise';
+
+  @override
+  String get promisePickCustomer => 'Promise for whom? Pick a customer';
 }

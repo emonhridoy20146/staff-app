@@ -26,4 +26,24 @@ void main() {
   testWidgets('home 360dp text 1.3 full', (t) async => takeShot(t, await readyShot(t, size: smallTall, textScale: 1.3), 'home/home-bn-360-scale130-full', go: '/today'));
   testWidgets('home en 360dp text 1.3', (t) async => takeShot(t, await readyShot(t, size: small, textScale: 1.3, lang: 'en'), 'home/home-en-360-scale130', go: '/today'));
   testWidgets('home before work-in, nothing collected', (t) async => takeShot(t, await readyShot(t, workIn: false, collect: false), 'home/home-bn-start-of-day', go: '/today'));
+  // Owner request 2026-12-09: the Collected today and Attendance tabs, each opened (bn light 1.3 at 360 dp, en dark).
+  Future<void> open(WidgetTester t, String tab) async => t.tap(find.byKey(Key(tab)));
+  testWidgets('home collected open 360dp 1.3', (t) async {
+    final h = await readyShot(t, size: small, textScale: 1.3);
+    await takeShot(t, h, 'home/home-bn-360-scale130-collected-open', go: '/today', then: () => open(t, 'overview-collected'));
+  });
+  testWidgets('home attendance open 360dp 1.3', (t) async {
+    final h = await readyShot(t, size: small, textScale: 1.3);
+    await takeShot(t, h, 'home/home-bn-360-scale130-attendance-open', go: '/today', then: () => open(t, 'overview-attendance'));
+  });
+  testWidgets('home en dark collected open', (t) async {
+    final h = await readyShot(t, lang: 'en', dark: true, size: small);
+    await takeShot(t, h, 'home/home-en-dark-collected-open', go: '/today', then: () => open(t, 'overview-collected'));
+  });
+  testWidgets('home en dark attendance open', (t) async {
+    final h = await readyShot(t, lang: 'en', dark: true, size: small);
+    await takeShot(t, h, 'home/home-en-dark-attendance-open', go: '/today', then: () => open(t, 'overview-attendance'));
+  });
+  testWidgets('deposit screen bn', (t) async => takeShot(t, await readyShot(t, size: small), 'home/deposit-bn-light', go: '/cash/deposit'));
+  testWidgets('deposit screen en dark 1.3', (t) async => takeShot(t, await readyShot(t, size: small, lang: 'en', dark: true, textScale: 1.3), 'home/deposit-en-dark-scale130', go: '/cash/deposit'));
 }

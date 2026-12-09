@@ -180,12 +180,12 @@ class CashCard extends ConsumerWidget {
         // FR-M-049: which customers and invoices the cash on hand came from
         SizedBox(
           width: double.infinity,
-          child: TextButton.icon(onPressed: () => context.push('/cash/in-hand'), icon: const Icon(Icons.receipt_long_rounded), label: Text(l.cashInHandOpen)),
+          child: TextButton.icon(onPressed: () => context.push('/cash/deposit'), icon: const Icon(Icons.receipt_long_rounded), label: Text(l.cashInHandOpen)),
         ),
         if (deposits.isNotEmpty) ...[
           const SizedBox(height: Space.s12),
           Text(l.cashDeposits, style: t.titleSmall),
-          for (final d in deposits.take(3)) _DepositTile(d),
+          for (final d in deposits.take(3)) DepositTile(d),
         ],
       ]),
     );
@@ -206,8 +206,9 @@ class _Small extends StatelessWidget {
   }
 }
 
-class _DepositTile extends ConsumerWidget {
-  const _DepositTile(this.d);
+/// One deposit with its state (on phone, sent, posted in ERP, refused); the slip thumbnail for a bank deposit.
+class DepositTile extends ConsumerWidget {
+  const DepositTile(this.d, {super.key});
   final DepositRow d;
   @override
   Widget build(BuildContext context, WidgetRef ref) {

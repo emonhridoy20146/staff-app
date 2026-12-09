@@ -81,7 +81,7 @@ void main() {
     ('Attendance hub', (_, _) async => '/attendance', pull),
     ('Leave', (_, _) async => '/attendance/leave', 'GET /leave-requests'),
     ('Work calendar', (_, _) async => '/attendance/calendar', 'GET /attendance/me/shift'),
-    ('Cash in hand', (_, _) async => '/cash/in-hand', 'GET /cash/me/collections'),
+    ('Deposit (cash in hand)', (_, _) async => '/cash/deposit', 'GET /cash/me/collections'),
     ('Co-work', (_, _) async => '/cowork', 'GET /cowork/colleagues'),
     ('Handovers', (_, _) async => '/handovers', pull),
     ('Notices', (_, _) async => '/notices', pull),
