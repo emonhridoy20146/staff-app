@@ -5619,6 +5619,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Work ended. It goes to the office when online.';
 
   @override
+  String get attendanceUploadedAll => 'All work is uploaded';
+
+  @override
+  String attendanceUploadLeft(String count) {
+    return '$count item(s) still waiting — they go by themselves when the network is back';
+  }
+
+  @override
+  String get attendanceUploadRetry => 'Try again';
+
+  @override
   String get loginWithPin => 'Sign in with PIN';
 
   @override

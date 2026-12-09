@@ -9722,6 +9722,24 @@ abstract class AppLocalizations {
   /// **'Work ended. It goes to the office when online.'**
   String get attendanceSavedOut;
 
+  /// No description provided for @attendanceUploadedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All work is uploaded'**
+  String get attendanceUploadedAll;
+
+  /// No description provided for @attendanceUploadLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) still waiting — they go by themselves when the network is back'**
+  String attendanceUploadLeft(String count);
+
+  /// No description provided for @attendanceUploadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get attendanceUploadRetry;
+
   /// No description provided for @loginWithPin.
   ///
   /// In en, this message translates to:

@@ -2975,6 +2975,12 @@
   "attendanceSavedTick": "Saved on the phone",
   "attendanceSavedIn": "Work started. It goes to the office when online.",
   "attendanceSavedOut": "Work ended. It goes to the office when online.",
+  "attendanceUploadedAll": "All work is uploaded",
+  "attendanceUploadLeft": "{count} item(s) still waiting — they go by themselves when the network is back",
+  "@attendanceUploadLeft": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "attendanceUploadRetry": "Try again",
   "loginWithPin": "Sign in with PIN",
   "mapNoPinShort": "No location {count}",
   "@mapNoPinShort": {"placeholders": {"count": {"type": "String"}}},

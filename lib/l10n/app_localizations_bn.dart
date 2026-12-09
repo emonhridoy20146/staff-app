@@ -5575,6 +5575,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get attendanceSavedOut => 'কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।';
 
   @override
+  String get attendanceUploadedAll => 'সব কাজ আপলোড হয়েছে';
+
+  @override
+  String attendanceUploadLeft(String count) {
+    return '$count টি কাজ এখনো বাকি — নেট পেলে নিজে থেকে যাবে';
+  }
+
+  @override
+  String get attendanceUploadRetry => 'আবার চেষ্টা';
+
+  @override
   String get loginWithPin => 'PIN দিয়ে লগইন করুন';
 
   @override

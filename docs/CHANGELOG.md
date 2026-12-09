@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-09: attendance did not sync at once, and work did not upload at check-out; FR-M-103; no schema change)
+- Every attendance event (work in, break start / end, work out) now clears the backoff of queued `pending` outbox items (`syncNow`) instead of a plain `kick`, and uploads every queued photo (not only this event's selfie), then links them. Before, work that failed offline in the field sat in backoff (up to 15 min) and an attendance event did not move it.
+- After work out a non-blocking snack says "সব কাজ আপলোড হয়েছে" when nothing is left (outbox + photos), else "N টি কাজ এখনো বাকি — নেট পেলে নিজে থেকে যাবে" with "আবার চেষ্টা" (uploads again, then says the new result). Check-out never waits for the network. Strings `attendanceUploadedAll`, `attendanceUploadLeft`, `attendanceUploadRetry` (bn + en).
+- Network back (existing connectivity listener in `app.dart`) now uses `syncNow` too, so queued work goes at once.
+- Unchanged: `failed` items (money included) are never retried or deleted by this; only `pending` ones lose their backoff.
+- Tests: `test/flows/attendance_flush_test.dart`.
+
 ### Changed (owner request 2026-12-09: invoice dates, next installment and missed ones on the invoice card; FR-M-103; no schema change, no contract change)
 - Customer page, invoices card: each invoice shows, without opening it, "ইনভয়েস <date> · মেয়াদ শেষ <date>" (invoice date = sale date, else the first installment date; expiry = final due date; a credit sale keeps "Pay by", a cash sale shows the invoice date only), then for an open installment invoice "N remaining · পরের কিস্তি <date> · <amount left on that line>", then "মিস N টি · <amount>" in the overdue colour. The missed line replaces the old "Overdue <amount>" text, so the overdue money is shown once. Returned/cancelled invoices show the dates only. The schedule inside the expansion is unchanged.
 - The data was already synced and stored (`saleDate`, `finalDueDate`, schedule lines with status and `missed`; checked in field-api `planView`, contract 1.77.0): the gap was only the display.

@@ -212,8 +212,32 @@ class AttendanceService {
         await (_db.update(_db.attendanceEvents)..where((t) => t.clientId.equals(id))).write(AttendanceEventsCompanion(selfieMediaClientId: Value(mediaId)));
       }
     });
-    if (processed != null) unawaited(_ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
-    unawaited(_ref.read(syncEngineProvider).kick(reason: 'attendance'));
+    // FR-M-103: every attendance event goes up at once, also past an earlier failure's backoff, and every queued photo
+    // goes with it (not only this selfie). Never awaited here: saving attendance never waits for the network.
+    lastFlush = flushNow();
+    unawaited(lastFlush);
+  }
+
+  /// The upload started by the latest [record] (check-out reads it to tell the user how it ended).
+  Future<int>? lastFlush;
+
+  /// Sends everything that waits: outbox items due or in backoff (`syncNow` clears the backoff of `pending` ones;
+  /// `failed` items, money included, are never touched), then every queued photo, then what the photos' links
+  /// queued. Never throws. Returns how many items are still unsynced afterwards (outbox + photos; -1 if unknown).
+  Future<int> flushNow() async {
+    try {
+      await _ref.read(syncEngineProvider).syncNow();
+    } catch (_) {}
+    try {
+      await _ref.read(mediaServiceProvider).uploadPending();
+      // A photo that just reached the server queues its link: send it too.
+      await _ref.read(syncEngineProvider).kick(reason: 'attendance');
+    } catch (_) {}
+    try {
+      return await _ref.read(outboxReaderProvider).unsyncedCount();
+    } catch (_) {
+      return -1;
+    }
   }
 }
 
