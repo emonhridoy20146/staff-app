@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-09: attendance did not sync at once, and work did not upload at check-out; FR-M-103; no schema change)
+- Every attendance event (work in, break start / end, work out) now clears the backoff of queued `pending` outbox items (`syncNow`) instead of a plain `kick`, and uploads every queued photo (not only this event's selfie), then links them. Before, work that failed offline in the field sat in backoff (up to 15 min) and an attendance event did not move it.
+- After work out a non-blocking snack says "সব কাজ আপলোড হয়েছে" when nothing is left (outbox + photos), else "N টি কাজ এখনো বাকি — নেট পেলে নিজে থেকে যাবে" with "আবার চেষ্টা" (uploads again, then says the new result). Check-out never waits for the network. Strings `attendanceUploadedAll`, `attendanceUploadLeft`, `attendanceUploadRetry` (bn + en).
+- Network back (existing connectivity listener in `app.dart`) now uses `syncNow` too, so queued work goes at once.
+- Unchanged: `failed` items (money included) are never retried or deleted by this; only `pending` ones lose their backoff.
+- Tests: `test/flows/attendance_flush_test.dart`.
+
 ### Changed (owner request 2026-12-05: Home "Collected today", the branch bar, and who may edit the second phone / address; FR-M-102, master FR-CUS-016 / FR-CUS-025; no schema change)
 - Home "Collected today" card stays compact when collapsed: the total with the number of collections beside it, then one line with deposited today and cash in hand (the last two only with the cash module), then the target and the "বিস্তারিত" hint. The cash and mobile / bank split sit in the opened details with the visit target, visits and the cash meter. New `todayDepositedProvider` (a failed, rejected or deleted deposit does not count; Dhaka day). Strings `todayDeposited`, `todayCashInHand` (bn + en). The opened tiles are at least 48 dp and scale with the font.
 - Home top bar: the branch dropdown takes 3/5 of the row (`Expanded` flex 3, long names end in an ellipsis) and the online dot, GPS icon and bell 2/5 (flex 2, scale down on a narrow phone).

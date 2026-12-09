@@ -10,12 +10,6 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
-  String get todayDeposited => 'আজ জমা দিয়েছি';
-
-  @override
-  String get todayCashInHand => 'হাতে নগদ';
-
-  @override
   String get appName => 'হাওলাদার ইলেকট্রনিক্স';
 
   @override
@@ -459,6 +453,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String dutyEnded(String time) {
     return '$time-এ কাজ শেষ হয়েছে';
   }
+
+  @override
+  String get todayDeposited => 'আজ জমা দিয়েছি';
+
+  @override
+  String get todayCashInHand => 'হাতে নগদ';
 
   @override
   String get todayCollected => 'আজকের আদায়';
@@ -5553,6 +5553,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get attendanceSavedOut => 'কাজ শেষ হয়েছে। নেট এলে অফিসে যাবে।';
+
+  @override
+  String get attendanceUploadedAll => 'সব কাজ আপলোড হয়েছে';
+
+  @override
+  String attendanceUploadLeft(String count) {
+    return '$count টি কাজ এখনো বাকি — নেট পেলে নিজে থেকে যাবে';
+  }
+
+  @override
+  String get attendanceUploadRetry => 'আবার চেষ্টা';
 
   @override
   String get loginWithPin => 'PIN দিয়ে লগইন করুন';

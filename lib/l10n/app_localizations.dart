@@ -5129,7 +5129,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashInHandServerFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not get the server's list — showing what this phone holds.'**
+  /// **'Could not get the server\'s list — showing what this phone holds.'**
   String get cashInHandServerFailed;
 
   /// No description provided for @boardTabCollection.
@@ -9697,6 +9697,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work ended. It goes to the office when online.'**
   String get attendanceSavedOut;
+
+  /// No description provided for @attendanceUploadedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All work is uploaded'**
+  String get attendanceUploadedAll;
+
+  /// No description provided for @attendanceUploadLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) still waiting — they go by themselves when the network is back'**
+  String attendanceUploadLeft(String count);
+
+  /// No description provided for @attendanceUploadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get attendanceUploadRetry;
 
   /// No description provided for @loginWithPin.
   ///

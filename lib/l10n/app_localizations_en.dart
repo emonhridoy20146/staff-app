@@ -10,12 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get todayDeposited => 'Deposited today';
-
-  @override
-  String get todayCashInHand => 'Cash in hand';
-
-  @override
   String get appName => 'Howlader Electronics';
 
   @override
@@ -460,6 +454,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String dutyEnded(String time) {
     return 'Work ended at $time';
   }
+
+  @override
+  String get todayDeposited => 'Deposited today';
+
+  @override
+  String get todayCashInHand => 'Cash in hand';
 
   @override
   String get todayCollected => 'Collected today';
@@ -5597,6 +5597,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attendanceSavedOut =>
       'Work ended. It goes to the office when online.';
+
+  @override
+  String get attendanceUploadedAll => 'All work is uploaded';
+
+  @override
+  String attendanceUploadLeft(String count) {
+    return '$count item(s) still waiting — they go by themselves when the network is back';
+  }
+
+  @override
+  String get attendanceUploadRetry => 'Try again';
 
   @override
   String get loginWithPin => 'Sign in with PIN';
