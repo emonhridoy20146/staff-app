@@ -3330,6 +3330,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String todayNewAssigned(String n) {
+    return 'New assignments in the last 7 days: $n';
+  }
+
+  @override
   String todayTasksNew(String n) {
     return 'New tasks from the office: $n';
   }

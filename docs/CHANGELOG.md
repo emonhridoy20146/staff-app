@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (owner report 2026-12-09: customers assigned in admin-web were silent on the phone; FR-M-103, master FR-ASG-006, field-api contract 1.78.0; no schema change)
+- Push `customer.assigned` (`count`, `customerIds` = first 20): handled by the customers feature (`PushMessageDef`): it pulls at once (also covered by the data-only `sync` push field-api now sends, `reason: assignment`), and a tap opens the customer when `count` is 1, else my customers (`/customers-mine`, the list with the "Mine" filter set; `CustomerListScreen.initialFilter`). The visible text is the server's (bn / en by the user's language).
+- Home line "নতুন দায়িত্ব (গত ৭ দিনে): N জন কাস্টমার" (customers extension point `todayCards`, `order: 8`, not an alert so it sits after the quick actions and never pushes the other cards down). One `InfoBanner` row; hidden at zero; tap opens the customer (1) or the list. It lists customers assigned to me in the last 7 days and still mine.
+- How "assigned lately" is known: the customer payload has no assignment date, so the customer pull handler notes the time under `kv_settings` key `assigned_to_me/<customerId>` when a pulled customer's assignee becomes `my_user_id` and was not before (also a customer row first seen after the first download). The first download is skipped (`sync_state.bootstrap_done`). No schema change. Time = device clock at pull; the 7-day window needs no precision.
+- Strings: `todayNewAssigned` (bn + en). Tests: `test/features/new_assignments_test.dart` (rules, bootstrap guard, tap routes, widget bn / en, light / dark, font scale 1.3, hidden at zero).
+
 ### Changed (owner request 2026-12-05: Home "Collected today", the branch bar, and who may edit the second phone / address; FR-M-102, master FR-CUS-016 / FR-CUS-025; no schema change)
 - Home "Collected today" card stays compact when collapsed: the total with the number of collections beside it, then one line with deposited today and cash in hand (the last two only with the cash module), then the target and the "বিস্তারিত" hint. The cash and mobile / bank split sit in the opened details with the visit target, visits and the cash meter. New `todayDepositedProvider` (a failed, rejected or deleted deposit does not count; Dhaka day). Strings `todayDeposited`, `todayCashInHand` (bn + en). The opened tiles are at least 48 dp and scale with the font.
 - Home top bar: the branch dropdown takes 3/5 of the row (`Expanded` flex 3, long names end in an ellipsis) and the online dot, GPS icon and bell 2/5 (flex 2, scale down on a narrow phone).

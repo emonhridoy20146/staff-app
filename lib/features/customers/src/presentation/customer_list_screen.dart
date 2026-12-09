@@ -42,7 +42,10 @@ String sortLabel(AppLocalizations l, CustomerSort s) => switch (s) {
     };
 
 class CustomerListScreen extends ConsumerStatefulWidget {
-  const CustomerListScreen({super.key});
+  const CustomerListScreen({super.key, this.initialFilter});
+
+  /// Set once when the screen opens (a notification or Home line that means "my customers").
+  final CustomerFilter? initialFilter;
   @override
   ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
 }
@@ -53,6 +56,8 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
   @override
   void initState() {
     super.initState();
+    final first = widget.initialFilter;
+    if (first != null) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? ref.read(customerFilterProvider.notifier).state = first : null);
     // Owner request 2026-11-19: opening the tab with no customer on the phone loads them, no tap needed.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final all = await ref.read(allCustomersProvider.future);

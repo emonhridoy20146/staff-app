@@ -2023,6 +2023,8 @@
       }
     }
   },
+  "todayNewAssigned": "New assignments in the last 7 days: {n}",
+  "@todayNewAssigned": {"placeholders": {"n": {"type": "String"}}},
   "todayTasksNew": "New tasks from the office: {n}",
   "@todayTasksNew": {
     "placeholders": {

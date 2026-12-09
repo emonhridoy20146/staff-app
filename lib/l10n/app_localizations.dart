@@ -5864,6 +5864,12 @@ abstract class AppLocalizations {
   /// **'Overdue tasks: {n}'**
   String todayTasksOverdue(String n);
 
+  /// No description provided for @todayNewAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'New assignments in the last 7 days: {n}'**
+  String todayNewAssigned(String n);
+
   /// No description provided for @todayTasksNew.
   ///
   /// In en, this message translates to:
