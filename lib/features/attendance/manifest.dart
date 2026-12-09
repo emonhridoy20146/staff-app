@@ -10,7 +10,6 @@ import '../../core/permissions/permission_service.dart';
 import 'src/attendance_data.dart';
 import 'src/attendance_domain.dart';
 import 'src/attendance_hub_screen.dart';
-import 'src/attendance_month_screen.dart';
 import 'src/attendance_widgets.dart';
 import 'src/leave_screens.dart';
 
@@ -30,9 +29,9 @@ final attendanceManifest = FeatureManifest(
     GoRoute(path: '/attendance/leave', builder: (_, _) => const LeaveScreen()),
     GoRoute(path: '/attendance/leave/new', builder: (_, _) => const LeaveRequestScreen()),
     GoRoute(path: '/attendance/calendar', builder: (_, _) => const WorkCalendarScreen()),
-    // FR-M-087 (contract 1.55.0): my month with small / big late and half days.
+    // FR-M-087 / FR-M-107: my month is part of the attendance screen; this opens it on a month.
     // FR-M-093: `day` opens that day (a tapped "attendance changed" notification).
-    GoRoute(path: '/attendance/month', builder: (_, st) => AttendanceMonthScreen(month: st.uri.queryParameters['month'], day: st.uri.queryParameters['day'])),
+    GoRoute(path: '/attendance/month', builder: (_, st) => AttendanceHubScreen(month: st.uri.queryParameters['month'], day: st.uri.queryParameters['day'])),
   ],
   pullHandlers: [AttendanceDayPullHandler()],
   pushHandlers: [AttendancePushHandler()],

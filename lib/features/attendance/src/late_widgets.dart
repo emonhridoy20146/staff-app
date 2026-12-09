@@ -112,9 +112,13 @@ String lateSummaryLine(AppLocalizations l, Fmt f, LateMonthSummary s, LateRules 
 
 /// The month's late summary card. [onTap] opens the month screen (on the attendance hub).
 class LateSummaryCard extends ConsumerWidget {
-  const LateSummaryCard({super.key, required this.view, this.onTap});
+  const LateSummaryCard({super.key, required this.view, this.onTap, this.showRule = true});
   final MonthView view;
   final VoidCallback? onTap;
+
+  /// The rule in one line under the numbers. Off on the attendance screen (FR-M-107, owner request 2026-12-09: no
+  /// rule texts there); My performance keeps it.
+  final bool showRule;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -147,8 +151,10 @@ class LateSummaryCard extends ConsumerWidget {
             const SizedBox(height: Space.s4),
             Text(l.lateTotals(f.num(s.smallLateCount), f.num(s.bigLateCount)), style: t.bodyMedium!.copyWith(color: tone.fg)),
           ],
-          const SizedBox(height: Space.s8),
-          Text(lateRuleLine(l, f, view.rules, graceMin: grace), key: const Key('late-rule'), style: t.bodyMedium!.copyWith(color: cs.onSurface)),
+          if (showRule) ...[
+            const SizedBox(height: Space.s8),
+            Text(lateRuleLine(l, f, view.rules, graceMin: grace), key: const Key('late-rule'), style: t.bodyMedium!.copyWith(color: cs.onSurface)),
+          ],
           if (!view.fromServer) ...[
             const SizedBox(height: Space.s8),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -178,7 +184,7 @@ class LateSummaryCard extends ConsumerWidget {
 /// One month's late summary for screens of other features (My performance): the same card, numbers and rule as
 /// the attendance screen, so staff never see two late rules (FR-M-087). Fetches the month when online (cached),
 /// estimates from the synced days offline; nothing for a user exempt from attendance or a month without a late.
-/// Tap opens My month on that month.
+/// Tap opens the attendance screen on that month.
 class MonthLateCard extends ConsumerWidget {
   const MonthLateCard({super.key, required this.month});
 

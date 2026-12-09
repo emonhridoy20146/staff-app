@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:staff_app/app/app.dart';
 import 'package:staff_app/app/router.dart';
 import 'package:staff_app/core/providers.dart';
-import 'package:staff_app/features/attendance/src/attendance_month_screen.dart';
+import 'package:staff_app/features/attendance/src/attendance_hub_screen.dart';
 
 import 'attendance_late_tiers_test.dart' show novemberAnswer;
 import 'helpers.dart';
@@ -47,8 +47,8 @@ void main() {
     expect(find.textContaining('অনুপস্থিতি ধরা হবে'), findsNothing, reason: 'no old "late days · absent" banner');
     await t.tap(find.byKey(const Key('late-summary')));
     await settle(t);
-    expect(find.byType(AttendanceMonthScreen), findsOneWidget);
-    expect(t.widget<AttendanceMonthScreen>(find.byType(AttendanceMonthScreen)).month, '2026-11');
+    expect(find.byType(AttendanceHubScreen), findsOneWidget);
+    expect(t.widget<AttendanceHubScreen>(find.byType(AttendanceHubScreen)).month, '2026-11');
     expect(t.takeException(), isNull);
     await close(t, h);
   });

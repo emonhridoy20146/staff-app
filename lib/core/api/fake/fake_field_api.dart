@@ -1657,8 +1657,23 @@ class FakeFieldApi implements HttpClientAdapter {
           meMonthCalls++;
           final m = o.queryParameters['month'] as String;
           // A month not set here: no days and a zero summary (summary null would mean a user exempt from attendance).
+          // 1.79.0 (FR-ATT-019): the dates after today with their kind (Friday off, the holiday list).
+          final today = clock.businessDate();
+          final p = m.split('-').map(int.parse).toList();
+          final upcoming = <Json>[
+            for (var d = 1; d <= DateTime.utc(p[0], p[1] + 1, 0).day; d++)
+              if ('$m-${d.toString().padLeft(2, '0')}'.compareTo(today) > 0)
+                {
+                  'businessDate': '$m-${d.toString().padLeft(2, '0')}',
+                  'kind': holidays.any((h) => h['date'] == '$m-${d.toString().padLeft(2, '0')}')
+                      ? 'holiday'
+                      : (DateTime.utc(p[0], p[1], d).weekday == DateTime.friday ? 'weekly_off' : 'working'),
+                },
+          ];
           return _json(200, myMonths[m] ?? {
             'month': m,
+            'today': today,
+            'upcoming': upcoming,
             'days': const <Json>[],
             'summary': {'smallLateCount': 0, 'bigLateCount': 0, 'bigLateHalfDays': 0, 'smallLateAbsences': 0, 'bigLateAbsentDays': 0, 'lateDeductionDays': 0},
             'rules': {'bigLateAfterMin': 120, 'smallLatesPerAbsent': 3, 'bigLateIsHalfDay': true},
