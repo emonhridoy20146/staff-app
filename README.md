@@ -16,7 +16,7 @@ Demo login: `01712345678` / `demo1234` (it asks for a new password the first tim
 
 ### Against the live test server (Android Studio)
 
-`config/live.env` is committed and points at the live field-api test deployment (`https://howlader-apps-api.vercel.app/api/v1`). It holds public values only: no token, key or password (ADR-M16). The app talks only to field-api; it never calls the ERP.
+`config/live.env` is committed and points at the live field-api test deployment (`https://field-api-one.vercel.app/api/v1`). It holds public values only: no token, key or password (ADR-M16). The app talks only to field-api; it never calls the ERP.
 
 1. `git pull`, open the `staff-app` folder in Android Studio, run **Pub get** (or `flutter pub get` and `make gen` once after a pull that changed the database or strings).
 2. In the run configuration list next to the ▶ button pick **Live API** (debug, hot reload) or **Live API (release)** (fast, like the real APK). **Demo (no server)** is the in-memory demo. The plain `main.dart` configuration Android Studio may add itself is also the demo.

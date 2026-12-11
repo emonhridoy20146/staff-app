@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (owner 2026-12-11: the live field-api moved; ADR-M16 config only, no code, schema or contract change)
+- `config/live.env` `API_BASE_URL` → `https://field-api-one.vercel.app/api/v1` (the old `howlader-apps-api.vercel.app` deployment is disabled, so APKs built before this cannot reach the server). Installing the new APK over the old one keeps every unsynced item (outbox, collections, media queue) and sends it to the new address. README updated.
+
 ### Added (owner request 2026-12-09: every visit says where the staff member was; FR-M-108, master FR-VIS-007, field-api contract 1.81.0; no schema change)
 - Recording: the visit screen takes a GPS fix only on duty (a break only when `location.trackDuringBreak` is on; users without attendance as before). Off duty it takes none, shows "ডিউটিতে নেই: লোকেশন নেওয়া হচ্ছে না, ভিজিট সেভ হবে" and saves with `geo: null`, `geoUnavailableReason: off_duty` — never held back by `tracking.requireLocationForActions` (ADR-M61). On duty the payload carries `lat`, `lng`, `accuracyM`, `mock`, `fixAt` as before. Rule `visitMayTakeFix` (unit-tested).
 - Admin tab → **ভিজিট** (`/admin/visits`, `visit.view`, online only like every admin screen): a day's visits with day arrows, each "customer · staff · time · দূরত্ব X মি" or why there is no location (off duty / none / fake GPS), colour + icon + text. A visit opens a sheet with a 200 dp map snippet (visit point coloured by verdict, customer pin hollow, dashed line), accuracy and fix time, "কাস্টমার" and "ম্যাপে রুট দেখুন" (route of that day, `location.history.view`). The live staff sheet gains "আজকের ভিজিট" (that person's visits).
