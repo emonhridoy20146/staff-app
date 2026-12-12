@@ -7763,4 +7763,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promisePickCustomer => 'Promise for whom? Pick a customer';
+
+  @override
+  String get syncDetailTitle => 'Details';
+
+  @override
+  String get syncTapForDetail => 'Tap an item to see everything about it';
+
+  @override
+  String get syncStateHeld => 'Waiting for something it needs first (e.g. a photo)';
+
+  @override
+  String get syncStatePending => 'Waiting to send';
+
+  @override
+  String get syncStateSending => 'Sending now';
+
+  @override
+  String get syncStateFailed => 'Not accepted by the server';
+
+  @override
+  String get syncStateDone => 'Already sent';
+
+  @override
+  String get syncDetailState => 'Status';
+
+  @override
+  String get syncDetailSaved => 'Saved on this phone';
+
+  @override
+  String get syncDetailAttempts => 'Tries';
+
+  @override
+  String get syncDetailNextTry => 'Next try';
+
+  @override
+  String get syncDetailNextTryNow => 'As soon as there is internet';
+
+  @override
+  String get syncDetailError => 'Last problem';
+
+  @override
+  String get syncDetailNone => 'None';
+
+  @override
+  String get syncDetailCustomer => 'Customer';
+
+  @override
+  String get syncDetailWaitsFor => 'Waits for';
+
+  @override
+  String get syncDetailOp => 'Kind of change';
+
+  @override
+  String get syncDetailId => 'Work ID';
+
+  @override
+  String get syncDetailData => 'Everything saved in this work';
+
+  @override
+  String get syncDiscardAction => 'Delete';
+
+  @override
+  String get syncDiscardTitle => 'Delete this work?';
+
+  @override
+  String syncDiscardBody(String what) {
+    return 'The server did not accept this $what. If you delete it, it will never be sent and cannot be brought back.';
+  }
+
+  @override
+  String get syncDiscardConfirm => 'Delete it';
+
+  @override
+  String get syncDiscardDone => 'Deleted';
+
+  @override
+  String get syncDiscardMoneyLocked => 'Money records cannot be deleted from the phone. Talk to your manager.';
+
+  @override
+  String get syncDetailCopy => 'Copy all details';
 }

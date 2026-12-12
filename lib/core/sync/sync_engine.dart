@@ -11,6 +11,7 @@ import '../time/clock.dart';
 import 'backoff.dart';
 import 'device_state.dart';
 import 'fresh_pull.dart';
+import 'outbox.dart' show moneyMutationEntities;
 import 'sync_handlers.dart';
 
 /// Snapshot of what the server sends alongside pull pages.
@@ -452,6 +453,17 @@ class SyncEngine {
       const OutboxCompanion(state: Value('pending'), nextAttemptAt: Value(null)),
     );
     unawaited(kick(reason: 'retry'));
+  }
+
+  /// Owner request 2026-12-12 (FR-M-111, ADR-M62): the user deletes a refused item by hand from the sync centre.
+  /// Only a refused (failed) item, never one still waiting, and never money ([moneyMutationEntities]): those stay
+  /// until a manager acts. The row is kept as `discarded` — never sent, never counted — so the phone still holds
+  /// what was dropped. True when the item was discarded.
+  Future<bool> discardFailed(String mutationId) async {
+    final n = await (_db.update(_db.outbox)
+          ..where((t) => t.mutationId.equals(mutationId) & t.state.equals('failed') & t.entity.isNotIn(moneyMutationEntities)))
+        .write(OutboxCompanion(state: const Value('discarded'), doneAt: Value(_clock.nowUtc())));
+    return n > 0;
   }
 
   /// Retry everything now (manual "Sync now" clears backoff).

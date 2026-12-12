@@ -13438,6 +13438,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Promise for whom? Pick a customer'**
   String get promisePickCustomer;
+
+  /// No description provided for @syncDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get syncDetailTitle;
+
+  /// No description provided for @syncTapForDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an item to see everything about it'**
+  String get syncTapForDetail;
+
+  /// No description provided for @syncStateHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for something it needs first (e.g. a photo)'**
+  String get syncStateHeld;
+
+  /// No description provided for @syncStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get syncStatePending;
+
+  /// No description provided for @syncStateSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending now'**
+  String get syncStateSending;
+
+  /// No description provided for @syncStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted by the server'**
+  String get syncStateFailed;
+
+  /// No description provided for @syncStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Already sent'**
+  String get syncStateDone;
+
+  /// No description provided for @syncDetailState.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get syncDetailState;
+
+  /// No description provided for @syncDetailSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone'**
+  String get syncDetailSaved;
+
+  /// No description provided for @syncDetailAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Tries'**
+  String get syncDetailAttempts;
+
+  /// No description provided for @syncDetailNextTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Next try'**
+  String get syncDetailNextTry;
+
+  /// No description provided for @syncDetailNextTryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'As soon as there is internet'**
+  String get syncDetailNextTryNow;
+
+  /// No description provided for @syncDetailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Last problem'**
+  String get syncDetailError;
+
+  /// No description provided for @syncDetailNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get syncDetailNone;
+
+  /// No description provided for @syncDetailCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get syncDetailCustomer;
+
+  /// No description provided for @syncDetailWaitsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for'**
+  String get syncDetailWaitsFor;
+
+  /// No description provided for @syncDetailOp.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of change'**
+  String get syncDetailOp;
+
+  /// No description provided for @syncDetailId.
+  ///
+  /// In en, this message translates to:
+  /// **'Work ID'**
+  String get syncDetailId;
+
+  /// No description provided for @syncDetailData.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything saved in this work'**
+  String get syncDetailData;
+
+  /// No description provided for @syncDiscardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get syncDiscardAction;
+
+  /// No description provided for @syncDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this work?'**
+  String get syncDiscardTitle;
+
+  /// No description provided for @syncDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept this {what}. If you delete it, it will never be sent and cannot be brought back.'**
+  String syncDiscardBody(String what);
+
+  /// No description provided for @syncDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete it'**
+  String get syncDiscardConfirm;
+
+  /// No description provided for @syncDiscardDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get syncDiscardDone;
+
+  /// No description provided for @syncDiscardMoneyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Money records cannot be deleted from the phone. Talk to your manager.'**
+  String get syncDiscardMoneyLocked;
+
+  /// No description provided for @syncDetailCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all details'**
+  String get syncDetailCopy;
 }
 
 class _AppLocalizationsDelegate
