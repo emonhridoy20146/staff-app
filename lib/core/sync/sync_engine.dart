@@ -217,6 +217,7 @@ class SyncEngine {
     do {
       _again = false;
       try {
+        await _releaseStaleSending();
         final meta = await _meta();
         if (!meta.bootstrapDone || await _db.kvGet(_snapshotKey) != _snapshotFormat) {
           // What the user did goes up before any snapshot, whether it is the first, a paused one or a fresh one
@@ -288,6 +289,16 @@ class SyncEngine {
     return sent;
   }
 
+  /// A run never starts while a batch of this process is in flight ([kick] runs one at a time), so a row still
+  /// "sending" here was left by a run that never finished: the app was closed or killed mid-request, or the
+  /// phone installed an update. It was never picked up again, and the item stood "waiting to upload" for ever
+  /// (owner report 2026-12-12). It goes back to pending with the same mutation id; the server dedupes a repeat.
+  Future<void> _releaseStaleSending() async {
+    await (_db.update(_db.outbox)..where((t) => t.state.equals('sending'))).write(
+      const OutboxCompanion(state: Value('pending'), nextAttemptAt: Value(null)),
+    );
+  }
+
   Future<List<OutboxRow>> _nextBatch() async {
     final now = _clock.nowUtc();
     final candidates = await (_db.select(_db.outbox)
@@ -353,6 +364,22 @@ class SyncEngine {
               attempts: Value(attempts),
               nextAttemptAt: Value(_clock.nowUtc().add(_backoff.delayFor(attempts))),
               lastError: Value(e.code),
+            ),
+          );
+        }
+      });
+      rethrow;
+    } catch (_) {
+      // Anything else (an answer the phone cannot read): back to pending as well, never left as "sending".
+      await _db.transaction(() async {
+        for (final m in batch) {
+          final attempts = m.attempts + 1;
+          await (_db.update(_db.outbox)..where((t) => t.mutationId.equals(m.mutationId))).write(
+            OutboxCompanion(
+              state: const Value('pending'),
+              attempts: Value(attempts),
+              nextAttemptAt: Value(_clock.nowUtc().add(_backoff.delayFor(attempts))),
+              lastError: const Value(clientErrorCode),
             ),
           );
         }
