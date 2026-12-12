@@ -28,4 +28,68 @@ void main() {
     expect(h.api.requestLog, contains('POST /sync/push'));
     await h.dispose();
   });
+
+  test('an item whose dependency was refused still goes up (one task never waits for another for ever)', () async {
+    final h = Harness();
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+          mutationId: 'm-refused',
+          entity: 'note',
+          op: 'create',
+          payloadJson: '{}',
+          createdAt: DateTime.utc(2026, 12, 10),
+          state: const Value('failed'),
+        ));
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+          mutationId: 'm-after',
+          entity: 'note',
+          op: 'create',
+          payloadJson: '{}',
+          dependsOnJson: const Value('["m-refused"]'),
+          createdAt: DateTime.utc(2026, 12, 11),
+        ));
+    await h.read(syncEngineProvider).kick();
+    final after = await (db.select(db.outbox)..where((t) => t.mutationId.equals('m-after'))).getSingle();
+    expect(after.state, isNot('pending'), reason: 'sent although the item before it was refused');
+    expect(after.attempts, greaterThan(0));
+    await h.dispose();
+  });
+
+  test('many items waiting on an unsent one never keep a later, independent item back', () async {
+    final h = Harness();
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+          mutationId: 'm-held',
+          entity: 'note',
+          op: 'create',
+          payloadJson: '{}',
+          createdAt: DateTime.utc(2026, 12, 1),
+          state: const Value('held'),
+        ));
+    for (var i = 0; i < 250; i++) {
+      await db.into(db.outbox).insert(OutboxCompanion.insert(
+            mutationId: 'm-wait-${i.toString().padLeft(3, '0')}',
+            entity: 'note',
+            op: 'create',
+            payloadJson: '{}',
+            dependsOnJson: const Value('["m-held"]'),
+            createdAt: DateTime.utc(2026, 12, 2),
+          ));
+    }
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+          mutationId: 'm-free',
+          entity: 'note',
+          op: 'create',
+          payloadJson: '{}',
+          createdAt: DateTime.utc(2026, 12, 3),
+        ));
+    await h.read(syncEngineProvider).kick();
+    final free = await (db.select(db.outbox)..where((t) => t.mutationId.equals('m-free'))).getSingle();
+    expect(free.attempts, greaterThan(0), reason: 'sent although 250 older items were waiting');
+    final waiting = await (db.select(db.outbox)..where((t) => t.mutationId.equals('m-wait-000'))).getSingle();
+    expect(waiting.state, 'pending', reason: 'still waits while its dependency is held');
+    await h.dispose();
+  });
 }
