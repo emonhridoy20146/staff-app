@@ -7771,7 +7771,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncTapForDetail => 'Tap an item to see everything about it';
 
   @override
-  String get syncStateHeld => 'Waiting for something it needs first (e.g. a photo)';
+  String get syncStateHeld =>
+      'Waiting for something it needs first (e.g. a photo)';
 
   @override
   String get syncStatePending => 'Waiting to send';
@@ -7839,8 +7840,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncDiscardDone => 'Deleted';
 
   @override
-  String get syncDiscardMoneyLocked => 'Money records cannot be deleted from the phone. Talk to your manager.';
+  String get syncDiscardMoneyLocked =>
+      'Money records cannot be deleted from the phone. Talk to your manager.';
 
   @override
   String get syncDetailCopy => 'Copy all details';
+
+  @override
+  String get navigateFailed =>
+      'Could not open a map. No maps app or browser was found on this phone.';
 }

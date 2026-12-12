@@ -3740,5 +3740,6 @@
   "syncDiscardConfirm": "Delete it",
   "syncDiscardDone": "Deleted",
   "syncDiscardMoneyLocked": "Money records cannot be deleted from the phone. Talk to your manager.",
-  "syncDetailCopy": "Copy all details"
+  "syncDetailCopy": "Copy all details",
+  "navigateFailed": "Could not open a map. No maps app or browser was found on this phone."
 }
