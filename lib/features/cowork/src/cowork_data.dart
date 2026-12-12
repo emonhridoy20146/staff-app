@@ -46,7 +46,7 @@ final myUserIdProvider = Provider<String?>((ref) => ref.watch(sessionProvider.se
 final coworkTodayProvider = Provider<CoworkToday>((ref) => coworkToday(
       ref.watch(coworkSessionsProvider).value ?? const [],
       me: ref.watch(myUserIdProvider),
-      businessDate: ref.watch(clockProvider).businessDate(),
+      businessDate: ref.watch(businessDateProvider),
     ));
 
 /// On duty or on a break (FR-CW: work-out leaves the session).
