@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: the Deposit screen showed the old cash again after a deposit was sent; FR-M-049, FR-M-059; no schema or contract change)
+- **Cause.** The headline on the Deposit screen is the server's figure plus what this phone has not sent yet, but the server's figure was read only when the screen opened. Deposit ৳8,200: the unsent deposit made the headline ৳0; once it was sent, "not sent" was 0 again and the old server figure, ৳8,200, was back on the screen with the old list, while Home and the deposit sheet said ৳0. It stayed until the screen was pulled down or reopened. (The mirror case: a cash collection queued when the screen opened made the headline drop by its amount when it was sent.)
+- **Fix.** The screen asks the server's list again, without the loading state, whenever the phone's cash figure moves (a collection or a deposit saved, sent or answered, a new server figure from a pull). When the server cannot be asked, the old list is dropped and the phone's own figure stands, the same one Home shows.
+- A collection listed from this phone (not in the server's list yet) reloads the screen after "edit" or "withdraw" like the others; it did nothing before.
+- Tests: `test/flows/cash_in_hand_offline_test.dart` (a deposit of everything: ৳0 when saved and still ৳0 after it was sent).
+
 ### Added (owner request 2026-12-12: sync centre details and manual delete; FR-M-111, ADR-M62; no schema or contract change)
 - Sync centre: each type under "আপলোডের অপেক্ষায়" opens the list of its items (customer, saved time, status in words); each item and each Problems card opens a detail sheet with status, customer, saved at, tries, next try, last problem, what it waits for, kind of change, work ID and every saved field (money via `Fmt.money`, times in Dhaka), plus "সব বিস্তারিত কপি করুন". `OutboxReader.watchUnsentRows` / `byIds`; `flattenPayload` (unit-tested).
 - A refused (failed) item that is not money can be deleted after a confirm ("মুছুন" on its card and in its sheet). `SyncEngine.discardFailed` sets the row to `discarded` (never sent, not counted, does not hold a dependent back, kept on the phone); money (`collection`, `deposit`, `cash_closing`) and items still waiting cannot be deleted. The customer tombstone also treats `discarded` like `done`. Strings `syncDetail*`, `syncState*`, `syncDiscard*`, `syncTapForDetail` (bn + en). Tests: `test/core/sync_discard_test.dart`.
