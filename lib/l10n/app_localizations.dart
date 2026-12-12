@@ -13591,6 +13591,35 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy all details'**
   String get syncDetailCopy;
+
+  /// No description provided for @syncEntityVisitPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit photo'**
+  String get syncEntityVisitPhoto;
+
+  /// No description provided for @syncVisitPhotoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The visit itself is on the server. Only the photo link was not accepted; the photo is safe. Deleting this item does not change the visit.'**
+  String get syncVisitPhotoNote;
+
+  /// No description provided for @visitSavedNoPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit saved, but the photo could not be kept'**
+  String get visitSavedNoPhoto;
+  /// No description provided for @actionUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get actionUnderstood;
+
+  /// No description provided for @adminActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be done. Nothing was changed; try again.'**
+  String get adminActionFailed;
 }
 
 class _AppLocalizationsDelegate

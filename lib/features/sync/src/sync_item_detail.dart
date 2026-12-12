@@ -12,6 +12,7 @@ import '../../../core/sync/outbox.dart' show moneyMutationEntities;
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../visits/visits.dart' show isVisitPhotoLink;
 import 'sync_centre.dart' show syncEntityIcon, syncEntityLabel;
 
 /// Every item not sent yet or refused, oldest first (FR-M-111).
@@ -154,7 +155,7 @@ class _ItemTile extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       minTileHeight: Sizes.row2,
       onTap: () => showSyncItemDetail(context, row),
-      title: Text(who ?? syncEntityLabel(l, row.entity), style: t.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(who ?? syncEntityLabel(l, row.entity, op: row.op), style: t.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         '${f.dateTime(row.createdAt)} · ${syncStateLabel(l, row.state)}',
         style: t.bodySmall!.copyWith(color: failed ? cs.error : cs.onSurfaceVariant),
@@ -209,11 +210,16 @@ class _DetailSheet extends ConsumerWidget {
           Row(children: [
             Icon(syncEntityIcon(row.entity), color: failed ? cs.error : null),
             const SizedBox(width: Space.s12),
-            Expanded(child: Text(syncEntityLabel(l, row.entity), style: t.titleLarge)),
+            Expanded(child: Text(syncEntityLabel(l, row.entity, op: row.op), style: t.titleLarge)),
           ]),
           const SizedBox(height: Space.s4),
           Text(l.syncDetailTitle, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: Space.s12),
+          // FR-M-112: a photo link an older build sent as a visit; the visit itself is on the server.
+          if (isVisitPhotoLink(row.entity, row.op)) ...[
+            InfoBanner(icon: Icons.info_outline_rounded, text: l.syncVisitPhotoNote),
+            const SizedBox(height: Space.s12),
+          ],
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               field(l.syncDetailState, syncStateLabel(l, state), color: failed ? cs.error : null),
@@ -289,7 +295,7 @@ class DiscardButton extends ConsumerWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.syncDiscardTitle),
-        content: Text(l.syncDiscardBody(syncEntityLabel(l, row.entity))),
+        content: Text(l.syncDiscardBody(syncEntityLabel(l, row.entity, op: row.op))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.actionCancel)),
           FilledButton(
