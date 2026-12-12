@@ -3743,5 +3743,8 @@
   "syncDetailCopy": "Copy all details",
   "syncEntityVisitPhoto": "Visit photo",
   "syncVisitPhotoNote": "The visit itself is on the server. Only the photo link was not accepted; the photo is safe. Deleting this item does not change the visit.",
-  "visitSavedNoPhoto": "Visit saved, but the photo could not be kept"
+  "visitSavedNoPhoto": "Visit saved, but the photo could not be kept",
+  "actionUnderstood": "OK",
+  "adminActionFailed": "Could not be done. Nothing was changed; try again.",
+  "navigateFailed": "Could not open a map. No maps app or browser was found on this phone."
 }

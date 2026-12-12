@@ -257,6 +257,8 @@ class _DetailSheet extends ConsumerWidget {
           ),
           if (failed) ...[
             const SizedBox(height: Space.s12),
+            // A refused deposit is not sent again as it was (FR-M-059): its card offers a new deposit.
+            if (row.entity != 'deposit')
             FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.minTarget)),
               onPressed: () {

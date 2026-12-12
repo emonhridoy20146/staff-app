@@ -38,6 +38,7 @@ class FieldApp extends ConsumerStatefulWidget {
 class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver {
   DateTime? _pausedAt;
   Timer? _timer;
+  Timer? _dayTimer;
   StreamSubscription<List<ConnectivityResult>>? _net;
   StreamSubscription<SyncStatus>? _status;
   StreamSubscription<String>? _opens;
@@ -50,6 +51,8 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _timer = Timer.periodic(foregroundSyncEvery, (_) => unawaited(_timerKick()));
+    // FR-M-113: a new Dhaka day is noticed within 30 s while the app is open (see [_checkDay]).
+    _dayTimer = Timer.periodic(const Duration(seconds: 30), (_) => _checkDay());
     if (widget.watchConnectivity) {
       _net = Connectivity().onConnectivityChanged.listen(_onNetwork);
       unawaited(Connectivity().checkConnectivity().then(_onNetwork).catchError((Object _) {}));
@@ -71,6 +74,8 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     // FR-M-093: a tapped notification opens its screen (once signed in).
     _opens = ref.read(pushOpenRequestsProvider).stream.listen(_openRoute);
     _status = ref.read(syncEngineProvider).status.listen((s) {
+      // A sync may have corrected the clock (server time), and with it the date.
+      if (!s.running) _checkDay(sync: false);
       if (s.running || !s.online) return;
       unawaited(ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
       if (s.lastErrorCode != null || s.lastSuccessAt == null) return;
@@ -113,6 +118,14 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     unawaited(ref.read(routerProvider).push<void>(route));
   }
 
+  /// FR-M-113: moves "today" on when the Dhaka date changed (app open overnight, back from the background, the
+  /// server corrected the clock). A new day also asks the server once: due lists, the target and attendance
+  /// are per day. [sync] is false when a sync has just ended.
+  void _checkDay({bool sync = true}) {
+    if (!mounted) return;
+    if (ref.read(businessDateProvider.notifier).check() && sync) _kick('new-day');
+  }
+
   void _recoverMedia() => unawaited(ref.read(mediaServiceProvider).recover().catchError((Object _) {}));
 
   void _syncNowOnline() {
@@ -133,6 +146,7 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     } else if (state == AppLifecycleState.resumed) {
       final away = _pausedAt == null ? Duration.zero : clock.nowUtc().difference(_pausedAt!);
       _pausedAt = null;
+      _checkDay(sync: false);
       if (away >= appLockAfter) ref.read(sessionProvider.notifier).lock();
       // Coming back from the camera or a call must not reload the page: sync on resume only when the last good
       // sync is older than [foregroundSyncEvery] or the last one failed (owner 2026-11-23).
@@ -153,6 +167,7 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _dayTimer?.cancel();
     unawaited(_net?.cancel());
     unawaited(_status?.cancel());
     unawaited(_opens?.cancel());
