@@ -18,7 +18,6 @@ import '../../../core/location/location_engine.dart';
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
-import '../../../core/sync/outbox.dart';
 import '../../../core/sync/sync_handlers.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/busy.dart';
@@ -118,17 +117,23 @@ class VisitPullHandler implements PullHandler {
   Future<void> delete(AppDatabase db, String id, {String? reason}) => deleteColleagueActivity(db, 'visit', id);
 }
 
-/// Media hook: once photos are confirmed, link them to the visit.
-Future<void> linkVisitPhotos(OutboxWriter outbox, AppDatabase db, String visitClientId, List<String> mediaIds) async {
+/// Media hook: once photos are confirmed, remember them on the visit.
+///
+/// Until 0.13.0 this also queued a `visit` mutation with `op: update` and `{clientId, photoMediaIds}`. field-api
+/// reads every `visit` mutation as a new visit (VisitCreate: customerId, checkInAt, outcome, geo), so each one came
+/// back VALIDATION_FAILED and stood in Problems as a refused "Visit", although the visit itself was accepted
+/// (owner report 2026-12-12, three refused visits; FR-M-112). The contract has no way to add a photo to a visit
+/// that is already on the server yet, so nothing is sent: the photo is on the server, its ids stay on the visit
+/// row here, and they go up once field-api has a mutation for it.
+Future<void> linkVisitPhotos(AppDatabase db, String visitClientId, List<String> mediaIds) async {
   await (db.update(db.visits)..where((t) => t.clientId.equals(visitClientId))).write(VisitsCompanion(photoMediaClientIdsJson: Value(jsonEncode(mediaIds))));
-  await outbox.enqueue(
-    mutationId: const Uuid().v7(),
-    entity: 'visit',
-    op: 'update',
-    dependsOn: [visitClientId],
-    payload: {'clientId': visitClientId, 'photoMediaIds': mediaIds},
-  );
 }
+
+/// A photo-link mutation made by an older build (see [linkVisitPhotos]): never a visit of its own.
+bool isVisitPhotoLink(String entity, String op) => entity == 'visit' && op == 'update';
+
+/// What saving a visit did: the visit is always saved; [photoSaved] is false when its photo could not be kept.
+typedef VisitSaved = ({String id, bool photoSaved});
 
 /// FR-M-108 (field-api FR-VIS-007, CLAUDE.md §2.6): whether a visit may take a GPS fix now. Someone who does
 /// attendance takes one only on duty — on a break only when the office lets tracking run during breaks
@@ -141,7 +146,7 @@ bool visitMayTakeFix({required bool attendanceApplies, required String? dayStatu
 
 /// Saves a visit offline. [cowork] = the session it was made in (joint
 /// visit, FR-CW-003); the server works out who took part.
-Future<String> recordVisit(WidgetRef ref, {required Customer customer, required String outcome, required GeoFix? fix, String? geoReason, Uint8List? photo, String? note, CoworkSession? cowork}) =>
+Future<VisitSaved> recordVisit(WidgetRef ref, {required Customer customer, required String outcome, required GeoFix? fix, String? geoReason, Uint8List? photo, String? note, CoworkSession? cowork}) =>
     ref.read(visitServiceProvider).record(customer: customer, outcome: outcome, fix: fix, geoReason: geoReason, photo: photo, note: note, cowork: cowork);
 
 class VisitService {
@@ -149,7 +154,8 @@ class VisitService {
   final Ref _ref;
 
   /// [geoReason] says why [fix] is null when the caller knows better than the engine (`off_duty`, FR-M-108).
-  Future<String> record({required Customer customer, required String outcome, required GeoFix? fix, String? geoReason, Uint8List? photo, String? note, CoworkSession? cowork}) async {
+  /// The visit and its note are one local save; the photo comes after and can never undo or hold them (FR-M-112).
+  Future<VisitSaved> record({required Customer customer, required String outcome, required GeoFix? fix, String? geoReason, Uint8List? photo, String? note, CoworkSession? cowork}) async {
     final ref = _ref;
     final db = ref.read(databaseProvider);
     final clock = ref.read(clockProvider);
@@ -182,19 +188,9 @@ class VisitService {
         'coWorkSessionId': ?cowork?.id,
       });
       await ref.read(customerRepositoryProvider).applyLocalVisit(customer.id, at);
-    });
-    if (photo != null) {
-      final user = await ref.read(secureStoreProvider).read('session_user');
-      final code = user == null ? '' : ((jsonDecode(user) as Map)['employeeCode'] ?? '').toString();
-      final f = ref.read(fmtProvider);
-      final wm = '${f.dateTime(at).replaceAll(RegExp('[^\\x00-\\x7F]'), '')} ${clock.businessDate()} $code ${fix == null ? '' : '${fix.lat.toStringAsFixed(5)},${fix.lng.toStringAsFixed(5)}'}';
-      final processed = await processPhoto(photo, watermark: wm.trim());
-      await ref.read(mediaServiceProvider).enqueue(photo: processed, kind: 'visit_photo', ownerEntity: 'visit', ownerClientId: id, fix: fix);
-    }
-    if (note != null && note.trim().isNotEmpty) {
-      // Note is its own entity, depending on the visit.
-      final nid = const Uuid().v7();
-      await db.transaction(() async {
+      if (note != null && note.trim().isNotEmpty) {
+        // Note is its own entity, depending on the visit.
+        final nid = const Uuid().v7();
         await db.into(db.notes).insert(NotesCompanion.insert(clientId: nid, customerId: customer.id, body: note.trim(), createdAt: at));
         await ref.read(outboxWriterProvider).enqueue(
           mutationId: nid,
@@ -202,10 +198,24 @@ class VisitService {
           dependsOn: [id],
           payload: {'clientId': nid, 'customerId': customer.id, 'text': note.trim(), 'category': 'general', 'visitClientId': id},
         );
-      });
+      }
+    });
+    var photoSaved = true;
+    if (photo != null) {
+      // A frame the phone cannot read or store must not lose the visit or leave the screen waiting.
+      try {
+        final user = await ref.read(secureStoreProvider).read('session_user');
+        final code = user == null ? '' : ((jsonDecode(user) as Map)['employeeCode'] ?? '').toString();
+        final f = ref.read(fmtProvider);
+        final wm = '${f.dateTime(at).replaceAll(RegExp('[^\\x00-\\x7F]'), '')} ${clock.businessDate()} $code ${fix == null ? '' : '${fix.lat.toStringAsFixed(5)},${fix.lng.toStringAsFixed(5)}'}';
+        final processed = await processPhoto(photo, watermark: wm.trim());
+        await ref.read(mediaServiceProvider).enqueue(photo: processed, kind: 'visit_photo', ownerEntity: 'visit', ownerClientId: id, fix: fix);
+      } catch (_) {
+        photoSaved = false;
+      }
     }
     unawaited(ref.read(syncEngineProvider).kick(reason: 'visit'));
-    return id;
+    return (id: id, photoSaved: photoSaved);
   }
 }
 
@@ -247,7 +257,7 @@ List<String> _ids(String? json) => json == null ? const [] : (jsonDecode(json) a
 final todayVisitSplitProvider = StreamProvider<VisitSplit>((ref) {
   final db = ref.watch(databaseProvider);
   final me = ref.watch(myUserIdProvider);
-  final start = parseBusinessDateUtcStart(ref.watch(clockProvider).businessDate());
+  final start = parseBusinessDateUtcStart(ref.watch(businessDateProvider));
   return (db.select(db.visits)..where((t) => t.checkInAt.isBiggerOrEqualValue(start) & t.userName.isNull())).watch().map((rows) => splitVisits(rows, me: me));
 });
 
@@ -356,7 +366,7 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
             },
           ),
           // FR-M-035: going back the same day is allowed (customer not home earlier) but said, so a second visit by mistake is noticed.
-          if (sameDayVisits(ref.watch(visitsForCustomerProvider(widget.customerId)).value ?? const [], parseBusinessDateUtcStart(ref.watch(clockProvider).businessDate())) case final earlier?) ...[
+          if (sameDayVisits(ref.watch(visitsForCustomerProvider(widget.customerId)).value ?? const [], parseBusinessDateUtcStart(ref.watch(businessDateProvider))) case final earlier?) ...[
             const SizedBox(height: Space.s12),
             InfoBanner(icon: Icons.event_repeat_rounded, text: l.visitAlreadyToday(f.time(earlier.checkInAt), f.num(earlier.count)), tone: BannerTone.warning),
           ],
@@ -432,9 +442,18 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                       }
                     }
                     final cowork = _joint ? ref.read(coworkForVisitProvider) : null;
-                    await recordVisit(ref, customer: c, outcome: _outcome!, fix: fix, geoReason: _offDuty ? 'off_duty' : null, photo: _photo, note: _note.text, cowork: cowork);
+                    final VisitSaved saved;
+                    try {
+                      saved = await recordVisit(ref, customer: c, outcome: _outcome!, fix: fix, geoReason: _offDuty ? 'off_duty' : null, photo: _photo, note: _note.text, cowork: cowork);
+                    } catch (_) {
+                      // Nothing was saved: say so and give the button back (it used to spin for ever).
+                      if (!context.mounted) return;
+                      setState(() => _busy = false);
+                      showAppSnack(context, l.errorGeneric, icon: Icons.error_outline_rounded);
+                      return;
+                    }
                     if (!context.mounted) return;
-                    showAppSnack(context, l.visitSaved);
+                    showAppSnack(context, saved.photoSaved ? l.visitSaved : l.visitSavedNoPhoto, icon: saved.photoSaved ? Icons.check_circle_rounded : Icons.warning_amber_rounded);
                     if (_outcome == 'paid' || _outcome == 'partial_paid') {
                       context.pushReplacement('/collect/${c.id}');
                     } else if (_outcome == 'promised') {

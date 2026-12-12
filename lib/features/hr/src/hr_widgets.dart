@@ -129,7 +129,7 @@ class HrMonthSwitcher extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
-    final current = ref.watch(clockProvider).businessDate().substring(0, 7);
+    final current = ref.watch(businessDateProvider).substring(0, 7);
     return Row(children: [
       IconButton(
         key: const Key('hr-month-prev'),
