@@ -216,7 +216,7 @@ class _DetailSheet extends ConsumerWidget {
           Text(l.syncDetailTitle, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: Space.s12),
           // FR-M-112: a photo link an older build sent as a visit; the visit itself is on the server.
-          if (isVisitPhotoLink(row.entity, row.op)) ...[
+          if (failed && isVisitPhotoLink(row.entity, row.op)) ...[
             InfoBanner(icon: Icons.info_outline_rounded, text: l.syncVisitPhotoNote),
             const SizedBox(height: Space.s12),
           ],

@@ -29,6 +29,7 @@ const moneyEntities = moneyMutationEntities;
 /// [op] tells a photo link an older build queued as a `visit` update from a visit ([isVisitPhotoLink], FR-M-112).
 String syncEntityLabel(AppLocalizations l, String e, {String? op}) => switch (e) {
       'visit' when op != null && isVisitPhotoLink(e, op) => l.syncEntityVisitPhoto,
+      'visit_photo' => l.syncEntityVisitPhoto,
       'collection' => l.syncEntityCollection,
       'visit' || 'visit_checkout' => l.syncEntityVisit,
       'note' => l.syncEntityNote,

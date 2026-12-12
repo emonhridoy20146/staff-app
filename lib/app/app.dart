@@ -12,6 +12,7 @@ import '../core/providers.dart';
 import '../core/settings/ui_prefs.dart';
 import '../core/sync/sync_engine.dart';
 import '../core/theme/app_theme.dart';
+import '../features/visits/visits.dart' show resendVisitPhotoLinks;
 import '../features/attendance/attendance.dart';
 import '../features/auth/auth.dart';
 import '../features/collections/collections.dart';
@@ -126,7 +127,13 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     if (ref.read(businessDateProvider.notifier).check() && sync) _kick('new-day');
   }
 
-  void _recoverMedia() => unawaited(ref.read(mediaServiceProvider).recover().catchError((Object _) {}));
+  void _recoverMedia() {
+    unawaited(ref.read(mediaServiceProvider).recover().catchError((Object _) {}));
+    // FR-M-112: visit photo links an older build could not send go now (contract 1.83.0).
+    unawaited(resendVisitPhotoLinks(ref.read(outboxWriterProvider), ref.read(databaseProvider)).then((n) {
+      if (n > 0) _kick('visit-photos');
+    }).catchError((Object _) {}));
+  }
 
   void _syncNowOnline() {
     if (ref.read(sessionProvider).stage != SessionStage.ready) return;
