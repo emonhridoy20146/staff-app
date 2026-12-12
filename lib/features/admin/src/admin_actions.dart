@@ -99,8 +99,25 @@ Future<bool> runDecision(BuildContext context, WidgetRef ref, Future<AdminFailur
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final failure = await send();
-  messenger.showSnackBar(SnackBar(content: Text(failure == null ? done : adminActionFailureText(l, failure))));
-  return failure == null;
+  if (failure == null) {
+    messenger.showSnackBar(SnackBar(content: Text(done)));
+    return true;
+  }
+  // A refusal is said in a dialog: most decisions are sent from a bottom sheet that stays open when they fail, and
+  // a snack bar is drawn by the page under the sheet, where nobody sees it (study 2026-12-12: a void or a
+  // conflict decision that failed looked as if nothing had happened).
+  if (context.mounted) {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const Key('admin-decision-failed'),
+        icon: const Icon(Icons.error_outline_rounded),
+        content: Text(adminActionFailureText(l, failure)),
+        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionUnderstood))],
+      ),
+    );
+  }
+  return false;
 }
 
 /// Why an office action was refused, in words.
@@ -110,6 +127,8 @@ String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.
       (AdminError.refused, 'ALREADY_DECIDED') => l.adminRuleAlreadyDecided,
       (AdminError.refused, 'CANNOT_DECIDE_OWN_LEAVE') => l.adminRuleOwnLeave,
       (AdminError.refused, final String rule) => l.adminRuleRefused(f.message ?? rule),
+      // An action, not a load: nothing was changed.
+      (AdminError.refused, _) || (AdminError.failed, _) => l.adminActionFailed,
       _ => adminErrorText(l, f),
     };
 
