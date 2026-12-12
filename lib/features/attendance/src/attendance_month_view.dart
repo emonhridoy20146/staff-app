@@ -40,7 +40,7 @@ class MonthSection extends ConsumerWidget {
     final f = ref.watch(fmtProvider);
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final businessDate = ref.watch(clockProvider).businessDate();
+    final businessDate = ref.watch(businessDateProvider);
     final current = businessDate.substring(0, 7);
     // One month ahead at most: its holidays and weekly off days are known, nothing else is.
     final canNext = month.compareTo(shiftMonth(current, 1)) < 0;

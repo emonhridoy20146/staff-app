@@ -42,7 +42,7 @@ class _HrTargetScreenState extends ConsumerState<HrTargetScreen> {
     final data = view.data;
     // The working days left come from the ERP schedule when the phone has it (weekly offs and holidays).
     final schedule = ref.watch(hrScheduleViewProvider(_month)).data;
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final daysLeft = workingDaysLeft(
       _month,
       today,
