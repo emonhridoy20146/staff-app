@@ -247,7 +247,7 @@ List<String> _ids(String? json) => json == null ? const [] : (jsonDecode(json) a
 final todayVisitSplitProvider = StreamProvider<VisitSplit>((ref) {
   final db = ref.watch(databaseProvider);
   final me = ref.watch(myUserIdProvider);
-  final start = parseBusinessDateUtcStart(ref.watch(clockProvider).businessDate());
+  final start = parseBusinessDateUtcStart(ref.watch(businessDateProvider));
   return (db.select(db.visits)..where((t) => t.checkInAt.isBiggerOrEqualValue(start) & t.userName.isNull())).watch().map((rows) => splitVisits(rows, me: me));
 });
 
@@ -356,7 +356,7 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
             },
           ),
           // FR-M-035: going back the same day is allowed (customer not home earlier) but said, so a second visit by mistake is noticed.
-          if (sameDayVisits(ref.watch(visitsForCustomerProvider(widget.customerId)).value ?? const [], parseBusinessDateUtcStart(ref.watch(clockProvider).businessDate())) case final earlier?) ...[
+          if (sameDayVisits(ref.watch(visitsForCustomerProvider(widget.customerId)).value ?? const [], parseBusinessDateUtcStart(ref.watch(businessDateProvider))) case final earlier?) ...[
             const SizedBox(height: Space.s12),
             InfoBanner(icon: Icons.event_repeat_rounded, text: l.visitAlreadyToday(f.time(earlier.checkInAt), f.num(earlier.count)), tone: BannerTone.warning),
           ],

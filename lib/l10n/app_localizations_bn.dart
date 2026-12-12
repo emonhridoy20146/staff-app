@@ -7780,7 +7780,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get syncDiscardDone => 'মুছে ফেলা হয়েছে';
 
   @override
-  String get syncDiscardMoneyLocked => 'টাকার তথ্য ফোন থেকে মোছা যায় না। ম্যানেজারের সাথে কথা বলুন।';
+  String get syncDiscardMoneyLocked =>
+      'টাকার তথ্য ফোন থেকে মোছা যায় না। ম্যানেজারের সাথে কথা বলুন।';
 
   @override
   String get syncDetailCopy => 'সব বিস্তারিত কপি করুন';

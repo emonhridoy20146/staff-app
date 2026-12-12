@@ -928,7 +928,7 @@ class _Plans extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: Space.s4),
-                    InvoiceSummary(plan: p, today: ref.watch(clockProvider).businessDate()),
+                    InvoiceSummary(plan: p, today: ref.watch(businessDateProvider)),
                     const SizedBox(height: Space.s12),
                     _InvoiceSummary(plan: p),
                     const SizedBox(height: Space.s4),
