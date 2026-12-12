@@ -184,6 +184,27 @@ Future<void> shareReceiptPdf(GlobalKey key, String receiptNo) async {
 /// The receipt of any collection on this phone, at any later time (FR-M-050):
 /// opened from Today's Work and from the customer's timeline. The same card
 /// the customer saw; share sends, saves or prints it. Works offline.
+/// Why a collection no longer counts, in words (contract 1.82.0 `notCountedReason`).
+String notCountedLabel(AppLocalizations l, String reason) => switch (reason) {
+      'withdrawn' => l.statusDeletedByYou,
+      'refunded' => l.statusRefunded,
+      'reversed_in_erp' => l.statusReversedInErp,
+      'rejected' => l.statusRejected,
+      _ => l.statusVoidedByOffice,
+    };
+
+/// The reason a stored collection does not count ([countsAsMoney]), or null when it counts. With no reason from
+/// the server (older server, local delete) the status and who voided it say it.
+String? notCountedReasonOfRow(CollectionRow r) {
+  if (countsAsMoney(status: r.status, notCountedReason: r.notCountedReason)) return null;
+  return r.notCountedReason ??
+      switch (r.status) {
+        'rejected' => 'rejected',
+        'resolved_refund' => 'refunded',
+        _ => r.voidedKind == 'withdrawn' ? 'withdrawn' : 'voided',
+      };
+}
+
 class ReceiptScreen extends ConsumerStatefulWidget {
   const ReceiptScreen({super.key, required this.clientId});
   final String clientId;
@@ -214,6 +235,16 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(Space.screen, Space.s16, Space.screen, Space.s16),
                       children: [
+                        // FR-M-116: a payment that no longer counts says so, with its reason, above its receipt.
+                        if (notCountedReasonOfRow(row) case final reason?) ...[
+                          InfoBanner(
+                            key: const Key('receipt-not-counted'),
+                            icon: Icons.block_rounded,
+                            tone: BannerTone.warning,
+                            text: '${notCountedLabel(l, reason)}। ${l.collectionNotCountedNote}',
+                          ),
+                          const SizedBox(height: Space.s12),
+                        ],
                         RepaintBoundary(key: _receiptKey, child: ReceiptCard(row: row)),
                         if (row.receiptNo.contains('-OFF')) ...[
                           const SizedBox(height: Space.s12),

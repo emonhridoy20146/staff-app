@@ -13625,6 +13625,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open a map. No maps app or browser was found on this phone.'**
   String get navigateFailed;
+
+  /// No description provided for @statusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get statusRefunded;
+
+  /// No description provided for @statusReversedInErp.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed in the ERP'**
+  String get statusReversedInErp;
+
+  /// No description provided for @collectionNotCountedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.'**
+  String get collectionNotCountedNote;
 }
 
 class _AppLocalizationsDelegate

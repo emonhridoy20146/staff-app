@@ -7801,4 +7801,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'করা যায়নি। কিছুই বদলায়নি; আবার চেষ্টা করুন।';
   String get navigateFailed =>
       'ম্যাপ খোলা যায়নি। এই ফোনে ম্যাপ অ্যাপ বা ব্রাউজার পাওয়া যায়নি।';
+
+  @override
+  String get statusRefunded => 'ফেরত দেওয়া হয়েছে';
+
+  @override
+  String get statusReversedInErp => 'ERP থেকে বাদ দেওয়া হয়েছে';
+
+  @override
+  String get collectionNotCountedNote => 'এই পেমেন্ট আর কোনো হিসাবে ধরা হয় না (আজকের আদায়, হাতের নগদ, জমা)। রেকর্ডটি রাখা আছে।';
 }

@@ -120,8 +120,9 @@ class CollectionPullHandler implements PullHandler {
         at: DateTime.parse((d['recordedAt'] as String?) ?? (d['receivedAt'] as String)).toUtc(),
         amountPoisha: (d['amountPoisha'] as num?)?.toInt(),
         method: d['method'] as String?,
-        status: d['status'] as String?,
-        voidedKind: (d['voided'] as Json?)?['kind'] as String?,
+        // A colleague's payment that no longer counts (1.82.0) is shown the way a voided one is.
+        status: notCountedReasonOf(d) != null && !notCountedStatuses.contains(d['status']) ? 'voided' : d['status'] as String?,
+        voidedKind: (d['voided'] as Json?)?['kind'] as String? ?? (notCountedReasonOf(d) == null || notCountedReasonOf(d) == 'withdrawn' ? null : 'admin'),
       );
       return;
     }
@@ -138,6 +139,8 @@ class CollectionPullHandler implements PullHandler {
         serverId: Value(id),
         status: Value((d['status'] as String?) ?? 'received'),
         erpReceiptNo: Value(d['erpReceiptNo'] as String?),
+        notCountedReason: Value(notCountedReasonOf(d)),
+        erpReversedAt: Value(DateTime.tryParse((d['erpReversedAt'] as String?) ?? '')?.toUtc()),
         previousAmountPoisha: Value(((d['edited'] as Json?)?['previousAmountPoisha'] as num?)?.toInt()),
         voidedKind: Value((d['voided'] as Json?)?['kind'] as String?),
         voidedByName: Value((d['voided'] as Json?)?['byName'] as String?),
@@ -178,7 +181,7 @@ class CollectionRepository {
 
   /// [date]: the business date to show; the providers pass the live one so the list moves on at midnight.
   Stream<List<CollectionRow>> watchToday([String? date]) => (_db.select(_db.collections)
-        ..where((t) => t.businessDate.equals(date ?? _clock.businessDate()) & t.status.isNotIn(['voided', 'resolved_voided', 'rejected']))
+        ..where((t) => t.businessDate.equals(date ?? _clock.businessDate()) & t.status.isNotIn(notCountedStatuses) & t.notCountedReason.isNull())
         ..orderBy([(t) => OrderingTerm.desc(t.recordedAt)]))
       .watch();
 

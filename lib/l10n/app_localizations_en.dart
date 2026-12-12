@@ -7861,4 +7861,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not be done. Nothing was changed; try again.';
   String get navigateFailed =>
       'Could not open a map. No maps app or browser was found on this phone.';
+
+  @override
+  String get statusRefunded => 'Refunded';
+
+  @override
+  String get statusReversedInErp => 'Removed in the ERP';
+
+  @override
+  String get collectionNotCountedNote => 'This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.';
 }

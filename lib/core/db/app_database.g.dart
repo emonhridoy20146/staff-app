@@ -7246,6 +7246,29 @@ class $CollectionsTable extends Collections
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _notCountedReasonMeta = const VerificationMeta(
+    'notCountedReason',
+  );
+  @override
+  late final GeneratedColumn<String> notCountedReason = GeneratedColumn<String>(
+    'not_counted_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _erpReversedAtMeta = const VerificationMeta(
+    'erpReversedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> erpReversedAt =
+      GeneratedColumn<DateTime>(
+        'erp_reversed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _previousAmountPoishaMeta =
       const VerificationMeta('previousAmountPoisha');
   @override
@@ -7426,6 +7449,8 @@ class $CollectionsTable extends Collections
     photoMediaClientId,
     status,
     erpReceiptNo,
+    notCountedReason,
+    erpReversedAt,
     previousAmountPoisha,
     voidedKind,
     voidedByName,
@@ -7641,6 +7666,24 @@ class $CollectionsTable extends Collections
         erpReceiptNo.isAcceptableOrUnknown(
           data['erp_receipt_no']!,
           _erpReceiptNoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('not_counted_reason')) {
+      context.handle(
+        _notCountedReasonMeta,
+        notCountedReason.isAcceptableOrUnknown(
+          data['not_counted_reason']!,
+          _notCountedReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('erp_reversed_at')) {
+      context.handle(
+        _erpReversedAtMeta,
+        erpReversedAt.isAcceptableOrUnknown(
+          data['erp_reversed_at']!,
+          _erpReversedAtMeta,
         ),
       );
     }
@@ -7863,6 +7906,14 @@ class $CollectionsTable extends Collections
         DriftSqlType.string,
         data['${effectivePrefix}erp_receipt_no'],
       ),
+      notCountedReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}not_counted_reason'],
+      ),
+      erpReversedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}erp_reversed_at'],
+      ),
       previousAmountPoisha: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}previous_amount_poisha'],
@@ -7957,6 +8008,14 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
   final String status;
   final String? erpReceiptNo;
 
+  /// Why this collection no longer counts as money (v29, contract 1.82.0, FR-M-116): `withdrawn`, `voided`,
+  /// `refunded` or `reversed_in_erp` (the office removed the payment in the ERP after it was posted; [status]
+  /// stays `posted`). Null = it counts, or the server has not said (then [status] decides, as before).
+  final String? notCountedReason;
+
+  /// When the ERP removed the payment (v29); null otherwise.
+  final DateTime? erpReversedAt;
+
   /// The amount before the first edit (v12, contract 1.33.0); null = never edited.
   final int? previousAmountPoisha;
 
@@ -8010,6 +8069,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     this.photoMediaClientId,
     required this.status,
     this.erpReceiptNo,
+    this.notCountedReason,
+    this.erpReversedAt,
     this.previousAmountPoisha,
     this.voidedKind,
     this.voidedByName,
@@ -8075,6 +8136,12 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || erpReceiptNo != null) {
       map['erp_receipt_no'] = Variable<String>(erpReceiptNo);
+    }
+    if (!nullToAbsent || notCountedReason != null) {
+      map['not_counted_reason'] = Variable<String>(notCountedReason);
+    }
+    if (!nullToAbsent || erpReversedAt != null) {
+      map['erp_reversed_at'] = Variable<DateTime>(erpReversedAt);
     }
     if (!nullToAbsent || previousAmountPoisha != null) {
       map['previous_amount_poisha'] = Variable<int>(previousAmountPoisha);
@@ -8161,6 +8228,12 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       erpReceiptNo: erpReceiptNo == null && nullToAbsent
           ? const Value.absent()
           : Value(erpReceiptNo),
+      notCountedReason: notCountedReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notCountedReason),
+      erpReversedAt: erpReversedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(erpReversedAt),
       previousAmountPoisha: previousAmountPoisha == null && nullToAbsent
           ? const Value.absent()
           : Value(previousAmountPoisha),
@@ -8236,6 +8309,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       ),
       status: serializer.fromJson<String>(json['status']),
       erpReceiptNo: serializer.fromJson<String?>(json['erpReceiptNo']),
+      notCountedReason: serializer.fromJson<String?>(json['notCountedReason']),
+      erpReversedAt: serializer.fromJson<DateTime?>(json['erpReversedAt']),
       previousAmountPoisha: serializer.fromJson<int?>(
         json['previousAmountPoisha'],
       ),
@@ -8284,6 +8359,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       'photoMediaClientId': serializer.toJson<String?>(photoMediaClientId),
       'status': serializer.toJson<String>(status),
       'erpReceiptNo': serializer.toJson<String?>(erpReceiptNo),
+      'notCountedReason': serializer.toJson<String?>(notCountedReason),
+      'erpReversedAt': serializer.toJson<DateTime?>(erpReversedAt),
       'previousAmountPoisha': serializer.toJson<int?>(previousAmountPoisha),
       'voidedKind': serializer.toJson<String?>(voidedKind),
       'voidedByName': serializer.toJson<String?>(voidedByName),
@@ -8326,6 +8403,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     Value<String?> photoMediaClientId = const Value.absent(),
     String? status,
     Value<String?> erpReceiptNo = const Value.absent(),
+    Value<String?> notCountedReason = const Value.absent(),
+    Value<DateTime?> erpReversedAt = const Value.absent(),
     Value<int?> previousAmountPoisha = const Value.absent(),
     Value<String?> voidedKind = const Value.absent(),
     Value<String?> voidedByName = const Value.absent(),
@@ -8373,6 +8452,12 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
         : this.photoMediaClientId,
     status: status ?? this.status,
     erpReceiptNo: erpReceiptNo.present ? erpReceiptNo.value : this.erpReceiptNo,
+    notCountedReason: notCountedReason.present
+        ? notCountedReason.value
+        : this.notCountedReason,
+    erpReversedAt: erpReversedAt.present
+        ? erpReversedAt.value
+        : this.erpReversedAt,
     previousAmountPoisha: previousAmountPoisha.present
         ? previousAmountPoisha.value
         : this.previousAmountPoisha,
@@ -8450,6 +8535,12 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       erpReceiptNo: data.erpReceiptNo.present
           ? data.erpReceiptNo.value
           : this.erpReceiptNo,
+      notCountedReason: data.notCountedReason.present
+          ? data.notCountedReason.value
+          : this.notCountedReason,
+      erpReversedAt: data.erpReversedAt.present
+          ? data.erpReversedAt.value
+          : this.erpReversedAt,
       previousAmountPoisha: data.previousAmountPoisha.present
           ? data.previousAmountPoisha.value
           : this.previousAmountPoisha,
@@ -8516,6 +8607,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           ..write('photoMediaClientId: $photoMediaClientId, ')
           ..write('status: $status, ')
           ..write('erpReceiptNo: $erpReceiptNo, ')
+          ..write('notCountedReason: $notCountedReason, ')
+          ..write('erpReversedAt: $erpReversedAt, ')
           ..write('previousAmountPoisha: $previousAmountPoisha, ')
           ..write('voidedKind: $voidedKind, ')
           ..write('voidedByName: $voidedByName, ')
@@ -8560,6 +8653,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     photoMediaClientId,
     status,
     erpReceiptNo,
+    notCountedReason,
+    erpReversedAt,
     previousAmountPoisha,
     voidedKind,
     voidedByName,
@@ -8603,6 +8698,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           other.photoMediaClientId == this.photoMediaClientId &&
           other.status == this.status &&
           other.erpReceiptNo == this.erpReceiptNo &&
+          other.notCountedReason == this.notCountedReason &&
+          other.erpReversedAt == this.erpReversedAt &&
           other.previousAmountPoisha == this.previousAmountPoisha &&
           other.voidedKind == this.voidedKind &&
           other.voidedByName == this.voidedByName &&
@@ -8644,6 +8741,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
   final Value<String?> photoMediaClientId;
   final Value<String> status;
   final Value<String?> erpReceiptNo;
+  final Value<String?> notCountedReason;
+  final Value<DateTime?> erpReversedAt;
   final Value<int?> previousAmountPoisha;
   final Value<String?> voidedKind;
   final Value<String?> voidedByName;
@@ -8684,6 +8783,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.photoMediaClientId = const Value.absent(),
     this.status = const Value.absent(),
     this.erpReceiptNo = const Value.absent(),
+    this.notCountedReason = const Value.absent(),
+    this.erpReversedAt = const Value.absent(),
     this.previousAmountPoisha = const Value.absent(),
     this.voidedKind = const Value.absent(),
     this.voidedByName = const Value.absent(),
@@ -8725,6 +8826,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.photoMediaClientId = const Value.absent(),
     this.status = const Value.absent(),
     this.erpReceiptNo = const Value.absent(),
+    this.notCountedReason = const Value.absent(),
+    this.erpReversedAt = const Value.absent(),
     this.previousAmountPoisha = const Value.absent(),
     this.voidedKind = const Value.absent(),
     this.voidedByName = const Value.absent(),
@@ -8775,6 +8878,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Expression<String>? photoMediaClientId,
     Expression<String>? status,
     Expression<String>? erpReceiptNo,
+    Expression<String>? notCountedReason,
+    Expression<DateTime>? erpReversedAt,
     Expression<int>? previousAmountPoisha,
     Expression<String>? voidedKind,
     Expression<String>? voidedByName,
@@ -8817,6 +8922,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
         'photo_media_client_id': photoMediaClientId,
       if (status != null) 'status': status,
       if (erpReceiptNo != null) 'erp_receipt_no': erpReceiptNo,
+      if (notCountedReason != null) 'not_counted_reason': notCountedReason,
+      if (erpReversedAt != null) 'erp_reversed_at': erpReversedAt,
       if (previousAmountPoisha != null)
         'previous_amount_poisha': previousAmountPoisha,
       if (voidedKind != null) 'voided_kind': voidedKind,
@@ -8862,6 +8969,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Value<String?>? photoMediaClientId,
     Value<String>? status,
     Value<String?>? erpReceiptNo,
+    Value<String?>? notCountedReason,
+    Value<DateTime?>? erpReversedAt,
     Value<int?>? previousAmountPoisha,
     Value<String?>? voidedKind,
     Value<String?>? voidedByName,
@@ -8903,6 +9012,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
       photoMediaClientId: photoMediaClientId ?? this.photoMediaClientId,
       status: status ?? this.status,
       erpReceiptNo: erpReceiptNo ?? this.erpReceiptNo,
+      notCountedReason: notCountedReason ?? this.notCountedReason,
+      erpReversedAt: erpReversedAt ?? this.erpReversedAt,
       previousAmountPoisha: previousAmountPoisha ?? this.previousAmountPoisha,
       voidedKind: voidedKind ?? this.voidedKind,
       voidedByName: voidedByName ?? this.voidedByName,
@@ -8996,6 +9107,12 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     if (erpReceiptNo.present) {
       map['erp_receipt_no'] = Variable<String>(erpReceiptNo.value);
     }
+    if (notCountedReason.present) {
+      map['not_counted_reason'] = Variable<String>(notCountedReason.value);
+    }
+    if (erpReversedAt.present) {
+      map['erp_reversed_at'] = Variable<DateTime>(erpReversedAt.value);
+    }
     if (previousAmountPoisha.present) {
       map['previous_amount_poisha'] = Variable<int>(previousAmountPoisha.value);
     }
@@ -9071,6 +9188,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
           ..write('photoMediaClientId: $photoMediaClientId, ')
           ..write('status: $status, ')
           ..write('erpReceiptNo: $erpReceiptNo, ')
+          ..write('notCountedReason: $notCountedReason, ')
+          ..write('erpReversedAt: $erpReversedAt, ')
           ..write('previousAmountPoisha: $previousAmountPoisha, ')
           ..write('voidedKind: $voidedKind, ')
           ..write('voidedByName: $voidedByName, ')
@@ -31380,6 +31499,8 @@ typedef $$CollectionsTableCreateCompanionBuilder =
       Value<String?> photoMediaClientId,
       Value<String> status,
       Value<String?> erpReceiptNo,
+      Value<String?> notCountedReason,
+      Value<DateTime?> erpReversedAt,
       Value<int?> previousAmountPoisha,
       Value<String?> voidedKind,
       Value<String?> voidedByName,
@@ -31422,6 +31543,8 @@ typedef $$CollectionsTableUpdateCompanionBuilder =
       Value<String?> photoMediaClientId,
       Value<String> status,
       Value<String?> erpReceiptNo,
+      Value<String?> notCountedReason,
+      Value<DateTime?> erpReversedAt,
       Value<int?> previousAmountPoisha,
       Value<String?> voidedKind,
       Value<String?> voidedByName,
@@ -31565,6 +31688,16 @@ class $$CollectionsTableFilterComposer
 
   ColumnFilters<String> get erpReceiptNo => $composableBuilder(
     column: $table.erpReceiptNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notCountedReason => $composableBuilder(
+    column: $table.notCountedReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get erpReversedAt => $composableBuilder(
+    column: $table.erpReversedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31768,6 +31901,16 @@ class $$CollectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get notCountedReason => $composableBuilder(
+    column: $table.notCountedReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get erpReversedAt => $composableBuilder(
+    column: $table.erpReversedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get previousAmountPoisha => $composableBuilder(
     column: $table.previousAmountPoisha,
     builder: (column) => ColumnOrderings(column),
@@ -31944,6 +32087,16 @@ class $$CollectionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get notCountedReason => $composableBuilder(
+    column: $table.notCountedReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get erpReversedAt => $composableBuilder(
+    column: $table.erpReversedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get previousAmountPoisha => $composableBuilder(
     column: $table.previousAmountPoisha,
     builder: (column) => column,
@@ -32064,6 +32217,8 @@ class $$CollectionsTableTableManager
                 Value<String?> photoMediaClientId = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> erpReceiptNo = const Value.absent(),
+                Value<String?> notCountedReason = const Value.absent(),
+                Value<DateTime?> erpReversedAt = const Value.absent(),
                 Value<int?> previousAmountPoisha = const Value.absent(),
                 Value<String?> voidedKind = const Value.absent(),
                 Value<String?> voidedByName = const Value.absent(),
@@ -32104,6 +32259,8 @@ class $$CollectionsTableTableManager
                 photoMediaClientId: photoMediaClientId,
                 status: status,
                 erpReceiptNo: erpReceiptNo,
+                notCountedReason: notCountedReason,
+                erpReversedAt: erpReversedAt,
                 previousAmountPoisha: previousAmountPoisha,
                 voidedKind: voidedKind,
                 voidedByName: voidedByName,
@@ -32146,6 +32303,8 @@ class $$CollectionsTableTableManager
                 Value<String?> photoMediaClientId = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> erpReceiptNo = const Value.absent(),
+                Value<String?> notCountedReason = const Value.absent(),
+                Value<DateTime?> erpReversedAt = const Value.absent(),
                 Value<int?> previousAmountPoisha = const Value.absent(),
                 Value<String?> voidedKind = const Value.absent(),
                 Value<String?> voidedByName = const Value.absent(),
@@ -32186,6 +32345,8 @@ class $$CollectionsTableTableManager
                 photoMediaClientId: photoMediaClientId,
                 status: status,
                 erpReceiptNo: erpReceiptNo,
+                notCountedReason: notCountedReason,
+                erpReversedAt: erpReversedAt,
                 previousAmountPoisha: previousAmountPoisha,
                 voidedKind: voidedKind,
                 voidedByName: voidedByName,
