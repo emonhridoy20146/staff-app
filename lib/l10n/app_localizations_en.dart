@@ -7847,6 +7847,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncDetailCopy => 'Copy all details';
 
   @override
+  String get syncEntityVisitPhoto => 'Visit photo';
+
+  @override
+  String get syncVisitPhotoNote => 'The visit itself is on the server. Only the photo link was not accepted; the photo is safe. Deleting this item does not change the visit.';
+
+  @override
+  String get visitSavedNoPhoto => 'Visit saved, but the photo could not be kept';
   String get actionUnderstood => 'OK';
 
   @override

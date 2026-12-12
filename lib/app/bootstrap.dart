@@ -51,7 +51,7 @@ Future<ProviderContainer> bootstrap(Env env, {List<Override> extra = const []}) 
     featureManifestsProvider.overrideWithValue(manifests),
     syncHandlerRegistryProvider.overrideWithValue(registry),
     mediaOwnerHooksProvider.overrideWithValue({
-      'visit': (db, owner, ids) => linkVisitPhotos(container.read(outboxWriterProvider), db, owner, ids),
+      'visit': (db, owner, ids) => linkVisitPhotos(db, owner, ids),
       'location_proposal': (db, owner, ids) => submitLocationProposal(container.read(outboxWriterProvider), db, owner, ids),
       'attendance_event': (db, owner, ids) => linkAttendanceSelfie(container.read(outboxWriterProvider), db, owner, ids),
       // A request held for its photos goes once all of them are on the server (FR-M-075).
@@ -114,7 +114,7 @@ ProviderContainer buildTestContainer({required Clock clock, FakeFieldApi? api, L
     featureManifestsProvider.overrideWithValue(manifests),
     syncHandlerRegistryProvider.overrideWithValue(registry),
     mediaOwnerHooksProvider.overrideWithValue({
-      'visit': (db, owner, ids) => linkVisitPhotos(c.read(outboxWriterProvider), db, owner, ids),
+      'visit': (db, owner, ids) => linkVisitPhotos(db, owner, ids),
       'location_proposal': (db, owner, ids) => submitLocationProposal(c.read(outboxWriterProvider), db, owner, ids),
       'attendance_event': (db, owner, ids) => linkAttendanceSelfie(c.read(outboxWriterProvider), db, owner, ids),
       // A request held for its photos goes once all of them are on the server (FR-M-075).

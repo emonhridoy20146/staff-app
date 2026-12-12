@@ -35,6 +35,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | New assignments: `customer.assigned` push (tap → customer or my list) + slim Home line for the last 7 days (FR-M-104, field-api 1.78.0) | ✅ unit + widget; ☐ device check |
 | Attendance screen: the month under the duty header (every date: in / out / breaks / late / absent / leave / holiday / weekly off; future dates muted; arrows + swipe; offline cache with "অফলাইন — শেষ আপডেট"), rule texts removed (FR-M-107, field-api 1.80.0) | ✅ unit + widget; ☐ device check |
 | Sync centre: every waiting item and every problem opens its full details; a refused non-money item can be deleted by hand (kept as `discarded`) (FR-M-111, ADR-M62) | ✅ 2026-12-12 unit tests (`test/core/sync_discard_test.dart`); ☐ real phone check |
+| A visit photo no longer leaves a refused "visit" in Problems; visit + note saved together; photo errors never hang the Save button (FR-M-112) | ✅ 2026-12-12 flow tests (`test/flows/visit_photo_flow_test.dart`); ☐ field-api `visit_photo` mutation so the link reaches the server |
 | Admin approvals load with a spinner on a slow line (no error boxes); a failed decision is said in a dialog over its sheet (FR-M-099) | ✅ 2026-12-12 flow tests (`test/flows/admin_ops_flow_test.dart`) |
 | Deactivated account / removed phone: session ends at once with a bn/en reason, unsynced queue kept and sent after re-activation (FR-M-110, field-api 1.79.0) | ✅ 2026-12-09 flow + widget tests (`test/flows/access_revoked_flow_test.dart`); ☐ real phone check |
 

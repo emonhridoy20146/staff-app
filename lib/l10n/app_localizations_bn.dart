@@ -7787,6 +7787,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get syncDetailCopy => 'সব বিস্তারিত কপি করুন';
 
   @override
+  String get syncEntityVisitPhoto => 'ভিজিটের ছবি';
+
+  @override
+  String get syncVisitPhotoNote => 'ভিজিটটি সার্ভারে জমা হয়েছে। সার্ভার শুধু ছবির সংযোগ নেয়নি; ছবিটি নিরাপদে আছে। এটি মুছে ফেললে ভিজিটের কিছু হবে না।';
+
+  @override
+  String get visitSavedNoPhoto => 'ভিজিট সংরক্ষিত, কিন্তু ছবি রাখা যায়নি';
   String get actionUnderstood => 'ঠিক আছে';
 
   @override

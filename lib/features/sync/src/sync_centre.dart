@@ -20,12 +20,15 @@ import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../cash/cash.dart' show depositByClientIdProvider, depositFailureText, showDepositSheet;
 import '../../places/places.dart' show placeByMutationProvider, placeErrorText;
+import '../../visits/visits.dart' show isVisitPhotoLink;
 import 'sync_item_detail.dart';
 
 /// Entities that carry money: never offered for discard (CLAUDE.md §2.3).
 const moneyEntities = moneyMutationEntities;
 
-String syncEntityLabel(AppLocalizations l, String e) => switch (e) {
+/// [op] tells a photo link an older build queued as a `visit` update from a visit ([isVisitPhotoLink], FR-M-112).
+String syncEntityLabel(AppLocalizations l, String e, {String? op}) => switch (e) {
+      'visit' when op != null && isVisitPhotoLink(e, op) => l.syncEntityVisitPhoto,
       'collection' => l.syncEntityCollection,
       'visit' || 'visit_checkout' => l.syncEntityVisit,
       'note' => l.syncEntityNote,
@@ -218,7 +221,7 @@ class _FailedCard extends ConsumerWidget {
         const SizedBox(width: Space.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(syncEntityLabel(l, row.entity), style: t.titleMedium),
+            Text(syncEntityLabel(l, row.entity, op: row.op), style: t.titleMedium),
             Text(f.dateTime(row.createdAt), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: Space.s4),
             _FailedReason(row: row),
@@ -273,7 +276,7 @@ class _FailedDepositCard extends ConsumerWidget {
         Row(children: [
           Icon(syncEntityIcon(row.entity), color: cs.error),
           const SizedBox(width: Space.s12),
-          Expanded(child: Text(syncEntityLabel(l, row.entity), style: t.titleMedium)),
+          Expanded(child: Text(syncEntityLabel(l, row.entity, op: row.op), style: t.titleMedium)),
           StatusBadge(AppStatus.overdue, dense: true, label: l.statusDepositFailed),
         ]),
         const SizedBox(height: Space.s8),
