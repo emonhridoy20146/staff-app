@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: Admin → Approvals on a slow line, and failed decisions nobody saw; FR-M-099; no schema or contract change)
+- **Approvals no longer show error boxes while loading.** With nothing cached (first open, after a branch change or a sign-in), each part (leave, pins, tags, addresses, phones) read a failure that was not there yet and threw, so it showed Flutter's error box until its answer came. That state is now what it is: loading, with a spinner.
+- **A decision that failed is said in a dialog.** Void and conflict decisions on a collection, snooze and "mark handled" are sent from a bottom sheet that stays open when they fail; the message was a snack bar drawn by the page under the sheet, so nothing seemed to happen. `runDecision` now shows the reason in a dialog over the sheet ("ঠিক আছে" closes it, the sheet stays for the retry); success is still a snack bar.
+- **A failed action no longer says "could not load".** An action refused without a known rule, or failed for an unknown reason, says "করা যায়নি। কিছুই বদলায়নি; আবার চেষ্টা করুন।" (`adminActionFailed`).
+- Tests: `test/flows/admin_ops_flow_test.dart` (approvals with a slow answer: spinner, no exception, then the rows; a failed conflict decision shows the dialog and the retry keeps its Idempotency-Key).
+
 ### Added (owner request 2026-12-12: sync centre details and manual delete; FR-M-111, ADR-M62; no schema or contract change)
 - Sync centre: each type under "আপলোডের অপেক্ষায়" opens the list of its items (customer, saved time, status in words); each item and each Problems card opens a detail sheet with status, customer, saved at, tries, next try, last problem, what it waits for, kind of change, work ID and every saved field (money via `Fmt.money`, times in Dhaka), plus "সব বিস্তারিত কপি করুন". `OutboxReader.watchUnsentRows` / `byIds`; `flattenPayload` (unit-tested).
 - A refused (failed) item that is not money can be deleted after a confirm ("মুছুন" on its card and in its sheet). `SyncEngine.discardFailed` sets the row to `discarded` (never sent, not counted, does not hold a dependent back, kept on the phone); money (`collection`, `deposit`, `cash_closing`) and items still waiting cannot be deleted. The customer tombstone also treats `discarded` like `done`. Strings `syncDetail*`, `syncState*`, `syncDiscard*`, `syncTapForDetail` (bn + en). Tests: `test/core/sync_discard_test.dart`.

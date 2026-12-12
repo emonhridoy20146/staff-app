@@ -160,10 +160,13 @@ class _Part<T extends Object> extends ConsumerWidget {
     final data = r?.data;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(title, count: data == null ? null : f.num(count(data))),
-      if (r == null)
+      // Nothing cached yet and the first answer still on its way (`AdminService.watch` first says "refreshing"
+      // with no data and no failure): that is loading, not an error. Reading the failure here used to throw, so
+      // each part showed an error box until its answer came (study 2026-12-12).
+      if (r == null || (data == null && r.failure == null))
         const Padding(padding: EdgeInsets.all(Space.s16), child: Center(child: CircularProgressIndicator()))
       else if (data == null)
-        InfoBanner(icon: adminErrorIcon(r.error!), tone: BannerTone.warning, text: adminErrorText(l, r.failure!), onTap: onRetry)
+        InfoBanner(icon: adminErrorIcon(r.failure!.error), tone: BannerTone.warning, text: adminErrorText(l, r.failure!), onTap: onRetry)
       else ...[
         if (r.failure != null) AdminStateLine(result: r),
         if (count(data) == 0) emptyLine(l.adminNothingWaiting) else RowsCard(children: rows(data)),
