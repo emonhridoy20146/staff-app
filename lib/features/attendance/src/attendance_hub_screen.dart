@@ -104,7 +104,7 @@ class _AttendanceHubState extends ConsumerState<AttendanceHubScreen> with Widget
     final now = ref.read(clockProvider).nowUtc();
     final settings = ref.watch(serverSettingsProvider);
     final duty = DutySettings.of(settings);
-    final businessDate = ref.watch(clockProvider).businessDate();
+    final businessDate = ref.watch(businessDateProvider);
 
     final onDuty = day?.status == DayStatus.onDuty;
     final onBreak = day?.status == DayStatus.onBreak;
