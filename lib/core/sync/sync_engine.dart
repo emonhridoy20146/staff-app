@@ -239,6 +239,7 @@ class SyncEngine {
         await _updateMeta(SyncMetaCompanion(lastSuccessAt: Value(now), lastError: const Value(null)));
         _emit(_current.copyWith(phase: SyncPhase.idle, online: true, lastSuccessAt: now, clearError: true));
       } on ApiException catch (e) {
+        if (!e.isOffline) await _pushLateWork();
         await _updateMeta(SyncMetaCompanion(lastError: Value(e.code)));
         // Only a missing connection is "offline": a timeout or a 5xx means the server was reached (or is just slow)
         // and the outbox retries it anyway (owner report 2026-12-03, mobile data shown as offline).
@@ -260,6 +261,20 @@ class SyncEngine {
         return;
       }
     } while (_again && !_disposed);
+  }
+
+  /// Something was saved while this run was under way ([kick] only set [_again]) and the run then failed, e.g. a
+  /// pull page timed out: the loop ends, and what was saved used to wait for some later kick although the server
+  /// can be reached (study 2026-12-12, FR-M-114). It is sent now, once; a failure leaves it queued with its
+  /// backoff as always.
+  Future<void> _pushLateWork() async {
+    if (!_again || _disposed) return;
+    _again = false;
+    try {
+      if (await _hasDuePending()) await pushAll();
+    } catch (_) {
+      // Still queued; the next run sends it.
+    }
   }
 
   Future<SyncMetaRow> _meta() async {
@@ -440,7 +455,13 @@ class SyncEngine {
             lastError: Value(r.error == null ? r.conflictCode : '${r.error!.code}: ${r.error!.detail ?? r.error!.title}'),
           ),
         );
-        await _handlers.pushFor(m.entity)?.onResult(_db, m, r);
+        // A feature's own bookkeeping must not undo the answers of the whole batch: thrown here, it rolled the
+        // transaction back and every item of the batch was sent again on each run, for ever (FR-M-114).
+        try {
+          await _handlers.pushFor(m.entity)?.onResult(_db, m, r);
+        } catch (e) {
+          debugPrint('sync: onResult of ${m.entity} ${m.mutationId} failed: $e');
+        }
       }
     });
   }
@@ -449,7 +470,9 @@ class SyncEngine {
   /// edit-and-resubmit for non-money items. Money items stay failed until a
   /// manager acts (never silently retried with changed content).
   Future<void> retryFailed(String mutationId) async {
-    await (_db.update(_db.outbox)..where((t) => t.mutationId.equals(mutationId) & t.state.equals('failed'))).write(
+    // A refused deposit is never sent again as it was: its collections are back in hand and the cash has changed
+    // since (FR-M-059); the staff member deposits again.
+    await (_db.update(_db.outbox)..where((t) => t.mutationId.equals(mutationId) & t.state.equals('failed') & t.entity.isNotValue('deposit'))).write(
       const OutboxCompanion(state: Value('pending'), nextAttemptAt: Value(null)),
     );
     unawaited(kick(reason: 'retry'));

@@ -28,6 +28,28 @@ import 'time/clock.dart';
 
 final envProvider = Provider<Env>((ref) => throw UnimplementedError('override envProvider'));
 final clockProvider = Provider<Clock>((ref) => SystemClock());
+
+/// Today's business date in Dhaka (`YYYY-MM-DD`), server-corrected, as a value that changes at Dhaka midnight.
+///
+/// Owner-facing bug (FR-M-113): everything "today" read `clock.businessDate()` once when its provider was built,
+/// so an app left open overnight kept showing yesterday (the date on Home, collected today, today's promises,
+/// the target, attendance) until it was closed. Providers and widgets watch this instead; the app checks it every
+/// 30 s, when it comes back to the front and after every sync (the server may correct the clock). It only tells
+/// its listeners when the date really changed.
+final businessDateProvider = NotifierProvider<BusinessDateNotifier, String>(BusinessDateNotifier.new);
+
+class BusinessDateNotifier extends Notifier<String> {
+  @override
+  String build() => ref.watch(clockProvider).businessDate();
+
+  /// Reads the clock again; true when a new day began.
+  bool check() {
+    final d = ref.read(clockProvider).businessDate();
+    if (d == state) return false;
+    state = d;
+    return true;
+  }
+}
 final secureStoreProvider = Provider<SecureStore>((ref) => const KeystoreSecureStore());
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('override databaseProvider'));
 final deviceIdentityProvider = Provider<DeviceIdentity>((ref) => throw UnimplementedError('override deviceIdentityProvider'));
@@ -86,10 +108,23 @@ class TokenStore implements TokenProvider {
     final r = _refresh;
     final f = refresher;
     if (r == null || f == null) return null;
-    final t = await f(r);
+    final String? t;
+    try {
+      t = await f(r);
+    } on RefreshUnavailable {
+      // The server could not be asked (no network, a timeout, a 5xx, too many requests): this request fails,
+      // the session stays. It used to end here, so weak mobile data threw the staff member out to the password
+      // screen in the middle of work (study 2026-12-12, FR-M-114).
+      return null;
+    }
     if (t == null) onSessionExpired?.call();
     return t;
   }
+}
+
+/// The refresh could not be asked or answered; says nothing about the session (see [TokenStore.refreshAccessToken]).
+class RefreshUnavailable implements Exception {
+  const RefreshUnavailable();
 }
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore(ref.watch(secureStoreProvider)));
@@ -131,9 +166,15 @@ final fieldApiProvider = Provider<FieldApi>((ref) {
     } on ApiException catch (e) {
       // FR-M-110: deactivated account or removed phone: the session ends for good (unsynced data stays).
       if (accessRevokedCodes.contains(e.code)) tokens.onAccessRevoked?.call(e.code);
-      // Offline: keep the session, just fail this request.
-      if (e.isNetwork) return null;
+      // Not answered, or answered "not now": keep the session, just fail this request.
+      if (e.isRetryable) throw const RefreshUnavailable();
+      // Refused (the refresh token is no longer good): the session is over.
       return null;
+    } on RefreshUnavailable {
+      rethrow;
+    } catch (_) {
+      // An answer the phone cannot read is not a refusal either.
+      throw const RefreshUnavailable();
     }
   };
   return api;

@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 27;
+  int get schemaVersion => 29;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,6 +90,7 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('CREATE INDEX IF NOT EXISTS idx_staff_requests_created ON staff_requests (created_at DESC)');
           await customStatement('CREATE INDEX IF NOT EXISTS idx_returned_plans_customer ON returned_plans (customer_id)');
           await customStatement('CREATE INDEX IF NOT EXISTS idx_customers_promise_state ON customers (promise_state)');
+          await _createCustomerChildIndexes();
         },
         onUpgrade: (m, from, to) async {
           // v2 (0.2.0): contact attempts + location queue time index.
@@ -280,11 +281,30 @@ class AppDatabase extends _$AppDatabase {
               await _ensureColumn(m, collections, c);
             }
           }
+          // v28 (FR-M-115, study 2026-12-12): indexes only. The customer list counts each customer's invoices with
+          // four sub-selects on `plans`, and a pulled customer's payments are replaced by customer id; neither
+          // table had an index on `customer_id`, so every one of them read the whole table (3,000 customers:
+          // 1.9 s per list read instead of 0.01 s). No row is touched.
+          if (from < 28) {
+            await _createCustomerChildIndexes();
+          }
+          // v29 (contract 1.82.0, FR-M-116, owner report 2026-12-12): why a collection no longer counts and when
+          // the ERP removed it. Two nullable columns; the next pull fills them. Nothing unsynced is touched.
+          if (from < 29) {
+            await _ensureColumn(m, collections, collections.notCountedReason);
+            await _ensureColumn(m, collections, collections.erpReversedAt);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// Schema 28: a customer's invoices and ERP payments by customer id.
+  Future<void> _createCustomerChildIndexes() async {
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_plans_customer ON plans (customer_id)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_erp_payments_customer ON erp_payments (customer_id)');
+  }
 
   /// Rebuilds `customers.search_text` of every row from what the phone holds
   /// (names, code, phones incl. ones added here, address, every plan's invoice
