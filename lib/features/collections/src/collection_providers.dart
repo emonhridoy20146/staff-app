@@ -26,8 +26,8 @@ final recordCollectionProvider = Provider<RecordCollection>((ref) {
   );
 });
 
-final todayTotalsProvider = StreamProvider<DayTotals>((ref) => ref.watch(collectionRepositoryProvider).watchTodayTotals());
-final todayCollectionsProvider = StreamProvider<List<CollectionRow>>((ref) => ref.watch(collectionRepositoryProvider).watchToday());
+final todayTotalsProvider = StreamProvider<DayTotals>((ref) => ref.watch(collectionRepositoryProvider).watchTodayTotals(ref.watch(businessDateProvider)));
+final todayCollectionsProvider = StreamProvider<List<CollectionRow>>((ref) => ref.watch(collectionRepositoryProvider).watchToday(ref.watch(businessDateProvider)));
 final collectionProblemsProvider = StreamProvider<List<CollectionRow>>((ref) => ref.watch(collectionRepositoryProvider).watchProblems());
 
 /// FR-M-059: my mobile banking / bank collections still in my hand (they go with the next deposit).
@@ -70,7 +70,7 @@ final receiptTopUpProvider = Provider<void>((ref) {
 /// Online receipt numbers left for today (Today banner when low).
 final receiptsRemainingProvider = StreamProvider<int>((ref) {
   final db = ref.watch(databaseProvider);
-  final today = ref.watch(clockProvider).businessDate();
+  final today = ref.watch(businessDateProvider);
   final alloc = ref.watch(receiptAllocatorProvider);
   return (db.select(db.receiptBlocks)..where((t) => t.businessDate.equals(today))).watch().asyncMap((_) => alloc.remaining(today));
 });

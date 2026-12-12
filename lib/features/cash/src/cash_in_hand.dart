@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +54,36 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
     });
   }
 
+  bool _reloading = false;
+  bool _reloadAgain = false;
+
+  /// Asks the server's list again without the loading state. The headline is the server's figure of that moment
+  /// plus what this phone has not sent, so the server part must be asked again whenever the phone's part moves:
+  /// a deposit of everything showed ৳0, and once it was sent the old server figure was back on the screen while
+  /// Home said ৳0 (study 2026-12-12, FR-M-049). When the server cannot be asked, the old list is dropped and the
+  /// phone's own figure stands, the same one Home shows.
+  Future<void> _reloadQuietly() async {
+    if (_reloading) {
+      _reloadAgain = true;
+      return;
+    }
+    _reloading = true;
+    try {
+      do {
+        _reloadAgain = false;
+        final (data, err) = await ref.read(cashInHandServiceProvider).load();
+        if (!mounted) return;
+        setState(() {
+          _loading = false;
+          _data = data;
+          _error = err;
+        });
+      } while (_reloadAgain);
+    } finally {
+      _reloading = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -60,6 +92,10 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
     final cs = Theme.of(context).colorScheme;
     final lang = Localizations.localeOf(context).languageCode;
     final access = ref.watch(accessProvider);
+    ref.listen(cashOnHandProvider, (prev, next) {
+      final a = prev?.value, b = next.value;
+      if (a != null && b != null && (a.onHand != b.onHand || a.serverOnHand != b.serverOnHand)) unawaited(_reloadQuietly());
+    });
     final d = _data;
     // Offline-first (FR-M-049, owner report 2026-12-03): the total and the list come from this phone first.
     // The server's list, when it can be had, adds what this phone does not hold (e.g. from another device).
@@ -176,7 +212,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                 child: Column(children: [
                   for (var i = 0; i < view.localRows.length; i++) ...[
                     if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
-                    _LocalTile(row: view.localRows[i], locked: depositWaiting || locked.contains(view.localRows[i].serverId)),
+                    _LocalTile(row: view.localRows[i], onChanged: _reloadQuietly, locked: depositWaiting || locked.contains(view.localRows[i].serverId)),
                   ],
                   for (var i = 0; i < view.serverItems.length; i++) ...[
                     if (i > 0 || view.localRows.isNotEmpty) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
@@ -197,7 +233,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                 child: Column(children: [
                   for (var i = 0; i < nonCash.length; i++) ...[
                     if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
-                    _LocalTile(row: nonCash[i], locked: depositWaiting),
+                    _LocalTile(row: nonCash[i], onChanged: _reloadQuietly, locked: depositWaiting),
                   ],
                 ]),
               ),
@@ -333,7 +369,8 @@ class _Tile extends ConsumerWidget {
 
 /// A mobile banking or bank collection still in hand, from this phone's copy (FR-M-059).
 class _LocalTile extends ConsumerWidget {
-  const _LocalTile({required this.row, required this.locked});
+  const _LocalTile({required this.row, required this.onChanged, required this.locked});
+  final Future<void> Function() onChanged;
   final CollectionRow row;
   final bool locked;
   @override
@@ -357,7 +394,7 @@ class _LocalTile extends ConsumerWidget {
         Text(f.money(row.amountPoisha), style: AppTheme.tabular(t.titleMedium!)),
         // Until the deposit hands it in, it can be changed or deleted like cash (online, once sent).
         if (serverId != null && !locked)
-          _ActionsMenu(target: _Target(collectionId: serverId, customerId: row.customerId, amountPoisha: row.amountPoisha, customerName: row.customerName), onChanged: () async {}),
+          _ActionsMenu(target: _Target(collectionId: serverId, customerId: row.customerId, amountPoisha: row.amountPoisha, customerName: row.customerName), onChanged: onChanged),
       ]),
     );
   }
