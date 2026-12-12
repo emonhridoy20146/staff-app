@@ -86,10 +86,23 @@ class TokenStore implements TokenProvider {
     final r = _refresh;
     final f = refresher;
     if (r == null || f == null) return null;
-    final t = await f(r);
+    final String? t;
+    try {
+      t = await f(r);
+    } on RefreshUnavailable {
+      // The server could not be asked (no network, a timeout, a 5xx, too many requests): this request fails,
+      // the session stays. It used to end here, so weak mobile data threw the staff member out to the password
+      // screen in the middle of work (study 2026-12-12, FR-M-114).
+      return null;
+    }
     if (t == null) onSessionExpired?.call();
     return t;
   }
+}
+
+/// The refresh could not be asked or answered; says nothing about the session (see [TokenStore.refreshAccessToken]).
+class RefreshUnavailable implements Exception {
+  const RefreshUnavailable();
 }
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore(ref.watch(secureStoreProvider)));
@@ -131,9 +144,15 @@ final fieldApiProvider = Provider<FieldApi>((ref) {
     } on ApiException catch (e) {
       // FR-M-110: deactivated account or removed phone: the session ends for good (unsynced data stays).
       if (accessRevokedCodes.contains(e.code)) tokens.onAccessRevoked?.call(e.code);
-      // Offline: keep the session, just fail this request.
-      if (e.isNetwork) return null;
+      // Not answered, or answered "not now": keep the session, just fail this request.
+      if (e.isRetryable) throw const RefreshUnavailable();
+      // Refused (the refresh token is no longer good): the session is over.
       return null;
+    } on RefreshUnavailable {
+      rethrow;
+    } catch (_) {
+      // An answer the phone cannot read is not a refusal either.
+      throw const RefreshUnavailable();
     }
   };
   return api;

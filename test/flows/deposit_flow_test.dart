@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show BooleanExpressionOperators;
+import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/db/app_database.dart';
 import 'package:staff_app/core/media/media.dart';
@@ -254,6 +254,40 @@ void main() {
     // A second confirm of the same photo changes nothing.
     await linkDepositSlip(h.read(outboxWriterProvider), db(), dep, ['m-other']);
     expect((jsonDecode((await outboxOf(dep)).payloadJson) as Map)['slipMediaId'], mediaId);
+  });
+
+  test('the app is closed right after the slip was confirmed: opening it again releases the deposit (FR-M-114)', () async {
+    await h.signIn();
+    await collect(150000, PaymentMethod.cash);
+    await h.read(syncEngineProvider).kick();
+    final rd = h.read(recordDepositProvider);
+    h.api.uploadsFail = true;
+    expect(await rd.call(shown: await rd.plan(), destination: 'bank', reference: 'SL-9', slipPhoto: testJpeg()), DepositSaveResult.saved);
+    final dep = await onlyDeposit();
+    await h.read(mediaServiceProvider).uploadPending(); // the upload the save started has ended (failed)
+    // What an interrupted run left behind: the photo confirmed on the server, the owner never told.
+    final slip = (await slips(dep)).single;
+    await (db().update(db().mediaQueue)..where((t) => t.clientId.equals(slip.clientId))).write(const MediaQueueCompanion(state: Value('confirmed'), serverMediaId: Value('m-slip-9')));
+    h.api.uploadsFail = false;
+    await h.read(mediaServiceProvider).uploadPending();
+    expect((await outboxOf(dep)).state, 'held', reason: 'a confirmed photo is never picked up by the upload loop again');
+
+    await h.read(mediaServiceProvider).recover();
+    final ob = await outboxOf(dep);
+    expect(ob.state, isNot('held'));
+    expect((jsonDecode(ob.payloadJson) as Map)['slipMediaId'], 'm-slip-9');
+    // Again: nothing changes, nothing is queued twice.
+    await h.read(mediaServiceProvider).recover();
+    expect(await (db().select(db().outbox)..where((t) => t.entity.equals('deposit'))).get(), hasLength(1));
+  });
+
+  test('a refused deposit is not sent again by Retry (FR-M-059)', () async {
+    await h.signIn();
+    await h.read(outboxWriterProvider).enqueue(mutationId: '019b0000-0000-7000-8000-0000000000d1', entity: 'deposit', payload: {'clientId': 'x'});
+    await (db().update(db().outbox)..where((t) => t.entity.equals('deposit'))).write(const OutboxCompanion(state: Value('failed')));
+    await h.read(syncEngineProvider).retryFailed('019b0000-0000-7000-8000-0000000000d1');
+    await h.read(syncEngineProvider).idle;
+    expect((await (db().select(db().outbox)..where((t) => t.entity.equals('deposit'))).getSingle()).state, 'failed');
   });
 
   test('a deposit to the branch cashier needs no slip and goes at once, as before', () async {
