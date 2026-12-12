@@ -1953,6 +1953,9 @@ class FakeFieldApi implements HttpClientAdapter {
 
   /// 1.35.0 (FR-CASH-010, 1.69.0 partial): a deposit hands in an amount of the cash and every other collection not handed in
   /// yet; it is `submitted` and final, and each collection then goes to the ERP.
+  /// VisitCreate's required fields (contract; `geo` may be null but must be there).
+  static const _visitCreateRequired = ['clientId', 'customerId', 'checkInAt', 'outcome', 'geo'];
+
   Json _deposit(String mutationId, Json payload) {
     final amount = payload['amountPoisha'] as int;
     if (payload['destination'] == 'bank' && payload['slipMediaId'] == null) {
@@ -2045,6 +2048,9 @@ class FakeFieldApi implements HttpClientAdapter {
           'result': 'rejected',
           'error': _problem(400, 'VALIDATION_FAILED', 'amountPoisha must be ≥ 1'),
         };
+      } else if (entity == 'visit' && _visitCreateRequired.any((k) => !payload.containsKey(k))) {
+        // Like field-api (visits/sync.ts): every `visit` mutation, whatever its op, is read as VisitCreate.
+        r = {'mutationId': id, 'result': 'rejected', 'error': _problem(400, 'VALIDATION_FAILED', 'visit: ${_visitCreateRequired.where((k) => !payload.containsKey(k)).join(', ')} required')};
       } else if (entity == 'deposit') {
         r = _deposit(id, payload);
       } else if (entity == 'place' || entity == 'place_edit' || entity == 'place_move_request') {
