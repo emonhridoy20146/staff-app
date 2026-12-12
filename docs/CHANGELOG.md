@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-12: work saved before the API moved stayed "waiting to upload"; FR-M-003; no schema or contract change)
+- The sync engine marks a batch `sending` while the request is out. If the app was closed, killed by Android or updated in that moment, the rows stayed `sending` and were never picked up again (only `pending` is sent), while the screens still counted them as unsent. Every run now first puts such stale `sending` rows back to `pending` (same mutation id, so a repeat is deduped by the server; CLAUDE.md §2.2). A push that fails with anything other than an API error (an answer the phone cannot read) also returns its rows to `pending` with backoff instead of leaving them `sending`. Test: `test/core/sync_stale_sending_test.dart`.
+- One task no longer waits for another for ever (owner 2026-12-12): an item waits for a dependency only while that dependency is still to be sent (held, pending, sending). A refused (failed) dependency no longer holds it: it goes up and the server answers for it on its own (a refusal shows in Problems, nothing is dropped). The next batch is now chosen from every due item instead of the oldest 200, so a long run of waiting items cannot keep later, independent work back.
+
 ### Changed (owner 2026-12-11: the live field-api moved; ADR-M16 config only, no code, schema or contract change)
 - `config/live.env` `API_BASE_URL` → `https://field-api-one.vercel.app/api/v1` (the old `howlader-apps-api.vercel.app` deployment is disabled, so APKs built before this cannot reach the server). Installing the new APK over the old one keeps every unsynced item (outbox, collections, media queue) and sends it to the new address. README updated.
 

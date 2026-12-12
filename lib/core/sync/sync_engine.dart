@@ -217,6 +217,7 @@ class SyncEngine {
     do {
       _again = false;
       try {
+        await _releaseStaleSending();
         final meta = await _meta();
         if (!meta.bootstrapDone || await _db.kvGet(_snapshotKey) != _snapshotFormat) {
           // What the user did goes up before any snapshot, whether it is the first, a paused one or a fresh one
@@ -288,24 +289,40 @@ class SyncEngine {
     return sent;
   }
 
+  /// A run never starts while a batch of this process is in flight ([kick] runs one at a time), so a row still
+  /// "sending" here was left by a run that never finished: the app was closed or killed mid-request, or the
+  /// phone installed an update. It was never picked up again, and the item stood "waiting to upload" for ever
+  /// (owner report 2026-12-12). It goes back to pending with the same mutation id; the server dedupes a repeat.
+  Future<void> _releaseStaleSending() async {
+    await (_db.update(_db.outbox)..where((t) => t.state.equals('sending'))).write(
+      const OutboxCompanion(state: Value('pending'), nextAttemptAt: Value(null)),
+    );
+  }
+
+  static const _unsentStates = ['held', 'pending', 'sending'];
+
   Future<List<OutboxRow>> _nextBatch() async {
     final now = _clock.nowUtc();
     final candidates = await (_db.select(_db.outbox)
           ..where((t) => t.state.equals('pending') & (t.nextAttemptAt.isNull() | t.nextAttemptAt.isSmallerOrEqualValue(now)))
-          ..orderBy([(t) => OrderingTerm.asc(t.createdAt), (t) => OrderingTerm.asc(t.mutationId)])
-          ..limit(batchSize * 4))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt), (t) => OrderingTerm.asc(t.mutationId)]))
+        // Every due item, not only the oldest few: a long run of items still waiting for something must never
+        // keep later, independent work from going up (owner 2026-12-12: one task must not wait for another).
         .get();
     if (candidates.isEmpty) return const [];
 
-    // dependsOn: a mutation waits until each dependency is done (or not in
-    // the outbox at all, e.g. already purged). Items in the same batch are
-    // allowed if the dependency comes earlier in it (server applies in order).
+    // dependsOn: a mutation waits only while a dependency is still to be sent (held, pending, sending). Once the
+    // dependency is done, refused (failed) or gone, it goes: a refused item never holds the ones after it for
+    // ever; the server answers for each on its own and a refusal shows in Problems. Items in the same batch
+    // are allowed if the dependency comes earlier in it (server applies in order).
     final depIds = <String>{for (final c in candidates) ...(jsonDecode(c.dependsOnJson) as List).cast<String>()};
-    final notDone = depIds.isEmpty
-        ? <String>{}
-        : (await (_db.select(_db.outbox)..where((t) => t.mutationId.isIn(depIds) & t.state.isNotValue('done'))).get())
-            .map((r) => r.mutationId)
-            .toSet();
+    final notDone = <String>{};
+    final ids = depIds.toList();
+    for (var i = 0; i < ids.length; i += 500) {
+      final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+      final rows = await (_db.select(_db.outbox)..where((t) => t.mutationId.isIn(chunk) & t.state.isIn(_unsentStates))).get();
+      notDone.addAll(rows.map((r) => r.mutationId));
+    }
     final out = <OutboxRow>[];
     final inBatch = <String>{};
     for (final c in candidates) {
@@ -353,6 +370,22 @@ class SyncEngine {
               attempts: Value(attempts),
               nextAttemptAt: Value(_clock.nowUtc().add(_backoff.delayFor(attempts))),
               lastError: Value(e.code),
+            ),
+          );
+        }
+      });
+      rethrow;
+    } catch (_) {
+      // Anything else (an answer the phone cannot read): back to pending as well, never left as "sending".
+      await _db.transaction(() async {
+        for (final m in batch) {
+          final attempts = m.attempts + 1;
+          await (_db.update(_db.outbox)..where((t) => t.mutationId.equals(m.mutationId))).write(
+            OutboxCompanion(
+              state: const Value('pending'),
+              attempts: Value(attempts),
+              nextAttemptAt: Value(_clock.nowUtc().add(_backoff.delayFor(attempts))),
+              lastError: const Value(clientErrorCode),
             ),
           );
         }
