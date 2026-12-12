@@ -47,12 +47,23 @@ import 'returned_mark.dart';
 Future<void> launchCall(String phone) => launchUrl(Uri(scheme: 'tel', path: phone));
 
 /// Opens an external maps app (FR-M-013); no in-app turn-by-turn.
-Future<void> launchNavigate(double lat, double lng, String label) async {
+///
+/// True when something opened. A phone with no maps app does not answer `false` for the `geo:` link, it throws
+/// (ACTIVITY_NOT_FOUND), so the web fallback never ran and the button did nothing (FR-M-115); both are tried,
+/// and the caller says so when neither opened.
+Future<bool> launchNavigate(double lat, double lng, String label, {Future<bool> Function(Uri, {LaunchMode mode}) launch = _launch}) async {
   final geo = Uri.parse('geo:$lat,$lng?q=$lat,$lng(${Uri.encodeComponent(label)})');
-  if (!await launchUrl(geo)) {
-    await launchUrl(Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lng'), mode: LaunchMode.externalApplication);
+  try {
+    if (await launch(geo, mode: LaunchMode.platformDefault)) return true;
+  } catch (_) {}
+  try {
+    return await launch(Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lng'), mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
   }
 }
+
+Future<bool> _launch(Uri uri, {LaunchMode mode = LaunchMode.platformDefault}) => launchUrl(uri, mode: mode);
 
 class CustomerDetailScreen extends ConsumerWidget {
   const CustomerDetailScreen({super.key, required this.customerId, this.initialAction});
@@ -420,7 +431,10 @@ class _Header extends ConsumerWidget {
           ],
           OutlinedButton.icon(
             onPressed: customer.hasPin
-                ? () => launchNavigate(customer.row.lat!, customer.row.lng!, customer.row.nameBn)
+                ? () async {
+                    final opened = await launchNavigate(customer.row.lat!, customer.row.lng!, customer.row.nameBn);
+                    if (!opened && context.mounted) showAppSnack(context, l.navigateFailed, icon: Icons.error_outline_rounded);
+                  }
                 : (canPropose ? () => openPinCorrection(context, customer.id) : null),
             icon: Icon(customer.hasPin ? Icons.directions_rounded : Icons.add_location_alt_rounded),
             label: Text(customer.hasPin ? l.actionNavigate : (canPropose ? l.actionSetLocation : l.filterNoPin)),
@@ -928,7 +942,7 @@ class _Plans extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: Space.s4),
-                    InvoiceSummary(plan: p, today: ref.watch(clockProvider).businessDate()),
+                    InvoiceSummary(plan: p, today: ref.watch(businessDateProvider)),
                     const SizedBox(height: Space.s12),
                     _InvoiceSummary(plan: p),
                     const SizedBox(height: Space.s4),
