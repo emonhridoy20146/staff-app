@@ -7704,4 +7704,84 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get promisePickCustomer => 'কার প্রতিশ্রুতি? গ্রাহক বাছুন';
+
+  @override
+  String get syncDetailTitle => 'বিস্তারিত';
+
+  @override
+  String get syncTapForDetail => 'কোনো কাজে চাপলে তার সব বিস্তারিত দেখাবে';
+
+  @override
+  String get syncStateHeld => 'আগে অন্য কিছুর অপেক্ষায় (যেমন ছবি)';
+
+  @override
+  String get syncStatePending => 'পাঠানোর অপেক্ষায়';
+
+  @override
+  String get syncStateSending => 'পাঠানো হচ্ছে';
+
+  @override
+  String get syncStateFailed => 'সার্ভার গ্রহণ করেনি';
+
+  @override
+  String get syncStateDone => 'পাঠানো হয়ে গেছে';
+
+  @override
+  String get syncDetailState => 'অবস্থা';
+
+  @override
+  String get syncDetailSaved => 'ফোনে সেভ হয়েছে';
+
+  @override
+  String get syncDetailAttempts => 'চেষ্টা হয়েছে';
+
+  @override
+  String get syncDetailNextTry => 'পরের চেষ্টা';
+
+  @override
+  String get syncDetailNextTryNow => 'ইন্টারনেট পেলেই';
+
+  @override
+  String get syncDetailError => 'শেষ সমস্যা';
+
+  @override
+  String get syncDetailNone => 'নেই';
+
+  @override
+  String get syncDetailCustomer => 'গ্রাহক';
+
+  @override
+  String get syncDetailWaitsFor => 'যার অপেক্ষায়';
+
+  @override
+  String get syncDetailOp => 'পরিবর্তনের ধরন';
+
+  @override
+  String get syncDetailId => 'কাজের ID';
+
+  @override
+  String get syncDetailData => 'এই কাজে যা যা সেভ আছে';
+
+  @override
+  String get syncDiscardAction => 'মুছুন';
+
+  @override
+  String get syncDiscardTitle => 'এই কাজটি মুছবেন?';
+
+  @override
+  String syncDiscardBody(String what) {
+    return 'সার্ভার এই $what গ্রহণ করেনি। মুছে ফেললে এটি আর কখনো পাঠানো হবে না, ফেরতও আনা যাবে না।';
+  }
+
+  @override
+  String get syncDiscardConfirm => 'মুছে ফেলুন';
+
+  @override
+  String get syncDiscardDone => 'মুছে ফেলা হয়েছে';
+
+  @override
+  String get syncDiscardMoneyLocked => 'টাকার তথ্য ফোন থেকে মোছা যায় না। ম্যানেজারের সাথে কথা বলুন।';
+
+  @override
+  String get syncDetailCopy => 'সব বিস্তারিত কপি করুন';
 }

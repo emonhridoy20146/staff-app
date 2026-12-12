@@ -56,6 +56,12 @@ class OutboxWriter {
   }
 }
 
+/// Entities that carry money: never discarded on the phone (CLAUDE.md §2.3); a manager acts on them.
+const moneyMutationEntities = {'collection', 'deposit', 'cash_closing'};
+
+/// Every state of a mutation not sent yet, problems included (sync centre details, FR-M-111).
+const unsentOrFailedStates = ['held', 'pending', 'sending', 'failed'];
+
 /// Read helpers for UI (counts, problems) — streams from the local DB.
 class OutboxReader {
   OutboxReader(this._db);
@@ -105,6 +111,14 @@ class OutboxReader {
       ..where(_db.outbox.state.isIn(['held', 'pending', 'sending', 'failed']));
     return q.map((r) => r.read(m)).watchSingle();
   }
+
+  /// Every mutation not sent yet or refused, oldest first (sync centre details, FR-M-111).
+  Stream<List<OutboxRow>> watchUnsentRows() =>
+      (_db.select(_db.outbox)..where((t) => t.state.isIn(unsentOrFailedStates))..orderBy([(t) => OrderingTerm.asc(t.createdAt)])).watch();
+
+  /// The mutations [ids] (what an item waits for), any state.
+  Future<List<OutboxRow>> byIds(List<String> ids) =>
+      ids.isEmpty ? Future.value(const []) : (_db.select(_db.outbox)..where((t) => t.mutationId.isIn(ids))).get();
 
   Stream<List<OutboxRow>> watchFailed() =>
       (_db.select(_db.outbox)..where((t) => t.state.equals('failed'))..orderBy([(t) => OrderingTerm.asc(t.createdAt)])).watch();

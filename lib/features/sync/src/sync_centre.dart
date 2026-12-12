@@ -9,6 +9,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
+import '../../../core/sync/outbox.dart' show moneyMutationEntities;
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/chips.dart';
@@ -19,9 +20,10 @@ import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../cash/cash.dart' show depositByClientIdProvider, depositFailureText, showDepositSheet;
 import '../../places/places.dart' show placeByMutationProvider, placeErrorText;
+import 'sync_item_detail.dart';
 
-/// Entities that carry money: never offered for discard (CLAUDE.md §2.2).
-const moneyEntities = {'collection', 'deposit', 'cash_closing'};
+/// Entities that carry money: never offered for discard (CLAUDE.md §2.3).
+const moneyEntities = moneyMutationEntities;
 
 String syncEntityLabel(AppLocalizations l, String e) => switch (e) {
       'collection' => l.syncEntityCollection,
@@ -62,7 +64,8 @@ final _conflictsProvider = StreamProvider<List<CollectionRow>>((ref) {
 });
 
 /// Sync centre (FR-M-011, 06-offline-sync §9): what is waiting, what failed,
-/// last success; Sync now and Retry. Nothing here deletes data.
+/// last success; Sync now and Retry. Every item opens its full details (FR-M-111); a refused
+/// item that is not money can be deleted by hand after a confirm (ADR-M62). Nothing else deletes data.
 class SyncCentreScreen extends ConsumerWidget {
   const SyncCentreScreen({super.key});
 
@@ -123,9 +126,15 @@ class SyncCentreScreen extends ConsumerWidget {
                 : Column(children: [
                     for (final e in byEntity.entries)
                       ListTile(
+                        key: ValueKey('sync-entity-${e.key}'),
                         leading: Icon(syncEntityIcon(e.key)),
                         title: Text(syncEntityLabel(l, e.key)),
-                        trailing: Text(f.num(e.value), style: t.titleMedium),
+                        subtitle: Text(l.syncTapForDetail, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        onTap: () => showSyncEntityItems(context, e.key),
+                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(f.num(e.value), style: t.titleMedium),
+                          const Icon(Icons.chevron_right_rounded),
+                        ]),
                       ),
                     if (media > 0)
                       ListTile(leading: const Icon(Icons.photo_camera_rounded), title: Text(l.syncMediaTitle), trailing: Text(l.syncMediaCount(f.num(media)), style: t.titleSmall)),
@@ -203,6 +212,7 @@ class _FailedCard extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     return AppCard(
+      onTap: () => showSyncItemDetail(context, row),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(syncEntityIcon(row.entity), color: cs.error),
         const SizedBox(width: Space.s12),
@@ -212,9 +222,13 @@ class _FailedCard extends ConsumerWidget {
             Text(f.dateTime(row.createdAt), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: Space.s4),
             _FailedReason(row: row),
+            Text(l.syncTapForDetail, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
           ]),
         ),
-        TextButton(onPressed: () => ref.read(syncEngineProvider).retryFailed(row.mutationId), child: Text(l.actionRetry)),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          TextButton(onPressed: () => ref.read(syncEngineProvider).retryFailed(row.mutationId), child: Text(l.actionRetry)),
+          if (!moneyEntities.contains(row.entity)) DiscardButton(key: ValueKey('discard-${row.mutationId}'), row: row, compact: true),
+        ]),
       ]),
     );
   }

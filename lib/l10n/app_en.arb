@@ -3707,5 +3707,38 @@
   "dutyGlanceEnded": "Work ended",
   "dutyGlanceNotStarted": "Not started",
   "promiseNewAction": "New promise",
-  "promisePickCustomer": "Promise for whom? Pick a customer"
+  "promisePickCustomer": "Promise for whom? Pick a customer",
+  "syncDetailTitle": "Details",
+  "syncTapForDetail": "Tap an item to see everything about it",
+  "syncStateHeld": "Waiting for something it needs first (e.g. a photo)",
+  "syncStatePending": "Waiting to send",
+  "syncStateSending": "Sending now",
+  "syncStateFailed": "Not accepted by the server",
+  "syncStateDone": "Already sent",
+  "syncDetailState": "Status",
+  "syncDetailSaved": "Saved on this phone",
+  "syncDetailAttempts": "Tries",
+  "syncDetailNextTry": "Next try",
+  "syncDetailNextTryNow": "As soon as there is internet",
+  "syncDetailError": "Last problem",
+  "syncDetailNone": "None",
+  "syncDetailCustomer": "Customer",
+  "syncDetailWaitsFor": "Waits for",
+  "syncDetailOp": "Kind of change",
+  "syncDetailId": "Work ID",
+  "syncDetailData": "Everything saved in this work",
+  "syncDiscardAction": "Delete",
+  "syncDiscardTitle": "Delete this work?",
+  "syncDiscardBody": "The server did not accept this {what}. If you delete it, it will never be sent and cannot be brought back.",
+  "@syncDiscardBody": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDiscardConfirm": "Delete it",
+  "syncDiscardDone": "Deleted",
+  "syncDiscardMoneyLocked": "Money records cannot be deleted from the phone. Talk to your manager.",
+  "syncDetailCopy": "Copy all details"
 }

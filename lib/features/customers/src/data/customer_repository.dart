@@ -294,7 +294,7 @@ class CustomerPullHandler implements PullHandler {
   /// (04-architecture §6); otherwise kept and retried on the next pull.
   @override
   Future<void> delete(AppDatabase db, String id, {String? reason}) async {
-    final pending = await (db.select(db.outbox)..where((t) => t.state.isNotValue('done') & t.payloadJson.like('%"customerId":"$id"%'))).get();
+    final pending = await (db.select(db.outbox)..where((t) => t.state.isNotIn(const ['done', 'discarded']) & t.payloadJson.like('%"customerId":"$id"%'))).get();
     if (pending.isNotEmpty) {
       await (db.update(db.customers)..where((t) => t.serverId.equals(id))).write(const CustomersCompanion(assigneeId: Value('__leaving__')));
       return;
