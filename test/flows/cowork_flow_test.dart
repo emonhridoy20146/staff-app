@@ -62,7 +62,7 @@ void main() {
     // Joint visit with no network: saved and queued with the session id.
     final customer = (await h.read(customerRepositoryProvider).watchAll().first).first;
     h.api.offline = true;
-    final vid = await h.read(visitServiceProvider).record(customer: customer, outcome: 'not_home', fix: null, cowork: t.active);
+    final vid = (await h.read(visitServiceProvider).record(customer: customer, outcome: 'not_home', fix: null, cowork: t.active)).id;
     final db = h.read(databaseProvider);
     final ob = await (db.select(db.outbox)..where((o) => o.mutationId.equals(vid))).getSingle();
     expect((jsonDecode(ob.payloadJson) as Map)['coWorkSessionId'], sid);
