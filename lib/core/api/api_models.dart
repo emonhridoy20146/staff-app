@@ -218,6 +218,7 @@ class SyncMutation {
     'prospect', // 1.45.0 (FR-M-073; create and update ops)
     'request', 'request_comment', // 1.48.0 (FR-M-075, staff requests)
     'customer_secondary_address', // 1.65.0 (FR-CUS-025, FR-M-101)
+    'visit_photo', // 1.83.0 (FR-M-112)
   };
 }
 

@@ -410,7 +410,7 @@ class _WorkCalendarScreenState extends ConsumerState<WorkCalendarScreen> {
     final cs = Theme.of(context).colorScheme;
     final f = ref.watch(fmtProvider);
     final lang = Localizations.localeOf(context).languageCode;
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final thisYear = int.parse(today.substring(0, 4));
     final res = ref.watch(_calendarProvider(_year));
     final data = res.value;

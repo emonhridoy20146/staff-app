@@ -66,7 +66,7 @@ class FeatureManifest {
 | `tags` | `module.tags` | `tag.view`, `tag.set` | `tag_events` | `tag` |
 | `collections` | `module.collections` | `collection.record`, `collection.view` | `collections`, `receipt_blocks` | `collection` |
 | `cash` | `module.cash` | `cash.view`, `cash.deposit.record` | `deposits`, `cash_closings`, `cash_position` | `deposit`, `cash_closing` |
-| `visits` | `module.visits` | `visit.record`, `visit.view` | `visits` | `visit`, `visit_checkout` |
+| `visits` | `module.visits` | `visit.record`, `visit.view` | `visits` | `visit`, `visit_checkout`, `visit_photo` |
 | `notes` | `module.notes` | `note.create`, `note.view` | `notes` | `note` |
 | `promises` | `module.promises` | `promise.create`, `promise.view` | `promises` | `promise`, `promise_cancel` |
 | `media` | — | — | `media_queue` | (HTTP upload) |

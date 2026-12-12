@@ -216,7 +216,7 @@ class _DetailSheet extends ConsumerWidget {
           Text(l.syncDetailTitle, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: Space.s12),
           // FR-M-112: a photo link an older build sent as a visit; the visit itself is on the server.
-          if (isVisitPhotoLink(row.entity, row.op)) ...[
+          if (failed && isVisitPhotoLink(row.entity, row.op)) ...[
             InfoBanner(icon: Icons.info_outline_rounded, text: l.syncVisitPhotoNote),
             const SizedBox(height: Space.s12),
           ],
@@ -257,6 +257,8 @@ class _DetailSheet extends ConsumerWidget {
           ),
           if (failed) ...[
             const SizedBox(height: Space.s12),
+            // A refused deposit is not sent again as it was (FR-M-059): its card offers a new deposit.
+            if (row.entity != 'deposit')
             FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.minTarget)),
               onPressed: () {

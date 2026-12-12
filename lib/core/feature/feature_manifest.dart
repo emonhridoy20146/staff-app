@@ -124,7 +124,10 @@ class MeEntryDef {
 
 /// One item on the customer timeline, contributed by any feature.
 class TimelineEntry {
-  const TimelineEntry({required this.at, required this.icon, required this.title, this.subtitle, this.trailing, this.statusChip});
+  const TimelineEntry({required this.at, required this.icon, required this.title, this.subtitle, this.trailing, this.statusChip, this.struck = false});
+
+  /// The title is struck through: the item is kept and shown, but no longer counts (FR-M-116).
+  final bool struck;
   final DateTime at;
   final IconData icon;
   final String title;

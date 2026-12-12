@@ -94,6 +94,28 @@ void main() {
     await h.dispose();
   });
 
+  test('a refresh that gets no answer keeps the session; only a refused refresh ends it (FR-M-114)', () async {
+    final h = Harness();
+    await h.signIn();
+    var expired = 0;
+    final tokens = h.read(tokenStoreProvider);
+    final before = tokens.onSessionExpired;
+    tokens.onSessionExpired = () {
+      expired++;
+      before?.call();
+    };
+    h.api.offline = true;
+    expect(await tokens.refreshAccessToken(), isNull);
+    expect(expired, 0, reason: 'no network is not "session over"');
+    expect(h.read(sessionProvider).stage, SessionStage.ready);
+    expect(tokens.hasSession, isTrue);
+
+    h.api.offline = false;
+    expect(await tokens.refreshAccessToken(), isNotNull, reason: 'back online the same session goes on');
+    expect(expired, 0);
+    await h.dispose();
+  });
+
   test('LoginFailure: 401 ACCOUNT_DISABLED is its own error with bn/en words', () {
     final bn = lookupAppLocalizations(const Locale('bn'));
     final en = lookupAppLocalizations(const Locale('en'));

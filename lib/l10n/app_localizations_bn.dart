@@ -7780,7 +7780,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get syncDiscardDone => 'মুছে ফেলা হয়েছে';
 
   @override
-  String get syncDiscardMoneyLocked => 'টাকার তথ্য ফোন থেকে মোছা যায় না। ম্যানেজারের সাথে কথা বলুন।';
+  String get syncDiscardMoneyLocked =>
+      'টাকার তথ্য ফোন থেকে মোছা যায় না। ম্যানেজারের সাথে কথা বলুন।';
 
   @override
   String get syncDetailCopy => 'সব বিস্তারিত কপি করুন';
@@ -7793,4 +7794,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get visitSavedNoPhoto => 'ভিজিট সংরক্ষিত, কিন্তু ছবি রাখা যায়নি';
+  String get actionUnderstood => 'ঠিক আছে';
+
+  @override
+  String get adminActionFailed =>
+      'করা যায়নি। কিছুই বদলায়নি; আবার চেষ্টা করুন।';
+  String get navigateFailed =>
+      'ম্যাপ খোলা যায়নি। এই ফোনে ম্যাপ অ্যাপ বা ব্রাউজার পাওয়া যায়নি।';
+
+  @override
+  String get statusRefunded => 'ফেরত দেওয়া হয়েছে';
+
+  @override
+  String get statusReversedInErp => 'ERP থেকে বাদ দেওয়া হয়েছে';
+
+  @override
+  String get collectionNotCountedNote => 'এই পেমেন্ট আর কোনো হিসাবে ধরা হয় না (আজকের আদায়, হাতের নগদ, জমা)। রেকর্ডটি রাখা আছে।';
 }

@@ -17,6 +17,7 @@ import '../../../core/location/action_location.dart';
 import '../../../core/location/location_engine.dart';
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
+import '../../../core/sync/outbox.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/sync/sync_handlers.dart';
 import '../../../core/theme/tokens.dart';
@@ -117,20 +118,70 @@ class VisitPullHandler implements PullHandler {
   Future<void> delete(AppDatabase db, String id, {String? reason}) => deleteColleagueActivity(db, 'visit', id);
 }
 
-/// Media hook: once photos are confirmed, remember them on the visit.
+/// Media hook: once a visit's photos are on the server, they are linked to the visit with a `visit_photo`
+/// mutation (contract 1.83.0, FR-M-112): `{visitClientId, photoMediaIds}`, sent after the visit itself.
 ///
-/// Until 0.13.0 this also queued a `visit` mutation with `op: update` and `{clientId, photoMediaIds}`. field-api
-/// reads every `visit` mutation as a new visit (VisitCreate: customerId, checkInAt, outcome, geo), so each one came
-/// back VALIDATION_FAILED and stood in Problems as a refused "Visit", although the visit itself was accepted
-/// (owner report 2026-12-12, three refused visits; FR-M-112). The contract has no way to add a photo to a visit
-/// that is already on the server yet, so nothing is sent: the photo is on the server, its ids stay on the visit
-/// row here, and they go up once field-api has a mutation for it.
-Future<void> linkVisitPhotos(AppDatabase db, String visitClientId, List<String> mediaIds) async {
-  await (db.update(db.visits)..where((t) => t.clientId.equals(visitClientId))).write(VisitsCompanion(photoMediaClientIdsJson: Value(jsonEncode(mediaIds))));
+/// Until 0.13.0 the link was a second `visit` mutation (`op: update`, `{clientId, photoMediaIds}`) that field-api
+/// read as a new visit and refused, so it stood in Problems as a refused "Visit" (owner report 2026-12-12). Since
+/// 1.83.0 the server takes that old shape as a photo link too; see [resendOldVisitPhotoLinks].
+/// Called again for the same visit and photos it queues nothing.
+Future<void> linkVisitPhotos(OutboxWriter outbox, AppDatabase db, String visitClientId, List<String> mediaIds) async {
+  if (mediaIds.isEmpty) return;
+  await db.transaction(() async {
+    await (db.update(db.visits)..where((t) => t.clientId.equals(visitClientId))).write(VisitsCompanion(photoMediaClientIdsJson: Value(jsonEncode(mediaIds))));
+    await _queueVisitPhotoLink(outbox, db, visitClientId, mediaIds);
+  });
 }
 
-/// A photo-link mutation made by an older build (see [linkVisitPhotos]): never a visit of its own.
-bool isVisitPhotoLink(String entity, String op) => entity == 'visit' && op == 'update';
+/// Queues the link unless one for these photos is already there (waiting, sent or refused; a link the user
+/// deleted by hand does not count, so the photos are linked after all). The mutation id is made once, here.
+Future<bool> _queueVisitPhotoLink(OutboxWriter outbox, AppDatabase db, String visitClientId, List<String> mediaIds) async {
+  final links = await (db.select(db.outbox)
+        ..where((t) =>
+            t.state.isNotValue('discarded') &
+            ((t.entity.equals('visit_photo') & t.payloadJson.like('%"visitClientId":"$visitClientId"%')) |
+                (t.entity.equals('visit') & t.op.equals('update') & t.payloadJson.like('%"clientId":"$visitClientId"%')))))
+      .get();
+  for (final l in links) {
+    final sent = ((jsonDecode(l.payloadJson) as Map)['photoMediaIds'] as List?)?.cast<String>() ?? const <String>[];
+    if (mediaIds.every(sent.contains)) return false;
+  }
+  await outbox.enqueue(
+    mutationId: const Uuid().v7(),
+    entity: 'visit_photo',
+    dependsOn: [visitClientId],
+    payload: {'visitClientId': visitClientId, 'photoMediaIds': mediaIds},
+  );
+  return true;
+}
+
+/// App open (FR-M-112): photo links that never reached the server go now.
+/// * A link an older build sent as a `visit` update and the server refused is put back in the queue once, with
+///   the same mutation id: field-api 1.83.0 accepts that shape. Refused again (an older server), it stays in
+///   Problems as before, never deleted.
+/// * A visit whose photos are on the server but has no link at all (saved while the app sent none) gets one.
+/// Returns how many links were queued or put back.
+Future<int> resendVisitPhotoLinks(OutboxWriter outbox, AppDatabase db) async {
+  var n = 0;
+  if (await db.kvGet(_oldLinksResentKey) == null) {
+    n += await (db.update(db.outbox)..where((t) => t.entity.equals('visit') & t.op.equals('update') & t.state.equals('failed')))
+        .write(const OutboxCompanion(state: Value('pending'), nextAttemptAt: Value(null)));
+    await db.kvSet(_oldLinksResentKey, 'true');
+  }
+  final withPhotos = await (db.select(db.visits)..where((t) => t.photoMediaClientIdsJson.isNotValue('[]') & t.userName.isNull())).get();
+  for (final v in withPhotos) {
+    final ids = (jsonDecode(v.photoMediaClientIdsJson) as List).cast<String>();
+    if (ids.isEmpty) continue;
+    if (await db.transaction(() => _queueVisitPhotoLink(outbox, db, v.clientId, ids))) n++;
+  }
+  return n;
+}
+
+const _oldLinksResentKey = 'visits.oldPhotoLinksResent';
+
+/// A visit's photo link in the outbox (the new `visit_photo`, or an older build's `visit` update): never a visit
+/// of its own.
+bool isVisitPhotoLink(String entity, String op) => entity == 'visit_photo' || (entity == 'visit' && op == 'update');
 
 /// What saving a visit did: the visit is always saved; [photoSaved] is false when its photo could not be kept.
 typedef VisitSaved = ({String id, bool photoSaved});
@@ -257,7 +308,7 @@ List<String> _ids(String? json) => json == null ? const [] : (jsonDecode(json) a
 final todayVisitSplitProvider = StreamProvider<VisitSplit>((ref) {
   final db = ref.watch(databaseProvider);
   final me = ref.watch(myUserIdProvider);
-  final start = parseBusinessDateUtcStart(ref.watch(clockProvider).businessDate());
+  final start = parseBusinessDateUtcStart(ref.watch(businessDateProvider));
   return (db.select(db.visits)..where((t) => t.checkInAt.isBiggerOrEqualValue(start) & t.userName.isNull())).watch().map((rows) => splitVisits(rows, me: me));
 });
 
@@ -366,7 +417,7 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
             },
           ),
           // FR-M-035: going back the same day is allowed (customer not home earlier) but said, so a second visit by mistake is noticed.
-          if (sameDayVisits(ref.watch(visitsForCustomerProvider(widget.customerId)).value ?? const [], parseBusinessDateUtcStart(ref.watch(clockProvider).businessDate())) case final earlier?) ...[
+          if (sameDayVisits(ref.watch(visitsForCustomerProvider(widget.customerId)).value ?? const [], parseBusinessDateUtcStart(ref.watch(businessDateProvider))) case final earlier?) ...[
             const SizedBox(height: Space.s12),
             InfoBanner(icon: Icons.event_repeat_rounded, text: l.visitAlreadyToday(f.time(earlier.checkInAt), f.num(earlier.count)), tone: BannerTone.warning),
           ],

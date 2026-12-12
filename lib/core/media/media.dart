@@ -278,9 +278,9 @@ class MediaService {
                 )
                 ..orderBy([(t) => OrderingTerm.asc(t.capturedAt)]))
               .get();
-      final confirmedByOwner = <String, List<String>>{};
       for (final m in rows) {
         var step = 'file';
+        var confirmed = false;
         try {
           final bytes = await localBytes(m);
           if (bytes == null) throw const MediaFailure('file', 'MISSING');
@@ -323,7 +323,7 @@ class MediaService {
           await (_db.update(_db.mediaQueue)..where((t) => t.clientId.equals(m.clientId))).write(
             MediaQueueCompanion(state: const Value('confirmed'), serverMediaId: Value(mediaId), lastError: const Value(null), lastAttemptAt: Value(now)),
           );
-          (confirmedByOwner['${m.ownerEntity}|${m.ownerClientId}'] ??= []).add(mediaId);
+          confirmed = true;
         } catch (e) {
           final failure = e is MediaFailure ? e : MediaFailure.from(step, e);
           final attempts = m.attempts + 1;
@@ -337,15 +337,43 @@ class MediaService {
             ),
           );
         }
+        // The owner is told right after its photo is confirmed, not after every other photo of this run: the
+        // hooks used to run once the whole loop was over, so an app closed (or one hook failing) in between
+        // left a confirmed slip whose bank deposit stayed held for ever, since a confirmed photo is never
+        // picked up again (study 2026-12-12, FR-M-114). [recover] repairs the ones already left behind.
+        if (confirmed) await _tellOwner(m.ownerEntity, m.ownerClientId);
       }
-      final hooks = _ref.read(mediaOwnerHooksProvider);
-      for (final e in confirmedByOwner.entries) {
-        final parts = e.key.split('|');
-        final all = await (_db.select(
-          _db.mediaQueue,
-        )..where((t) => t.ownerEntity.equals(parts[0]) & t.ownerClientId.equals(parts[1]) & t.state.equals('confirmed'))).get();
-        await hooks[parts[0]]?.call(_db, parts[1], [for (final r in all) r.serverMediaId!]);
-      }
+    }
+  }
+
+  /// Runs the owner's hook with every confirmed photo of that owner. Never throws: one owner's problem must not
+  /// stop the other photos.
+  Future<void> _tellOwner(String ownerEntity, String ownerClientId) async {
+    final hook = _ref.read(mediaOwnerHooksProvider)[ownerEntity];
+    if (hook == null) return;
+    try {
+      final all = await (_db.select(_db.mediaQueue)
+            ..where((t) => t.ownerEntity.equals(ownerEntity) & t.ownerClientId.equals(ownerClientId) & t.state.equals('confirmed'))
+            ..orderBy([(t) => OrderingTerm.asc(t.capturedAt)]))
+          .get();
+      await hook(_db, ownerClientId, [for (final r in all) if (r.serverMediaId != null) r.serverMediaId!]);
+    } catch (_) {
+      // Left for [recover] (app open, back in front).
+    }
+  }
+
+  /// Owners whose photos are all on the server but who still wait for them (FR-M-114): a mutation still `held`
+  /// (a bank deposit for its slip, a request for its photos) and a pin proposal still `waiting_photo`. Their
+  /// hooks do nothing when called again for an owner that has already gone.
+  Future<void> _relinkWaitingOwners() async {
+    final held = await (_db.select(_db.outbox)..where((t) => t.state.equals('held'))).get();
+    final proposals = await (_db.select(_db.locationProposals)..where((t) => t.syncState.equals('waiting_photo'))).get();
+    final owners = {for (final h in held) h.mutationId, for (final p in proposals) p.clientId};
+    if (owners.isEmpty) return;
+    final media = await (_db.select(_db.mediaQueue)..where((t) => t.ownerClientId.isIn(owners) & t.state.equals('confirmed'))).get();
+    final seen = <String>{};
+    for (final r in media) {
+      if (seen.add('${r.ownerEntity}|${r.ownerClientId}')) await _tellOwner(r.ownerEntity, r.ownerClientId);
     }
   }
 
@@ -391,6 +419,9 @@ class MediaService {
         } catch (_) {}
       }
     }
+    try {
+      await _relinkWaitingOwners();
+    } catch (_) {}
     await uploadPending();
   }
 

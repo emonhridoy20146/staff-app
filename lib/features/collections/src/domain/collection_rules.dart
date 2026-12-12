@@ -86,6 +86,22 @@ CashState cashState(int onHand, int limit, {int warnPct = 80}) {
 /// the phone (`queued`) or taken by the server (`received`), and not voided, rejected or with the ERP.
 const inHandStatuses = {'queued', 'received'};
 
+/// Statuses that never count as money on their own: deleted, voided, refused.
+const notCountedStatuses = {'voided', 'resolved_voided', 'resolved_refund', 'rejected'};
+
+/// THE rule for "this collection counts as money" on the phone (FR-M-116, contract 1.82.0 `Collection.counted`):
+/// the server's reason wins; without one (an older server, or not sent yet) the status decides, as before.
+/// A payment the office removed in the ERP keeps its status `posted` and is told apart only by the reason.
+bool countsAsMoney({required String status, required String? notCountedReason}) => notCountedReason == null && !notCountedStatuses.contains(status);
+
+/// The server's `counted` / `notCountedReason` / `erpReversed` of a pulled collection as the stored reason
+/// (null = it counts). An older server sends no `counted`: `erpReversed` (sent since 1.0) still says so.
+String? notCountedReasonOf(Map<String, dynamic> d) {
+  if (d['counted'] == false) return (d['notCountedReason'] as String?) ?? (d['erpReversed'] == true ? 'reversed_in_erp' : 'voided');
+  if (d['counted'] == null && d['erpReversed'] == true) return 'reversed_in_erp';
+  return null;
+}
+
 /// FR-M-059 (field-api FR-CASH-010, ADR-049): a collection of any method stays in my hand until a
 /// deposit hands it in; until then it may be changed or deleted. Once [depositId] is set (by the
 /// deposit saved on this phone, or by the server) it is locked for good.

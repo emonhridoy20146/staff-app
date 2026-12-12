@@ -93,6 +93,9 @@ class FakeFieldApi implements HttpClientAdapter {
   /// Sees every request that reached the fake server (headers included), e.g. an `Idempotency-Key` (FR-M-099).
   void Function(RequestOptions o)? onRequest;
   bool upgradeRequired = false;
+  /// Photos the server linked to a visit, by the visit's client id (1.83.0).
+  final Map<String, List<String>> visitPhotoLinks = {};
+  int pullsFail = 0; // the next N pulls answer 503 (the server is reached but cannot answer)
   bool uploadsFail = false; // the storage host refuses photos (e.g. a misconfigured server)
   String trackingProvider = 'free'; // admin setting location.trackingProvider
   bool selfieRequired = true; // attendance.selfieRequired (master switch)
@@ -1457,6 +1460,10 @@ class FakeFieldApi implements HttpClientAdapter {
       case ('GET', '/sync/pull'):
         pullQueries.add(Map.of(o.queryParameters));
         syncClientHeaders.add(o.headers['X-Client'] as String?);
+        if (pullsFail > 0) {
+          pullsFail--;
+          return _json(503, _problem(503, 'UNAVAILABLE', 'Unavailable'));
+        }
         if (expireCursor) {
           expireCursor = false;
           return _json(410, _problem(410, 'CURSOR_EXPIRED', 'Cursor expired'));
@@ -2048,6 +2055,14 @@ class FakeFieldApi implements HttpClientAdapter {
           'result': 'rejected',
           'error': _problem(400, 'VALIDATION_FAILED', 'amountPoisha must be ≥ 1'),
         };
+      } else if (entity == 'visit_photo' || (entity == 'visit' && payload['photoMediaIds'] is List && (payload['photoMediaIds'] as List).isNotEmpty && !payload.containsKey('customerId') && !payload.containsKey('checkInAt'))) {
+        // 1.83.0: a visit's photo link, as `visit_photo` or in the shape older app builds sent as a `visit`.
+        final visit = entity == 'visit_photo' ? payload['visitClientId'] : payload['clientId'];
+        final photos = (payload['photoMediaIds'] as List?) ?? const [];
+        r = visit is! String || photos.isEmpty || photos.length > 5
+            ? {'mutationId': id, 'result': 'rejected', 'error': _problem(400, 'VALIDATION_FAILED', 'visit photo link')}
+            : {'mutationId': id, 'result': 'applied', 'entityId': 'visit-$visit', 'status': 'ok'};
+        if (r['result'] == 'applied') visitPhotoLinks[visit as String] = [...photos.cast<String>()];
       } else if (entity == 'visit' && _visitCreateRequired.any((k) => !payload.containsKey(k))) {
         // Like field-api (visits/sync.ts): every `visit` mutation, whatever its op, is read as VisitCreate.
         r = {'mutationId': id, 'result': 'rejected', 'error': _problem(400, 'VALIDATION_FAILED', 'visit: ${_visitCreateRequired.where((k) => !payload.containsKey(k)).join(', ')} required')};
