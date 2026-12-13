@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed (FR-M-112 completed: a visit's photos reach the visit; field-api contract 1.83.0)
+- **A visit's photos are linked on the server.** Once they are uploaded the app sends a `visit_photo` mutation (`{visitClientId, photoMediaIds}`, after the visit itself; id made once; told again about the same photos it queues nothing). In the build before this one the ids were only kept on the visit row.
+- **Links left behind go up on app open** (`resendVisitPhotoLinks`): a link an older build sent as a `visit` update and the server refused is put back in the queue once, with the same mutation id (1.83.0 accepts that shape); a visit whose photos are on the server but has no link gets one. Nothing is deleted; a link refused again stays in Problems. A link the user deleted by hand is sent as a new `visit_photo`.
+- The sync centre names both kinds "ভিজিটের ছবি"; the explanation is shown only on a refused one.
+- The fake API takes `visit_photo` and the old shape like the server.
+- Tests: `test/flows/visit_photo_flow_test.dart` (visit then link, idempotent; old refused link accepted with its own id; missing link queued; only once).
+
 ### Fixed (owner report 2026-12-12: a payment deleted by the office stayed in the app's accounts and showed nothing; FR-M-116, field-api contract 1.82.0 (file pinned at 1.84.0); schema 29)
 - **Cause on the phone.** The app decided "does this collection count" from its status alone. A payment the office removed in the ERP after posting keeps the status `posted`, so it stayed in "আজ আদায়" and Today's Work and looked like any posted payment; a refund (`resolved_refund`) was counted too.
 - **One rule.** `countsAsMoney` (collections domain): the server's `notCountedReason` wins (`withdrawn`, `voided`, `refunded`, `reversed_in_erp`); without one (an older server, a row not pulled yet) the status decides as before, now with `resolved_refund` among the statuses that never count. `Collection.counted`, `notCountedReason`, `erpReversed` and `erpReversedAt` are read on pull and kept on the collection (`collections.not_counted_reason`, `erp_reversed_at`, schema 29, both nullable; migration test from 28 and through the chain). A server without `counted` still marks a removed payment through `erpReversed`.

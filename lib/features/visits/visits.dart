@@ -2,4 +2,4 @@
 library;
 
 export 'manifest.dart';
-export 'src/visits.dart' show todayVisitCountProvider, todayVisitSplitProvider, todayVisitCreditProvider, visitCredit, linkVisitPhotos, isVisitPhotoLink, outcomeLabel, outcomeIcon;
+export 'src/visits.dart' show todayVisitCountProvider, todayVisitSplitProvider, todayVisitCreditProvider, visitCredit, linkVisitPhotos, resendVisitPhotoLinks, isVisitPhotoLink, outcomeLabel, outcomeIcon;
