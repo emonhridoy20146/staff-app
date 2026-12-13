@@ -26,6 +26,7 @@ import 'promise_history_data.dart';
     'broken' => (icon: Icons.heart_broken_rounded, style: sem.danger, label: l.promiseStatusBroken),
     'cancelled' => (icon: Icons.block_rounded, style: neutral, label: l.promiseStatusCancelled),
     'superseded' => (icon: Icons.swap_horiz_rounded, style: neutral, label: l.promiseStatusSuperseded),
+    'rejected' => (icon: Icons.error_outline_rounded, style: sem.danger, label: l.promiseStatusRejected),
     _ => (icon: Icons.hourglass_top_rounded, style: context.statusColors.of(AppStatus.promised), label: l.promiseStatusOpen),
   };
 }

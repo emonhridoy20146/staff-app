@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: a promise the server refused stayed open on the phone; FR-M-125; no schema or contract change)
+- **A refused promise is marked, and what it did on the phone is undone.** It stayed "open" (on Home, in "promised today", on the customer) and the customer's earlier promise stayed "superseded" although the server still had that one open. Now the refused promise is kept and marked "সার্ভার নেয়নি" (`rejected`, in its history and badge; the reason is under Problems), the newest promise it had superseded is open again (when no other promise of the customer is open), and the customer's open-promise date and amount follow it (cleared when there is none). Nothing is deleted.
+- The fake API can refuse the mutations of an entity (`refuseEntities`) for tests.
+- ☐ The local reminder of the refused promise is not cancelled yet; the promise cycle (broken / follow-up state) is corrected by the customer's next pull.
+- Tests: `test/flows/promise_refused_test.dart`.
+
 ### Fixed (study 2026-12-12: one unreadable record stopped every sync; customers that left stayed for ever; FR-M-124; no schema or contract change)
 - **One record the phone cannot read no longer stops the sync.** A pull or first-download page was read in one go: a change with a missing id, a flag that is not true/false or a target without its date failed the whole page, every time, at the same place ("সিঙ্ক হয়নি, আবার চেষ্টা"; a first download could not finish). Such a change is left out and counted (`unreadableChanges`); the rest of the page is stored. A push answer with one unreadable item no longer fails the batch the server already applied (it was sent again on every run): that one item stays queued, the others keep their answers.
 - **Customers that left my scope are removed once my work about them is sent.** A customer reassigned while this phone still had unsent work naming it was kept (right) and marked "leaving", but the removal never came back: hidden from the list, it stayed in totals, search and direct links for ever. After each good sync the phone removes such customers once nothing unsent names them (`finishLeavingCustomers`). The outbox is never touched.

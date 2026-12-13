@@ -114,15 +114,47 @@ class PromisePullHandler implements PullHandler {
   }
 }
 
+/// FR-M-125: the server refused a promise saved on this phone, so what the save did here is undone. The promise
+/// itself stays, marked `rejected` (never deleted; its reason is under Problems). It used to stay `open`: on
+/// Home and in "promised today", with the customer's earlier promise shown as superseded although the server
+/// still had that one open. Now the newest promise this save superseded is open again (when no other promise of
+/// the customer is open), and the customer's open-promise fields follow; with none, they are cleared.
+Future<void> undoRefusedPromise(AppDatabase db, String clientId) async {
+  final p = await (db.select(db.promises)..where((t) => t.clientId.equals(clientId))).getSingleOrNull();
+  if (p == null) return;
+  final stillOpen = await (db.select(db.promises)..where((t) => t.customerId.equals(p.customerId) & t.status.equals('open'))).get();
+  PromiseRow? back;
+  if (stillOpen.isEmpty) {
+    back = await (db.select(db.promises)
+          ..where((t) => t.customerId.equals(p.customerId) & t.status.equals('superseded') & t.clientId.isNotValue(p.clientId) & t.createdAt.isSmallerOrEqualValue(p.createdAt))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(1))
+        .getSingleOrNull();
+    if (back != null) {
+      await (db.update(db.promises)..where((t) => t.clientId.equals(back!.clientId))).write(const PromisesCompanion(status: Value('open')));
+    }
+  }
+  final open = back ?? (stillOpen.isEmpty ? null : stillOpen.first);
+  await (db.update(db.customers)..where((t) => t.serverId.equals(p.customerId) & (t.openPromiseId.equals(p.clientId) | t.openPromiseId.isNull()))).write(
+    CustomersCompanion(
+      openPromiseId: Value(open == null ? null : (open.serverId ?? open.clientId)),
+      openPromiseDate: Value(open?.promisedDate),
+      openPromisePoisha: Value(open?.promisedAmountPoisha),
+    ),
+  );
+}
+
 class PromisePushHandler implements PushResultHandler {
   @override
   Set<String> get mutationTypes => const {'promise', 'promise_cancel'};
   @override
   Future<void> onResult(AppDatabase db, OutboxRow m, SyncPushResult r) async {
     if (m.entity != 'promise') return;
+    final refused = r.result == 'rejected' && !r.retryable;
     await (db.update(db.promises)..where((t) => t.clientId.equals(m.mutationId))).write(
-      PromisesCompanion(serverId: Value(r.entityId), syncState: Value(r.result == 'rejected' ? 'failed' : 'synced')),
+      PromisesCompanion(serverId: Value(r.entityId), syncState: Value(r.result == 'rejected' ? 'failed' : 'synced'), status: refused ? const Value('rejected') : const Value.absent()),
     );
+    if (refused) await undoRefusedPromise(db, m.mutationId);
   }
 }
 
@@ -319,6 +351,7 @@ String promiseStatusLabel(AppLocalizations l, String s) => switch (s) {
       'broken' => l.promiseStatusBroken,
       'cancelled' => l.promiseStatusCancelled,
       'superseded' => l.promiseStatusSuperseded,
+      'rejected' => l.promiseStatusRejected,
       _ => l.promiseStatusOpen,
     };
 
@@ -327,6 +360,7 @@ AppStatus promiseStatusTone(String s) => switch (s) {
       'partially_kept' => AppStatus.current,
       'broken' => AppStatus.overdue,
       'open' => AppStatus.promised,
+      'rejected' => AppStatus.overdue,
       _ => AppStatus.pending,
     };
 

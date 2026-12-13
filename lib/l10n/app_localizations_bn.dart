@@ -7790,15 +7790,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get syncEntityVisitPhoto => 'ভিজিটের ছবি';
 
   @override
-  String get syncVisitPhotoNote => 'ভিজিটটি সার্ভারে জমা হয়েছে। সার্ভার শুধু ছবির সংযোগ নেয়নি; ছবিটি নিরাপদে আছে। এটি মুছে ফেললে ভিজিটের কিছু হবে না।';
+  String get syncVisitPhotoNote =>
+      'ভিজিটটি সার্ভারে জমা হয়েছে। সার্ভার শুধু ছবির সংযোগ নেয়নি; ছবিটি নিরাপদে আছে। এটি মুছে ফেললে ভিজিটের কিছু হবে না।';
 
   @override
   String get visitSavedNoPhoto => 'ভিজিট সংরক্ষিত, কিন্তু ছবি রাখা যায়নি';
+
+  @override
   String get actionUnderstood => 'ঠিক আছে';
 
   @override
   String get adminActionFailed =>
       'করা যায়নি। কিছুই বদলায়নি; আবার চেষ্টা করুন।';
+
+  @override
   String get navigateFailed =>
       'ম্যাপ খোলা যায়নি। এই ফোনে ম্যাপ অ্যাপ বা ব্রাউজার পাওয়া যায়নি।';
 
@@ -7809,7 +7814,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusReversedInErp => 'ERP থেকে বাদ দেওয়া হয়েছে';
 
   @override
-  String get collectionNotCountedNote => 'এই পেমেন্ট আর কোনো হিসাবে ধরা হয় না (আজকের আদায়, হাতের নগদ, জমা)। রেকর্ডটি রাখা আছে।';
+  String get collectionNotCountedNote =>
+      'এই পেমেন্ট আর কোনো হিসাবে ধরা হয় না (আজকের আদায়, হাতের নগদ, জমা)। রেকর্ডটি রাখা আছে।';
 
   @override
   String depositNotCountedLine(String amount, String count) {
@@ -7820,13 +7826,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get customerNotOnPhoneTitle => 'এই গ্রাহক এই ফোনে নেই';
 
   @override
-  String get customerNotOnPhoneBody => 'সিঙ্ক হলে আসবে, অথবা এখনই আনুন (ইন্টারনেট লাগবে)।';
+  String get customerNotOnPhoneBody =>
+      'সিঙ্ক হলে আসবে, অথবা এখনই আনুন (ইন্টারনেট লাগবে)।';
 
   @override
   String get customerNotOnPhoneLoad => 'এখনই আনুন';
 
   @override
-  String get customerNotOnPhoneOffline => 'ইন্টারনেট নেই। নেট পেলে আবার চেষ্টা করুন।';
+  String get customerNotOnPhoneOffline =>
+      'ইন্টারনেট নেই। নেট পেলে আবার চেষ্টা করুন।';
 
   @override
   String get customerNotOnPhoneGone => 'এই গ্রাহক এখন আপনার তালিকায় নেই।';
@@ -7854,4 +7862,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminFirstPageOnly(String count) {
     return 'ফোনে প্রথম $countটি দেখানো হচ্ছে। পুরো তালিকা অ্যাডমিন ওয়েবে দেখুন।';
   }
+
+  @override
+  String get promiseStatusRejected => 'সার্ভার নেয়নি';
 }
