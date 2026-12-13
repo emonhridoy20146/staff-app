@@ -410,6 +410,8 @@ extension AttendanceMonthService on AttendanceService {
         'rules': j['rules'],
         // 1.79.0 (FR-ATT-019, FR-M-107): the dates still to come with their kind, so the month shows offline too.
         'upcoming': j['upcoming'],
+        // 1.94.0: the server says outright that attendance is not required of this user (older: summary null).
+        if (j['exempt'] == true) 'exempt': true,
         'fetchedAt': _clock.nowUtc().toIso8601String(),
       }));
     });
@@ -471,7 +473,7 @@ final attendanceMonthProvider = Provider.autoDispose.family<MonthView?, String>(
     rules: rules,
     fromServer: server != null,
     fetchedAt: DateTime.tryParse((cached?['fetchedAt'] as String?) ?? '')?.toUtc(),
-    exempt: cached != null && cached.containsKey('summary') && cached['summary'] == null,
+    exempt: cached != null && (cached['exempt'] == true || (cached.containsKey('summary') && cached['summary'] == null)),
     upcoming: upcomingKinds(cached?['upcoming']),
   );
 });
