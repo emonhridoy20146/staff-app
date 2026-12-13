@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (field-api 1.86.0, PR 146: atomic refresh-token rotation; FR-M-114 amended; no schema change)
+- **`409 REFRESH_RACE` never signs anybody out.** When another refresh of the same token won the rotation (the app and its background part at the same moment), the app reads the winner's tokens back from secure storage and tries the refresh once more; a second race keeps the session and only that request fails. Before, any refresh answered with a 4xx ended the session. The server's 60 s grace for the old token needs nothing on the phone.
+- Tests: `test/flows/access_revoked_flow_test.dart` (one race: the retry wins; two races: session kept, no sign-out). The fake API can answer races (`refreshRaces`).
+
 ### Fixed (FR-M-125 follow-up: no reminder for a promise the server refused; no schema or contract change)
 - After each sync the app cancels the local reminders of promises the server refused (`cancelRefusedPromiseReminders`); a refused promise reminded the staff member of a date the office never had. Cancelling twice is harmless.
 - ☐ The earlier promise that is open again does not get its reminder back yet (its reminder was cancelled when the refused one was saved).

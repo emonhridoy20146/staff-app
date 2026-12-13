@@ -35,6 +35,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | New assignments: `customer.assigned` push (tap → customer or my list) + slim Home line for the last 7 days (FR-M-104, field-api 1.78.0) | ✅ unit + widget; ☐ device check |
 | Attendance screen: the month under the duty header (every date: in / out / breaks / late / absent / leave / holiday / weekly off; future dates muted; arrows + swipe; offline cache with "অফলাইন — শেষ আপডেট"), rule texts removed (FR-M-107, field-api 1.80.0) | ✅ unit + widget; ☐ device check |
 | Sync centre: every waiting item and every problem opens its full details; a refused non-money item can be deleted by hand (kept as `discarded`) (FR-M-111, ADR-M62) | ✅ 2026-12-12 unit tests (`test/core/sync_discard_test.dart`); ☐ real phone check |
+| Refresh race (409, field-api 1.86.0): one retry with the stored token, never a sign-out (FR-M-114) | ✅ 2026-12-13 flow test; ☐ against field-api 1.86.0 when deployed |
 | Photo that cannot be stored: nothing saved, the person told (FR-M-126) | ✅ 2026-12-12 flow tests; ☐ on a phone with full storage |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
