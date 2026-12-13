@@ -11,6 +11,7 @@ import 'package:staff_app/features/collections/collections.dart';
 import 'package:staff_app/features/collections/src/application/record_collection.dart';
 import 'package:staff_app/features/cash/src/cash_in_hand.dart' show cashInHandView;
 import 'package:staff_app/features/cash/src/cash_in_hand_data.dart' show cashInHandServiceProvider;
+import 'package:staff_app/features/cash/src/record_deposit.dart';
 
 import 'helpers.dart';
 
@@ -58,6 +59,44 @@ void main() {
     expect(find.text('অফলাইন গ্রাহক'), findsOneWidget, reason: 'the collection saved here is listed');
     expect(find.byKey(const Key('cash-in-hand-offline')), findsOneWidget, reason: 'a note, not an empty screen');
     expect(find.text('এই তালিকার জন্য ইন্টারনেট লাগবে'), findsNothing);
+
+    await t.pumpWidget(const SizedBox.shrink());
+    h.container.dispose();
+    await t.pump(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('a deposit of everything: the headline says ৳0 and stays ৳0 after the deposit is sent', (t) async {
+    // The headline is the server's figure of the moment the screen loaded plus what this phone has not sent.
+    // Once the deposit was sent, "not sent" went back to 0 and the old server figure was on the screen again,
+    // while Home said ৳0 (study 2026-12-12).
+    final h = Harness();
+    await t.runAsync(h.signIn);
+    t.view.physicalSize = const Size(412, 1400) * 2;
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
+    await settle(t);
+    unawaited(h.read(routerProvider).push('/cash/in-hand'));
+    await settle(t);
+    String headline() => t.widget<Text>(find.byKey(const Key('cash-in-hand-total'))).data!;
+    final f = h.read(fmtProvider);
+    final before = h.read(serverCashProvider)!.onHandPoisha;
+    expect(before, greaterThan(0));
+    expect(headline(), f.money(before));
+
+    final rd = h.read(recordDepositProvider);
+    h.api.offline = true;
+    final plan = await t.runAsync(rd.plan);
+    expect(await t.runAsync(() => rd.call(shown: plan!, destination: 'branch_cashier')), DepositSaveResult.saved);
+    await settle(t);
+    expect(headline(), f.money(0), reason: 'saved on the phone: nothing in hand');
+
+    h.api.offline = false;
+    // A run the app started lives in the test's fake time, so it is driven by the pumps below, not awaited.
+    unawaited(h.read(syncEngineProvider).syncNow());
+    await settle(t, rounds: 30);
+    expect(h.read(serverCashProvider)!.onHandPoisha, 0);
+    expect(headline(), f.money(0), reason: 'sent and counted by the server: still nothing in hand');
 
     await t.pumpWidget(const SizedBox.shrink());
     h.container.dispose();
