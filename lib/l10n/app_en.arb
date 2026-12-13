@@ -3761,5 +3761,9 @@
   "newAssignmentsEmpty": "No customers were assigned to you in the last 7 days",
   "newAssignmentsSince": "Assigned {at}",
   "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}},
-  "adminSending": "Sending…"
+  "adminSending": "Sending…",
+  "adminRowsTotalOfAll": "First {count} shown · total {amount}",
+  "@adminRowsTotalOfAll": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
+  "adminFirstPageOnly": "The phone shows the first {count}. See the full list in admin-web.",
+  "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}}
 }

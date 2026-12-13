@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: Admin → Collections showed the first 50 as the day's total; FR-M-123; no schema or contract change)
+- **The total is the server's.** The collections review asks for one page (50) and summed only those rows, shown as the day's total: a branch with more than 50 collections a day saw a smaller figure than the dashboard. It now shows the server's `totals` of the whole query ("প্রথম 50টি দেখানো · মোট ৳…"), and when there are more rows than the page, says "ফোনে প্রথম 50টি দেখানো হচ্ছে। পুরো তালিকা অ্যাডমিন ওয়েবে দেখুন।". A list without totals (conflicts) keeps the page's own sum.
+- The fake API pages the list and sends `totals` like the server.
+- Tests: `test/flows/admin_ops_flow_test.dart` (more than a page: the server's total and the note).
+- ☐ Other admin lists (inbox, promises, deposits, visits, staff drill-downs) still show their first page without a note.
+
 ### Fixed (study 2026-12-12: admin decisions with no feedback, rows that stayed decidable, hub counts that never moved; FR-M-122; no schema or contract change)
 - **Every admin decision shows its wait.** Approve / reject (leave, pins, tags, addresses, phones), activate / deactivate, unbind, inbox snooze / handled and the collection decisions now cover the screen with "পাঠানো হচ্ছে…" until the server answers; nothing can be tapped twice. "Reset password" does the same: a second tap used to make a second password, and the one shown first was already invalid. The one-time password dialog closes only with its button, not with a tap beside it.
 - **A decided row says so.** After an approve or reject the row shows "অনুমোদিত" / "বাতিল" instead of its buttons. The list is asked again, but its first answer was the cached one from before, so the row stood there with live buttons for seconds and a second tap met "already decided".

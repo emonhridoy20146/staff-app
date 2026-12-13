@@ -125,16 +125,27 @@ class _AdminCollectionsScreenState extends ConsumerState<AdminCollectionsScreen>
           Expanded(
             child: PullToRefresh(
               onRefresh: () => adminRefresh(ref, adminCollectionsProvider(_filter)),
-              child: AdminBody<List<AdminCollection>>(
+              child: AdminBody<CollectionsPage>(
                 value: ref.watch(adminCollectionsProvider(_filter)),
                 onRetry: () => ref.invalidate(adminCollectionsProvider(_filter)),
-                builder: (rows) {
-                  final total = rows.where((r) => !r.status.contains('void')).fold<int>(0, (s, r) => s + r.amountPoisha);
+                builder: (page) {
+                  final rows = page.rows;
+                  // FR-M-123: the server's total of the whole query when it sends one; the page's own sum was
+                  // shown as "today's total" although only the first 50 rows were on the phone.
+                  final total = page.totalPoisha ?? rows.where((r) => !r.status.contains('void')).fold<int>(0, (s, r) => s + r.amountPoisha);
                   return [
                     if (rows.isEmpty)
                       emptyLine(l.adminNothingHere, key: const Key('admin-col-empty'))
                     else ...[
-                      Text(l.adminRowsTotal(f.num(rows.length), f.money(total)), style: Theme.of(context).textTheme.titleSmall),
+                      Text(
+                        page.totalPoisha != null && page.more ? l.adminRowsTotalOfAll(f.num(rows.length), f.money(total)) : l.adminRowsTotal(f.num(rows.length), f.money(total)),
+                        key: const Key('admin-col-total'),
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      if (page.more) ...[
+                        const SizedBox(height: Space.s4),
+                        Text(l.adminFirstPageOnly(f.num(rows.length)), key: const Key('admin-col-more'), style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      ],
                       const SizedBox(height: Space.s8),
                       RowsCard(
                         children: [for (final r in rows) _CollectionTile(c: r, filter: _filter)],

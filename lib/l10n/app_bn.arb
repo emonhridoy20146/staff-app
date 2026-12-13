@@ -2449,5 +2449,9 @@
   "newAssignmentsEmpty": "গত ৭ দিনে নতুন কোনো গ্রাহক দেওয়া হয়নি",
   "newAssignmentsSince": "দায়িত্ব পেয়েছেন {at}",
   "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}},
-  "adminSending": "পাঠানো হচ্ছে…"
+  "adminSending": "পাঠানো হচ্ছে…",
+  "adminRowsTotalOfAll": "প্রথম {count}টি দেখানো · মোট {amount}",
+  "@adminRowsTotalOfAll": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
+  "adminFirstPageOnly": "ফোনে প্রথম {count}টি দেখানো হচ্ছে। পুরো তালিকা অ্যাডমিন ওয়েবে দেখুন।",
+  "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}}
 }

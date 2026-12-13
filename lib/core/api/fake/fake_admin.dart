@@ -516,7 +516,14 @@ class FakeAdmin {
       case ('GET', '/collections'):
         final status = q['status'] as String?;
         final from = q['from'] as String?;
-        return (200, {'items': [for (final c in collections) if ((status == null || c['status'] == status) && (from == null || _dhakaDay(c['recordedAt'] as String) == from)) c], 'nextCursor': null});
+        final all = [for (final c in collections) if ((status == null || c['status'] == status) && (from == null || _dhakaDay(c['recordedAt'] as String) == from)) c];
+        final limit = int.tryParse('${q['limit'] ?? ''}') ?? 50;
+        final totals = <String, int>{};
+        for (final c in all) {
+          if ('${c['status']}'.contains('void')) continue;
+          totals.update('${c['method']}', (v) => v + (c['amountPoisha'] as int), ifAbsent: () => c['amountPoisha'] as int);
+        }
+        return (200, {'items': all.take(limit).toList(), 'nextCursor': all.length > limit ? 'p2' : null, 'totals': totals});
       case ('GET', '/collections/conflicts'):
         return (200, {'items': [for (final c in collections) if (c['status'] == 'conflict' || c['status'] == 'posting_failed') c], 'nextCursor': null});
       case ('GET', '/cash/positions'):

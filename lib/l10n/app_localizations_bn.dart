@@ -7844,4 +7844,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminSending => 'পাঠানো হচ্ছে…';
+
+  @override
+  String adminRowsTotalOfAll(String count, String amount) {
+    return 'প্রথম $countটি দেখানো · মোট $amount';
+  }
+
+  @override
+  String adminFirstPageOnly(String count) {
+    return 'ফোনে প্রথম $countটি দেখানো হচ্ছে। পুরো তালিকা অ্যাডমিন ওয়েবে দেখুন।';
+  }
 }
