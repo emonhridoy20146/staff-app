@@ -49,6 +49,7 @@ void main() {
       expect(ys[i], greaterThan(ys[i - 1]), reason: '${order[i]} comes after ${order[i - 1]}');
     }
     expect(find.byKey(const ValueKey('me-section-office'), skipOffstage: false), findsNothing, reason: 'field staff: no Office tools');
+    expect(find.descendant(of: find.byKey(const ValueKey('me-branch')), matching: find.text('বরিশাল সদর')), findsOneWidget, reason: 'the branch by name');
     expect(t.getSize(find.byKey(const ValueKey('me-logout'), skipOffstage: false)).height, greaterThanOrEqualTo(48));
     expect(find.text('লিডারবোর্ড', skipOffstage: false), anyOf(findsNothing, findsOneWidget), reason: 'never listed twice');
     await close(t, h);

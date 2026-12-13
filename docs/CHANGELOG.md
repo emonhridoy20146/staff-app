@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed (FR-M-133 follow-up and field-api 1.93.0/1.94.0 adoption; no schema change)
+- The Me tab's profile card names the user's branch, with the same names the top bar shows (from the customers on the phone; the server sends only branch ids with the user). A branch whose name is not known is left out.
+- Contract 1.94.0: `GET /attendance/me/month` `exempt: true` marks the month "attendance not required"; an older server's null summary still does.
+- Contract 1.93.0 needs no app change: the broadcast snapshot (last 60 days) arrives through the normal sync. Office users already read every notice from `GET /broadcasts` (FR-M-131). `GET /broadcasts/{id}` is not used yet: the notice page reads its text from the list.
+- Tests: `test/flows/me_sections_test.dart`.
+
 ### Added (owner request 2026-12-13, admin control in the app: a staff member's daily target; FR-M-139; no schema or contract change)
 - On Targets → Daily (field), tapping a person opens their daily field target (`/admin/targets/daily/:id`, `target.view`). It shows today's target (amount and visits, or "day off") and whose it is: personal, or the branch default (icon and word). It also shows the branch default, a banner for a change set for a later day, and every personal change newest first (`GET /targets/users/{id}/history`): the amount and visits or "back to the branch default", the start day ("starts later" when ahead), who made it and when, and the reason. Today's target comes from `GET /targets` for the picked branch, or else the person's own branch from their history.
 - With `target.manage`, "Set target" opens a sheet prefilled with today's target. The amount is typed in taka on the money keypad (Bangla or Latin digits, parsed with `parseMoneyInput` to poisha, 0 or more). Visits are 0–100, whole or one decimal. The start day is today or later (date picker from the app clock; today is not sent, the server's default). The reason is 3–300 characters. Each check is said in words, and nothing is sent until all pass. The confirmation names the person, the amount and visits ("প্রতিদিন ৳5,500.50 আদায় ও 22টি ভিজিট"), the start day and the reason (`PUT /targets/users/{id}`).

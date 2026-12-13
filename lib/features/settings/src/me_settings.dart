@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../admin/admin.dart' show adminVisibleProvider;
 import '../../attendance/attendance.dart' show attendanceShownProvider, todayAttendanceProvider, DayStatus;
 import '../../auth/auth.dart';
+import '../../customers/customers.dart' show branchListProvider;
 
 /// Me tab (FR-M-011, FR-M-016; FR-M-133 owner report 2026-12-13 "the Me tab looks messy"): a profile card (name,
 /// role, staff code, duty state), then the features' entries grouped under headed sections with a one-line
@@ -134,6 +135,10 @@ class _ProfileCard extends ConsumerWidget {
     final user = ref.watch(sessionProvider).user;
     final name = user?.name.of(lang) ?? '';
     final access = ref.watch(accessProvider);
+    // The coordinator 2026-12-13: the branch, by name. The server sends only ids with the user; the names come with
+    // the customers on the phone (as in the top bar). A branch without a known name is left out.
+    final names = ref.watch(branchListProvider);
+    final branch = [for (final id in user?.branchIds ?? const <String>[]) if (names[id] case final n? when n != id) n].join(', ');
     // Duty state only for someone who gives attendance (a super admin does not, FR-M-070).
     final status = access.flag('module.attendance') && ref.watch(attendanceShownProvider) ? ref.watch(todayAttendanceProvider).value?.status : null;
     final (duty, tone, icon) = switch (status) {
@@ -162,6 +167,12 @@ class _ProfileCard extends ConsumerWidget {
                   [roleLabel(l, user.role), if (user.employeeCode.isNotEmpty) l.meStaffCode(user.employeeCode)].join(' · '),
                   style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant),
                 ),
+              if (branch.isNotEmpty)
+                Row(key: const ValueKey('me-branch'), children: [
+                  Icon(Icons.store_rounded, size: 16, color: cs.onSurfaceVariant),
+                  const SizedBox(width: Space.s4),
+                  Flexible(child: Text(branch, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant))),
+                ]),
               if (duty != null) ...[
                 const SizedBox(height: Space.s8),
                 Container(
