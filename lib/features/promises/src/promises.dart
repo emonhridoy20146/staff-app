@@ -144,6 +144,18 @@ Future<void> undoRefusedPromise(AppDatabase db, String clientId) async {
   );
 }
 
+/// FR-M-125: the local reminders of promises the server refused are cancelled (a push handler cannot reach the
+/// scheduler, so the app calls this after each sync). Cancelling twice is harmless.
+Future<int> cancelRefusedPromiseReminders(AppDatabase db, ReminderScheduler reminders) async {
+  final refused = await (db.select(db.promises)..where((t) => t.status.equals('rejected'))).get();
+  for (final p in refused) {
+    try {
+      await reminders.cancel(reminderIdFor(p.clientId));
+    } catch (_) {}
+  }
+  return refused.length;
+}
+
 class PromisePushHandler implements PushResultHandler {
   @override
   Set<String> get mutationTypes => const {'promise', 'promise_cancel'};
