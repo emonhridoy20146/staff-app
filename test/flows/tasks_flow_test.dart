@@ -173,4 +173,23 @@ void main() {
     expect(all.firstWhere((t) => t.id == 'waiting').isOverdue(today), isFalse, reason: 'it is with the office now');
     expect(all.firstWhere((t) => t.id == 'done').isOverdue(today), isFalse);
   });
+
+  test('done offline: no longer open or overdue on the phone (badge, Home card, red banner), before it is sent (FR-M-120)', () async {
+    await h.signIn();
+    final today = h.clock.businessDate();
+    h.api.addTask('late-1', title: 'দেরি ১', dueDate: '2026-11-10');
+    h.api.addTask('late-2', title: 'দেরি ২', dueDate: '2026-11-10');
+    await sync();
+    h.api.offline = true;
+    await h.read(taskServiceProvider).requestResolve('late-1');
+    final db = h.read(databaseProvider);
+    final all = {for (final r in await db.select(db.tasks).get()) r.serverId: StaffTask(r)};
+    expect(all['late-1']!.resolveQueued, isTrue);
+    expect(all['late-1']!.isOverdue(today), isFalse, reason: 'its chip already says "sent to the office"');
+    expect(all['late-2']!.isOverdue(today), isTrue);
+    // The badge and the Home card list ([openTasksProvider]).
+    expect(openTasksOf(all.values).map((t) => t.id), ['late-2']);
+    h.api.offline = false;
+    await sync();
+  });
 }

@@ -132,7 +132,9 @@ class StaffTask {
   bool get wasRejected => isOpen && (row.decisionNote?.isNotEmpty ?? false);
 
   /// Due date passed (Dhaka business date, compared as text) and still not done.
-  bool isOverdue(String today) => !isClosed && !isWaiting && row.dueDate != null && row.dueDate!.compareTo(today) < 0;
+  /// A queued "done" tap counts as sent (FR-M-120): it used to stay "overdue" and in the open count until the network
+  /// came back, while its own chip already said "sent to the office".
+  bool isOverdue(String today) => !isClosed && !isWaiting && !resolveQueued && row.dueDate != null && row.dueDate!.compareTo(today) < 0;
 
   List<TaskEvent> get events {
     try {
@@ -188,8 +190,12 @@ final taskProvider = StreamProvider.family<StaffTask?, String>((ref, id) {
   return (db.select(db.tasks)..where((t) => t.serverId.equals(id))).watchSingleOrNull().map((r) => r == null ? null : StaffTask(r));
 });
 
-/// Still on me: open (also sent back by the office). Badge on Me, card on Today.
-final openTasksProvider = Provider<List<StaffTask>>((ref) => [for (final t in ref.watch(tasksProvider).value ?? const <StaffTask>[]) if (t.isOpen) t]);
+/// Still on me: open (also sent back by the office), and not already marked done on this phone (FR-M-120). Badge
+/// on Me, card on Today.
+final openTasksProvider = Provider<List<StaffTask>>((ref) => openTasksOf(ref.watch(tasksProvider).value ?? const <StaffTask>[]));
+
+/// The rule of [openTasksProvider].
+List<StaffTask> openTasksOf(Iterable<StaffTask> tasks) => [for (final t in tasks) if (t.isOpen && !t.resolveQueued) t];
 
 /// Tasks I have not opened yet.
 final newTasksProvider = Provider<List<StaffTask>>((ref) => [for (final t in ref.watch(tasksProvider).value ?? const <StaffTask>[]) if (t.isNew) t]);
