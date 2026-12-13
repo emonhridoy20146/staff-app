@@ -82,6 +82,9 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
         return null;
       } on InvalidAttendanceTransition {
         return (text: l.errorGeneric, icon: Icons.error_rounded);
+      } on PhotoNotSaved {
+        // FR-M-126: nothing was saved; say why instead of keeping the photo in memory only.
+        return (text: l.photoNotSaved, icon: Icons.sd_card_alert_rounded);
       }
     },
   );

@@ -184,6 +184,17 @@ ProcessedPhoto _process((Uint8List, String) a) {
 typedef MediaOwnerHook = Future<void> Function(AppDatabase db, String ownerClientId, List<String> serverMediaIds);
 
 final mediaOwnerHooksProvider = Provider<Map<String, MediaOwnerHook>>((ref) => const {});
+
+/// Tests and the demo build have no file system plugin: a photo is then kept in memory. Never in a real build
+/// (FR-M-126): a photo there that cannot be written is an error the person sees, see [PhotoNotSaved].
+final mediaMemoryFallbackProvider = Provider<bool>((ref) => ref.watch(envProvider).isDemo);
+
+/// The photo could not be written to the phone's storage (full, or not writable). Nothing that needed it was saved;
+/// the person is told to free some space and take it again. It used to be kept in memory only and lost when the
+/// app closed, so its upload failed for ever and a bank deposit waiting for its slip never went (study 2026-12-12).
+class PhotoNotSaved implements Exception {
+  const PhotoNotSaved();
+}
 final photoCapturerProvider = Provider<PhotoCapturer>((ref) => CameraPhotoCapturer());
 
 class MediaService {
@@ -210,6 +221,7 @@ class MediaService {
       await f.writeAsBytes(photo.bytes, flush: true);
       path = f.path;
     } catch (_) {
+      if (!_ref.read(mediaMemoryFallbackProvider)) throw const PhotoNotSaved();
       path = 'memory://$id'; // tests / demo without a filesystem plugin
       _memory[id] = photo.bytes;
     }

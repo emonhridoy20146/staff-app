@@ -3766,5 +3766,6 @@
   "@adminRowsTotalOfAll": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
   "adminFirstPageOnly": "The phone shows the first {count}. See the full list in admin-web.",
   "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}},
-  "promiseStatusRejected": "Not accepted"
+  "promiseStatusRejected": "Not accepted",
+  "photoNotSaved": "The photo could not be stored on the phone, so nothing was saved. Free some space and try again."
 }

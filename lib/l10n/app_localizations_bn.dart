@@ -7865,4 +7865,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get promiseStatusRejected => 'সার্ভার নেয়নি';
+
+  @override
+  String get photoNotSaved => 'ছবি ফোনে রাখা যায়নি, তাই কিছুই সেভ হয়নি। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।';
 }

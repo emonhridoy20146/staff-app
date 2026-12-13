@@ -381,6 +381,8 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
         showAppSnack(context, l.cashDepositNothing, icon: Icons.error_outline_rounded);
       case DepositSaveResult.slipRequired:
         showAppSnack(context, l.cashSlipNeeded, icon: Icons.error_outline_rounded);
+      case DepositSaveResult.photoNotSaved:
+        showAppSnack(context, l.photoNotSaved, icon: Icons.sd_card_alert_rounded);
     }
   }
 

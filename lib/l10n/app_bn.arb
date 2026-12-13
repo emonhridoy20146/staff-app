@@ -2454,5 +2454,6 @@
   "@adminRowsTotalOfAll": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
   "adminFirstPageOnly": "ফোনে প্রথম {count}টি দেখানো হচ্ছে। পুরো তালিকা অ্যাডমিন ওয়েবে দেখুন।",
   "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}},
-  "promiseStatusRejected": "সার্ভার নেয়নি"
+  "promiseStatusRejected": "সার্ভার নেয়নি",
+  "photoNotSaved": "ছবি ফোনে রাখা যায়নি, তাই কিছুই সেভ হয়নি। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।"
 }
