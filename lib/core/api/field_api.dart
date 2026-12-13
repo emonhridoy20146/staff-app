@@ -759,4 +759,20 @@ class FieldApi {
 
   /// `closeRequest` (request.manage or the creator): the note is optional.
   Future<Json> closeRequest(String id, {String? note}) => _call(() => _dio.post<dynamic>('/requests/$id/close', data: {'note': ?note}), (d) => d as Json);
+
+  // ── Moving customers to another staff member (FR-M-138) — online only, the Admin tab.
+
+  /// `listCustomers` with `assignedTo` (customer.view): the customers [userId] holds, by name, one page of up to
+  /// [limit] rows (`CustomerPage`). The office's list of a person's customers; `GET /assignments` carries only ids.
+  Future<Json> customersAssignedTo(String userId, {String? cursor, int limit = 500}) => _call(
+        () => _dio.get<dynamic>('/customers', queryParameters: {'assignedTo': userId, 'sort': 'name', 'limit': limit, 'cursor': ?cursor}),
+        (d) => d as Json,
+      );
+
+  /// `bulkAssign` (assignment.manage): give up to 1000 customers to [userId] as their primary staff member (a direct
+  /// assignment, which ends the earlier one). Answers `{assigned, skipped}`.
+  Future<Json> bulkAssign({required String userId, required List<String> customerIds, String? reason}) => _call(
+        () => _dio.post<dynamic>('/assignments/bulk', data: {'userId': userId, 'customerIds': customerIds, 'reason': ?reason}),
+        (d) => (d as Json?) ?? const {},
+      );
 }

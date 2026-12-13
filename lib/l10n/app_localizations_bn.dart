@@ -8311,4 +8311,94 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminAttSumNoAbsent => 'কোনো দিন অনুপস্থিত নয়';
+
+  @override
+  String get adminMoveTitle => 'গ্রাহক অন্যকে দিন';
+
+  @override
+  String get adminMoveOpen => 'গ্রাহক অন্য কর্মীকে দিন';
+
+  @override
+  String adminMoveFrom(String name, String n) {
+    return '$name-এর গ্রাহক: $n জন';
+  }
+
+  @override
+  String get adminMoveReceiver => 'যিনি গ্রাহক পাবেন';
+
+  @override
+  String get adminMovePickReceiver => 'কার কাছে যাবে, বাছুন';
+
+  @override
+  String get adminMoveSamePerson => 'একই কর্মীকে দেওয়া যায় না। অন্য কাউকে বাছুন।';
+
+  @override
+  String get adminMovePickCustomers => 'অন্তত একজন গ্রাহক বাছুন';
+
+  @override
+  String adminMoveTooMany(String n) {
+    return 'একবারে $n জনের বেশি গ্রাহক সরানো যায় না';
+  }
+
+  @override
+  String get adminMoveReason => 'কারণ';
+
+  @override
+  String get adminMoveReasonError => 'কমপক্ষে ৩ অক্ষরের কারণ লিখুন।';
+
+  @override
+  String get adminMoveNoCustomers => 'এই কর্মীর কাছে কোনো গ্রাহক নেই';
+
+  @override
+  String get adminMoveFilterHint => 'নাম বা কোড দিয়ে খুঁজুন';
+
+  @override
+  String adminMoveSelectAll(String n) {
+    return 'সব বাছুন ($n জন)';
+  }
+
+  @override
+  String adminMoveDue(String amount) {
+    return 'বাকি $amount';
+  }
+
+  @override
+  String adminMovePicked(String n) {
+    return '$n জন গ্রাহক বাছা হয়েছে';
+  }
+
+  @override
+  String get adminMoveSend => 'গ্রাহক সরান';
+
+  @override
+  String get adminMoveConfirmTitle => 'গ্রাহক সরাবেন?';
+
+  @override
+  String adminMoveConfirmLine(String n, String from, String to) {
+    return '$n জন গ্রাহক $from থেকে $to-এর কাছে যাবে';
+  }
+
+  @override
+  String adminMoveReasonLine(String reason) {
+    return 'কারণ: $reason';
+  }
+
+  @override
+  String get adminMoveSent => 'গ্রাহক সরানো হয়েছে';
+
+  @override
+  String adminMoveResultAll(String n) {
+    return '$n জন গ্রাহক সরানো হয়েছে।';
+  }
+
+  @override
+  String adminMoveResult(String n, String skipped) {
+    return '$n জন গ্রাহক সরানো হয়েছে। $skipped জন সরানো হয়নি: তাঁরা আগেই ওই কর্মীর ছিলেন, বা আপনার এলাকার বাইরে।';
+  }
+
+  @override
+  String get adminMoveNoReceiver => 'গ্রাহক দেওয়ার মতো অন্য মাঠকর্মী নেই';
+
+  @override
+  String get adminRuleAssignmentChanged => 'এর মধ্যে এই গ্রাহকদের দায়িত্ব বদলে গেছে। তালিকা আবার দেখে নিন।';
 }

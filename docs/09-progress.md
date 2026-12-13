@@ -48,6 +48,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Admin tasks: check, verify / reject / cancel, new task (FR-M-135) | ✅ 2026-12-13 flow + unit tests |
 | Admin requests: lists with counts, assign / forward / resolve / close / reopen, comments (FR-M-136) | ✅ 2026-12-13 flow + unit tests |
 | Admin attendance month summary from the board, opening the person on that month (FR-M-137) | ✅ 2026-12-13 flow + unit tests |
+| Admin: move a staff member's customers to another, confirmed with the count and both names (FR-M-138) | ✅ 2026-12-13 flow + unit tests |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

@@ -183,6 +183,8 @@ String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.
       (AdminError.refused, 'REQUEST_RESOLVED') => l.adminRuleRequestResolved,
       (AdminError.refused, 'REQUEST_OPEN') => l.adminRuleRequestOpen,
       (AdminError.refused, 'REQUEST_INVALID_TARGET') => l.adminRuleRequestTarget,
+      // Moving customers (FR-M-138).
+      (AdminError.refused, 'ASSIGNMENT_CHANGED') => l.adminRuleAssignmentChanged,
       (AdminError.refused, final String rule) => l.adminRuleRefused(f.message ?? rule),
       // An action, not a load: nothing was changed.
       (AdminError.refused, _) || (AdminError.failed, _) => l.adminActionFailed,

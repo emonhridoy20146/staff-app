@@ -8373,4 +8373,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminAttSumNoAbsent => 'No absent day';
+
+  @override
+  String get adminMoveTitle => 'Move customers';
+
+  @override
+  String get adminMoveOpen => 'Move customers to another staff member';
+
+  @override
+  String adminMoveFrom(String name, String n) {
+    return '$name\'s customers: $n';
+  }
+
+  @override
+  String get adminMoveReceiver => 'Who gets them';
+
+  @override
+  String get adminMovePickReceiver => 'Pick who gets them';
+
+  @override
+  String get adminMoveSamePerson => 'They cannot go to the same person. Pick someone else.';
+
+  @override
+  String get adminMovePickCustomers => 'Pick at least one customer';
+
+  @override
+  String adminMoveTooMany(String n) {
+    return 'At most $n customers can be moved at a time';
+  }
+
+  @override
+  String get adminMoveReason => 'Reason';
+
+  @override
+  String get adminMoveReasonError => 'Write a reason of at least 3 characters.';
+
+  @override
+  String get adminMoveNoCustomers => 'This staff member has no customers';
+
+  @override
+  String get adminMoveFilterHint => 'Filter by name or code';
+
+  @override
+  String adminMoveSelectAll(String n) {
+    return 'Select all ($n)';
+  }
+
+  @override
+  String adminMoveDue(String amount) {
+    return 'Due $amount';
+  }
+
+  @override
+  String adminMovePicked(String n) {
+    return '$n customers picked';
+  }
+
+  @override
+  String get adminMoveSend => 'Move customers';
+
+  @override
+  String get adminMoveConfirmTitle => 'Move the customers?';
+
+  @override
+  String adminMoveConfirmLine(String n, String from, String to) {
+    return '$n customers will move from $from to $to';
+  }
+
+  @override
+  String adminMoveReasonLine(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get adminMoveSent => 'Customers moved';
+
+  @override
+  String adminMoveResultAll(String n) {
+    return '$n customers moved.';
+  }
+
+  @override
+  String adminMoveResult(String n, String skipped) {
+    return '$n customers moved. $skipped were not moved: they were already with that person, or outside your scope.';
+  }
+
+  @override
+  String get adminMoveNoReceiver => 'No other field staff to give them to';
+
+  @override
+  String get adminRuleAssignmentChanged => 'These customers\' assignments changed meanwhile. Check the list again.';
 }

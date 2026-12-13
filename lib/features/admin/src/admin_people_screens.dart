@@ -506,6 +506,19 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                 ),
                 AdminStaffMonth(userId: u.id, name: u.name, month: month),
               ],
+              // FR-M-138: a field staff member's customers go to another staff member.
+              if (a.can(Perm.assignmentManage) && u.role == 'field_staff') ...[
+                const SizedBox(height: Space.s8),
+                SizedBox(
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    key: const Key('admin-staff-move'),
+                    icon: const Icon(Icons.move_up_rounded),
+                    label: Text(l.adminMoveOpen),
+                    onPressed: () => context.push(Uri(path: '/admin/staff/${u.id}/move-customers', queryParameters: {'name': u.name}).toString()),
+                  ),
+                ),
+              ],
               if (a.can(Perm.userManage)) ...[
                 SectionHeader(l.adminAccountTitle),
                 StaffAccountActions(userId: u.id, name: u.name, active: u.active, onChanged: () => ref.invalidate(adminStaffDetailProvider(userId))),
