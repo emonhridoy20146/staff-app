@@ -23,6 +23,22 @@ typedef Rows<T> = List<T>;
 String _lang(Ref ref) => ref.watch(languageCodeProvider);
 
 List<Json> _items(Object? page) => [for (final j in ((page as Map?)?['items'] as List?) ?? const []) if (j is Json) j];
+/// FR-M-129: every page of a list, up to [maxPages], read as one page. The visits of a day (100 a page), the
+/// promises and the inbox (50 a page) used to show the first page only, with no sign that more existed, and the
+/// screens counted only those. `nextCursor` stays set when [maxPages] was not enough.
+Future<Json> allPages(Future<Json> Function(String? cursor) fetch, {int maxPages = 20}) async {
+  final items = <Object?>[];
+  String? cursor;
+  Json last = const {};
+  for (var page = 0; page < maxPages; page++) {
+    last = await fetch(cursor);
+    items.addAll((last['items'] as List?) ?? const []);
+    cursor = last['nextCursor'] as String?;
+    if (cursor == null) break;
+  }
+  return {...last, 'items': items, 'nextCursor': cursor};
+}
+
 List<Json> _list(Object? raw) => [for (final j in (raw as List?) ?? const []) if (j is Json) j];
 
 /// Which collections the review shows.
@@ -95,7 +111,7 @@ final adminVisitsProvider = StreamProvider.autoDispose.family<AdminResult<Rows<A
   return adminStream<Rows<AdminVisit>>(
     ref,
     'visits.$branch.${ask.userId ?? ''}.${ask.date}',
-    (api, _) => api.listVisits(branchId: branch, userId: ask.userId, date: ask.date),
+    (api, _) => allPages((c) => api.listVisits(branchId: branch, userId: ask.userId, date: ask.date, cursor: c)),
     (raw) => [for (final j in _items(raw)) AdminVisit.fromJson(j, lang)],
   );
 });
@@ -111,8 +127,8 @@ final adminPromisesProvider = StreamProvider.autoDispose<AdminResult<PromisesVie
     ref,
     'promises.$branch.$today',
     (api, _) async {
-      final due = api.listPromises(branchId: branch, from: today, to: today, status: 'open');
-      final broken = api.listPromises(branchId: branch, brokenWithoutFollowUp: true);
+      final due = allPages((c) => api.listPromises(branchId: branch, from: today, to: today, status: 'open', cursor: c));
+      final broken = allPages((c) => api.listPromises(branchId: branch, brokenWithoutFollowUp: true, cursor: c));
       // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
       await Future.wait<Object?>([due, broken]);
       return {'due': await due, 'broken': await broken};
@@ -134,7 +150,7 @@ final adminInboxProvider = StreamProvider.autoDispose.family<AdminResult<Rows<In
   return adminStream<Rows<InboxRow>>(
     ref,
     'inbox.$branch.$status',
-    (api, _) => api.listInbox(branchId: branch, status: status),
+    (api, _) => allPages((c) => api.listInbox(branchId: branch, status: status, cursor: c)),
     (raw) => sortInbox([for (final j in _items(raw)) InboxRow.fromJson(j, lang)]),
   );
 });

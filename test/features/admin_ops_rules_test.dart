@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:staff_app/features/admin/src/admin_ops_data.dart' show filterStaff;
+import 'package:staff_app/features/admin/src/admin_ops_data.dart' show allPages, filterStaff;
 import 'package:staff_app/features/admin/src/admin_ops_domain.dart';
 
 /// Admin phase 2, operations (FR-M-099): the pure rules of the office lists.
@@ -74,5 +74,24 @@ void main() {
     final off = TargetRow.fromJson({'userId': 'u', 'name': 'x', 'amountPoisha': 0, 'visits': 0, 'source': 'branch', 'workingDay': false});
     final mine = TargetRow.fromJson({'userId': 'u', 'name': 'x', 'amountPoisha': 5000000, 'visits': 25, 'source': 'personal', 'workingDay': true});
     expect((off.workingDay, mine.personal, mine.visits), (false, true, 25.0));
+  });
+
+  test('FR-M-129: every page of a list is read, in order; the cursor stays only when the page cap was not enough', () async {
+    final asked = <String?>[];
+    Future<Map<String, dynamic>> pages(String? c) async {
+      asked.add(c);
+      final n = c == null ? 0 : int.parse(c);
+      return {'items': [n, n + 1], 'nextCursor': n < 4 ? '${n + 2}' : null, 'counts': {'open': 6}};
+    }
+
+    final all = await allPages(pages);
+    expect(all['items'], [0, 1, 2, 3, 4, 5]);
+    expect(asked, [null, '2', '4']);
+    expect(all['nextCursor'], isNull);
+    expect(all['counts'], {'open': 6}, reason: 'the other fields of the last page are kept');
+
+    final capped = await allPages(pages, maxPages: 2);
+    expect(capped['items'], [0, 1, 2, 3]);
+    expect(capped['nextCursor'], '4');
   });
 }

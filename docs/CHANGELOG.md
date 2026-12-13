@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-13: office lists showed only their first page; FR-M-129; no schema or contract change)
+- The admin lists of a day's visits (100 per page), promises due today and broken without follow-up, and the inbox (50 per page) now read every page (`allPages`, up to 20 pages). Before, a busy branch saw only the first page with no sign that more existed, and the counts on those screens were too low. Staff lists already read every page; collections show "first page only" with the server's total (FR-M-123).
+- Tests: `test/features/admin_ops_rules_test.dart`.
+
 ### Fixed (study 2026-12-13: a full resync kept customers that had left my scope; FR-M-128; no schema or contract change)
 - After a `410` (the server's change log no longer reaches this phone's cursor), the full snapshot used to only add and update. A customer that left my scope meanwhile missed its delete and stayed on the phone for ever, visible and searchable. Now, once the snapshot is complete, each stored customer it did not send is removed through the usual leaving path (FR-M-124). One with unsent work stays, marked leaving, until that work is sent. The outbox, collections and the media queue are never touched, and a snapshot stopped part-way removes nothing. The ids seen are saved with the snapshot cursor, so a resumed snapshot still sweeps correctly.
 - Engine: `SnapshotSweepable` (customers only for now). Fake API: `outOfScope`.
