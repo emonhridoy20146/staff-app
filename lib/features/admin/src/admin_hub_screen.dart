@@ -12,9 +12,9 @@ import '../../../l10n/app_localizations.dart';
 import 'admin_data.dart';
 import 'admin_widgets.dart';
 
-/// One entry of the admin hub. Shown when the user holds any of [anyOf] (from the server snapshot).
+/// One entry of the admin hub. Shown when the user holds any of [anyOf] and [flag] is on (from the server snapshot).
 class AdminEntry {
-  const AdminEntry({required this.id, required this.section, required this.icon, required this.tone, required this.title, required this.hint, required this.route, required this.anyOf});
+  const AdminEntry({required this.id, required this.section, required this.icon, required this.tone, required this.title, required this.hint, required this.route, required this.anyOf, this.flag});
   final String id;
   final AdminSection section;
   final IconData icon;
@@ -23,6 +23,9 @@ class AdminEntry {
   final String Function(AppLocalizations l) hint;
   final String route;
   final List<String> anyOf;
+
+  /// The module flag the entry needs on (from the server snapshot); null = none.
+  final String? flag;
 }
 
 /// The sections of the hub, in display order (owner request 2026-12-03): what needs watching today, decisions
@@ -142,6 +145,17 @@ final adminEntries = <AdminEntry>[
     anyOf: const [Perm.taskView],
   ),
   AdminEntry(
+    id: 'requests',
+    section: AdminSection.staff,
+    icon: Icons.forum_rounded,
+    tone: ActionTone.amber,
+    title: (l) => l.adminRequestsTitle,
+    hint: (l) => l.adminRequestsHint,
+    route: '/admin/requests',
+    anyOf: const [Perm.requestView],
+    flag: 'module.requests',
+  ),
+  AdminEntry(
     id: 'collections',
     section: AdminSection.money,
     icon: Icons.payments_rounded,
@@ -236,7 +250,7 @@ class AdminHubScreen extends ConsumerWidget {
     // 1.63.0: what waits behind each entry, from one cheap call (a 304 while nothing changed).
     final summary = access.can(Perm.reportView) ? ref.watch(adminSummaryProvider).value?.data : null;
     // Keys field staff also hold (collection.view, cash.view, …) list entries only once an office key opened the tab.
-    final visible = ref.watch(adminVisibleProvider) ? [for (final e in adminEntries) if (e.anyOf.any(access.can)) e] : const <AdminEntry>[];
+    final visible = ref.watch(adminVisibleProvider) ? [for (final e in adminEntries) if (e.anyOf.any(access.can) && access.flag(e.flag)) e] : const <AdminEntry>[];
 
     return Scaffold(
       appBar: AppBar(title: Text(l.adminTitle)),

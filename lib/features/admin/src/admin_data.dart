@@ -34,6 +34,8 @@ const adminKeys = [
   Perm.customerAddressApprove,
   // 1.20.0 (FR-M-135): an office user who only sees or gives tasks.
   Perm.taskView,
+  // 1.48.0 (FR-M-136): an office user who sees and works staff requests.
+  Perm.requestView,
 ];
 
 /// Whether the Admin tab and its Me entry exist for this user.

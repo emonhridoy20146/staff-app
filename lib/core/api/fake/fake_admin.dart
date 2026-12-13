@@ -24,6 +24,8 @@ class FakeAdmin {
     'customer.address.approve', 'customer.address.manage', 'customer.phone.change',
     // 1.20.0 (FR-M-135).
     'task.view', 'task.manage',
+    // 1.48.0 (FR-M-136).
+    'request.view', 'request.manage', 'request.important.manage',
   ];
 
   /// Every `GET /reports/staff-activity` query.

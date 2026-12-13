@@ -8125,4 +8125,124 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRuleReasonRequired => 'কমপক্ষে ৫ অক্ষরের কারণ লিখুন।';
+
+  @override
+  String get adminRequestsTitle => 'স্টাফের অনুরোধ';
+
+  @override
+  String get adminRequestsHint => 'স্টাফের অনুরোধ, রিপোর্ট ও অভিযোগ দেখুন, সমাধান করুন';
+
+  @override
+  String get adminRequestTabAction => 'কাজ বাকি';
+
+  @override
+  String get adminRequestTabMine => 'আমার কাছে';
+
+  @override
+  String adminRequestAge(String age) {
+    return '$age আগে';
+  }
+
+  @override
+  String get adminRequestFromLabel => 'পাঠিয়েছেন';
+
+  @override
+  String get adminRequestBranchLabel => 'শাখা';
+
+  @override
+  String get adminRequestWithLabel => 'এখন কার কাছে';
+
+  @override
+  String get adminRequestSentLabel => 'পাঠানোর সময়';
+
+  @override
+  String get adminRequestResolution => 'সমাধানের নোট';
+
+  @override
+  String get adminRequestViewOnly => 'আপনি শুধু দেখতে ও মন্তব্য করতে পারেন।';
+
+  @override
+  String get adminRequestSuperAdminLevel => 'এটি সুপার অ্যাডমিনের দায়িত্বে; শুধু তাঁরাই ব্যবস্থা নিতে পারেন।';
+
+  @override
+  String get adminRequestAssign => 'কাউকে দিন';
+
+  @override
+  String adminRequestAssignTitle(String name) {
+    return '$name-কে এই অনুরোধ দেবেন?';
+  }
+
+  @override
+  String get adminRequestAssigned => 'অনুরোধটি দেওয়া হয়েছে';
+
+  @override
+  String get adminRequestForward => 'পাঠিয়ে দিন';
+
+  @override
+  String get adminRequestForwardTo => 'কোথায় পাঠাবেন?';
+
+  @override
+  String get adminRequestForwardPerson => 'একজন নির্দিষ্ট মানুষকে';
+
+  @override
+  String adminRequestForwardTitle(String to) {
+    return '$to-এর কাছে পাঠাবেন?';
+  }
+
+  @override
+  String get adminRequestForwarded => 'অনুরোধটি পাঠানো হয়েছে';
+
+  @override
+  String get adminRequestResolve => 'সমাধান করুন';
+
+  @override
+  String get adminRequestResolveTitle => 'অনুরোধটি সমাধান হয়েছে বলবেন?';
+
+  @override
+  String get adminRequestResolveHelp => 'কী করা হয়েছে লিখুন। যিনি পাঠিয়েছেন তিনি এটি দেখবেন।';
+
+  @override
+  String get adminRequestResolved => 'অনুরোধটি সমাধান হয়েছে';
+
+  @override
+  String get adminRequestClose => 'বন্ধ করুন';
+
+  @override
+  String get adminRequestCloseTitle => 'অনুরোধটি বন্ধ করবেন?';
+
+  @override
+  String get adminRequestCloseHelp => 'বন্ধ অনুরোধে আর মন্তব্য করা যায় না। দরকার হলে আবার খোলা যায়।';
+
+  @override
+  String get adminRequestClosed => 'অনুরোধটি বন্ধ হয়েছে';
+
+  @override
+  String get adminRequestReopenHelp => 'কেন আবার খুলছেন লিখুন। আগে যার কাছে ছিল, তার কাছেই ফিরে যাবে।';
+
+  @override
+  String get adminRequestNote => 'নোট';
+
+  @override
+  String get adminRequestNoteRequired => 'একটি নোট লিখুন (সর্বোচ্চ ১০০০ অক্ষর)';
+
+  @override
+  String get adminRequestCommented => 'মন্তব্য পাঠানো হয়েছে';
+
+  @override
+  String get adminRequestPickPerson => 'কাকে দেবেন, বেছে নিন';
+
+  @override
+  String get adminRequestNoPeople => 'কাউকে পাওয়া যায়নি';
+
+  @override
+  String get adminRuleRequestClosed => 'অনুরোধটি বন্ধ হয়ে গেছে।';
+
+  @override
+  String get adminRuleRequestResolved => 'অনুরোধটি আগেই সমাধান হয়েছে।';
+
+  @override
+  String get adminRuleRequestOpen => 'অনুরোধটি এখনো খোলা, আবার খোলার দরকার নেই।';
+
+  @override
+  String get adminRuleRequestTarget => 'এই মানুষকে অনুরোধ দেওয়া যায় না: নিষ্ক্রিয়, বা অনুরোধ নিয়ে কাজ করেন না।';
 }

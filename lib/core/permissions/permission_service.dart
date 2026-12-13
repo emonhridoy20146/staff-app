@@ -41,6 +41,12 @@ abstract final class Perm {
   /// Staff requests (contract 1.48.0, FR-M-075): report, tell or ask the area manager or the super admin.
   static const requestCreate = 'request.create';
 
+  /// The office side of requests (contract 1.48.0, FR-M-136): see the branches' requests and comment; work the area
+  /// manager queue (forward, assign, resolve, close, reopen); work the super admin queue.
+  static const requestView = 'request.view';
+  static const requestManage = 'request.manage';
+  static const requestImportantManage = 'request.important.manage';
+
   /// The customer's secondary address (contract 1.65.0, FR-CUS-025, FR-M-101): field staff add it once and ask to
   /// change or remove it; approvers decide requests; the office sets or removes it at once.
   static const customerAddressRequest = 'customer.address.request';
@@ -87,6 +93,7 @@ abstract final class Perm {
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
     payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync, targetManage,
     customerAddressRequest, customerAddressApprove, customerAddressManage, customerPhoneChange, taskView, taskManage,
+    requestView, requestManage, requestImportantManage,
   ];
 }
 

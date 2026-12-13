@@ -555,7 +555,7 @@ class _RequestDetailState extends ConsumerState<RequestDetailScreen> {
           ),
           AppCard(
             child: Column(children: [
-              for (final (i, e) in r.timeline.indexed) _TimelineTile(event: e, me: r.me, last: i == r.timeline.length - 1),
+              for (final (i, e) in r.timeline.indexed) RequestTimelineTile(event: e, me: r.me, last: i == r.timeline.length - 1),
             ]),
           ),
           const SizedBox(height: Space.s16),
@@ -602,8 +602,9 @@ class _RequestDetailState extends ConsumerState<RequestDetailScreen> {
   }
 }
 
-class _TimelineTile extends ConsumerWidget {
-  const _TimelineTile({required this.event, required this.me, required this.last});
+/// One step of a request's timeline (icon, what happened, who and when, the note). Also the office's view (FR-M-136).
+class RequestTimelineTile extends ConsumerWidget {
+  const RequestTimelineTile({super.key, required this.event, required this.me, required this.last});
   final RequestEvent event;
   final String? me;
   final bool last;

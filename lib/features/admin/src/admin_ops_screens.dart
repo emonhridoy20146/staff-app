@@ -19,9 +19,12 @@ import 'admin_widgets.dart';
 
 /// A screen gated by [anyOf]; without one of them it says "no permission" and asks nothing.
 class AdminGate extends ConsumerWidget {
-  const AdminGate({super.key, required this.title, required this.anyOf, required this.builder, this.actions});
+  const AdminGate({super.key, required this.title, required this.anyOf, required this.builder, this.actions, this.flag});
   final String title;
   final List<String> anyOf;
+
+  /// A module flag that must be on as well (null = none).
+  final String? flag;
   /// Built only once access is granted, so nothing is fetched without the key.
   final WidgetBuilder builder;
   final List<Widget>? actions;
@@ -31,7 +34,7 @@ class AdminGate extends ConsumerWidget {
     final a = ref.watch(accessProvider);
     return Scaffold(
       appBar: AppBar(title: Text(title), actions: actions),
-      body: ref.watch(adminVisibleProvider) && anyOf.any(a.can) ? Builder(builder: builder) : AdminErrorView(failure: const AdminFailure(AdminError.forbidden), onRetry: () {}),
+      body: ref.watch(adminVisibleProvider) && anyOf.any(a.can) && a.flag(flag) ? Builder(builder: builder) : AdminErrorView(failure: const AdminFailure(AdminError.forbidden), onRetry: () {}),
     );
   }
 }
