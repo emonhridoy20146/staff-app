@@ -91,7 +91,7 @@ class MainActivity : FlutterActivity() {
                 "startNativeTracking" -> {
                     val title = call.argument<String>("title") ?: "On duty"
                     val text = call.argument<String>("text") ?: "Location is being tracked"
-                    TrackingBootReceiver.setOnDuty(this, true)
+                    TrackingBootReceiver.setOnDuty(this, true, call.argument<Number>("stopAtMs")?.toLong() ?: 0L)
                     LocationTrackingService.start(this, title, text, call.argument<String>("reason"))
                     result.success(true)
                 }

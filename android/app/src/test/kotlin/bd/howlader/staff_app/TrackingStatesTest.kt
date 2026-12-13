@@ -119,4 +119,23 @@ class TrackingStatesTest {
         assertEquals(listOf("3", "4", "5"), TrackingStates.capped(lines, max = 3))
         assertEquals(lines, TrackingStates.capped(lines, max = 10))
     }
+
+    // FR-M-118: tracking stops by itself at the end of the shift (+3 h), also with the app closed.
+    @Test
+    fun stopTimeReadFromTheDutyFlag() {
+        assertEquals(1_765_562_400_000L, TrackingStates.stopAtOf("1765562400000"))
+        assertEquals(1_765_562_400_000L, TrackingStates.stopAtOf(" 1765562400000\n"))
+        assertEquals("older builds wrote 1: no limit known", 0L, TrackingStates.stopAtOf("1"))
+        assertEquals(0L, TrackingStates.stopAtOf(""))
+        assertEquals(0L, TrackingStates.stopAtOf(null))
+        assertEquals(0L, TrackingStates.stopAtOf("on"))
+    }
+
+    @Test
+    fun pastStopOnlyWhenALimitIsKnownAndHasPassed() {
+        assertFalse(TrackingStates.pastStop(nowMs = 100L, stopAtMs = 0L))
+        assertFalse(TrackingStates.pastStop(nowMs = 99L, stopAtMs = 100L))
+        assertTrue(TrackingStates.pastStop(nowMs = 100L, stopAtMs = 100L))
+        assertTrue(TrackingStates.pastStop(nowMs = 5_000L, stopAtMs = 100L))
+    }
 }

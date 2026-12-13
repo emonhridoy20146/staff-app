@@ -37,9 +37,11 @@ class NativeTrackingService {
   }
 
   /// [reason] becomes `service_started.reason` on the native side (FR-M-090): duty_start, app_open, wake, …
-  static Future<void> start({required String title, required String text, String? reason}) async {
+  /// [stopAt]: the service stops by itself at this time and is not restarted after it (reboot, wake push), also
+  /// while the app is closed (FR-M-118).
+  static Future<void> start({required String title, required String text, String? reason, DateTime? stopAt}) async {
     try {
-      await _channel.invokeMethod('startNativeTracking', {'title': title, 'text': text, 'reason': ?reason});
+      await _channel.invokeMethod('startNativeTracking', {'title': title, 'text': text, 'reason': ?reason, 'stopAtMs': ?stopAt?.millisecondsSinceEpoch});
     } catch (_) {}
   }
 

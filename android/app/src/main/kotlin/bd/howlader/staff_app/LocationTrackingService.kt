@@ -235,8 +235,32 @@ class LocationTrackingService : Service() {
         }
     }
 
+    /** Set when the service stops because the shift is over (FR-M-118), not killed by Android. */
+    private var shiftEnded = false
+
+    private fun startForegroundCompat(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    /** The shift is over (FR-M-118): the duty flag is already gone ([TrackingBootReceiver.isOnDuty]); stop for good. */
+    private fun stopForSelf() {
+        shiftEnded = true
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(PREF_RUNNING, false).apply()
+        androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     private val gpsCheckRunnable = object : Runnable {
         override fun run() {
+            // FR-M-118: the app may be closed when the shift ends; the service checks the limit itself.
+            if (!TrackingBootReceiver.isOnDuty(this@LocationTrackingService)) {
+                stopForSelf()
+                return
+            }
             checkGpsAndUpdateNotification()
             checkPermission()
             maybeRepeatGpsAlert()
@@ -305,16 +329,17 @@ class LocationTrackingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // FR-M-118: past the end of the shift (+3 h) the service does not start again, whoever asks (Android's sticky
+        // restart included); a foreground start must still show its notification before it stops.
+        if (!TrackingBootReceiver.isOnDuty(this)) {
+            startForegroundCompat(currentNotification())
+            stopForSelf()
+            return START_NOT_STICKY
+        }
         notifTitle = intent?.getStringExtra("title") ?: notifTitle
         notifText = intent?.getStringExtra("text") ?: notifText
 
-        val notification = currentNotification()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+        startForegroundCompat(currentNotification())
 
         val reason = TrackingStates.startReason(intent?.getStringExtra("reason"), intentWasNull = intent == null)
         if (!started) {
@@ -349,7 +374,7 @@ class LocationTrackingService : Service() {
 
     override fun onDestroy() {
         // Still on duty = not stopped by the app (Android, the battery manager or the user's settings did it).
-        recordState(this, currentStateEvent(this, TrackingStates.SERVICE_STOPPED, "stopped while on duty"))
+        if (!shiftEnded) recordState(this, currentStateEvent(this, TrackingStates.SERVICE_STOPPED, "stopped while on duty"))
         getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(PREF_RUNNING, false).apply()
         super.onDestroy()
         if (instance === this) instance = null

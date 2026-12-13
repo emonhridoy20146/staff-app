@@ -41,6 +41,15 @@ const pointAtLeastEvery = Duration(minutes: 2);
 /// stops even if the staff forgot to end work).
 const afterShiftGrace = Duration(hours: 3);
 
+/// When tracking that started on business date [day] must stop: the shift end of that day plus [afterShiftGrace]
+/// (FR-M-118, CLAUDE.md §2.6). Taken from the day tracking started on, never from "now": with a shift ending at
+/// 21:00 the limit is 00:00, and read again after midnight it moved to the next day, so it never came
+/// (study 2026-12-12). [shiftEnd] is `HH:mm`.
+DateTime trackingStopAt(String day, String shiftEnd) {
+  final p = shiftEnd.split(':').map(int.parse).toList();
+  return businessDayStartUtc(day).add(Duration(hours: p[0], minutes: p[1])).add(afterShiftGrace);
+}
+
 /// Visit suggestion: stay ≥ 5 min within 60 m of a customer pin.
 const dwellForSuggestion = Duration(minutes: 5);
 const dwellRadiusM = 60;
@@ -118,12 +127,10 @@ class LocationTracker {
     if (_provider == null || !_provider!.isRunning) await _start(choice.provider, fellBack: choice.fellBack);
   }
 
-  bool _withinShift() {
-    final end = DutySettings.of(_settings).end;
-    final p = end.split(':').map(int.parse).toList();
-    final endUtc = parseBusinessDate(_clock.businessDate()).subtract(dhakaOffset).add(Duration(hours: p[0], minutes: p[1]));
-    return !_clock.nowUtc().isAfter(endUtc.add(afterShiftGrace));
-  }
+  /// The business date the running tracking started on; null while it is stopped.
+  String? _trackingDay;
+
+  bool _withinShift() => !_clock.nowUtc().isAfter(trackingStopAt(_trackingDay ?? _clock.businessDate(), DutySettings.of(_settings).end));
 
   Future<void> _start(TrackingProvider provider, {required bool fellBack}) async {
     final l = lookupAppLocalizations(Locale(_ref.read(languageCodeProvider)));
@@ -136,11 +143,12 @@ class LocationTracker {
       }
     } catch (_) {}
     _provider = provider;
+    _trackingDay ??= _clock.businessDate();
     _profile = profileFor(Activity.unknown, _config);
     _sub = provider.points.listen((p) => unawaited(handle(p)));
     // FR-M-056: the native service first, so it owns the one "on duty" notification and the
     // position stream below does not open a second one.
-    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText, reason: 'app');
+    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText, reason: 'app', stopAt: _stopAt());
     try {
       await provider.start(_profile!, notificationTitle: l.trackingNotificationTitle, notificationText: l.trackingNotificationText);
     } catch (_) {
@@ -278,7 +286,7 @@ class LocationTracker {
   Future<void> onWake(String? kind) async {
     if (!_wantRunning) return;
     final l = lookupAppLocalizations(Locale(_ref.read(languageCodeProvider)));
-    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText, reason: 'wake');
+    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText, reason: 'wake', stopAt: _stopAt());
     final p = _provider;
     if (p == null || !p.isRunning) {
       final choice = selectTrackingProvider(_settings['location.trackingProvider'] as String?, _ref.read(trackingProvidersProvider));
@@ -291,7 +299,11 @@ class LocationTracker {
     await _everyFewMinutes();
   }
 
+  /// The native service stops itself at this time, also with the app closed and after a reboot (FR-M-118).
+  DateTime _stopAt() => trackingStopAt(_trackingDay ?? _clock.businessDate(), DutySettings.of(_settings).end);
+
   Future<void> stop() async {
+    _trackingDay = null;
     _uploadTimer?.cancel();
     _heartbeatTimer?.cancel();
     _uploadTimer = null;
