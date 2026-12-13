@@ -9,6 +9,14 @@ abstract class PullHandler {
   Future<void> delete(AppDatabase db, String id, {String? reason});
 }
 
+/// FR-M-128: a pull handler whose rows a full resync (a `410`, the cursor expired) may remove. The snapshot sends
+/// everything the phone may hold, so a stored server row it did not send has left the scope while the phone missed
+/// the delete; it goes through [PullHandler.delete], which keeps anything with unsent work.
+abstract interface class SnapshotSweepable {
+  /// Server ids of the rows stored on this phone.
+  Future<Set<String>> storedServerIds(AppDatabase db);
+}
+
 /// Push side: updates the local entity after the server answered for one
 /// mutation of a type this feature owns.
 abstract class PushResultHandler {

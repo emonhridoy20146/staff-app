@@ -77,6 +77,9 @@ class FakeFieldApi implements HttpClientAdapter {
   int revokedCalls = 0;
   bool expireCursor = false;
 
+  /// Customers that left the scope while the change log lost their delete (FR-M-128): a snapshot leaves them out.
+  final outOfScope = <String>{};
+
   /// `POST /customers/{id}/refresh` calls (FR-M-063 tests).
   int customerRefreshCalls = 0;
 
@@ -1475,7 +1478,10 @@ class FakeFieldApi implements HttpClientAdapter {
         final page = _page(from, bootstrap: true);
         final end = int.parse(page.remove('nextCursor') as String);
         final more = page.remove('hasMore') as bool;
-        page['items'] = page.remove('changes');
+        page['items'] = [
+          for (final c in (page.remove('changes') as List).cast<Json>())
+            if (!(c['entity'] == 'customer' && outOfScope.contains(c['id']))) c,
+        ];
         if (bootstrapBadItem) (page['items'] as List).insert(0, {'entity': 'customer', 'op': 'upsert', 'id': 'bad-1', 'data': {'id': 'bad-1', 'name': 42}});
         if (bootstrapGarbage) return _json(200, 'not a snapshot page');
         page['nextCursor'] = more ? 'b$end' : null;

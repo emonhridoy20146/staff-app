@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-13: a full resync kept customers that had left my scope; FR-M-128; no schema or contract change)
+- After a `410` (the server's change log no longer reaches this phone's cursor), the full snapshot used to only add and update. A customer that left my scope meanwhile missed its delete and stayed on the phone for ever, visible and searchable. Now, once the snapshot is complete, each stored customer it did not send is removed through the usual leaving path (FR-M-124). One with unsent work stays, marked leaving, until that work is sent. The outbox, collections and the media queue are never touched, and a snapshot stopped part-way removes nothing. The ids seen are saved with the snapshot cursor, so a resumed snapshot still sweeps correctly.
+- Engine: `SnapshotSweepable` (customers only for now). Fake API: `outOfScope`.
+- Tests: `test/flows/resync_sweep_test.dart`.
+
 ### Fixed (study 2026-12-13: the reopened promise got no reminder; FR-M-127; no schema or contract change)
 - When the server refuses a new promise and the customer's earlier promise is open again (FR-M-125), that earlier promise's 09:00 reminder is set again, worded in the app's language. It had been cancelled when the new promise was saved, so the staff member was never reminded of the date the office still has. Set once (`reminderScheduled`), only for my own promises; a date already past is skipped.
 - Tests: `test/flows/promise_refused_test.dart`.

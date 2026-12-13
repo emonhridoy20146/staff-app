@@ -38,6 +38,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Refresh race (409, field-api 1.86.0): one retry with the stored token, never a sign-out (FR-M-114) | ✅ 2026-12-13 flow test; ☐ against field-api 1.86.0 when deployed |
 | Photo that cannot be stored: nothing saved, the person told (FR-M-126) | ✅ 2026-12-12 flow tests; ☐ on a phone with full storage |
 | Reopened promise gets its reminder back after a refusal (FR-M-127) | ✅ 2026-12-13 flow test; ☐ on a phone |
+| Full resync (410) removes customers that left my scope (FR-M-128) | ✅ 2026-12-13 flow tests; ☐ on a phone after a long offline period |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

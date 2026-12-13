@@ -154,7 +154,7 @@ RecordCollection(input):
 ### 5.3 Pull
 - After every push, and on schedule: `GET /sync/pull?cursor` loop until `hasMore=false`; handlers per entity upsert/delete in one transaction per page; cursor saved after commit.
 - Local unsynced edits win for display until their mutation completes (e.g. a queued collection still shows as "queued" even if pull brings older collection list).
-- `410 CURSOR_EXPIRED` → bootstrap (paged), keeping outbox untouched.
+- `410 CURSOR_EXPIRED` → bootstrap (paged), keeping outbox untouched. After the last page, stored rows of a `SnapshotSweepable` entity (customers) that the snapshot did not send are deleted through their pull handler, which keeps anything with unsent work (FR-M-128). A snapshot stopped part-way removes nothing; a first-login snapshot never sweeps.
 - Pull also refreshes permissions, flags, settings, cash position, server time offset.
 
 - **Fresh pull (contract 1.56.0, FR-M-088, ADR-M49):** only the user's pull gesture on Home and the customer list calls `SyncEngine.freshSync()`: "Sync now" whose first `/sync/pull` page carries `fresh=true`, so field-api runs a short ERP sync (≤ ~8 s, skipped when the last one is < 60 s old) before answering. The page's `erpSync` becomes a `FreshPullResult` (`core/sync/fresh_pull.dart`) for the result line, and `erpSync.lastSyncAt` is kept in `kv` (`sync.erpLastSyncAt`) for Home's "ERP আপডেট …" line. A failing ERP never fails the pull. Periodic, push-started and other screens' syncs never send `fresh`.
