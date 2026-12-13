@@ -243,6 +243,9 @@ String hrDayStatusText(AppLocalizations l, HrDay day) {
     'off_day_duty' => l.hrStatusOffDayDuty,
     'pending' => l.hrStatusPending,
     'not_employed' => l.hrStatusNotEmployed,
+    // FR-M-130: a day from the app's own attendance (`source: local`) may be late or on leave.
+    'late' => l.attOverrideLate,
+    'leave' => l.attOverrideLeave,
     _ => day.status,
   };
 }

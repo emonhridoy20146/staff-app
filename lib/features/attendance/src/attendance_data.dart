@@ -28,6 +28,7 @@ class AttendanceDayPullHandler implements PullHandler {
   Future<void> upsert(AppDatabase db, String id, Json d) async {
     DateTime? dt(Object? v) => v == null ? null : DateTime.parse(v as String).toUtc();
     final override = DayOverride.fromJson(d['override'], halfDay: d['halfDay'] == true);
+    final halfDay = d['halfDay'] == true || ((d['flags'] as List?)?.contains('half_day') ?? false);
     await db.into(db.attendanceDays).insertOnConflictUpdate(AttendanceDaysCompanion.insert(
           businessDate: d['businessDate'] as String,
           status: (d['status'] as String?) ?? 'not_started',
@@ -43,9 +44,9 @@ class AttendanceDayPullHandler implements PullHandler {
           // 1.55.0 (FR-ATT-015): small / big late and the half day. An older server sends neither: the kind
           // stays null and is worked out from lateMin (FR-M-087).
           lateKind: Value(LateKindX.fromWire(d['lateKind'])?.wire),
-          halfDay: Value(d['halfDay'] == true || ((d['flags'] as List?)?.contains('half_day') ?? false)),
+          halfDay: Value(halfDay),
           // 1.60.0 (FR-M-093): the admin's override (null clears an old one) and the present days the day counts.
-          countedPresent: Value((d['countedPresent'] as num?)?.toDouble()),
+          countedPresent: Value(countedPresentFromWire(d['countedPresent'], halfDay: halfDay)),
           overrideJson: Value(override == null ? null : jsonEncode(override.toJson())),
         ));
   }
@@ -398,7 +399,11 @@ extension AttendanceMonthService on AttendanceService {
     final handler = AttendanceDayPullHandler();
     await _db.transaction(() async {
       for (final d in (j['days'] as List? ?? const []).whereType<Json>()) {
-        if (d['businessDate'] is String) await handler.upsert(_db, d['businessDate'] as String, d);
+        // FR-M-130: one day the phone cannot read is skipped; it never drops the rest of the month.
+        if (d['businessDate'] is! String) continue;
+        try {
+          await handler.upsert(_db, d['businessDate'] as String, d);
+        } catch (_) {}
       }
       await _db.kvSet(_monthKey(month), jsonEncode({
         'summary': j['summary'],

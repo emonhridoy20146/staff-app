@@ -403,6 +403,17 @@ class DayOverride {
   Map<String, dynamic> toJson() => {'status': status, 'reason': reason, 'byName': byName, 'at': at?.toIso8601String(), 'halfDay': halfDay, if (fromErp) 'source': 'erp'};
 }
 
+/// FR-M-130: the server's `countedPresent` as the phone stores it. The contract (1.60.0) sends a boolean: true is a
+/// present day (half of one on a half day), false is none. Until this fix the phone read it as a number, threw on
+/// every server day and stored none of them (owner report 2026-12-13: past days "no data", absent days missing). A
+/// number (an older fixture) is kept; anything else is null (worked out from the day).
+double? countedPresentFromWire(Object? v, {required bool halfDay}) => switch (v) {
+      true => halfDay ? 0.5 : 1,
+      false => 0,
+      num n => n.toDouble(),
+      _ => null,
+    };
+
 /// How much of a present day a stored day counts: the server's `countedPresent` when it sent one (1.60.0), otherwise
 /// worked out from the day (a work-in is a present day, half of one on a half day).
 double countedPresentOf({required double? counted, required DateTime? firstIn, required bool halfDay}) =>
