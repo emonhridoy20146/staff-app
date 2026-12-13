@@ -39,11 +39,47 @@ class NativeTrackingService {
   /// [reason] becomes `service_started.reason` on the native side (FR-M-090): duty_start, app_open, wake, …
   /// [stopAt]: the service stops by itself at this time and is not restarted after it (reboot, wake push), also
   /// while the app is closed (FR-M-118).
-  static Future<void> start({required String title, required String text, String? reason, DateTime? stopAt}) async {
+  /// FR-M-132: [since] (duty start), [waiting] (items not yet synced) and [labels] (the notification's words in the
+  /// app's language, see [DutyNoticeLabels]) feed the ongoing notification.
+  static Future<void> start({
+    required String title,
+    required String text,
+    String? reason,
+    DateTime? stopAt,
+    DateTime? since,
+    int? waiting,
+    Map<String, String>? labels,
+  }) async {
     try {
-      await _channel.invokeMethod('startNativeTracking', {'title': title, 'text': text, 'reason': ?reason, 'stopAtMs': ?stopAt?.millisecondsSinceEpoch});
+      await _channel.invokeMethod('startNativeTracking', {
+        'title': title,
+        'text': text,
+        'reason': ?reason,
+        'stopAtMs': ?stopAt?.millisecondsSinceEpoch,
+        'sinceMs': since?.millisecondsSinceEpoch ?? 0,
+        'waiting': ?waiting,
+        'labels': ?labels,
+      });
     } catch (_) {}
   }
+
+  /// FR-M-132: updates what the ongoing notification shows (only the values given).
+  static Future<void> updateStatus({DateTime? since, int? waiting, Map<String, String>? labels}) async {
+    try {
+      await _channel.invokeMethod('updateTrackingStatus', {
+        'sinceMs': ?since?.millisecondsSinceEpoch,
+        'waiting': ?waiting,
+        'labels': ?labels,
+      });
+    } catch (_) {}
+  }
+
+  /// FR-M-132: false when notifications (or the duty channel) are turned off, so the duty notification is hidden;
+  /// null when unknown.
+  static Future<bool?> probeDutyNotificationsShown() => _probe<bool>('areDutyNotificationsShown');
+
+  /// Opens the app's notification settings.
+  static Future<void> openNotificationSettings() async => _probe<bool>('openNotificationSettings');
 
   static Future<void> stop() async {
     try {

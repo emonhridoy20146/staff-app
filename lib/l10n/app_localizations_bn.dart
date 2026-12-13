@@ -7874,4 +7874,36 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noticesAllOfficeBody => 'আপনার এলাকায় পাঠানো প্রতিটি নোটিশ, কে পড়েছেন তা সহ';
+
+  @override
+  String dutyNoticeSince(String time) {
+    return 'ডিউটি শুরু $time';
+  }
+
+  @override
+  String dutyNoticeGpsOn(String m) {
+    return 'GPS চালু (±$m মি.)';
+  }
+
+  @override
+  String get dutyNoticeGpsWeak => 'GPS দুর্বল';
+
+  @override
+  String get dutyNoticeGpsOff => 'GPS বন্ধ';
+
+  @override
+  String dutyNoticeLastSent(String time) {
+    return 'শেষ পাঠানো $time';
+  }
+
+  @override
+  String get dutyNoticeNotSent => 'এখনও কিছু পাঠানো হয়নি';
+
+  @override
+  String dutyNoticeWaiting(String n) {
+    return '$nটি পাঠানোর অপেক্ষায়';
+  }
+
+  @override
+  String get trackHealthNotifications => 'ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।';
 }

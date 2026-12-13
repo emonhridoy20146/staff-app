@@ -179,10 +179,18 @@ class TrackingHealthBanner extends ConsumerWidget {
       TrackingIssue.notRunning => (l.trackHealthOff, BannerTone.danger, Icons.location_off_rounded),
       TrackingIssue.authRefused => (l.trackHealthAuth, BannerTone.warning, Icons.sync_problem_rounded),
       TrackingIssue.batteryOptimised => (l.trackHealthBattery, BannerTone.warning, Icons.battery_alert_rounded),
+      TrackingIssue.notificationsHidden => (l.trackHealthNotifications, BannerTone.warning, Icons.notifications_off_rounded),
     };
     return Semantics(
       liveRegion: true,
-      child: InfoBanner(key: const Key('tracking-health-banner'), icon: icon, tone: tone, text: text, onTap: () => context.push('/location/background-setup')),
+      child: InfoBanner(
+        key: const Key('tracking-health-banner'),
+        icon: icon,
+        tone: tone,
+        text: text,
+        // FR-M-132: straight to the app's notification settings.
+        onTap: issue == TrackingIssue.notificationsHidden ? NativeTrackingService.openNotificationSettings : () => context.push('/location/background-setup'),
+      ),
     );
   }
 }

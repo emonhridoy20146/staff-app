@@ -18,7 +18,9 @@ import '../../../core/location/tracking/tracking_provider.dart';
 import '../../../core/location/tracking/tracking_token.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
+import '../../../core/format/digits.dart' show DigitStyle;
 import '../../../core/settings/duty_settings.dart';
+import '../../../core/settings/ui_prefs.dart' show fmtProvider;
 import '../../../core/time/clock.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../attendance/attendance.dart';
@@ -148,7 +150,15 @@ class LocationTracker {
     _sub = provider.points.listen((p) => unawaited(handle(p)));
     // FR-M-056: the native service first, so it owns the one "on duty" notification and the
     // position stream below does not open a second one.
-    await NativeTrackingService.start(title: l.trackingNotificationTitle, text: l.trackingNotificationText, reason: 'app', stopAt: _stopAt());
+    await NativeTrackingService.start(
+      title: l.trackingNotificationTitle,
+      text: l.trackingNotificationText,
+      reason: 'app',
+      stopAt: _stopAt(),
+      // FR-M-132: on duty since, what waits to sync, and the words of the notification.
+      since: _ref.read(todayAttendanceProvider).value?.firstIn,
+      labels: dutyNoticeLabels(l, _ref.read(fmtProvider).digits),
+    );
     try {
       await provider.start(_profile!, notificationTitle: l.trackingNotificationTitle, notificationText: l.trackingNotificationText);
     } catch (_) {
@@ -534,6 +544,21 @@ final locationTrackerProvider = Provider<LocationTracker>((ref) {
   return t;
 });
 
+/// FR-M-132: the ongoing duty notification's words in the app's language. The native side fills `{time}`, `{m}`
+/// and `{n}` (Dhaka time, the app's digits).
+Map<String, String> dutyNoticeLabels(AppLocalizations l, DigitStyle digits) => {
+      'title': l.trackingNotificationTitle,
+      'since': l.dutyNoticeSince('{time}'),
+      'gpsOn': l.dutyNoticeGpsOn('{m}'),
+      'gpsWeak': l.dutyNoticeGpsWeak,
+      'gpsOff': l.dutyNoticeGpsOff,
+      'lastSent': l.dutyNoticeLastSent('{time}'),
+      'notSent': l.dutyNoticeNotSent,
+      'waiting': l.dutyNoticeWaiting('{n}'),
+      'footer': l.trackingNotificationText,
+      'digits': digits == DigitStyle.bangla ? 'bn' : 'latin',
+    };
+
 /// Background wiring: re-evaluate whenever duty status, flags or settings
 /// change. Watched by the app root.
 final locationBackgroundProvider = Provider<void>((ref) {
@@ -557,8 +582,22 @@ final locationBackgroundProvider = Provider<void>((ref) {
   });
   ref.listen(serverSettingsProvider, (_, _) => go());
   ref.listen(accessProvider, (_, _) => go());
+  // FR-M-132: the notification shows how much waits to sync, when duty began, and follows the app's language.
+  ref.listen(_waitingToSyncProvider, (_, next) {
+    if (tracker.isRunning && next.value != null) unawaited(NativeTrackingService.updateStatus(waiting: next.value));
+  });
+  ref.listen(todayAttendanceProvider.select((v) => v.value?.firstIn), (_, firstIn) {
+    if (tracker.isRunning && firstIn != null) unawaited(NativeTrackingService.updateStatus(since: firstIn));
+  });
+  ref.listen(fmtProvider, (_, f) {
+    if (tracker.isRunning) {
+      unawaited(NativeTrackingService.updateStatus(labels: dutyNoticeLabels(lookupAppLocalizations(Locale(ref.read(languageCodeProvider))), f.digits)));
+    }
+  });
   go();
 });
+
+final _waitingToSyncProvider = StreamProvider<int>((ref) => ref.watch(outboxReaderProvider).watchPendingCount());
 
 final _unsentAttendanceProvider = StreamProvider<int>((ref) => ref.watch(outboxReaderProvider).watchUnsentOf('attendance_event'));
 

@@ -2457,5 +2457,17 @@
   "promiseStatusRejected": "সার্ভার নেয়নি",
   "photoNotSaved": "ছবি ফোনে রাখা যায়নি, তাই কিছুই সেভ হয়নি। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।",
   "noticesAllOffice": "অফিসের সব নোটিশ",
-  "noticesAllOfficeBody": "আপনার এলাকায় পাঠানো প্রতিটি নোটিশ, কে পড়েছেন তা সহ"
+  "noticesAllOfficeBody": "আপনার এলাকায় পাঠানো প্রতিটি নোটিশ, কে পড়েছেন তা সহ",
+  "dutyNoticeSince": "ডিউটি শুরু {time}",
+  "@dutyNoticeSince": {"placeholders": {"time": {"type": "String"}}},
+  "dutyNoticeGpsOn": "GPS চালু (±{m} মি.)",
+  "@dutyNoticeGpsOn": {"placeholders": {"m": {"type": "String"}}},
+  "dutyNoticeGpsWeak": "GPS দুর্বল",
+  "dutyNoticeGpsOff": "GPS বন্ধ",
+  "dutyNoticeLastSent": "শেষ পাঠানো {time}",
+  "@dutyNoticeLastSent": {"placeholders": {"time": {"type": "String"}}},
+  "dutyNoticeNotSent": "এখনও কিছু পাঠানো হয়নি",
+  "dutyNoticeWaiting": "{n}টি পাঠানোর অপেক্ষায়",
+  "@dutyNoticeWaiting": {"placeholders": {"n": {"type": "String"}}},
+  "trackHealthNotifications": "ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।"
 }

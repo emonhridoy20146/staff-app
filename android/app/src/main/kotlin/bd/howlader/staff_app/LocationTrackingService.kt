@@ -32,7 +32,10 @@ import java.util.concurrent.TimeUnit
 class LocationTrackingService : Service() {
 
     companion object {
-        const val CHANNEL_ID = "duty_tracking"
+        /** FR-M-132: default importance without sound, so it sits in the status bar (the old LOW "duty_tracking"
+         *  channel was filed under "Silent" and easily missed). A channel's importance can't change once made. */
+        const val CHANNEL_ID = "duty_status"
+        private const val OLD_CHANNEL_ID = "duty_tracking"
         const val CHANNEL_ID_WARNING = "duty_tracking_warning"
         const val NOTIFICATION_ID = 7701
         const val POINTS_FILE = "native_location_points.jsonl"
@@ -52,6 +55,11 @@ class LocationTrackingService : Service() {
         /** "Marked running" flag: set while the service runs, cleared by an orderly stop (killed-service detection). */
         private const val PREF_RUNNING = "service_running"
         private const val PREF_PERMISSION = "last_permission"
+        /** FR-M-132: what the ongoing notification shows (see [DutyStatus]). */
+        private const val PREF_SINCE_MS = "duty_since_ms"
+        private const val PREF_LAST_SENT_MS = "last_sent_ms"
+        private const val PREF_WAITING = "waiting_sync"
+        private const val PREF_LABELS = "status_labels"
 
         /** [reason] goes into `service_started.reason` (duty_start, app_open, wake, boot, …). */
         fun start(context: Context, title: String, text: String, reason: String? = null) {
@@ -108,6 +116,19 @@ class LocationTrackingService : Service() {
             if (!reauthText.isNullOrBlank()) editor.putString("reauth_text", reauthText)
             editor.apply()
             instance?.refreshNotification()
+        }
+
+        /**
+         * FR-M-132: what the ongoing notification shows, from the app: when duty began ([sinceMs], 0 = unknown), how
+         * much is waiting to sync ([waiting], null = unchanged) and the words in the app's language ([labels]).
+         */
+        fun updateStatus(context: Context, sinceMs: Long?, waiting: Int?, labels: Map<String, String?>?) {
+            val e = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            if (sinceMs != null) e.putLong(PREF_SINCE_MS, sinceMs)
+            if (waiting != null) e.putInt(PREF_WAITING, waiting)
+            if (labels != null) e.putString(PREF_LABELS, JSONObject(labels.filterValues { it != null }).toString())
+            e.apply()
+            instance?.let { s -> s.handler.post { s.refreshNotification() } }
         }
 
         /** Duty end / logout: forget the token. Buffered points stay in [POINTS_FILE]. */
@@ -207,11 +228,12 @@ class LocationTrackingService : Service() {
 
     private var locationManager: LocationManager? = null
     private var wakeLock: PowerManager.WakeLock? = null
-    private val handler = Handler(Looper.getMainLooper())
+    internal val handler = Handler(Looper.getMainLooper())
     private var gpsWasOn: Boolean? = null
     private var lastPermission: String? = null
     private var lastMock = false
     private var lastPointAtMs: Long? = null
+    private var lastAccuracyM: Float? = null
     private var lastGpsAlertAtMs: Long? = null
     private var started = false
     private var notifTitle = "On duty"
@@ -273,6 +295,8 @@ class LocationTrackingService : Service() {
     private val heartbeatRunnable = object : Runnable {
         override fun run() {
             if (TrackingStates.heartbeatFixDue(lastPointAtMs, System.currentTimeMillis())) requestOneFix()
+            // FR-M-132: "GPS weak" and the times stay current while nothing else changes.
+            refreshNotification()
             handler.postDelayed(this, HEARTBEAT_CHECK_MS)
         }
     }
@@ -500,11 +524,13 @@ class LocationTrackingService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val normalChannel = NotificationChannel(
                 CHANNEL_ID,
-                "Duty tracking",
-                NotificationManager.IMPORTANCE_LOW
+                "Duty status",
+                NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Shows while your location is being tracked during duty"
+                description = "Shows while you are on duty: GPS, last location sent, items waiting to sync"
                 setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
             }
 
             val warningChannel = NotificationChannel(
@@ -520,6 +546,7 @@ class LocationTrackingService : Service() {
             }
 
             val nm = getSystemService(NotificationManager::class.java)
+            try { nm.deleteNotificationChannel(OLD_CHANNEL_ID) } catch (_: Exception) {}
             nm.createNotificationChannel(normalChannel)
             nm.createNotificationChannel(warningChannel)
         }
@@ -532,13 +559,27 @@ class LocationTrackingService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val authFailed = isAuthFailed(this)
-        val reauth = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("reauth_text", null)
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val reauth = prefs.getString("reauth_text", null)
             ?: "লাইভ লোকেশন পাঠানো যাচ্ছে না। অ্যাপটি একবার খুলুন। / Live location can't be sent. Please open the app once."
-        val text = if (authFailed) reauth else notifText
+        // FR-M-132: on duty since, GPS state, last sent, waiting to sync.
+        val sinceMs = prefs.getLong(PREF_SINCE_MS, 0L).takeIf { it > 0L }
+        val status = DutyStatus.text(
+            labels = statusLabels(),
+            sinceMs = sinceMs,
+            gps = DutyStatus.gpsOf(isGpsEnabled(), lastAccuracyM, lastPointAtMs, System.currentTimeMillis()),
+            accuracyM = lastAccuracyM,
+            // A point sent on an earlier duty (yesterday) is not "last sent" of this one.
+            lastSentAtMs = prefs.getLong(PREF_LAST_SENT_MS, 0L).takeIf { it > 0L && (sinceMs == null || it >= sinceMs) },
+            waiting = prefs.getInt(PREF_WAITING, 0),
+        )
+        val text = if (authFailed) reauth else status.line
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(if (authFailed) "⚠️ $notifTitle" else "✅ $notifTitle")
+            .setContentTitle(if (authFailed) "⚠️ ${status.title}" else "✅ ${status.title}")
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(if (authFailed) "$notifText\n$reauth" else notifText))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (authFailed) "${status.big}\n$reauth" else status.big))
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setOngoing(true)
             .setContentIntent(pendingIntent)
@@ -546,6 +587,17 @@ class LocationTrackingService : Service() {
             .setColorized(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
+    }
+
+    private fun statusLabels(): DutyStatus.Labels {
+        val json = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(PREF_LABELS, null)
+            ?: return DutyStatus.Labels(title = notifTitle, footer = notifText)
+        return try {
+            val o = JSONObject(json)
+            DutyStatus.Labels.of(o.keys().asSequence().associateWith { k -> o.optString(k) })
+        } catch (_: Exception) {
+            DutyStatus.Labels(title = notifTitle, footer = notifText)
+        }
     }
 
     private fun buildWarningNotification(): Notification {
@@ -605,6 +657,10 @@ class LocationTrackingService : Service() {
 
     private fun onFix(location: Location) {
         lastPointAtMs = System.currentTimeMillis()
+        val wasWeak = lastAccuracyM == null || lastAccuracyM!! > DutyStatus.WEAK_ACCURACY_M
+        lastAccuracyM = if (location.hasAccuracy()) location.accuracy else null
+        // FR-M-132: the GPS line follows the fix at once when it turns weak or good again.
+        if (wasWeak != (lastAccuracyM == null || lastAccuracyM!! > DutyStatus.WEAK_ACCURACY_M)) refreshNotification()
         @Suppress("DEPRECATION")
         val mock = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) location.isMock else location.isFromMockProvider
         if (TrackingStates.mockChange(lastMock, mock)) {
@@ -738,6 +794,11 @@ class LocationTrackingService : Service() {
             if (response.isSuccessful) {
                 response.close()
                 setAuthFailed(false)
+                if (withPoints) {
+                    // FR-M-132: "last sent" in the notification.
+                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putLong(PREF_LAST_SENT_MS, System.currentTimeMillis()).apply()
+                    handler.post { refreshNotification() }
+                }
                 return
             }
 

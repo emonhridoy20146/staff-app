@@ -75,6 +75,22 @@ void main() {
     await done(t, h);
   });
 
+  testWidgets('FR-M-132: notifications turned off while tracking runs: a warning line', (t) async {
+    final (h, _) = await start(t, onDuty: true, probe: const DeviceTrackingProbe(nativeRunning: true, batteryOptimised: false, notificationsShown: false));
+    expect(find.text('ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।'), findsOneWidget);
+    await done(t, h);
+  });
+
+  test('FR-M-132: hidden notifications rank after the problems that stop tracking', () {
+    DeviceTrackingProbe p({bool? running, bool? battery, bool? shown}) => DeviceTrackingProbe(nativeRunning: running, batteryOptimised: battery, notificationsShown: shown);
+    TrackingIssue? f(DeviceTrackingProbe probe, {bool onDuty = true}) => trackingIssueFor(onDuty: onDuty, locationOn: true, trackerRunning: true, probe: probe);
+    expect(f(p(running: true, shown: false)), TrackingIssue.notificationsHidden);
+    expect(f(p(running: true, battery: true, shown: false)), TrackingIssue.batteryOptimised);
+    expect(f(p(running: false, shown: false)), TrackingIssue.notRunning);
+    expect(f(p(running: true, shown: null)), isNull, reason: 'unknown is never a problem');
+    expect(f(p(running: true, shown: false), onDuty: false), isNull, reason: 'off duty: nothing (CLAUDE.md §2.6)');
+  });
+
   testWidgets('off duty: no tracking line at all, whatever the phone says', (t) async {
     final (h, _) = await start(t, onDuty: false, probe: const DeviceTrackingProbe(nativeRunning: false, batteryOptimised: true));
     expect(find.byKey(const Key('tracking-health-banner')), findsNothing);
