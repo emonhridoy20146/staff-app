@@ -131,7 +131,9 @@ Future<void> undoRefusedPromise(AppDatabase db, String clientId) async {
           ..limit(1))
         .getSingleOrNull();
     if (back != null) {
-      await (db.update(db.promises)..where((t) => t.clientId.equals(back!.clientId))).write(const PromisesCompanion(status: Value('open')));
+      // Its reminder was cancelled when it was superseded; [cancelRefusedPromiseReminders] sets it again.
+      await (db.update(db.promises)..where((t) => t.clientId.equals(back!.clientId)))
+          .write(const PromisesCompanion(status: Value('open'), reminderScheduled: Value(false)));
     }
   }
   final open = back ?? (stillOpen.isEmpty ? null : stillOpen.first);
@@ -146,12 +148,35 @@ Future<void> undoRefusedPromise(AppDatabase db, String clientId) async {
 
 /// FR-M-125: the local reminders of promises the server refused are cancelled (a push handler cannot reach the
 /// scheduler, so the app calls this after each sync). Cancelling twice is harmless.
-Future<int> cancelRefusedPromiseReminders(AppDatabase db, ReminderScheduler reminders) async {
+/// FR-M-127: the earlier promise a refusal opened again lost its reminder when it was superseded, so with
+/// [reminderText] (the app's language) its reminder is set again, once. Only my own promises (not a colleague's)
+/// of a customer with a refused promise; a date already past is skipped by the scheduler.
+Future<int> cancelRefusedPromiseReminders(
+  AppDatabase db,
+  ReminderScheduler reminders, {
+  ({String title, String body}) Function(PromiseRow p, CustomerRow? c)? reminderText,
+}) async {
   final refused = await (db.select(db.promises)..where((t) => t.status.equals('rejected'))).get();
   for (final p in refused) {
     try {
       await reminders.cancel(reminderIdFor(p.clientId));
     } catch (_) {}
+  }
+  if (reminderText != null && refused.isNotEmpty) {
+    final customers = {for (final p in refused) p.customerId};
+    final reopened = await (db.select(db.promises)
+          ..where((t) => t.customerId.isIn(customers) & t.status.equals('open') & t.reminderScheduled.equals(false) & t.createdByName.isNull()))
+        .get();
+    for (final p in reopened) {
+      final c = await (db.select(db.customers)..where((t) => t.serverId.equals(p.customerId))).getSingleOrNull();
+      final text = reminderText(p, c);
+      try {
+        await reminders.schedulePromise(id: reminderIdFor(p.clientId), businessDate: p.promisedDate, title: text.title, body: text.body);
+        await (db.update(db.promises)..where((t) => t.clientId.equals(p.clientId))).write(const PromisesCompanion(reminderScheduled: Value(true)));
+      } catch (_) {
+        // Best effort, as when saving (notification permission may be denied).
+      }
+    }
   }
   return refused.length;
 }
