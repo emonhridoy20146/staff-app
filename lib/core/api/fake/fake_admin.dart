@@ -26,6 +26,8 @@ class FakeAdmin {
     'task.view', 'task.manage',
     // 1.48.0 (FR-M-136).
     'request.view', 'request.manage', 'request.important.manage',
+    // FR-M-138.
+    'assignment.view', 'assignment.manage',
   ];
 
   /// Every `GET /reports/staff-activity` query.
@@ -564,11 +566,12 @@ class FakeAdmin {
         ('POST', _) when RegExp(r'^/tags/review-queue/[^/]+/decision$').hasMatch(path) => 'tag.approve',
         ('POST', _) when RegExp(r'^/devices/[^/]+/approve$').hasMatch(path) => 'device.manage',
         ('GET', _) when RegExp(r'^/users/[^/]+(/device-health)?$').hasMatch(path) => path.endsWith('/device-health') ? 'attendance.view' : 'user.view',
-        _ => _moreKey(method, path) ?? _taskKey(method, path),
+        _ => _moreKey(method, path) ?? _taskKey(method, path) ?? _moveKey(method, path, q),
       };
 
   (int, Object?) _ops(String method, String path, Map<String, dynamic> q, Json body) {
     if (_taskKey(method, path) != null) return _taskRoute(method, path, q, body);
+    if (_moveKey(method, path, q) != null) return _moveRoute(method, path, q, body);
     if (_moreKey(method, path) != null) return _more(method, path, q, body);
     final seg = path.split('/');
     final id = seg.length > 2 ? seg[2] : '';
@@ -1119,5 +1122,79 @@ class FakeAdmin {
     tasks[t['id'] as String] = next;
     decisions.add('task-$action ${t['id']}${action == 'reject' ? ' $reason' : ''}');
     return (200, _taskOut(next));
+  }
+
+  // ── Moving customers to another staff member (FR-M-138) ──────────────────
+
+  /// Who holds each customer (the primary staff member), by customer id.
+  final customerOwners = <String, String>{
+    'c-2001': 'u-fs-021', 'c-2002': 'u-fs-021', 'c-2003': 'u-fs-021', 'c-2004': 'u-fs-021', 'c-2005': 'u-fs-021', //
+    'c-2101': 'u-fs-022', 'c-2102': 'u-fs-022',
+  };
+
+  /// Customers the server leaves as they are on a move (out of the caller's scope by now): counted as skipped.
+  final moveOutOfScope = <String>{};
+
+  /// Every `POST /assignments/bulk` body.
+  final moveBodies = <Json>[];
+
+  /// The next move is refused once with this status and rule (e.g. 409 / 422).
+  ({int status, String rule})? moveRefusal;
+
+  static const _moveCustomerRows = <String, (String, String, int)>{
+    'c-2001': ('আব্দুল করিম', 'Abdul Karim', 1250000),
+    'c-2002': ('ফাতেমা বেগম', 'Fatema Begum', 480000),
+    'c-2003': ('রহিমা খাতুন', 'Rahima Khatun', 0),
+    'c-2004': ('হাসান আলী', 'Hasan Ali', 2300000),
+    'c-2005': ('জামাল হোসেন', 'Jamal Hossain', 75000),
+    'c-2101': ('কামরুন নাহার', 'Kamrun Nahar', 310000),
+    'c-2102': ('মোস্তফা কামাল', 'Mostafa Kamal', 990000),
+  };
+
+  String? _moveKey(String method, String path, Map<String, dynamic> q) => switch ((method, path)) {
+        ('GET', '/customers') when q['assignedTo'] != null => 'customer.view',
+        ('POST', '/assignments/bulk') => 'assignment.manage',
+        _ => null,
+      };
+
+  (int, Object?) _moveRoute(String method, String path, Map<String, dynamic> q, Json body) {
+    if (method == 'GET') {
+      final who = q['assignedTo'] as String;
+      final rows = [
+        for (final e in customerOwners.entries)
+          if (e.value == who)
+            {
+              'id': e.key, 'code': 'C-${e.key.substring(2)}', //
+              'name': {'bn': _moveCustomerRows[e.key]!.$1, 'en': _moveCustomerRows[e.key]!.$2},
+              'totalOutstandingPoisha': _moveCustomerRows[e.key]!.$3, 'areaName': {'bn': 'বাজার এলাকা', 'en': 'Bazar area'},
+              'assignee': {'id': who, 'name': (staff.firstWhere((u) => u['id'] == who)['name'] as Json)['bn']},
+            },
+      ]..sort((a, b) => ((a['name'] as Json)['en'] as String).compareTo((b['name'] as Json)['en'] as String));
+      return (200, {'items': rows, 'nextCursor': null});
+    }
+    moveBodies.add(body);
+    if (failNextDecision) {
+      failNextDecision = false;
+      return _problem(503, 'ERP_UNAVAILABLE');
+    }
+    if (moveRefusal case final r?) {
+      moveRefusal = null;
+      return _problem(r.status, r.status == 409 ? 'CONFLICT' : 'BUSINESS_RULE', {'rule': r.rule});
+    }
+    final ids = [for (final i in (body['customerIds'] as List?) ?? const []) '$i'];
+    if (ids.isEmpty || ids.length > 1000) return _problem(400, 'VALIDATION_FAILED');
+    final user = staff.where((u) => u['id'] == body['userId']).firstOrNull;
+    if (user == null || user['role'] != 'field_staff' || (userActive[user['id']] ?? user['active']) == false) return _problem(404, 'NOT_FOUND');
+    var assigned = 0, skipped = 0;
+    for (final id in ids) {
+      if (!customerOwners.containsKey(id) || customerOwners[id] == user['id'] || moveOutOfScope.contains(id)) {
+        skipped++;
+      } else {
+        customerOwners[id] = user['id'] as String;
+        assigned++;
+      }
+    }
+    decisions.add('move ${user['id']} ${ids.join(',')} ${body['reason']}');
+    return (200, {'assigned': assigned, 'skipped': skipped});
   }
 }

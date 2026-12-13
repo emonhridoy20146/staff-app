@@ -84,6 +84,9 @@ abstract final class Perm {
   // Tasks from the office (contract 1.20.0, FR-M-135): see and give / verify / reject / cancel.
   static const taskView = 'task.view';
   static const taskManage = 'task.manage';
+  // Assignments (FR-ASG-002/003, FR-M-138): see who holds which customers; move customers to another staff member.
+  static const assignmentView = 'assignment.view';
+  static const assignmentManage = 'assignment.manage';
 
   static const all = [
     customerView, customerLocationPropose, customerLocationApprove, customerPhoneManage, tagView, tagSet, collectionRecord, collectionView, //
@@ -93,7 +96,7 @@ abstract final class Perm {
     collectionVoid, collectionResolve, inboxView, tagApprove, deviceManage, targetView, attendanceManage,
     payrollView, settingsManage, notificationBroadcast, auditView, userManage, erpSync, targetManage,
     customerAddressRequest, customerAddressApprove, customerAddressManage, customerPhoneChange, taskView, taskManage,
-    requestView, requestManage, requestImportantManage,
+    requestView, requestManage, requestImportantManage, assignmentView, assignmentManage,
   ];
 }
 

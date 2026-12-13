@@ -13,6 +13,7 @@ import 'src/admin_more_screens.dart';
 import 'src/admin_ops_screens.dart';
 import 'src/admin_people_screens.dart';
 import 'src/admin_pin_screens.dart';
+import 'src/admin_reassign_screen.dart';
 import 'src/admin_requests_screens.dart';
 import 'src/admin_stats_domain.dart' show StatsKind, StatsPeriod, statsKindOf;
 import 'src/admin_stats_screens.dart';
@@ -28,6 +29,7 @@ import 'src/admin_visits_screen.dart';
 /// quality, notices, audit log, settings (read only), the ERP link and staff account actions. FR-M-135: tasks from
 /// the office (check what staff marked done, give a new task). FR-M-136: staff requests (assign, forward, resolve,
 /// close, reopen, comment). FR-M-137: the branch's attendance month summary.
+/// FR-M-138: moving a staff member's customers to another.
 ///
 /// Online only (an ADR-M08 exception): every screen reads the contract's admin routes through `FieldApi`, nothing
 /// is queued or stored in the database, and offline shows the last answer with its time or "needs internet".
@@ -60,6 +62,8 @@ final adminManifest = FeatureManifest(
     GoRoute(path: '/admin/pins/:id', builder: (_, st) => AdminPinReviewScreen(id: st.pathParameters['id']!)),
     GoRoute(path: '/admin/staff', builder: (_, _) => const AdminStaffScreen()),
     GoRoute(path: '/admin/staff/:id', builder: (_, st) => AdminStaffDetailScreen(userId: st.pathParameters['id']!, month: st.uri.queryParameters['month'])),
+    // FR-M-138: move a staff member's customers to another (assignment.manage).
+    GoRoute(path: '/admin/staff/:id/move-customers', builder: (_, st) => AdminMoveCustomersScreen(userId: st.pathParameters['id']!, name: st.uri.queryParameters['name'])),
     GoRoute(path: '/admin/targets', builder: (_, _) => const AdminTargetsScreen()),
     // FR-M-135 (contract 1.20.0): tasks from the office — the check of what staff marked done, and new tasks.
     GoRoute(path: '/admin/tasks', builder: (_, st) => AdminTasksScreen(tab: st.uri.queryParameters['tab'])),

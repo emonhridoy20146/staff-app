@@ -14527,6 +14527,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No absent day'**
   String get adminAttSumNoAbsent;
+
+  /// No description provided for @adminMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move customers'**
+  String get adminMoveTitle;
+
+  /// No description provided for @adminMoveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Move customers to another staff member'**
+  String get adminMoveOpen;
+
+  /// No description provided for @adminMoveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'s customers: {n}'**
+  String adminMoveFrom(String name, String n);
+
+  /// No description provided for @adminMoveReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Who gets them'**
+  String get adminMoveReceiver;
+
+  /// No description provided for @adminMovePickReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick who gets them'**
+  String get adminMovePickReceiver;
+
+  /// No description provided for @adminMoveSamePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'They cannot go to the same person. Pick someone else.'**
+  String get adminMoveSamePerson;
+
+  /// No description provided for @adminMovePickCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one customer'**
+  String get adminMovePickCustomers;
+
+  /// No description provided for @adminMoveTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {n} customers can be moved at a time'**
+  String adminMoveTooMany(String n);
+
+  /// No description provided for @adminMoveReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get adminMoveReason;
+
+  /// No description provided for @adminMoveReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason of at least 3 characters.'**
+  String get adminMoveReasonError;
+
+  /// No description provided for @adminMoveNoCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'This staff member has no customers'**
+  String get adminMoveNoCustomers;
+
+  /// No description provided for @adminMoveFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by name or code'**
+  String get adminMoveFilterHint;
+
+  /// No description provided for @adminMoveSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all ({n})'**
+  String adminMoveSelectAll(String n);
+
+  /// No description provided for @adminMoveDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {amount}'**
+  String adminMoveDue(String amount);
+
+  /// No description provided for @adminMovePicked.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} customers picked'**
+  String adminMovePicked(String n);
+
+  /// No description provided for @adminMoveSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Move customers'**
+  String get adminMoveSend;
+
+  /// No description provided for @adminMoveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the customers?'**
+  String get adminMoveConfirmTitle;
+
+  /// No description provided for @adminMoveConfirmLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} customers will move from {from} to {to}'**
+  String adminMoveConfirmLine(String n, String from, String to);
+
+  /// No description provided for @adminMoveReasonLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String adminMoveReasonLine(String reason);
+
+  /// No description provided for @adminMoveSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers moved'**
+  String get adminMoveSent;
+
+  /// No description provided for @adminMoveResultAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} customers moved.'**
+  String adminMoveResultAll(String n);
+
+  /// No description provided for @adminMoveResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} customers moved. {skipped} were not moved: they were already with that person, or outside your scope.'**
+  String adminMoveResult(String n, String skipped);
+
+  /// No description provided for @adminMoveNoReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'No other field staff to give them to'**
+  String get adminMoveNoReceiver;
+
+  /// No description provided for @adminRuleAssignmentChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'These customers\' assignments changed meanwhile. Check the list again.'**
+  String get adminRuleAssignmentChanged;
 }
 
 class _AppLocalizationsDelegate
