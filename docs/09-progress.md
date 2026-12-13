@@ -41,6 +41,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Full resync (410) removes customers that left my scope (FR-M-128) | ✅ 2026-12-13 flow tests; ☐ on a phone after a long offline period |
 | Office lists read every page: visits, promises, inbox (FR-M-129) | ✅ 2026-12-13 unit test; ☐ on a branch with more than 100 visits a day |
 | Attendance month shows every past day, absent included (FR-M-130) | ✅ 2026-12-13 flow tests; ☐ on the owner's phone with a real month |
+| Office users reach all notices with read counts (FR-M-131) | ✅ 2026-12-13 flow tests; ☐ adopt `GET /broadcasts/{id}` and the broadcast snapshot (field-api 1.93.0) |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

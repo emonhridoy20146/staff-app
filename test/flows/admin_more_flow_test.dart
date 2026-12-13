@@ -67,9 +67,11 @@ void main() {
   testWidgets('notices: who read it, and a new notice is sent after a confirmation', (t) async {
     final h = await open(t, '/admin/notices');
     expect(find.textContaining('4 জনের 3 জন পড়েছেন'), findsOneWidget);
+    expect(find.textContaining('শুক্রবার অফিস বন্ধ থাকবে।'), findsOneWidget, reason: 'FR-M-131: the list shows what the notice says');
     await t.tap(find.byKey(const Key('admin-notice-bc-1')));
     await settle(t);
     expect(find.text('এখনো পড়েননি'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('admin-notice-body')), matching: find.text('শুক্রবার অফিস বন্ধ থাকবে।')), findsOneWidget);
     h.read(routerProvider).go('/admin/notices/new');
     await settle(t);
     await t.tap(find.byKey(const Key('admin-notice-send')));
@@ -81,6 +83,19 @@ void main() {
     await confirm(t);
     expect(h.api.admin.decisions, ['broadcast কাল মিটিং']);
     expect(find.text('নোটিশ পাঠানো হয়েছে।'), findsOneWidget);
+    await close(t, h);
+  });
+
+  testWidgets('FR-M-131: a sender reaches every notice from the Notices screen; a field staff member does not', (t) async {
+    var h = await open(t, '/notices');
+    expect(find.byKey(const Key('notices-all-office')), findsOneWidget);
+    await t.tap(find.byKey(const Key('notices-all-office')));
+    await settle(t);
+    expect(find.byKey(const Key('admin-notice-bc-1')), findsOneWidget);
+    await close(t, h);
+
+    h = await open(t, '/notices', before: (h) => h.api.admin.enabled = false);
+    expect(find.byKey(const Key('notices-all-office')), findsNothing);
     await close(t, h);
   });
 

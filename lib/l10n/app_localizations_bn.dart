@@ -7868,4 +7868,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get photoNotSaved => 'ছবি ফোনে রাখা যায়নি, তাই কিছুই সেভ হয়নি। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।';
+
+  @override
+  String get noticesAllOffice => 'অফিসের সব নোটিশ';
+
+  @override
+  String get noticesAllOfficeBody => 'আপনার এলাকায় পাঠানো প্রতিটি নোটিশ, কে পড়েছেন তা সহ';
 }

@@ -9,6 +9,7 @@ import 'admin_data.dart';
 import 'admin_domain.dart';
 import 'admin_catalog_domain.dart';
 import 'admin_more_domain.dart';
+import 'admin_ops_data.dart' show allPages;
 
 /// Admin phase 3 (FR-M-100, ADR-M55): HR and payroll per staff member, HR data quality, settings,
 /// notices, the audit log and the ERP link. Online only; every figure is the server's (the ERP's for HR).
@@ -74,7 +75,8 @@ final adminSettingsProvider = StreamProvider.autoDispose<AdminResult<SettingsCat
 
 final adminNoticesProvider = StreamProvider.autoDispose<AdminResult<List<NoticeRow>>>((ref) {
   final lang = _lang(ref);
-  return adminStream<List<NoticeRow>>(ref, 'notices', (api, _) => api.broadcasts(), (raw) => [for (final j in _items(raw)) NoticeRow.fromJson(j, lang)]);
+  // FR-M-131: every page (30 a page), not the first only.
+  return adminStream<List<NoticeRow>>(ref, 'notices', (api, _) => allPages((c) => api.broadcasts(cursor: c)), (raw) => [for (final j in _items(raw)) NoticeRow.fromJson(j, lang)]);
 });
 
 final adminRecipientsProvider = StreamProvider.autoDispose.family<AdminResult<List<RecipientRow>>, String>((ref, id) {

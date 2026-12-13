@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-13: admins could not see notices; FR-M-131; no schema or contract change)
+- Notices go to field staff by default (field-api `createBroadcast`), and the phone's Notices list holds only the notices addressed to its user, so an office user's list was empty. A sender (`notification.broadcast`: super admin, area manager, branch manager) now sees an "All office notices" card at the top of Notices. It opens the office list (`GET /broadcasts`) with who read each notice.
+- The office list reads every page (30 a page, `allPages`) and shows two lines of each notice's text. A notice's page shows the full notice above who read it; before, the office saw only titles and could not read what was sent.
+- Tests: `test/flows/admin_more_flow_test.dart`.
+
 ### Fixed (owner report 2026-12-13: past attendance days and absent days missing; FR-M-130; no schema or contract change)
 - **Every server attendance day was thrown away.** `countedPresent` is a boolean on the wire (contract 1.60.0), but the phone read it as a number. Every day the server sent therefore failed: the sync skipped it silently, and the month fetch rolled back the whole month. The attendance month showed only today's own work-in; past dates showed "no data", and days the office, the ERP or the nightly job marked absent never appeared. The day is now read as a boolean (true is a present day, half of one on a half day; false is none; a number is still accepted). One unreadable day in the month fetch is skipped without dropping the rest.
 - The ERP HR day list names `late` and `leave` days (from the app's own attendance) instead of showing the wire word.
