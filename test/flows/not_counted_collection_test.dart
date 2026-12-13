@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/providers.dart';
+import 'package:staff_app/features/cash/src/cash.dart' show depositNotCountedProvider;
+import 'package:staff_app/features/cash/src/record_deposit.dart';
 import 'package:staff_app/features/collections/collections.dart';
 import 'package:staff_app/features/collections/src/application/record_collection.dart';
 import 'package:staff_app/features/collections/src/domain/collection_rules.dart';
@@ -76,5 +78,49 @@ void main() {
     expect(notCountedReasonOfRow(rows[a.clientId]!), 'refunded');
     expect(notCountedReasonOfRow(rows[b.clientId]!), 'voided');
     expect((await h.read(collectionRepositoryProvider).watchTodayTotals().first).count, 0);
+  });
+
+  test('a deposit says how much of what it handed in no longer counts; the deposit itself is unchanged', () async {
+    await h.signIn();
+    final a = await h.read(recordCollectionProvider).call(_cash('c-1001', 40000));
+    await h.read(recordCollectionProvider).call(_cash('c-1002', 60000));
+    await h.read(syncEngineProvider).syncNow();
+    final rd = h.read(recordDepositProvider);
+    expect(await rd.call(shown: await rd.plan(), destination: 'branch_cashier'), DepositSaveResult.saved);
+    await h.read(syncEngineProvider).syncNow();
+    final db = h.read(databaseProvider);
+    final dep = (await db.select(db.deposits).get()).single;
+    final key = (dep.clientId, dep.serverId);
+    // Read through a listener: a provider nobody listens to is paused.
+    final seen = <({int poisha, int count})>[];
+    h.container.listen(depositNotCountedProvider(key), (_, v) {
+      if (v.value case final x?) seen.add(x);
+    }, fireImmediately: true);
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    await settle();
+    expect(seen.last, (poisha: 0, count: 0));
+
+    final row = await (db.select(db.collections)..where((t) => t.clientId.equals(a.clientId))).getSingle();
+    h.api.serverChange('collection', row.serverId!, {
+      'id': row.serverId, 'clientId': a.clientId, 'status': 'posted', 'amountPoisha': 40000, 'method': 'cash',
+      'depositId': row.depositId, 'counted': false, 'notCountedReason': 'reversed_in_erp',
+    });
+    await h.read(syncEngineProvider).syncNow();
+    await settle();
+    expect(seen.last, (poisha: 40000, count: 1));
+    final after = (await db.select(db.deposits).get()).single;
+    expect([after.amountPoisha, after.status], [dep.amountPoisha, dep.status], reason: 'the deposit records what was handed over');
+  });
+
+  test('the notice "removed in the ERP" pulls at once and opens that receipt', () {
+    expect(collectionChangedRoute({'type': 'collection.reversed', 'collectionId': 'col-9', 'receiptNo': 'R-1'}), '/receipt/col-9');
+    expect(collectionChangedRoute({'type': 'collection.voided', 'collectionId': 'col-8'}), '/receipt/col-8');
+    expect(collectionChangedRoute({'type': 'promise.due'}), isNull);
+    expect(collectionChangedRoute({'type': 'collection.reversed'}), isNull);
   });
 }

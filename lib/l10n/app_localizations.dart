@@ -13643,6 +13643,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.'**
   String get collectionNotCountedNote;
+
+  /// No description provided for @depositNotCountedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'of which {amount} ({count} collections) no longer counts'**
+  String depositNotCountedLine(String amount, String count);
 }
 
 class _AppLocalizationsDelegate

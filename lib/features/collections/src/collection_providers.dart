@@ -47,9 +47,14 @@ final depositLockedIdsProvider = StreamProvider<Set<String>>((ref) {
       .map((rows) => {for (final r in rows) r.read(db.collections.serverId)!});
 });
 
+/// One of my collections by its client id, or by the server's id (a notification only knows that one).
 final collectionProvider = StreamProvider.family<CollectionRow?, String>((ref, id) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.collections)..where((t) => t.clientId.equals(id))).watchSingleOrNull();
+  return (db.select(db.collections)
+        ..where((t) => t.clientId.equals(id) | t.serverId.equals(id))
+        ..limit(1))
+      .watch()
+      .map((rows) => rows.isEmpty ? null : rows.first);
 });
 
 /// Keeps receipt blocks topped up whenever a sync succeeds (online).

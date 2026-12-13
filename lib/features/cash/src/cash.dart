@@ -207,6 +207,22 @@ class _Small extends StatelessWidget {
 }
 
 /// One deposit with its state (on phone, sent, posted in ERP, refused); the slip thumbnail for a bank deposit.
+/// Collections a deposit handed in that no longer count (FR-M-116, contract 1.82.0): voided, refunded or removed
+/// in the ERP after the deposit. [key] = the deposit's client id and server id (collections carry either).
+final depositNotCountedProvider = StreamProvider.family<({int poisha, int count}), (String, String?)>((ref, key) {
+  final db = ref.watch(databaseProvider);
+  final ids = [key.$1, ?key.$2];
+  return db
+      .customSelect(
+        'SELECT COALESCE(SUM(amount_poisha), 0) AS s, COUNT(*) AS n FROM collections WHERE deposit_id IN (${List.filled(ids.length, '?').join(', ')}) '
+        "AND (not_counted_reason IS NOT NULL OR status IN ('voided', 'resolved_voided', 'resolved_refund', 'rejected'))",
+        variables: [for (final i in ids) Variable.withString(i)],
+        readsFrom: {db.collections},
+      )
+      .watchSingle()
+      .map((r) => (poisha: r.read<int>('s'), count: r.read<int>('n')));
+});
+
 class DepositTile extends ConsumerWidget {
   const DepositTile(this.d, {super.key});
   final DepositRow d;
@@ -224,13 +240,20 @@ class DepositTile extends ConsumerWidget {
       DepositState.deleted => (AppStatus.overdue, l.statusDeleted),
     };
     final count = d.collectionCount;
+    final notCounted = ref.watch(depositNotCountedProvider((d.clientId, d.serverId))).value;
     final slipId = d.slipMediaClientId;
     final slip = slipId == null ? null : ref.watch(depositSlipProvider(slipId)).value;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: slip == null ? const Icon(Icons.savings_outlined) : SlipThumb(slip, size: Sizes.minTarget, label: l.cashSlipTitle),
       title: MoneyText(d.amountPoisha, style: t.bodyLarge!.copyWith(fontWeight: FontWeight.w600)),
-      subtitle: Text([f.dateTime(d.depositedAt), if (count != null) l.cashDepositLine(f.num(count), f.money(d.nonCashPoisha ?? 0))].join('\n')),
+      subtitle: Text([
+        f.dateTime(d.depositedAt),
+        if (count != null) l.cashDepositLine(f.num(count), f.money(d.nonCashPoisha ?? 0)),
+        // FR-M-116: what this deposit handed in that the office later voided or removed in the ERP. The deposit
+        // itself is unchanged (it records what was handed over); the line only says it.
+        if (notCounted != null && notCounted.count > 0) l.depositNotCountedLine(f.money(notCounted.poisha), f.num(notCounted.count)),
+      ].join('\n')),
       trailing: StatusBadge(status, dense: true, label: label),
     );
   }

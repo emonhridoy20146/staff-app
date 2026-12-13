@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/db/colleague_activity.dart';
 import '../../core/feature/feature_manifest.dart';
 import '../../core/permissions/permission_service.dart';
+import '../../core/notifications/push_sync.dart' show pushSyncTriggerProvider;
 import '../../core/providers.dart' show databaseProvider;
 import '../../core/settings/ui_prefs.dart';
 import '../auth/auth.dart' show sessionProvider;
@@ -19,6 +20,20 @@ import 'src/presentation/collect_flow_screen.dart';
 import 'src/presentation/collect_success_screen.dart';
 import 'src/presentation/customer_picker_screen.dart';
 import 'src/work_log.dart';
+
+const _collectionChangedTypes = {'collection.reversed', 'collection.voided'};
+
+bool handleCollectionChangedPush(Ref ref, Map<String, dynamic> data) {
+  if (!_collectionChangedTypes.contains(data['type'])) return false;
+  ref.read(pushSyncTriggerProvider).handle(const {'type': 'sync'});
+  return true;
+}
+
+String? collectionChangedRoute(Map<String, dynamic> data) {
+  if (!_collectionChangedTypes.contains(data['type'])) return null;
+  final id = '${data['collectionId'] ?? ''}'.trim();
+  return id.isEmpty ? null : '/receipt/$id';
+}
 
 /// Status chip for a local collection (04-architecture §5.6).
 Widget collectionStatusChip(BuildContext context, String status, String syncState, {String? voidedKind, String? depositId, String? notCountedReason}) {
@@ -53,6 +68,9 @@ final collectionsManifest = FeatureManifest(
     GoRoute(path: '/collect/:customerId', builder: (_, s) => CollectFlowScreen(customerId: s.pathParameters['customerId']!)),
   ],
   pullHandlers: [CollectionPullHandler()],
+  // FR-M-116 (contract 1.82.0): the office removed or voided one of my payments. Pull at once, so the phone
+  // marks it and leaves it out of the totals; a tap opens its receipt, which says why it no longer counts.
+  pushMessages: const [PushMessageDef(id: 'collection.reversed', handle: handleCollectionChangedPush, openRoute: collectionChangedRoute)],
   pushHandlers: [CollectionPushHandler()],
   customerActions: [
     CustomerActionDef(

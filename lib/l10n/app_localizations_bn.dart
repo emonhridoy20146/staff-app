@@ -7810,4 +7810,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get collectionNotCountedNote => 'এই পেমেন্ট আর কোনো হিসাবে ধরা হয় না (আজকের আদায়, হাতের নগদ, জমা)। রেকর্ডটি রাখা আছে।';
+
+  @override
+  String depositNotCountedLine(String amount, String count) {
+    return 'এর মধ্যে $amount ($countটি আদায়) আর হিসাবে ধরা হয় না';
+  }
 }

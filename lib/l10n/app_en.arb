@@ -3749,5 +3749,7 @@
   "navigateFailed": "Could not open a map. No maps app or browser was found on this phone.",
   "statusRefunded": "Refunded",
   "statusReversedInErp": "Removed in the ERP",
-  "collectionNotCountedNote": "This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept."
+  "collectionNotCountedNote": "This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.",
+  "depositNotCountedLine": "of which {amount} ({count} collections) no longer counts",
+  "@depositNotCountedLine": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "String"}}}
 }
