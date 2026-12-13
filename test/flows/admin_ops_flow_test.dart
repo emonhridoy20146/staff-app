@@ -121,6 +121,11 @@ void main() {
     h.api.admin.failNextDecision = true;
     await attempt();
     expect(find.textContaining('কিছুই সেভ হয়নি'), findsOneWidget);
+    // Said in a dialog over the sheet (a snack bar would sit under it), and the sheet stays for the retry.
+    expect(find.descendant(of: find.byKey(const Key('admin-decision-failed')), matching: find.textContaining('কিছুই সেভ হয়নি')), findsOneWidget);
+    await t.tap(find.text('ঠিক আছে'));
+    await settle(t, rounds: 3);
+    expect(find.byKey(const Key('admin-decision-failed')), findsNothing);
     expect(h.api.admin.decisions, isEmpty);
     await attempt();
     expect(h.api.admin.decisions, ['resolve col-c1 refund']);
@@ -172,6 +177,27 @@ void main() {
     expect(find.text('FS021'), findsOneWidget);
     await t.scrollUntilVisible(find.byKey(const Key('admin-staff-health')), 300);
     expect(find.byKey(const Key('admin-staff-health')), findsOneWidget);
+    await close(t, h);
+  });
+
+  testWidgets('approvals on a slow line: every part waits with a spinner, never an error box, then shows its rows', (t) async {
+    // Nothing cached and the answers still on their way: each part used to throw (a null failure was read).
+    final h = await open(t, '/admin', before: (h) {});
+    h.api.latency = const Duration(milliseconds: 400);
+    h.read(routerProvider).go('/admin/approvals');
+    var spinners = 0;
+    for (var i = 0; i < 6; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(t.takeException(), isNull, reason: 'frame $i');
+      expect(find.byType(ErrorWidget), findsNothing, reason: 'frame $i');
+      spinners += find.byType(CircularProgressIndicator).evaluate().length;
+    }
+    expect(spinners, greaterThan(0), reason: 'the parts say they are loading');
+    h.api.latency = Duration.zero;
+    await settle(t, rounds: 20);
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const Key('admin-reject-lv-1')), findsOneWidget);
     await close(t, h);
   });
 

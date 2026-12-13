@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: Admin → Approvals on a slow line, and failed decisions nobody saw; FR-M-099; no schema or contract change)
+- **Approvals no longer show error boxes while loading.** With nothing cached (first open, after a branch change or a sign-in), each part (leave, pins, tags, addresses, phones) read a failure that was not there yet and threw, so it showed Flutter's error box until its answer came. That state is now what it is: loading, with a spinner.
+- **A decision that failed is said in a dialog.** Void and conflict decisions on a collection, snooze and "mark handled" are sent from a bottom sheet that stays open when they fail; the message was a snack bar drawn by the page under the sheet, so nothing seemed to happen. `runDecision` now shows the reason in a dialog over the sheet ("ঠিক আছে" closes it, the sheet stays for the retry); success is still a snack bar.
+- **A failed action no longer says "could not load".** An action refused without a known rule, or failed for an unknown reason, says "করা যায়নি। কিছুই বদলায়নি; আবার চেষ্টা করুন।" (`adminActionFailed`).
+- Tests: `test/flows/admin_ops_flow_test.dart` (approvals with a slow answer: spinner, no exception, then the rows; a failed conflict decision shows the dialog and the retry keeps its Idempotency-Key).
+
 ### Fixed (owner report 2026-12-12: three visits "not accepted" by the server; FR-M-112; contract re-pinned to 1.81.0, no schema change)
 - **Cause.** A visit with a photo queued a second `visit` mutation once the photo was on the server (`op: update`, `{clientId, photoMediaIds}`) to link the photo. field-api reads every `visit` mutation as a new visit (`VisitCreate`: customerId, checkInAt, outcome, geo), so that one always came back `VALIDATION_FAILED` and stood in Problems as a refused "ভিজিট". The visit itself had been accepted; only the photo link was refused. The fake API accepted any `visit` item, so no test saw it.
 - **Fix.** The app no longer sends that mutation (`linkVisitPhotos` only keeps the server media ids on the visit row, `visits.photo_media_client_ids_json`). The photo is on the server; the link goes up once field-api has a mutation for it (asked for: `visit_photo {visitClientId, photoMediaIds}`). ☐ field-api.
