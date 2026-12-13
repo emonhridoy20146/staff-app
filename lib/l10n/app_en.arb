@@ -3760,5 +3760,6 @@
   "newAssignmentsTitle": "New assignments",
   "newAssignmentsEmpty": "No customers were assigned to you in the last 7 days",
   "newAssignmentsSince": "Assigned {at}",
-  "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}}
+  "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}},
+  "adminSending": "Sending…"
 }
