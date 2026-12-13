@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -26,7 +27,8 @@ import 'admin_widgets.dart';
 /// collection targets and achievement from `GET /hr/performance`, each as a bar with the "expected by today"
 /// marker and the pace in words; with `target.manage` a person's target is set or removed in a sheet
 /// (`PUT /hr/targets`, after a confirmation naming the person, month and amounts). **Daily (field)** — today's FOS
-/// daily target per person with the field month to date. ERP and field money are shown apart, never added.
+/// daily target per person with the field month to date; a person opens their daily target (FR-M-139). ERP and
+/// field money are shown apart, never added.
 class AdminTargetsScreen extends ConsumerStatefulWidget {
   const AdminTargetsScreen({super.key});
 
@@ -464,6 +466,8 @@ class _DailyTab extends ConsumerWidget {
                       ),
                   ]),
                   trailing: Text(tr.workingDay ? f.money(tr.amountPoisha) : '—'),
+                  // FR-M-139: the person's daily target, its history, and (target.manage) set or clear it.
+                  onTap: () => context.push(Uri(path: '/admin/targets/daily/${tr.userId}', queryParameters: {'name': tr.name}).toString()),
                 ),
             ]),
         ],

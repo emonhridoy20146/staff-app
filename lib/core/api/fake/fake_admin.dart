@@ -557,6 +557,9 @@ class FakeAdmin {
         ('GET', '/location/history') || ('GET', '/location/stops') => 'location.history.view',
         ('GET', _) when RegExp(r'^/media/[^/]+/url$').hasMatch(path) => 'customer.location.approve',
         ('GET', '/targets') => 'target.view',
+        ('GET', _) when RegExp(r'^/targets/users/[^/]+/history$').hasMatch(path) => 'target.view',
+        ('PUT', _) when RegExp(r'^/targets/users/[^/]+$').hasMatch(path) => 'target.manage',
+        ('POST', _) when RegExp(r'^/targets/users/[^/]+/clear$').hasMatch(path) => 'target.manage',
         ('POST', _) when RegExp(r'^/collections/[^/]+/void$').hasMatch(path) => 'collection.void',
         ('POST', _) when RegExp(r'^/collections/[^/]+/resolve$').hasMatch(path) => 'collection.resolve',
         ('POST', _) when RegExp(r'^/inbox/[^/]+/(resolve|snooze)$').hasMatch(path) => 'inbox.view',
@@ -572,6 +575,7 @@ class FakeAdmin {
   (int, Object?) _ops(String method, String path, Map<String, dynamic> q, Json body) {
     if (_taskKey(method, path) != null) return _taskRoute(method, path, q, body);
     if (_moveKey(method, path, q) != null) return _moveRoute(method, path, q, body);
+    if (path.startsWith('/targets/users/')) return _userTargetRoute(method, path, body);
     if (_moreKey(method, path) != null) return _more(method, path, q, body);
     final seg = path.split('/');
     final id = seg.length > 2 ? seg[2] : '';
@@ -646,13 +650,14 @@ class FakeAdmin {
         final user = q['userId'] as String?;
         return (200, [for (final d in devices) if (user == null || d['userId'] == user) d]);
       case ('GET', '/targets'):
+        final date = (q['date'] as String?) ?? clock.businessDate();
         return (200, {
           'branchId': 'br-01',
-          'date': q['date'] ?? clock.businessDate(),
+          'date': date,
           'defaults': {'amountPoisha': 4000000, 'visits': 20},
           'items': [
-            {'userId': 'u-fs-021', 'name': 'সজীব আহমেদ', 'amountPoisha': 5000000, 'visits': 25, 'source': 'personal', 'workingDay': true},
-            {'userId': 'u-fs-022', 'name': 'মিতু আক্তার', 'amountPoisha': 4000000, 'visits': 20, 'source': 'branch', 'workingDay': true},
+            _staffTarget('u-fs-021', date),
+            _staffTarget('u-fs-022', date),
             {'userId': 'u-fs-023', 'name': 'নাঈম ইসলাম', 'amountPoisha': 0, 'visits': 0, 'source': 'branch', 'workingDay': false},
           ],
         });
@@ -1196,5 +1201,80 @@ class FakeAdmin {
     }
     decisions.add('move ${user['id']} ${ids.join(',')} ${body['reason']}');
     return (200, {'assigned': assigned, 'skipped': skipped});
+  }
+
+  // ── A staff member's daily field target (contract 1.10.0, FR-M-139) ──────
+
+  /// Every personal target change (`TargetChange`), oldest first; u-fs-021 has had a personal target for two weeks.
+  late final userTargetChanges = <Json>[
+    {
+      'id': 'tc-1', 'userId': 'u-fs-021', 'branchId': 'br-01', 'kind': 'set', 'amountPoisha': 5000000, 'visits': 25, //
+      'effectiveFrom': shiftBusinessDate(clock.businessDate(), -14), 'reason': 'নতুন বাজার যোগ হয়েছে',
+      'setBy': _office, 'setAt': _iso(const Duration(days: 15)),
+    },
+  ];
+
+  /// Every `PUT /targets/users/{id}` and `POST …/clear` body, with `id` and `kind` added.
+  final userTargetBodies = <Json>[];
+
+  /// The next set or clear is refused once with 422 and this rule (e.g. TARGET_IN_PAST).
+  String? userTargetRefusal;
+
+  /// The change in force for [userId] on [date]: the latest start on or before it (the later one on the same day).
+  Json? _targetChangeOn(String userId, String date) {
+    Json? best;
+    for (final c in userTargetChanges) {
+      if (c['userId'] != userId || (c['effectiveFrom'] as String).compareTo(date) > 0) continue;
+      if (best == null || (c['effectiveFrom'] as String).compareTo(best['effectiveFrom'] as String) >= 0) best = c;
+    }
+    return best;
+  }
+
+  /// `StaffTarget` of one person on [date]: personal when a set is in force, else the branch default.
+  Json _staffTarget(String userId, String date) {
+    final u = staff.firstWhere((x) => x['id'] == userId);
+    final c = _targetChangeOn(userId, date);
+    final personal = c != null && c['kind'] == 'set';
+    return {
+      'userId': userId, 'name': (u['name'] as Json)['bn'], 'employeeCode': 'FS${userId.substring(5)}', //
+      'amountPoisha': personal ? c['amountPoisha'] : 4000000, 'visits': personal ? c['visits'] : 20,
+      'source': personal ? 'personal' : 'branch', 'workingDay': true,
+    };
+  }
+
+  (int, Object?) _userTargetRoute(String method, String path, Json body) {
+    final seg = path.split('/');
+    final id = seg[3];
+    final user = staff.where((u) => u['id'] == id).firstOrNull;
+    if (user == null || user['role'] != 'field_staff' || (userActive[id] ?? user['active']) == false) return _problem(404, 'NOT_FOUND');
+    if (method == 'GET') {
+      return (200, [for (final c in userTargetChanges.reversed) if (c['userId'] == id) c]);
+    }
+    final clear = seg.length == 5;
+    userTargetBodies.add({...body, 'id': id, 'kind': clear ? 'cleared' : 'set'});
+    if (failNextDecision) {
+      failNextDecision = false;
+      return _problem(503, 'ERP_UNAVAILABLE');
+    }
+    if (userTargetRefusal case final r?) {
+      userTargetRefusal = null;
+      return _problem(422, 'BUSINESS_RULE', {'rule': r});
+    }
+    final today = clock.businessDate();
+    final from = (body['effectiveFrom'] as String?) ?? today;
+    final reason = ((body['reason'] as String?) ?? '').trim();
+    if (reason.length < 3 || reason.length > 300) return _problem(400, 'VALIDATION_FAILED');
+    if (from.compareTo(today) < 0) return _problem(422, 'BUSINESS_RULE', {'rule': 'TARGET_IN_PAST'});
+    if (!clear) {
+      final a = body['amountPoisha'], v = body['visits'];
+      if (a is! int || a < 0 || v is! num || v < 0 || v > 100) return _problem(400, 'VALIDATION_FAILED');
+    }
+    userTargetChanges.add({
+      'id': 'tc-${userTargetChanges.length + 1}', 'userId': id, 'branchId': (user['branchIds'] as List).first, 'kind': clear ? 'cleared' : 'set', //
+      'amountPoisha': clear ? null : body['amountPoisha'], 'visits': clear ? null : body['visits'],
+      'effectiveFrom': from, 'reason': reason, 'setBy': _office, 'setAt': clock.nowUtc().toIso8601String(),
+    });
+    decisions.add('target-${clear ? 'clear' : 'set'} $id${clear ? '' : ' ${body['amountPoisha']} ${body['visits']}'} $from');
+    return (200, _staffTarget(id, from));
   }
 }

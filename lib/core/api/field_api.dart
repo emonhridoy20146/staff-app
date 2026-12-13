@@ -775,4 +775,24 @@ class FieldApi {
         () => _dio.post<dynamic>('/assignments/bulk', data: {'userId': userId, 'customerIds': customerIds, 'reason': ?reason}),
         (d) => (d as Json?) ?? const {},
       );
+
+  // ── One staff member's daily field target (contract 1.10.0, FR-M-139) — online only, the Admin tab.
+
+  /// `setUserTarget` (target.manage): a personal daily target from [effectiveFrom] (today when null) on. Answers the
+  /// `StaffTarget` as it applies on that day. 422 TARGET_IN_PAST; 404 when not active field staff in scope.
+  Future<Json> setUserTarget(String userId, {required int amountPoisha, required double visits, String? effectiveFrom, required String reason}) => _call(
+        () => _dio.put<dynamic>('/targets/users/$userId', data: {
+          'amountPoisha': amountPoisha, 'visits': visits == visits.roundToDouble() ? visits.toInt() : visits, 'effectiveFrom': ?effectiveFrom, 'reason': reason, //
+        }),
+        (d) => d as Json,
+      );
+
+  /// `clearUserTarget` (target.manage): from [effectiveFrom] (today when null) on, the branch default again.
+  Future<Json> clearUserTarget(String userId, {String? effectiveFrom, required String reason}) => _call(
+        () => _dio.post<dynamic>('/targets/users/$userId/clear', data: {'effectiveFrom': ?effectiveFrom, 'reason': reason}),
+        (d) => d as Json,
+      );
+
+  /// `userTargetHistory` (target.view): every personal target change of one staff member, newest first.
+  Future<List<Object?>> userTargetHistory(String userId) => _call(() => _dio.get<dynamic>('/targets/users/$userId/history'), (d) => (d as List?) ?? const []);
 }

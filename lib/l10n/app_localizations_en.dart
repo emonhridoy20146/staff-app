@@ -8463,4 +8463,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRuleAssignmentChanged => 'These customers\' assignments changed meanwhile. Check the list again.';
+
+  @override
+  String get adminUTargetTitle => 'Daily target';
+
+  @override
+  String adminUTargetLine(String amount, String visits) {
+    return '$amount · $visits visits';
+  }
+
+  @override
+  String get adminUTargetToday => 'Today\'s target';
+
+  @override
+  String get adminUTargetSource => 'Which target';
+
+  @override
+  String adminUTargetBranchDefault(String line) {
+    return 'Branch default: $line';
+  }
+
+  @override
+  String adminUTargetAheadSet(String date, String line) {
+    return 'New target from $date: $line';
+  }
+
+  @override
+  String adminUTargetAheadCleared(String date) {
+    return 'Back to the branch default from $date';
+  }
+
+  @override
+  String get adminUTargetSet => 'Set target';
+
+  @override
+  String get adminUTargetClear => 'Use the branch default';
+
+  @override
+  String get adminUTargetClearTitle => 'Use the branch default?';
+
+  @override
+  String get adminUTargetCleared => 'Back to the branch default';
+
+  @override
+  String get adminUTargetHistory => 'Target changes';
+
+  @override
+  String get adminUTargetNoHistory => 'No personal target has been set yet';
+
+  @override
+  String get adminUTargetHistCleared => 'Back to the branch default';
+
+  @override
+  String adminUTargetFromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String get adminUTargetLater => 'Starts later';
+
+  @override
+  String adminUTargetSetTitle(String name) {
+    return 'Set $name\'s daily target?';
+  }
+
+  @override
+  String adminUTargetConfirmLine(String amount, String visits) {
+    return '$amount collected and $visits visits a day';
+  }
+
+  @override
+  String get adminUTargetSaved => 'Target saved';
+
+  @override
+  String get adminUTargetAmount => 'Daily collection target';
+
+  @override
+  String get adminUTargetAmountError => 'Write the amount in taka (0 or more)';
+
+  @override
+  String get adminUTargetVisits => 'Visits a day';
+
+  @override
+  String adminUTargetVisitsError(String max) {
+    return 'Write visits from 0 to $max';
+  }
+
+  @override
+  String get adminUTargetFromLabel => 'Starts on';
+
+  @override
+  String adminUTargetFromToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get adminUTargetFromPast => 'It cannot start before today';
+
+  @override
+  String get adminUTargetReason => 'Reason';
+
+  @override
+  String get adminUTargetReasonError => 'Write a reason of 3 to 300 characters.';
+
+  @override
+  String get adminRuleTargetPast => 'A past day\'s target cannot change. Start it today or later.';
+
+  @override
+  String get adminRuleTargetNoStaff => 'This person is not active field staff in your scope.';
 }

@@ -14671,6 +14671,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These customers\' assignments changed meanwhile. Check the list again.'**
   String get adminRuleAssignmentChanged;
+
+  /// No description provided for @adminUTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target'**
+  String get adminUTargetTitle;
+
+  /// No description provided for @adminUTargetLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {visits} visits'**
+  String adminUTargetLine(String amount, String visits);
+
+  /// No description provided for @adminUTargetToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s target'**
+  String get adminUTargetToday;
+
+  /// No description provided for @adminUTargetSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Which target'**
+  String get adminUTargetSource;
+
+  /// No description provided for @adminUTargetBranchDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch default: {line}'**
+  String adminUTargetBranchDefault(String line);
+
+  /// No description provided for @adminUTargetAheadSet.
+  ///
+  /// In en, this message translates to:
+  /// **'New target from {date}: {line}'**
+  String adminUTargetAheadSet(String date, String line);
+
+  /// No description provided for @adminUTargetAheadCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the branch default from {date}'**
+  String adminUTargetAheadCleared(String date);
+
+  /// No description provided for @adminUTargetSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set target'**
+  String get adminUTargetSet;
+
+  /// No description provided for @adminUTargetClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the branch default'**
+  String get adminUTargetClear;
+
+  /// No description provided for @adminUTargetClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the branch default?'**
+  String get adminUTargetClearTitle;
+
+  /// No description provided for @adminUTargetCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the branch default'**
+  String get adminUTargetCleared;
+
+  /// No description provided for @adminUTargetHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Target changes'**
+  String get adminUTargetHistory;
+
+  /// No description provided for @adminUTargetNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No personal target has been set yet'**
+  String get adminUTargetNoHistory;
+
+  /// No description provided for @adminUTargetHistCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the branch default'**
+  String get adminUTargetHistCleared;
+
+  /// No description provided for @adminUTargetFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String adminUTargetFromDate(String date);
+
+  /// No description provided for @adminUTargetLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts later'**
+  String get adminUTargetLater;
+
+  /// No description provided for @adminUTargetSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {name}'s daily target?'**
+  String adminUTargetSetTitle(String name);
+
+  /// No description provided for @adminUTargetConfirmLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} collected and {visits} visits a day'**
+  String adminUTargetConfirmLine(String amount, String visits);
+
+  /// No description provided for @adminUTargetSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Target saved'**
+  String get adminUTargetSaved;
+
+  /// No description provided for @adminUTargetAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily collection target'**
+  String get adminUTargetAmount;
+
+  /// No description provided for @adminUTargetAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the amount in taka (0 or more)'**
+  String get adminUTargetAmountError;
+
+  /// No description provided for @adminUTargetVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits a day'**
+  String get adminUTargetVisits;
+
+  /// No description provided for @adminUTargetVisitsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write visits from 0 to {max}'**
+  String adminUTargetVisitsError(String max);
+
+  /// No description provided for @adminUTargetFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on'**
+  String get adminUTargetFromLabel;
+
+  /// No description provided for @adminUTargetFromToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String adminUTargetFromToday(String date);
+
+  /// No description provided for @adminUTargetFromPast.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot start before today'**
+  String get adminUTargetFromPast;
+
+  /// No description provided for @adminUTargetReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get adminUTargetReason;
+
+  /// No description provided for @adminUTargetReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason of 3 to 300 characters.'**
+  String get adminUTargetReasonError;
+
+  /// No description provided for @adminRuleTargetPast.
+  ///
+  /// In en, this message translates to:
+  /// **'A past day\'s target cannot change. Start it today or later.'**
+  String get adminRuleTargetPast;
+
+  /// No description provided for @adminRuleTargetNoStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is not active field staff in your scope.'**
+  String get adminRuleTargetNoStaff;
 }
 
 class _AppLocalizationsDelegate

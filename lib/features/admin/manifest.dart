@@ -19,6 +19,7 @@ import 'src/admin_stats_domain.dart' show StatsKind, StatsPeriod, statsKindOf;
 import 'src/admin_stats_screens.dart';
 import 'src/admin_targets_screens.dart';
 import 'src/admin_tasks_screens.dart';
+import 'src/admin_user_target_screen.dart';
 import 'src/admin_visits_screen.dart';
 
 /// Admin in the app (FR-M-098, ADR-M55): the admin-web screens an office user (super admin first) needs on the
@@ -29,7 +30,7 @@ import 'src/admin_visits_screen.dart';
 /// quality, notices, audit log, settings (read only), the ERP link and staff account actions. FR-M-135: tasks from
 /// the office (check what staff marked done, give a new task). FR-M-136: staff requests (assign, forward, resolve,
 /// close, reopen, comment). FR-M-137: the branch's attendance month summary.
-/// FR-M-138: moving a staff member's customers to another.
+/// FR-M-138: moving a staff member's customers to another. FR-M-139: a staff member's daily field target.
 ///
 /// Online only (an ADR-M08 exception): every screen reads the contract's admin routes through `FieldApi`, nothing
 /// is queued or stored in the database, and offline shows the last answer with its time or "needs internet".
@@ -65,6 +66,8 @@ final adminManifest = FeatureManifest(
     // FR-M-138: move a staff member's customers to another (assignment.manage).
     GoRoute(path: '/admin/staff/:id/move-customers', builder: (_, st) => AdminMoveCustomersScreen(userId: st.pathParameters['id']!, name: st.uri.queryParameters['name'])),
     GoRoute(path: '/admin/targets', builder: (_, _) => const AdminTargetsScreen()),
+    // FR-M-139: one staff member's daily field target, its history, set or back to the branch default.
+    GoRoute(path: '/admin/targets/daily/:id', builder: (_, st) => AdminUserTargetScreen(userId: st.pathParameters['id']!, name: st.uri.queryParameters['name'])),
     // FR-M-135 (contract 1.20.0): tasks from the office — the check of what staff marked done, and new tasks.
     GoRoute(path: '/admin/tasks', builder: (_, st) => AdminTasksScreen(tab: st.uri.queryParameters['tab'])),
     GoRoute(path: '/admin/tasks/new', builder: (_, _) => const AdminTaskNewScreen()),
