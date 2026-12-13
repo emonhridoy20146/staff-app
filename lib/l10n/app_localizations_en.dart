@@ -7904,4 +7904,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminSending => 'Sending…';
+
+  @override
+  String adminRowsTotalOfAll(String count, String amount) {
+    return 'First $count shown · total $amount';
+  }
+
+  @override
+  String adminFirstPageOnly(String count) {
+    return 'The phone shows the first $count. See the full list in admin-web.';
+  }
 }

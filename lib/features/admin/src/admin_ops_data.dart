@@ -28,11 +28,25 @@ List<Json> _list(Object? raw) => [for (final j in (raw as List?) ?? const []) if
 /// Which collections the review shows.
 enum CollectionFilter { today, pendingInErp, conflicts }
 
-final adminCollectionsProvider = StreamProvider.autoDispose.family<AdminResult<Rows<AdminCollection>>, CollectionFilter>((ref, filter) {
+/// One page of collections (FR-M-123): the rows, whether the server has more than this page, and the server's total
+/// of the whole query (`totals`, poisha by method; null from a list without totals, e.g. conflicts).
+typedef CollectionsPage = ({Rows<AdminCollection> rows, bool more, int? totalPoisha});
+
+/// The server's `totals` (poisha by method) summed; null when it sent none.
+int? totalOfTotals(Object? totals) {
+  if (totals is! Map || totals.isEmpty) return null;
+  var sum = 0;
+  for (final v in totals.values) {
+    if (v is num) sum += v.toInt();
+  }
+  return sum;
+}
+
+final adminCollectionsProvider = StreamProvider.autoDispose.family<AdminResult<CollectionsPage>, CollectionFilter>((ref, filter) {
   final branch = ref.watch(adminBranchProvider);
   final lang = _lang(ref);
   final today = ref.read(clockProvider).businessDate();
-  return adminStream<Rows<AdminCollection>>(
+  return adminStream<CollectionsPage>(
     ref,
     'collections.$branch.${filter.name}.${filter == CollectionFilter.today ? today : ''}',
     (api, _) => switch (filter) {
@@ -40,7 +54,11 @@ final adminCollectionsProvider = StreamProvider.autoDispose.family<AdminResult<R
       CollectionFilter.pendingInErp => api.listCollections(branchId: branch, status: 'received'),
       CollectionFilter.conflicts => api.listConflicts(branchId: branch),
     },
-    (raw) => [for (final j in _items(raw)) AdminCollection.fromJson(j, lang)],
+    (raw) => (
+      rows: [for (final j in _items(raw)) AdminCollection.fromJson(j, lang)],
+      more: (raw as Map?)?['nextCursor'] != null,
+      totalPoisha: totalOfTotals((raw)?['totals']),
+    ),
   );
 });
 

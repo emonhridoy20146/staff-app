@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:staff_app/core/settings/ui_prefs.dart' show fmtProvider;
 import 'package:staff_app/app/app.dart';
 import 'package:staff_app/app/router.dart';
 
@@ -57,6 +58,25 @@ void main() {
     final h = await open(t, '/admin/collections', admin: false);
     expect(find.byKey(const Key('admin-error-forbidden')), findsOneWidget);
     expect(h.api.requestLog.where((r) => r.startsWith('GET /collections')), isEmpty);
+    await close(t, h);
+  });
+
+  testWidgets('collections beyond one page: the server\'s total of the whole day and a note that only the first page is shown (FR-M-123)', (t) async {
+    final h = await open(t, '/admin', before: (h) {
+      final first = h.api.admin.collections.first;
+      for (var i = 0; i < 60; i++) {
+        h.api.admin.collections.add({...first, 'id': 'col-x$i', 'status': 'received', 'amountPoisha': 10000, 'method': 'cash'});
+      }
+    });
+    h.read(routerProvider).go('/admin/collections');
+    await settle(t);
+    String day(Object? at) => DateTime.parse(at! as String).toUtc().add(const Duration(hours: 6)).toIso8601String().substring(0, 10);
+    final today = h.clock.businessDate();
+    final all = [for (final c in h.api.admin.collections) if (!'${c['status']}'.contains('void') && day(c['recordedAt']) == today) c['amountPoisha'] as int];
+    expect(all.length, greaterThan(50));
+    expect(find.byKey(const Key('admin-col-more')), findsOneWidget);
+    final total = t.widget<Text>(find.byKey(const Key('admin-col-total'))).data!;
+    expect(total, contains(h.read(fmtProvider).money(all.fold(0, (a, b) => a + b))), reason: 'not the sum of the 50 rows on the phone');
     await close(t, h);
   });
 

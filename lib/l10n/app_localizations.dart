@@ -13703,6 +13703,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending…'**
   String get adminSending;
+
+  /// No description provided for @adminRowsTotalOfAll.
+  ///
+  /// In en, this message translates to:
+  /// **'First {count} shown · total {amount}'**
+  String adminRowsTotalOfAll(String count, String amount);
+
+  /// No description provided for @adminFirstPageOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone shows the first {count}. See the full list in admin-web.'**
+  String adminFirstPageOnly(String count);
 }
 
 class _AppLocalizationsDelegate

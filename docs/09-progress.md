@@ -35,6 +35,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | New assignments: `customer.assigned` push (tap → customer or my list) + slim Home line for the last 7 days (FR-M-104, field-api 1.78.0) | ✅ unit + widget; ☐ device check |
 | Attendance screen: the month under the duty header (every date: in / out / breaks / late / absent / leave / holiday / weekly off; future dates muted; arrows + swipe; offline cache with "অফলাইন — শেষ আপডেট"), rule texts removed (FR-M-107, field-api 1.80.0) | ✅ unit + widget; ☐ device check |
 | Sync centre: every waiting item and every problem opens its full details; a refused non-money item can be deleted by hand (kept as `discarded`) (FR-M-111, ADR-M62) | ✅ 2026-12-12 unit tests (`test/core/sync_discard_test.dart`); ☐ real phone check |
+| Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |
 | Admin decisions: sending overlay, decided rows collapse, hub counts refresh, password dialog safe (FR-M-122) | ✅ 2026-12-12 admin flow tests |
 | New-assignments screen with exactly the N customers; "not on this phone" page with fetch (FR-M-121) | ✅ 2026-12-12 widget flow tests |
 | Sync centre waiting = only unsent (refused under Problems); tasks done offline leave the open count (FR-M-120) | ✅ 2026-12-12 unit + flow tests |
