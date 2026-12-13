@@ -361,7 +361,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncProblems(String count) {
-    return '$count problems';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 problem',
+        'other': '$count problems',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -485,7 +492,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String todayProblemsBanner(String count) {
-    return '$count problems need your attention';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 problem needs your attention',
+        'other': '$count problems need your attention',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -630,7 +644,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String customersCount(String count) {
-    return '$count customers';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 customer',
+        'other': '$count customers',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1275,7 +1296,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String logoutBlocked(String count) {
-    return '$count items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 item is not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.',
+        'other': '$count items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1330,7 +1358,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String workOutUnsynced(String count) {
-    return '$count items not uploaded yet. They are safe on your phone and will upload when online.';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 item not uploaded yet. It is safe on your phone and will upload when online.',
+        'other': '$count items not uploaded yet. They are safe on your phone and will upload when online.',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1556,7 +1591,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncMediaCount(String count) {
-    return '$count photos';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 photo',
+        'other': '$count photos',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1686,7 +1728,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackingPending(String count) {
-    return '$count points waiting';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 point waiting',
+        'other': '$count points waiting',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2426,7 +2475,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String leaveDays(String n) {
-    return '$n days';
+    String _temp0 = intl.Intl.selectLogic(
+      n,
+      {
+        '1': '1 day',
+        'other': '$n days',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2962,7 +3018,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String boardCount(String n) {
-    return '$n collections';
+    String _temp0 = intl.Intl.selectLogic(
+      n,
+      {
+        '1': '1 collection',
+        'other': '$n collections',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3519,7 +3582,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cashDepositNonCashCount(String count) {
-    return '$count collections';
+    String _temp0 = intl.Intl.selectLogic(
+      count,
+      {
+        '1': '1 collection',
+        'other': '$count collections',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4953,7 +5023,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String erpAgeDays(String n) {
-    return '$n days ago';
+    String _temp0 = intl.Intl.selectLogic(
+      n,
+      {
+        '1': '1 day ago',
+        'other': '$n days ago',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5183,7 +5260,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hrDays(String days) {
-    return '$days days';
+    String _temp0 = intl.Intl.selectLogic(
+      days,
+      {
+        '1': '1 day',
+        'other': '$days days',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -8571,4 +8655,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRuleTargetNoStaff => 'This person is not active field staff in your scope.';
+
+  @override
+  String get syncEntityHandover => 'Handover';
+
+  @override
+  String get syncEntityCashClosing => 'Day cash closing';
+
+  @override
+  String get syncEntityContact => 'Contact attempt';
+
+  @override
+  String get syncEntityNoticeRead => 'Notice read';
+
+  @override
+  String get syncEntityTaskDone => 'Task done';
+
+  @override
+  String get syncEntitySelfie => 'Attendance photo';
+
+  @override
+  String get syncEntityPhone => 'Phone number';
+
+  @override
+  String get syncEntityProspect => 'Prospect';
+
+  @override
+  String get syncEntityRequest => 'Request';
+
+  @override
+  String get syncEntityRequestComment => 'Request comment';
+
+  @override
+  String get errorLocalReadBody => 'The data on the phone could not be read. Try again; nothing was deleted.';
 }

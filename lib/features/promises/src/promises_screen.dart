@@ -134,7 +134,18 @@ class PromisesScreen extends ConsumerWidget {
             : null,
         body: lists.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => PullToRefresh(child: PullableFill(child: EmptyState(icon: Icons.error_outline_rounded, title: l.errorGeneric, body: ''))),
+          // UX audit 2026-12-13: a way out, not a dead end.
+          error: (_, _) => PullToRefresh(
+            child: PullableFill(
+              child: EmptyState(
+                key: const Key('promises-error'),
+                icon: Icons.error_outline_rounded,
+                title: l.errorGeneric,
+                body: l.errorLocalReadBody,
+                action: SizedBox(height: 48, child: FilledButton.tonal(onPressed: () => ref.invalidate(promiseListsProvider), child: Text(l.actionRetry))),
+              ),
+            ),
+          ),
           data: (p) => TabBarView(children: [for (final t in PromiseTab.values) _TabList(tab: t, customers: p.of(t), followUp: canCreate && t == PromiseTab.broken)]),
         ),
       ),

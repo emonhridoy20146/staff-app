@@ -8509,4 +8509,37 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRuleTargetNoStaff => 'এই কর্মী আপনার এলাকার সক্রিয় মাঠকর্মী নন।';
+
+  @override
+  String get syncEntityHandover => 'হস্তান্তর';
+
+  @override
+  String get syncEntityCashClosing => 'দিনের নগদ হিসাব';
+
+  @override
+  String get syncEntityContact => 'যোগাযোগের চেষ্টা';
+
+  @override
+  String get syncEntityNoticeRead => 'নোটিশ পড়া';
+
+  @override
+  String get syncEntityTaskDone => 'কাজ শেষের খবর';
+
+  @override
+  String get syncEntitySelfie => 'হাজিরার ছবি';
+
+  @override
+  String get syncEntityPhone => 'ফোন নম্বর';
+
+  @override
+  String get syncEntityProspect => 'সম্ভাব্য গ্রাহক';
+
+  @override
+  String get syncEntityRequest => 'অনুরোধ';
+
+  @override
+  String get syncEntityRequestComment => 'অনুরোধে মন্তব্য';
+
+  @override
+  String get errorLocalReadBody => 'ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।';
 }

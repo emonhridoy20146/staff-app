@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed (UX audit 2026-12-13, quick wins: FR-M-140; no schema or contract change)
+- **Sync centre names every item.** Each type of the contract's `SyncMutation.entity` has its own name and icon. Before, nine of them (requests, request comments, prospects, phone numbers, contact attempts, pin proposals, attendance photos, notice reads, finished tasks) all showed as "অন্যান্য". A collection's edit or withdrawal shows as the collection (money). A test reads the enum from the pinned contract, so a new type cannot be left unnamed.
+- **No dead-end errors.** Today's work list and the promises screen said only "something went wrong". They now say the phone's data could not be read, that nothing was deleted, and offer "আবার চেষ্টা করুন".
+- **English counts:** "1 problem", "1 customer", "1 day" and so on (ICU select on the formatted count), instead of "1 problems".
+- **Smoother lists:** a new GPS position no longer closes and reopens the whole customer query. Only the distances are worked out again.
+- Tests: `test/features/sync_labels_test.dart`, `test/features/l10n_plurals_test.dart`, plus the customer and Today suites.
+
 ### Changed (FR-M-133 follow-up and field-api 1.93.0/1.94.0 adoption; no schema change)
 - The Me tab's profile card names the user's branch, with the same names the top bar shows (from the customers on the phone; the server sends only branch ids with the user). A branch whose name is not known is left out.
 - Contract 1.94.0: `GET /attendance/me/month` `exempt: true` marks the month "attendance not required"; an older server's null summary still does.
