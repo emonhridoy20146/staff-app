@@ -144,4 +144,16 @@ void main() {
       expect((await repo.getOne('b'))!.row.phonesJson, contains('"p":true'));
     });
   });
+
+  test('a number typed with the country code finds the stored 01… number (FR-M-115)', () {
+    final text = customerSearchText(nameBn: 'রহিম মিয়া', code: 'C-1001', phones: ['01712345678'], address: 'বরিশাল');
+    for (final q in ['+880 1712-345678', '8801712345678', '+8801712', '০১৭১২৩৪৫৬৭৮', '01712 345678']) {
+      expect(SearchQuery(q).matches(text), isTrue, reason: q);
+    }
+    expect(SearchQuery('+8801912345678').matches(text), isFalse);
+    expect(localMobileOf('8801712345678'), '01712345678');
+    expect(localMobileOf('880'), isNull);
+    expect(localMobileOf('01712345678'), isNull);
+    expect(localMobileOf('88012'), isNull, reason: 'not a mobile prefix');
+  });
 }

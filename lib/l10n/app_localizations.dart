@@ -13620,6 +13620,11 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not be done. Nothing was changed; try again.'**
   String get adminActionFailed;
+  /// No description provided for @navigateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a map. No maps app or browser was found on this phone.'**
+  String get navigateFailed;
 }
 
 class _AppLocalizationsDelegate

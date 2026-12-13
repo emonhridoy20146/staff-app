@@ -59,16 +59,30 @@ String addToSearchText(String existing, String extra) {
 String _withCompact(String words) => '$words\n${words.replaceAll(' ', '')}';
 
 /// What the user typed, normalised once per query (not once per row).
+/// A Bangladeshi mobile number typed or pasted with the country code, the way a call log or WhatsApp shows it
+/// (`+880 1712-345678`, `8801712345678`, also a part of it), as the phone stores it: `01712345678`. Numbers are
+/// stored with the leading 0, so the query with `880` never matched (FR-M-115). Null when [compact] (digits
+/// only, see [compactSearch]) is not such a number.
+String? localMobileOf(String compact) {
+  final m = RegExp(r'^880(1[3-9]\d{0,8})$').firstMatch(compact);
+  return m == null ? null : '0${m.group(1)}';
+}
+
 class SearchQuery {
   SearchQuery(String typed)
       : words = normalizeSearch(typed),
-        compact = compactSearch(typed);
+        compact = compactSearch(typed),
+        localMobile = localMobileOf(compactSearch(typed));
 
   final String words;
   final String compact;
 
+  /// The typed number as it is stored (`01…`) when it was typed with the country code; else null.
+  final String? localMobile;
+
   bool get isEmpty => words.isEmpty;
 
   /// Whether a stored search text matches; an empty query matches everything.
-  bool matches(String searchText) => words.isEmpty || searchText.contains(words) || searchText.contains(compact);
+  bool matches(String searchText) =>
+      words.isEmpty || searchText.contains(words) || searchText.contains(compact) || (localMobile != null && searchText.contains(localMobile!));
 }

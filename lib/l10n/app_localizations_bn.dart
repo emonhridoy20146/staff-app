@@ -7799,4 +7799,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminActionFailed =>
       'করা যায়নি। কিছুই বদলায়নি; আবার চেষ্টা করুন।';
+  String get navigateFailed =>
+      'ম্যাপ খোলা যায়নি। এই ফোনে ম্যাপ অ্যাপ বা ব্রাউজার পাওয়া যায়নি।';
 }

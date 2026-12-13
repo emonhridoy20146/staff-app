@@ -14,6 +14,7 @@ import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/chips.dart';
+import '../../../core/ui/common.dart';
 import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../customers/customers.dart';
@@ -522,7 +523,11 @@ class _Preview extends ConsumerWidget {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => launchNavigate(customer.row.lat!, customer.row.lng!, customer.nameOf(Localizations.localeOf(context).languageCode)),
+                    onPressed: () async {
+                      final failed = AppLocalizations.of(context).navigateFailed;
+                      final opened = await launchNavigate(customer.row.lat!, customer.row.lng!, customer.nameOf(Localizations.localeOf(context).languageCode));
+                      if (!opened && context.mounted) showAppSnack(context, failed, icon: Icons.error_outline_rounded);
+                    },
                     icon: const Icon(Icons.directions_rounded),
                     label: Text(l.actionNavigate),
                   ),

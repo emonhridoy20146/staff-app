@@ -7859,4 +7859,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminActionFailed =>
       'Could not be done. Nothing was changed; try again.';
+  String get navigateFailed =>
+      'Could not open a map. No maps app or browser was found on this phone.';
 }

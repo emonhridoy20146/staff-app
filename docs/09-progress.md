@@ -39,6 +39,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Admin approvals load with a spinner on a slow line (no error boxes); a failed decision is said in a dialog over its sheet (FR-M-099) | ✅ 2026-12-12 flow tests (`test/flows/admin_ops_flow_test.dart`) |
 | "Today" moves on at Dhaka midnight while the app stays open (`businessDateProvider`; Home date, collected today, promises, target, attendance) (FR-M-113) | ✅ 2026-12-12 flow tests (`test/flows/midnight_rollover_test.dart`); ☐ a phone left open overnight |
 | Deposit screen: cash in hand stays right after a deposit or a collection is sent (the server list is asked again when the phone's figure moves) (FR-M-049) | ✅ 2026-12-12 flow test (`test/flows/cash_in_hand_offline_test.dart`) |
+| Customer list read through indexes (schema 28), search by +880 numbers, Navigate with a fallback and a message (FR-M-115) | ✅ 2026-12-12 unit + migration tests; ☐ timing on a real phone with a large branch |
 | Deactivated account / removed phone: session ends at once with a bn/en reason, unsynced queue kept and sent after re-activation (FR-M-110, field-api 1.79.0) | ✅ 2026-12-09 flow + widget tests (`test/flows/access_revoked_flow_test.dart`); ☐ real phone check |
 
 | Attendance events sync at once (backoff cleared, all queued photos uploaded) and check-out says whether everything is uploaded, with retry; reconnect clears backoff (FR-M-103, owner 2026-12-09) | ✅ 2026-12-09 flow + widget tests (`test/flows/attendance_flush_test.dart`); ☐ real phone check offline → online |
