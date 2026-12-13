@@ -7867,13 +7867,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get promiseStatusRejected => 'সার্ভার নেয়নি';
 
   @override
-  String get photoNotSaved => 'ছবি ফোনে রাখা যায়নি, তাই কিছুই সেভ হয়নি। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।';
+  String get photoNotSaved =>
+      'ছবি ফোনে রাখা যায়নি, তাই কিছুই সেভ হয়নি। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।';
 
   @override
   String get noticesAllOffice => 'অফিসের সব নোটিশ';
 
   @override
-  String get noticesAllOfficeBody => 'আপনার এলাকায় পাঠানো প্রতিটি নোটিশ, কে পড়েছেন তা সহ';
+  String get noticesAllOfficeBody =>
+      'আপনার এলাকায় পাঠানো প্রতিটি নোটিশ, কে পড়েছেন তা সহ';
 
   @override
   String dutyNoticeSince(String time) {
@@ -7905,7 +7907,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get trackHealthNotifications => 'ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।';
+  String get trackHealthNotifications =>
+      'ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।';
 
   @override
   String get meSectionWork => 'কাজ ও হাজিরা';
@@ -7947,7 +7950,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get meSectionOffice => 'অফিসের কাজ';
 
   @override
-  String get meSectionOfficeHint => 'কর্মী, হাজিরা, টাকা ও অনুমোদন — অ্যাডমিন ট্যাবে';
+  String get meSectionOfficeHint =>
+      'কর্মী, হাজিরা, টাকা ও অনুমোদন — অ্যাডমিন ট্যাবে';
 
   @override
   String get meAllSettings => 'সব সেটিংস';
@@ -8007,7 +8011,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get adminTaskWaitingHelp => 'স্টাফ কাজ শেষ বলেছেন। দেখে যাচাই করুন বা ফেরত পাঠান।';
+  String get adminTaskWaitingHelp =>
+      'স্টাফ কাজ শেষ বলেছেন। দেখে যাচাই করুন বা ফেরত পাঠান।';
 
   @override
   String get adminTaskNew => 'নতুন কাজ';
@@ -8047,7 +8052,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminTaskRejectTitle => 'কাজটি ফেরত পাঠাবেন?';
 
   @override
-  String get adminTaskRejectHelp => 'কারণটি স্টাফ দেখতে পাবেন, কাজটি আবার চালু হবে।';
+  String get adminTaskRejectHelp =>
+      'কারণটি স্টাফ দেখতে পাবেন, কাজটি আবার চালু হবে।';
 
   @override
   String get adminTaskRejected => 'কাজটি ফেরত পাঠানো হয়েছে';
@@ -8059,7 +8065,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminTaskCancelTitle => 'কাজটি বাতিল করবেন?';
 
   @override
-  String get adminTaskCancelHelp => 'স্টাফকে জানানো হবে। বাতিল কাজ আর চালু করা যায় না।';
+  String get adminTaskCancelHelp =>
+      'স্টাফকে জানানো হবে। বাতিল কাজ আর চালু করা যায় না।';
 
   @override
   String get adminTaskCancelled => 'কাজটি বাতিল করা হয়েছে';
@@ -8118,10 +8125,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRuleTaskChanged => 'এর মধ্যে কাজটি বদলে গেছে। আবার দেখে নিন।';
 
   @override
-  String get adminRuleTaskAssignee => 'এই স্টাফকে কাজ দেওয়া যায় না: তিনি বন্ধ, মাঠকর্মী নন, বা আপনার শাখার নন।';
+  String get adminRuleTaskAssignee =>
+      'এই স্টাফকে কাজ দেওয়া যায় না: তিনি বন্ধ, মাঠকর্মী নন, বা আপনার শাখার নন।';
 
   @override
-  String get adminRuleTaskDuePast => 'তারিখটি পেরিয়ে গেছে। আজ বা পরের তারিখ দিন।';
+  String get adminRuleTaskDuePast =>
+      'তারিখটি পেরিয়ে গেছে। আজ বা পরের তারিখ দিন।';
 
   @override
   String get adminRuleReasonRequired => 'কমপক্ষে ৫ অক্ষরের কারণ লিখুন।';
@@ -8130,7 +8139,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRequestsTitle => 'স্টাফের অনুরোধ';
 
   @override
-  String get adminRequestsHint => 'স্টাফের অনুরোধ, রিপোর্ট ও অভিযোগ দেখুন, সমাধান করুন';
+  String get adminRequestsHint =>
+      'স্টাফের অনুরোধ, রিপোর্ট ও অভিযোগ দেখুন, সমাধান করুন';
 
   @override
   String get adminRequestTabAction => 'কাজ বাকি';
@@ -8162,7 +8172,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRequestViewOnly => 'আপনি শুধু দেখতে ও মন্তব্য করতে পারেন।';
 
   @override
-  String get adminRequestSuperAdminLevel => 'এটি সুপার অ্যাডমিনের দায়িত্বে; শুধু তাঁরাই ব্যবস্থা নিতে পারেন।';
+  String get adminRequestSuperAdminLevel =>
+      'এটি সুপার অ্যাডমিনের দায়িত্বে; শুধু তাঁরাই ব্যবস্থা নিতে পারেন।';
 
   @override
   String get adminRequestAssign => 'কাউকে দিন';
@@ -8199,7 +8210,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRequestResolveTitle => 'অনুরোধটি সমাধান হয়েছে বলবেন?';
 
   @override
-  String get adminRequestResolveHelp => 'কী করা হয়েছে লিখুন। যিনি পাঠিয়েছেন তিনি এটি দেখবেন।';
+  String get adminRequestResolveHelp =>
+      'কী করা হয়েছে লিখুন। যিনি পাঠিয়েছেন তিনি এটি দেখবেন।';
 
   @override
   String get adminRequestResolved => 'অনুরোধটি সমাধান হয়েছে';
@@ -8211,13 +8223,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRequestCloseTitle => 'অনুরোধটি বন্ধ করবেন?';
 
   @override
-  String get adminRequestCloseHelp => 'বন্ধ অনুরোধে আর মন্তব্য করা যায় না। দরকার হলে আবার খোলা যায়।';
+  String get adminRequestCloseHelp =>
+      'বন্ধ অনুরোধে আর মন্তব্য করা যায় না। দরকার হলে আবার খোলা যায়।';
 
   @override
   String get adminRequestClosed => 'অনুরোধটি বন্ধ হয়েছে';
 
   @override
-  String get adminRequestReopenHelp => 'কেন আবার খুলছেন লিখুন। আগে যার কাছে ছিল, তার কাছেই ফিরে যাবে।';
+  String get adminRequestReopenHelp =>
+      'কেন আবার খুলছেন লিখুন। আগে যার কাছে ছিল, তার কাছেই ফিরে যাবে।';
 
   @override
   String get adminRequestNote => 'নোট';
@@ -8241,10 +8255,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRuleRequestResolved => 'অনুরোধটি আগেই সমাধান হয়েছে।';
 
   @override
-  String get adminRuleRequestOpen => 'অনুরোধটি এখনো খোলা, আবার খোলার দরকার নেই।';
+  String get adminRuleRequestOpen =>
+      'অনুরোধটি এখনো খোলা, আবার খোলার দরকার নেই।';
 
   @override
-  String get adminRuleRequestTarget => 'এই মানুষকে অনুরোধ দেওয়া যায় না: নিষ্ক্রিয়, বা অনুরোধ নিয়ে কাজ করেন না।';
+  String get adminRuleRequestTarget =>
+      'এই মানুষকে অনুরোধ দেওয়া যায় না: নিষ্ক্রিয়, বা অনুরোধ নিয়ে কাজ করেন না।';
 
   @override
   String get adminAttSumTitle => 'মাসের হাজিরার হিসাব';
@@ -8262,7 +8278,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminAttSumSortName => 'নাম অনুযায়ী';
 
   @override
-  String adminAttSumTotals(String people, String absent, String late, String leave) {
+  String adminAttSumTotals(
+    String people,
+    String absent,
+    String late,
+    String leave,
+  ) {
     return '$people জন · মোট অনুপস্থিত $absent দিন · দেরি $late দিন · ছুটি $leave দিন';
   }
 
@@ -8272,7 +8293,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get adminAttSumNote => 'সার্ভারের হিসাব। দেরির জন্য কাটা দিন অনুপস্থিতের মধ্যে ধরা নেই।';
+  String get adminAttSumNote =>
+      'সার্ভারের হিসাব। দেরির জন্য কাটা দিন অনুপস্থিতের মধ্যে ধরা নেই।';
 
   @override
   String adminAttSumLine(String present, String late, String leave) {
@@ -8330,7 +8352,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminMovePickReceiver => 'কার কাছে যাবে, বাছুন';
 
   @override
-  String get adminMoveSamePerson => 'একই কর্মীকে দেওয়া যায় না। অন্য কাউকে বাছুন।';
+  String get adminMoveSamePerson =>
+      'একই কর্মীকে দেওয়া যায় না। অন্য কাউকে বাছুন।';
 
   @override
   String get adminMovePickCustomers => 'অন্তত একজন গ্রাহক বাছুন';
@@ -8400,7 +8423,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminMoveNoReceiver => 'গ্রাহক দেওয়ার মতো অন্য মাঠকর্মী নেই';
 
   @override
-  String get adminRuleAssignmentChanged => 'এর মধ্যে এই গ্রাহকদের দায়িত্ব বদলে গেছে। তালিকা আবার দেখে নিন।';
+  String get adminRuleAssignmentChanged =>
+      'এর মধ্যে এই গ্রাহকদের দায়িত্ব বদলে গেছে। তালিকা আবার দেখে নিন।';
 
   @override
   String get adminUTargetTitle => 'দৈনিক লক্ষ্য';
@@ -8505,10 +8529,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminUTargetReasonError => '৩ থেকে ৩০০ অক্ষরের কারণ লিখুন।';
 
   @override
-  String get adminRuleTargetPast => 'আজকের আগের দিনের লক্ষ্য বদলানো যায় না। আজ বা পরের কোনো দিন থেকে দিন।';
+  String get adminRuleTargetPast =>
+      'আজকের আগের দিনের লক্ষ্য বদলানো যায় না। আজ বা পরের কোনো দিন থেকে দিন।';
 
   @override
-  String get adminRuleTargetNoStaff => 'এই কর্মী আপনার এলাকার সক্রিয় মাঠকর্মী নন।';
+  String get adminRuleTargetNoStaff =>
+      'এই কর্মী আপনার এলাকার সক্রিয় মাঠকর্মী নন।';
 
   @override
   String get syncEntityHandover => 'হস্তান্তর';
@@ -8541,10 +8567,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get syncEntityRequestComment => 'অনুরোধে মন্তব্য';
 
   @override
-  String get errorLocalReadBody => 'ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।';
+  String get errorLocalReadBody =>
+      'ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।';
 
   @override
-  String get trackingPausedBreak => 'বিরতি — লোকেশন বন্ধ। বিরতি শেষ হলে আবার চালু হবে।';
+  String get trackingPausedBreak =>
+      'বিরতি — লোকেশন বন্ধ। বিরতি শেষ হলে আবার চালু হবে।';
 
   @override
   String trackBufWaiting(String n) {
@@ -8565,11 +8593,91 @@ class AppLocalizationsBn extends AppLocalizations {
   String get oemGuideTranssionName => 'Tecno / Infinix / itel (HiOS, XOS)';
 
   @override
-  String get oemGuideTranssionStep1 => 'Phone Master অ্যাপ → Auto-start management (অটো-স্টার্ট) → এই অ্যাপ চালু করুন';
+  String get oemGuideTranssionStep1 =>
+      'Phone Master অ্যাপ → Auto-start management (অটো-স্টার্ট) → এই অ্যাপ চালু করুন';
 
   @override
-  String get oemGuideTranssionStep2 => 'সেটিংস → Apps → [এই অ্যাপ] → Battery → No restrictions (বা Allow background activity)';
+  String get oemGuideTranssionStep2 =>
+      'সেটিংস → Apps → [এই অ্যাপ] → Battery → No restrictions (বা Allow background activity)';
 
   @override
-  String get oemGuideTranssionStep3 => 'সাম্প্রতিক অ্যাপ (Recent) খুলুন → এই অ্যাপের কার্ড নিচে টেনে লক (তালা) করুন';
+  String get oemGuideTranssionStep3 =>
+      'সাম্প্রতিক অ্যাপ (Recent) খুলুন → এই অ্যাপের কার্ড নিচে টেনে লক (তালা) করুন';
+
+  @override
+  String get mapFallbackNotice =>
+      'মানচিত্র সেবা পাওয়া যাচ্ছে না, বিকল্প মানচিত্র দেখানো হচ্ছে';
+
+  @override
+  String mapClusterA11y(String n) {
+    return '$n জন কাস্টমার এখানে; কাছে যেতে চাপুন';
+  }
+
+  @override
+  String get offlineMapTitle => 'অফলাইন মানচিত্র';
+
+  @override
+  String get offlineMapHint => 'ফোনে রাখা মানচিত্রের ছবি; নেট ছাড়াও দেখা যায়';
+
+  @override
+  String offlineMapUsed(String size) {
+    return '$size MB ব্যবহৃত';
+  }
+
+  @override
+  String offlineMapCap(String size) {
+    return 'সর্বোচ্চ $size MB; পুরোনো ছবি নিজে থেকে মুছে যায়';
+  }
+
+  @override
+  String get offlineMapClear => 'মানচিত্রের ক্যাশ মুছুন';
+
+  @override
+  String get offlineMapClearHint =>
+      'শুধু মানচিত্রের ছবি মোছে; আপনার কোনো কাজ বা তথ্য মোছে না';
+
+  @override
+  String get offlineMapCleared => 'মানচিত্রের ক্যাশ মোছা হয়েছে';
+
+  @override
+  String get offlineMapDownload => 'আমার এলাকা ডাউনলোড করুন';
+
+  @override
+  String get offlineMapDownloadHint =>
+      'আপনার কাস্টমারদের এলাকা, নেট ছাড়া দেখার জন্য';
+
+  @override
+  String offlineMapEstimate(String tiles, String size, String area) {
+    return '$tilesটি ছবি, প্রায় $size MB, $area বর্গকিমি';
+  }
+
+  @override
+  String offlineMapProgress(String done, String total) {
+    return '$done / $total ছবি';
+  }
+
+  @override
+  String get offlineMapDone => 'এলাকা ডাউনলোড হয়েছে';
+
+  @override
+  String get offlineMapCancelled => 'ডাউনলোড বাতিল হয়েছে';
+
+  @override
+  String get offlineMapFailed => 'ডাউনলোড থেমে গেছে; নেট দেখে আবার চেষ্টা করুন';
+
+  @override
+  String offlineMapTooBig(String area, String max) {
+    return 'এলাকা $area বর্গকিমি; সর্বোচ্চ $max বর্গকিমি নামানো যায়';
+  }
+
+  @override
+  String get offlineMapTooMany => 'এত ছবি ফোনের মানচিত্র ক্যাশে ধরবে না';
+
+  @override
+  String get offlineMapNoPins =>
+      'কোনো কাস্টমারের লোকেশন নেই, তাই নামানোর এলাকা নেই';
+
+  @override
+  String get offlineMapNotAllowed =>
+      'এই মানচিত্র সেবা অফলাইনে রাখার অনুমতি দেয় না; দেখা মানচিত্রটুকুই ফোনে থাকে';
 }

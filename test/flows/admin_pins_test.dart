@@ -63,6 +63,7 @@ void main() {
       expect(first, findsOneWidget);
       expect(find.descendant(of: first, matching: find.byKey(const Key('pin-current'))), findsOneWidget);
       expect(find.descendant(of: first, matching: find.byKey(const Key('pin-proposed'))), findsOneWidget);
+      expect(find.descendant(of: first, matching: find.byKey(const Key('map-attribution'))), findsOneWidget);
       expect(find.descendant(of: first, matching: find.textContaining('সরবে')), findsOneWidget);
       expect(find.descendant(of: first, matching: find.textContaining('সঠিকতা ±12')), findsOneWidget);
       final second = find.byKey(const Key('pin-preview-lp-2'));

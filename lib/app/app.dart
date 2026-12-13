@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/location/location_gate.dart';
+import '../core/map/map_config_provider.dart';
 import '../core/media/media.dart';
 import '../core/notifications/push_router.dart';
 import '../core/notifications/push_service.dart';
@@ -71,6 +72,8 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
         _recoverMedia();
         // FR-M-091: register this phone's push token and listen for pushes while signed in.
         unawaited(ref.read(pushServiceProvider).start().catchError((Object _) {}));
+        // FR-M-142: the map service the owner chose (the saved one stays when this fails).
+        unawaited(ref.read(serverMapConfigProvider.notifier).refresh(force: true));
         final pending = _pendingOpen;
         _pendingOpen = null;
         if (pending != null) _openRoute(pending);
@@ -104,6 +107,8 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
       unawaited(finishLeavingCustomers(ref.read(databaseProvider)).catchError((Object _) => 0));
       // FR-M-061: after a reinstall, today's work-in comes back from the server instead of being asked again.
       unawaited(ref.read(attendanceServiceProvider).restoreTodayIfMissing().catchError((Object _) => 0));
+      // FR-M-142: a changed map service arrives with a sync (asked at most hourly).
+      unawaited(ref.read(serverMapConfigProvider.notifier).refresh());
     });
   }
 

@@ -710,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncProblems.
   ///
   /// In en, this message translates to:
-  /// **'{count} problems'**
+  /// **'{count, select, 1{1 problem} other{{count} problems}}'**
   String syncProblems(String count);
 
   /// No description provided for @syncOffline.
@@ -932,7 +932,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayProblemsBanner.
   ///
   /// In en, this message translates to:
-  /// **'{count} problems need your attention'**
+  /// **'{count, select, 1{1 problem needs your attention} other{{count} problems need your attention}}'**
   String todayProblemsBanner(String count);
 
   /// No description provided for @todayHandoverBanner.
@@ -1190,7 +1190,7 @@ abstract class AppLocalizations {
   /// No description provided for @customersCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} customers'**
+  /// **'{count, select, 1{1 customer} other{{count} customers}}'**
   String customersCount(String count);
 
   /// No description provided for @statusOverdue.
@@ -2366,7 +2366,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutBlocked.
   ///
   /// In en, this message translates to:
-  /// **'{count} items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.'**
+  /// **'{count, select, 1{1 item is not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.} other{{count} items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.}}'**
   String logoutBlocked(String count);
 
   /// No description provided for @logoutConfirm.
@@ -2462,7 +2462,7 @@ abstract class AppLocalizations {
   /// No description provided for @workOutUnsynced.
   ///
   /// In en, this message translates to:
-  /// **'{count} items not uploaded yet. They are safe on your phone and will upload when online.'**
+  /// **'{count, select, 1{1 item not uploaded yet. It is safe on your phone and will upload when online.} other{{count} items not uploaded yet. They are safe on your phone and will upload when online.}}'**
   String workOutUnsynced(String count);
 
   /// No description provided for @workOutCollections.
@@ -2858,7 +2858,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncMediaCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} photos'**
+  /// **'{count, select, 1{1 photo} other{{count} photos}}'**
   String syncMediaCount(String count);
 
   /// No description provided for @syncRetryAll.
@@ -3080,7 +3080,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackingPending.
   ///
   /// In en, this message translates to:
-  /// **'{count} points waiting'**
+  /// **'{count, select, 1{1 point waiting} other{{count} points waiting}}'**
   String trackingPending(String count);
 
   /// No description provided for @oemGuideTitle.
@@ -4334,7 +4334,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveDays.
   ///
   /// In en, this message translates to:
-  /// **'{n} days'**
+  /// **'{n, select, 1{1 day} other{{n} days}}'**
   String leaveDays(String n);
 
   /// No description provided for @leaveTotalDays.
@@ -5228,7 +5228,7 @@ abstract class AppLocalizations {
   /// No description provided for @boardCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} collections'**
+  /// **'{n, select, 1{1 collection} other{{n} collections}}'**
   String boardCount(String n);
 
   /// No description provided for @boardRoleManager.
@@ -6170,7 +6170,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashDepositNonCashCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} collections'**
+  /// **'{count, select, 1{1 collection} other{{count} collections}}'**
   String cashDepositNonCashCount(String count);
 
   /// No description provided for @cashDepositTotalCount.
@@ -8576,7 +8576,7 @@ abstract class AppLocalizations {
   /// No description provided for @erpAgeDays.
   ///
   /// In en, this message translates to:
-  /// **'{n} days ago'**
+  /// **'{n, select, 1{1 day ago} other{{n} days ago}}'**
   String erpAgeDays(String n);
 
   /// No description provided for @freshPullUpdated.
@@ -8954,7 +8954,7 @@ abstract class AppLocalizations {
   /// No description provided for @hrDays.
   ///
   /// In en, this message translates to:
-  /// **'{days} days'**
+  /// **'{days, select, 1{1 day} other{{days} days}}'**
   String hrDays(String days);
 
   /// No description provided for @hrPayableDays.
@@ -14466,7 +14466,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{people} people · absent {absent} days in all · late {late} days · leave {leave} days'**
-  String adminAttSumTotals(String people, String absent, String late, String leave);
+  String adminAttSumTotals(
+    String people,
+    String absent,
+    String late,
+    String leave,
+  );
 
   /// No description provided for @adminAttSumSoFar.
   ///
@@ -14543,7 +14548,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminMoveFrom.
   ///
   /// In en, this message translates to:
-  /// **'{name}'s customers: {n}'**
+  /// **'{name}\'s customers: {n}'**
   String adminMoveFrom(String name, String n);
 
   /// No description provided for @adminMoveReceiver.
@@ -14771,7 +14776,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminUTargetSetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set {name}'s daily target?'**
+  /// **'Set {name}\'s daily target?'**
   String adminUTargetSetTitle(String name);
 
   /// No description provided for @adminUTargetConfirmLine.
@@ -14965,6 +14970,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Recent apps → pull this app\'s card down to lock it (padlock)'**
   String get oemGuideTranssionStep3;
+
+  /// No description provided for @mapFallbackNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Map service not available, showing the backup map'**
+  String get mapFallbackNotice;
+
+  /// No description provided for @mapClusterA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} customers here; tap to zoom in'**
+  String mapClusterA11y(String n);
+
+  /// No description provided for @offlineMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline map'**
+  String get offlineMapTitle;
+
+  /// No description provided for @offlineMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Map pictures kept on this phone; they show without a network'**
+  String get offlineMapHint;
+
+  /// No description provided for @offlineMapUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB used'**
+  String offlineMapUsed(String size);
+
+  /// No description provided for @offlineMapCap.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {size} MB; the oldest pictures go by themselves'**
+  String offlineMapCap(String size);
+
+  /// No description provided for @offlineMapClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear map cache'**
+  String get offlineMapClear;
+
+  /// No description provided for @offlineMapClearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes only map pictures, none of your work'**
+  String get offlineMapClearHint;
+
+  /// No description provided for @offlineMapCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Map cache cleared'**
+  String get offlineMapCleared;
+
+  /// No description provided for @offlineMapDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my area'**
+  String get offlineMapDownload;
+
+  /// No description provided for @offlineMapDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your customers\' area, to see it without a network'**
+  String get offlineMapDownloadHint;
+
+  /// No description provided for @offlineMapEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{tiles} pictures, about {size} MB, {area} km²'**
+  String offlineMapEstimate(String tiles, String size, String area);
+
+  /// No description provided for @offlineMapProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} pictures'**
+  String offlineMapProgress(String done, String total);
+
+  /// No description provided for @offlineMapDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Area downloaded'**
+  String get offlineMapDone;
+
+  /// No description provided for @offlineMapCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Download cancelled'**
+  String get offlineMapCancelled;
+
+  /// No description provided for @offlineMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download stopped; check the network and try again'**
+  String get offlineMapFailed;
+
+  /// No description provided for @offlineMapTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The area is {area} km²; at most {max} km² can be saved'**
+  String offlineMapTooBig(String area, String max);
+
+  /// No description provided for @offlineMapTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'That many pictures would not fit in the map cache'**
+  String get offlineMapTooMany;
+
+  /// No description provided for @offlineMapNoPins.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer has a location yet, so there is no area to save'**
+  String get offlineMapNoPins;
+
+  /// No description provided for @offlineMapNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This map service does not allow saving areas; only what you have viewed is kept'**
+  String get offlineMapNotAllowed;
 }
 
 class _AppLocalizationsDelegate

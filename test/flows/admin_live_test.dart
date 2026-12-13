@@ -74,6 +74,7 @@ void main() {
     final markers = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('admin-marker-'));
     expect(markers.evaluate().length + find.byKey(const Key('admin-cluster')).evaluate().length, greaterThan(0));
     expect(find.byKey(const Key('admin-live-legend')), findsOneWidget);
+    expect(find.byKey(const Key('map-attribution')), findsWidgets, reason: 'FR-M-142: attribution on every map');
     expect(find.byKey(const Key('admin-live-fit')), findsOneWidget);
     expect(find.byKey(const Key('admin-live-auto')), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -103,6 +104,7 @@ void main() {
     await t.tap(find.byKey(const Key('admin-sheet-route')));
     await settle(t);
     expect(find.byKey(const Key('admin-route-map')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('admin-route-map')), matching: find.byKey(const Key('map-attribution'))), findsOneWidget);
     expect(find.byKey(const Key('admin-stop-1')), findsOneWidget);
     expect(find.byKey(const Key('admin-stop-2')), findsOneWidget);
     expect(find.text('আব্দুল করিম'), findsOneWidget);

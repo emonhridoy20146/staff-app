@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/map/app_map.dart';
+import '../../../core/map/map_config_provider.dart';
 import '../../../core/map/map_defaults.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
@@ -184,8 +186,7 @@ class _LiveStaffMapState extends ConsumerState<LiveStaffMap> {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
     final cs = Theme.of(context).colorScheme;
-    final tiles = ref.watch(tileConfigProvider);
-    final tilesOn = ref.watch(mapTilesEnabledProvider);
+    final maxZoom = ref.watch(activeMapSourceProvider).maxZoom.toDouble();
     final codes = ref.watch(adminBranchCodesProvider);
     final pts = _points;
     return Semantics(
@@ -195,18 +196,14 @@ class _LiveStaffMapState extends ConsumerState<LiveStaffMap> {
         child: SizedBox(
           height: widget.height,
           child: Stack(children: [
-            FlutterMap(
+            AppMap(
               mapController: _map,
-              options: MapOptions(
-                initialCenter: pts.isEmpty ? defaultMapCenter : LatLng(pts.first.lat, pts.first.lng),
-                initialZoom: pts.isEmpty ? defaultMapZoom : 14,
-                initialCameraFit: _fitAll(),
-                maxZoom: tiles.maxZoom.toDouble(),
-                backgroundColor: cs.surfaceContainer,
-                interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-              ),
+              initialCenter: pts.isEmpty ? defaultMapCenter : LatLng(pts.first.lat, pts.first.lng),
+              initialZoom: pts.isEmpty ? defaultMapZoom : 14,
+              initialCameraFit: _fitAll(),
+              // The freshness legend sits bottom-left and "show everyone" bottom-right.
+              attributionAlignment: Alignment.topLeft,
               children: [
-                if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
                 Builder(builder: (context) {
                   final camera = MapCamera.of(context);
                   final clusters = _cluster(camera, pts);
@@ -227,7 +224,7 @@ class _LiveStaffMapState extends ConsumerState<LiveStaffMap> {
                           height: 48,
                           child: _ClusterMarker(
                             count: c.members.length,
-                            onTap: () => _map.move(c.center, math.min(camera.zoom + 2, tiles.maxZoom.toDouble())),
+                            onTap: () => _map.move(c.center, math.min(camera.zoom + 2, maxZoom)),
                           ),
                         ),
                   ]);
@@ -704,8 +701,6 @@ class _RouteMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final tiles = ref.watch(tileConfigProvider);
-    final tilesOn = ref.watch(mapTilesEnabledProvider);
     final line = [for (final (lat, lng) in route.points) LatLng(lat, lng)];
     final all = [...line, for (final s in route.stops) LatLng(s.lat, s.lng)];
     return ClipRRect(
@@ -713,17 +708,11 @@ class _RouteMap extends ConsumerWidget {
       borderRadius: Radii.brMd,
       child: SizedBox(
         height: 320,
-        child: FlutterMap(
-          options: MapOptions(
-            initialCenter: all.isEmpty ? defaultMapCenter : all.first,
-            initialZoom: 15,
-            initialCameraFit: all.length < 2 ? null : CameraFit.bounds(bounds: LatLngBounds.fromPoints(all), padding: const EdgeInsets.all(40), maxZoom: 17),
-            maxZoom: tiles.maxZoom.toDouble(),
-            backgroundColor: cs.surfaceContainer,
-            interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-          ),
+        child: AppMap(
+          initialCenter: all.isEmpty ? defaultMapCenter : all.first,
+          initialZoom: 15,
+          initialCameraFit: all.length < 2 ? null : CameraFit.bounds(bounds: LatLngBounds.fromPoints(all), padding: const EdgeInsets.all(40), maxZoom: 17),
           children: [
-            if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
             if (line.length > 1) PolylineLayer(polylines: [Polyline(points: line, color: cs.primary, strokeWidth: 4)]),
             MarkerLayer(markers: [
               for (var i = 0; i < route.stops.length; i++)

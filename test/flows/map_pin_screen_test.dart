@@ -38,6 +38,7 @@ void main() {
 
     expect(find.byType(FlutterMap), findsOneWidget);
     final start = shown(t);
+    expect(find.byKey(const Key('map-attribution')), findsWidgets, reason: 'FR-M-142: attribution on every map');
     await t.drag(find.byType(FlutterMap), const Offset(-120, 80));
     await settle(t, rounds: 4);
     expect(shown(t), isNot(start), reason: 'the point under the pin follows the map');

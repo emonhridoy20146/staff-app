@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/location/geofence.dart' show geofenceRadiusM;
+import '../../../core/map/app_map.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
@@ -225,8 +226,6 @@ class VisitPlaceMap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
-    final tiles = ref.watch(tileConfigProvider);
-    final tilesOn = ref.watch(mapTilesEnabledProvider);
     final point = v.hasPoint ? LatLng(v.lat!, v.lng!) : null;
     final pin = v.hasPin ? LatLng(v.pinLat!, v.pinLng!) : null;
     final all = [?point, ?pin];
@@ -237,17 +236,11 @@ class VisitPlaceMap extends ConsumerWidget {
         borderRadius: Radii.brMd,
         child: SizedBox(
           height: 200,
-          child: FlutterMap(
-            options: MapOptions(
-              initialCenter: all.first,
-              initialZoom: 17,
-              initialCameraFit: all.length < 2 ? null : CameraFit.bounds(bounds: LatLngBounds.fromPoints(all), padding: const EdgeInsets.all(48), maxZoom: 18),
-              maxZoom: tiles.maxZoom.toDouble(),
-              backgroundColor: cs.surfaceContainer,
-              interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-            ),
+          child: AppMap(
+            initialCenter: all.first,
+            initialZoom: 17,
+            initialCameraFit: all.length < 2 ? null : CameraFit.bounds(bounds: LatLngBounds.fromPoints(all), padding: const EdgeInsets.all(48), maxZoom: 18),
             children: [
-              if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
               if (point != null && pin != null)
                 PolylineLayer(
                   polylines: [

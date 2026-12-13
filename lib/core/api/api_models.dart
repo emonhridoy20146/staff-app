@@ -140,17 +140,21 @@ class LoginResponse {
 }
 
 class TileProviderConfig {
-  const TileProviderConfig({required this.urlTemplate, required this.attribution, this.maxZoom = 19, this.subdomains = const []});
+  const TileProviderConfig({required this.urlTemplate, required this.attribution, this.maxZoom = 19, this.subdomains = const [], this.apiKeyRef});
   factory TileProviderConfig.fromJson(Json j) => TileProviderConfig(
         urlTemplate: j['urlTemplate'] as String,
         attribution: (j['attribution'] as String?) ?? '',
         maxZoom: (j['maxZoom'] as num?)?.toInt() ?? 19,
         subdomains: ((j['subdomains'] as List?) ?? const []).cast<String>(),
+        apiKeyRef: j['apiKeyRef'] as String?,
       );
   final String urlTemplate;
   final String attribution;
   final int maxZoom;
   final List<String> subdomains;
+
+  /// The provider's public (domain/app-restricted) key that goes into `{key}` of [urlTemplate] (FR-M-142).
+  final String? apiKeyRef;
 
   /// Development default (OSM standard tiles; NOT for production volume —
   /// ADR-014: production provider comes from /meta/app-config).

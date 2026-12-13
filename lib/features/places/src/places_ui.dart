@@ -5,8 +5,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/feature/feature_manifest.dart';
+import '../../../core/map/app_map.dart';
 import '../../../core/permissions/permission_service.dart';
-import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -401,12 +401,15 @@ class PlaceMoveScreen extends ConsumerStatefulWidget {
 class _PlaceMoveScreenState extends ConsumerState<PlaceMoveScreen> {
   final _map = MapController();
   final _reason = TextEditingController();
-  LatLng? _point;
+
+  /// Where the moved place would be; only the panel listens, the map is not rebuilt on every frame (FR-M-142).
+  final _point = ValueNotifier<LatLng?>(null);
   bool _busy = false;
 
   @override
   void dispose() {
     _reason.dispose();
+    _point.dispose();
     super.dispose();
   }
 
@@ -427,16 +430,10 @@ class _PlaceMoveScreenState extends ConsumerState<PlaceMoveScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
     final sem = context.semanticColors;
     final p = ref.watch(placeProvider(widget.localId)).value;
-    final tiles = ref.watch(tileConfigProvider);
-    final tilesOn = ref.watch(mapTilesEnabledProvider);
     if (p == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.placeGone)));
     final here = LatLng(p.row.lat, p.row.lng);
-    final to = _point ?? here;
-    final metres = const Distance().as(LengthUnit.Meter, here, to).round();
-    final tooShort = metres < 5;
     final direct = ref.watch(accessProvider).can(Perm.placeManage);
     final t = Theme.of(context).textTheme;
     return Scaffold(
@@ -444,17 +441,13 @@ class _PlaceMoveScreenState extends ConsumerState<PlaceMoveScreen> {
       body: Column(children: [
         Expanded(
           child: Stack(children: [
-            FlutterMap(
+            AppMap(
               mapController: _map,
-              options: MapOptions(
-                initialCenter: here,
-                initialZoom: 18,
-                maxZoom: tiles.maxZoom.toDouble(),
-                backgroundColor: cs.surfaceContainer,
-                onPositionChanged: (cam, _) => setState(() => _point = cam.center),
-              ),
+              initialCenter: here,
+              initialZoom: 18,
+              interactionOptions: const InteractionOptions(),
+              onPositionChanged: (cam, _) => _point.value = cam.center,
               children: [
-                if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
                 PlacesLayer(mode: MapLayerMode.reference, exceptId: p.id),
                 MarkerLayer(markers: [
                   Marker(
@@ -474,7 +467,13 @@ class _PlaceMoveScreenState extends ConsumerState<PlaceMoveScreen> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.all(Space.screen),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            child: ValueListenableBuilder<LatLng?>(
+              valueListenable: _point,
+              builder: (context, at, _) {
+                final to = at ?? here;
+                final metres = const Distance().as(LengthUnit.Meter, here, to).round();
+                final tooShort = metres < 5;
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               Text(direct ? l.placeMoveNowHint : l.placeMoveHint, style: t.bodyMedium),
               const SizedBox(height: Space.s4),
               Text(l.placeMoveDistance(ref.watch(fmtProvider).num(metres)), style: t.titleSmall),
@@ -487,7 +486,9 @@ class _PlaceMoveScreenState extends ConsumerState<PlaceMoveScreen> {
                 icon: Icon(direct ? Icons.check_rounded : Icons.send_rounded),
                 label: BusyLabel(busy: _busy, label: tooShort ? l.placeMoveDragFirst : direct ? l.placeMoveNowSave : l.placeMoveSend),
               ),
-            ]),
+                ]);
+              },
+            ),
           ),
         ),
       ]),
