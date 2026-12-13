@@ -464,6 +464,11 @@ class SyncEngine {
         }
       }
     });
+    // FR-M-117 (contract 1.83.0): the server's cash after this batch, right after the rows that it now counts
+    // are marked sent. Cash in hand is the server's figure plus what is not sent yet; with only a pull carrying
+    // the figure, a push that went through and a pull that did not left money counted twice or not at all (a
+    // deposit "came back" until the next good pull).
+    if (res.cash != null && !_disposed) _onSnapshot(ServerSnapshot(cash: res.cash));
   }
 
   /// Puts a failed (rejected) mutation back in the queue — used by

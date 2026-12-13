@@ -248,7 +248,8 @@ void main() {
     final col = await (db.select(db.collections)..where((t) => t.clientId.equals('col-1'))).getSingle();
     expect([col.erpPlanId, col.amountPoisha], ['r-1', 50000]);
     expect({for (final o in await db.select(db.outbox).get()) o.mutationId: o.state}, {'col-1': 'pending', 'col-2': 'failed'});
-    expect((await one('a')).row.pendingFieldPoisha, 0); // not touched by the pull either way
+    // FR-M-117: the server's figure (0) plus this phone's collection that is not sent yet.
+    expect((await one('a')).row.pendingFieldPoisha, 50000);
   });
 
   test('a customer tombstone removes its returned plans with the rest', () async {

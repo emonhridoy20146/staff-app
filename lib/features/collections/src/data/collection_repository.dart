@@ -90,6 +90,17 @@ class CollectionPushHandler implements PushResultHandler {
         ),
     };
     await (db.update(db.collections)..where((t) => t.clientId.equals(m.mutationId))).write(c);
+    // FR-M-117: refused money was never on its way to the ERP: it leaves the customer's "pending in ERP" at once
+    // (the next pull of the customer sets the server's figure anyway).
+    if (r.result == 'rejected' && !r.retryable) {
+      final row = await (db.select(db.collections)..where((t) => t.clientId.equals(m.mutationId))).getSingleOrNull();
+      if (row != null) {
+        await db.customStatement(
+          'UPDATE customers SET pending_field_poisha = MAX(0, pending_field_poisha - ?) WHERE server_id = ?',
+          [row.amountPoisha, row.customerId],
+        );
+      }
+    }
   }
 }
 

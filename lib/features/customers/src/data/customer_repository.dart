@@ -97,6 +97,16 @@ class CustomerPullHandler implements PullHandler {
       invoiceNos: invoiceNos,
     );
     final serverPending = (d['pendingFieldPoisha'] as num?)?.toInt() ?? 0;
+    // FR-M-117 (owner decision 2026-12-12, display only): "pending in ERP" is the server's figure plus this phone's
+    // collections for the customer the server cannot know yet (not sent). It used to be the larger of the server's
+    // figure and the stored one, so it never went down: posted, refused or deleted money stayed "pending" for ever
+    // and the customer stayed under "paid this month" in every later month.
+    final unsent = await db.customSelect(
+      "SELECT COALESCE(SUM(amount_poisha), 0) AS s FROM collections WHERE customer_id = ? AND sync_state IN ('queued', 'sending') "
+      "AND status NOT IN ('voided', 'resolved_voided', 'resolved_refund', 'rejected') AND not_counted_reason IS NULL",
+      variables: [Variable.withString(id)],
+      readsFrom: {db.collections},
+    ).getSingle();
     final cycle = d['promiseCycle'] is Map ? PromiseCycle.fromJson(d['promiseCycle']) : null;
 
     await db.into(db.customers).insertOnConflictUpdate(
@@ -134,7 +144,7 @@ class CustomerPullHandler implements PullHandler {
             openPromiseId: Value(promise?['id'] as String?),
             openPromiseDate: Value(promise?['promisedDate'] as String?),
             openPromisePoisha: Value((promise?['promisedAmountPoisha'] as num?)?.toInt()),
-            pendingFieldPoisha: Value(serverPending > (existing?.pendingFieldPoisha ?? 0) ? serverPending : (existing?.pendingFieldPoisha ?? serverPending)),
+            pendingFieldPoisha: Value(serverPending + unsent.read<int>('s')),
             assigneeId: Value(assignee?['id'] as String?),
             assigneeName: Value(assignee?['name'] as String?),
             branchId: Value((branch['id'] ?? d['branchId']) as String?),

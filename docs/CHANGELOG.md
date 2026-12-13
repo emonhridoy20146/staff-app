@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (owner decision 2026-12-12, display only: "pending in ERP" and cash in hand after a push; FR-M-117, field-api contract 1.83.0; no schema change)
+- **"ERP তে অপেক্ষমাণ" goes down.** A customer's pending figure is now the server's `pendingFieldPoisha` plus this phone's collections for that customer that are not sent yet (and count). It used to be the larger of the server's figure and the stored one, so it never went down: money posted in the ERP, refused or deleted stayed "pending" for ever, grew with every collection, and kept the customer under "এই মাসে দিয়েছে" (and out of "এই মাসে দেয়নি") in every later month. A collection the server refuses leaves the figure at once.
+- **Cash in hand right after a push.** `POST /sync/push` now answers with the caller's cash position (1.83.0) and the phone takes it right after it marks the batch sent. Before, only a pull carried the figure: a push that went through and a pull that failed left money counted twice or not at all (after a deposit the cash "came back", and a second deposit was then refused and stayed in Problems). An older server sends no `cash`; then the figure waits for the pull as before.
+- Nothing stored or sent as money changes; the figures stay labelled as field estimates, never official.
+- Tests: `test/flows/pending_erp_cash_test.dart` (pending = server + unsent, down to 0 after posting; cash from the push when the pull fails; older server). `returned_visible_test` now expects the unsent collection in the pending figure (the rule changed on purpose).
+
 ### Changed (FR-M-112 completed: a visit's photos reach the visit; field-api contract 1.83.0)
 - **A visit's photos are linked on the server.** Once they are uploaded the app sends a `visit_photo` mutation (`{visitClientId, photoMediaIds}`, after the visit itself; id made once; told again about the same photos it queues nothing). In the build before this one the ids were only kept on the visit row.
 - **Links left behind go up on app open** (`resendVisitPhotoLinks`): a link an older build sent as a `visit` update and the server refused is put back in the queue once, with the same mutation id (1.83.0 accepts that shape); a visit whose photos are on the server but has no link gets one. Nothing is deleted; a link refused again stays in Problems. A link the user deleted by hand is sent as a new `visit_photo`.

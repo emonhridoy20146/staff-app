@@ -95,7 +95,18 @@ class FakeFieldApi implements HttpClientAdapter {
   bool upgradeRequired = false;
   /// Photos the server linked to a visit, by the visit's client id (1.83.0).
   final Map<String, List<String>> visitPhotoLinks = {};
-  int pullsFail = 0; // the next N pulls answer 503 (the server is reached but cannot answer)
+  int pullsFail = 0;
+
+  /// 1.83.0: POST /sync/push answers with the caller's cash position too; off = an older server.
+  bool pushSendsCash = true;
+
+  Json _cashPosition() => {
+        'userId': user['id'],
+        'onHandPoisha': _cashOnHand,
+        'limitPoisha': _limit,
+        'state': _cashOnHand >= _limit ? 'exceeded' : (_cashOnHand >= _limit * 0.8 ? 'warning' : 'ok'),
+        'pendingDepositsPoisha': 0,
+      }; // the next N pulls answer 503 (the server is reached but cannot answer)
   bool uploadsFail = false; // the storage host refuses photos (e.g. a misconfigured server)
   String trackingProvider = 'free'; // admin setting location.trackingProvider
   bool selfieRequired = true; // attendance.selfieRequired (master switch)
@@ -868,6 +879,9 @@ class FakeFieldApi implements HttpClientAdapter {
   }
 
   /// The customer as the server has it now (latest change).
+  /// Tests: the customer as the server last sent it.
+  Json customerJson(String id) => Json.of(_customer(id)!);
+
   Json? _customer(String id) => _log.lastWhere((c) => c.entity == 'customer' && c.id == id, orElse: () => _Change('customer', id, 'upsert', null)).data;
 
   final _returnedPlans = <String>{};
@@ -1750,13 +1764,7 @@ class FakeFieldApi implements HttpClientAdapter {
       if (attendanceRequired != null) 'attendanceRequired': attendanceRequired,
       'flags': flags,
       'settings': _settings,
-      'cash': {
-        'userId': user['id'],
-        'onHandPoisha': _cashOnHand,
-        'limitPoisha': _limit,
-        'state': _cashOnHand >= _limit ? 'exceeded' : (_cashOnHand >= _limit * 0.8 ? 'warning' : 'ok'),
-        'pendingDepositsPoisha': 0,
-      },
+      'cash': _cashPosition(),
       'target': {
         'businessDate': clock.businessDate(),
         'amountPoisha': workingDay ? targetPoisha : 0,
@@ -2204,7 +2212,7 @@ class FakeFieldApi implements HttpClientAdapter {
       _applied[id] = r;
       results.add(r);
     }
-    return {'serverTime': clock.nowUtc().toIso8601String(), 'results': results};
+    return {'serverTime': clock.nowUtc().toIso8601String(), 'results': results, if (pushSendsCash) 'cash': _cashPosition()};
   }
 
   Json _problem(int status, String code, String title) =>

@@ -271,13 +271,17 @@ class SyncPushResult {
 }
 
 class SyncPushResponse {
-  const SyncPushResponse({required this.results, this.serverTime});
+  const SyncPushResponse({required this.results, this.serverTime, this.cash});
   factory SyncPushResponse.fromJson(Json j) => SyncPushResponse(
         results: ((j['results'] as List?) ?? const []).map((e) => SyncPushResult.fromJson(e as Json)).toList(),
         serverTime: _date(j['serverTime']),
+        cash: j['cash'] is Map ? CashPositionDto.fromJson((j['cash'] as Map).cast<String, dynamic>()) : null,
       );
   final List<SyncPushResult> results;
   final DateTime? serverTime;
+
+  /// The caller's cash position after this batch (1.83.0, FR-M-117); null from an older server.
+  final CashPositionDto? cash;
 }
 
 class SyncChange {
