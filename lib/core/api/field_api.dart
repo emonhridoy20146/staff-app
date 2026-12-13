@@ -403,6 +403,11 @@ class FieldApi {
   Future<Json> locationHistory({required String userId, required String date}) =>
       _call(() => _dio.get<dynamic>('/location/history', queryParameters: {'userId': userId, 'date': date}), (d) => d as Json);
 
+  /// `trackingGaps` (location.view or attendance.view, 1.58.0, FR-M-134): GPS-off and silent intervals of one staff
+  /// member's day, on-duty time only.
+  Future<Json> trackingGaps({required String userId, required String date}) =>
+      _call(() => _dio.get<dynamic>('/tracking/gaps', queryParameters: {'userId': userId, 'date': date}), (d) => d as Json);
+
   /// `locationStops` (location.history.view): where the staff member stayed that day, with the customer when known.
   Future<List<Json>> locationStops({required String userId, required String date}) =>
       _call(() => _dio.get<dynamic>('/location/stops', queryParameters: {'userId': userId, 'date': date}), (d) => (d as List).cast<Json>());

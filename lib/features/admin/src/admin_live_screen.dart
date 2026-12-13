@@ -635,7 +635,10 @@ class _AdminRouteScreenState extends ConsumerState<AdminRouteScreen> {
                     value: ref.watch(adminRouteProvider(ask)),
                     onRetry: () => ref.invalidate(adminRouteProvider(ask)),
                     builder: (r) => r.isEmpty
-                        ? [EmptyState(key: const Key('admin-route-empty'), icon: Icons.route_rounded, title: l.adminRouteEmpty, body: '')]
+                        ? [
+                            EmptyState(key: const Key('admin-route-empty'), icon: Icons.route_rounded, title: l.adminRouteEmpty, body: ''),
+                            if (r.gaps != null) ..._gapsSection(context, l, f, r.gaps!),
+                          ]
                         : [
                             _RouteMap(route: r),
                             SectionHeader(l.adminRouteStops, count: f.num(r.stops.length)),
@@ -649,6 +652,7 @@ class _AdminRouteScreenState extends ConsumerState<AdminRouteScreen> {
                                   ],
                                 ]),
                               ),
+                            if (r.gaps != null) ..._gapsSection(context, l, f, r.gaps!),
                           ],
                   ),
                 ),
@@ -656,6 +660,41 @@ class _AdminRouteScreenState extends ConsumerState<AdminRouteScreen> {
             ]),
     );
   }
+}
+
+/// FR-M-134: when the GPS was off or nothing came from the phone during duty, each with its times.
+List<Widget> _gapsSection(BuildContext context, AppLocalizations l, Fmt f, TrackingGaps g) {
+  final sem = context.semanticColors;
+  final t = Theme.of(context).textTheme;
+  return [
+    SectionHeader(l.adminGapsTitle, count: f.num(g.intervals.length)),
+    Card(
+      key: const Key('admin-route-gaps'),
+      margin: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.s16, Space.s12, Space.s16, Space.s4),
+          child: Text(l.adminGapsTotal(f.minutes(g.gpsOffMin), f.minutes(g.silentMin)), style: t.titleSmall),
+        ),
+        if (g.intervals.isEmpty)
+          Padding(padding: const EdgeInsets.fromLTRB(Space.s16, Space.s4, Space.s16, Space.s12), child: Text(l.adminGapsNone, style: t.bodyMedium))
+        else
+          for (final i in g.intervals)
+            ListTile(
+              minTileHeight: 56,
+              leading: Icon(
+                i.kind == 'gps_off' ? Icons.location_disabled_rounded : Icons.portable_wifi_off_rounded,
+                color: i.kind == 'gps_off' ? sem.danger.fg : sem.warning.fg,
+              ),
+              title: Text(i.kind == 'gps_off' ? (i.reason == 'permission_denied' ? l.adminGapPermission : l.adminGapGpsOff) : l.adminGapSilent),
+              subtitle: Text([
+                '${f.time(i.from)} – ${i.open ? l.adminGapStill : (i.to == null ? '' : f.time(i.to!))}',
+                f.minutes(i.minutes),
+              ].join(' · ')),
+            ),
+      ]),
+    ),
+  ];
 }
 
 class _RouteMap extends ConsumerWidget {

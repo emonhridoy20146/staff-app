@@ -7954,4 +7954,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get meOpenAdmin => 'অ্যাডমিন খুলুন';
+
+  @override
+  String get adminGapsTitle => 'GPS বন্ধ ও নীরব সময়';
+
+  @override
+  String get adminGapGpsOff => 'GPS বন্ধ';
+
+  @override
+  String get adminGapPermission => 'লোকেশনের অনুমতি বন্ধ';
+
+  @override
+  String get adminGapSilent => 'ফোন থেকে কোনো সাড়া নেই';
+
+  @override
+  String get adminGapStill => 'এখনও চলছে';
+
+  @override
+  String get adminGapsNone => 'ডিউটির সময়ে কোনো ফাঁক নেই';
+
+  @override
+  String adminGapsTotal(String off, String silent) {
+    return 'GPS বন্ধ $off · নীরব $silent';
+  }
 }

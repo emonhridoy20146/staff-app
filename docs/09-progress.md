@@ -44,6 +44,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Office users reach all notices with read counts (FR-M-131) | ✅ 2026-12-13 flow tests; ☐ adopt `GET /broadcasts/{id}` and the broadcast snapshot (field-api 1.93.0) |
 | Useful, visible duty notification (FR-M-132) | ✅ 2026-12-13 JVM + flow tests; ☐ on Xiaomi / Samsung / Pixel (07-test-plan) |
 | Me tab regrouped into sections (FR-M-133) | ✅ 2026-12-13 flow test + golden; ☐ owner review on the phone |
+| Admin route shows GPS-off and silent times (FR-M-134) | ✅ 2026-12-13 flow tests |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

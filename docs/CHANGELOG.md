@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-13, admin control in the app: GPS gaps; FR-M-134; no schema or contract change)
+- The office's route of a staff member's day shows when the GPS was off (or location permission was off) and when nothing came from the phone while on duty. It lists each time span with its length, "still going" for one that is still running, and the day's totals. Before, the office saw only a GPS-off total in minutes on the attendance day. Source: `GET /tracking/gaps` (contract 1.58.0, `location.view` or `attendance.view`). A refused or failed answer never hides the route; the section is simply not shown.
+- Tests: `test/flows/admin_live_test.dart`.
+
 ### Changed (owner report 2026-12-13: the Me tab looked messy; FR-M-133; no schema or contract change)
 - The Me tab now has a profile card (name, role, staff code, duty chip) and headed sections, each with a one-line description: Work & attendance, Money, Notices, Sync & data, Location & battery. These are followed by App (language, theme, all settings, version), Office tools (admins only, opens the Admin tab) and sign-out last. Before, a flat stack of a dozen cards sat in no order of meaning, with one "Settings" row.
 - Removed duplicates: the leaderboard was listed twice (its own entry and a row in performance).
