@@ -4005,5 +4005,6 @@
   "syncEntityProspect": "Prospect",
   "syncEntityRequest": "Request",
   "syncEntityRequestComment": "Request comment",
-  "errorLocalReadBody": "The data on the phone could not be read. Try again; nothing was deleted."
+  "errorLocalReadBody": "The data on the phone could not be read. Try again; nothing was deleted.",
+  "trackingPausedBreak": "On break — location off. It starts again when the break ends."
 }

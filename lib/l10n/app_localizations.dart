@@ -14917,6 +14917,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The data on the phone could not be read. Try again; nothing was deleted.'**
   String get errorLocalReadBody;
+
+  /// No description provided for @trackingPausedBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'On break — location off. It starts again when the break ends.'**
+  String get trackingPausedBreak;
 }
 
 class _AppLocalizationsDelegate

@@ -559,14 +559,23 @@ Map<String, String> dutyNoticeLabels(AppLocalizations l, DigitStyle digits) => {
       'digits': digits == DigitStyle.bangla ? 'bn' : 'latin',
     };
 
+/// FR-M-141 (GPS audit 2026-12-13, CLAUDE.md §2.6): whether location may be collected now. On duty yes; on a break
+/// only when the office set `location.trackDuringBreak` (default off); otherwise never. Before, a break counted as
+/// duty and the phone kept collecting GPS at lunch.
+bool trackingWanted(DayStatus? status, {required bool trackDuringBreak}) =>
+    status == DayStatus.onDuty || (status == DayStatus.onBreak && trackDuringBreak);
+
+/// Whether the current break pauses tracking (the Me card says so instead of "off").
+bool pausedForBreak(DayStatus? status, {required bool trackDuringBreak}) => status == DayStatus.onBreak && !trackDuringBreak;
+
 /// Background wiring: re-evaluate whenever duty status, flags or settings
 /// change. Watched by the app root.
 final locationBackgroundProvider = Provider<void>((ref) {
   final tracker = ref.watch(locationTrackerProvider);
-  bool onDuty() {
-    final s = ref.read(todayAttendanceProvider).value?.status;
-    return s == DayStatus.onDuty || s == DayStatus.onBreak;
-  }
+  bool onDuty() => trackingWanted(
+        ref.read(todayAttendanceProvider).value?.status,
+        trackDuringBreak: ref.read(serverSettingsProvider)['location.trackDuringBreak'] == true,
+      );
 
   // While today's attendance is still loading (app start) nothing is decided: before, the first evaluation saw
   // "not on duty", stopped the native service and dropped its token, only to start both again a moment later.

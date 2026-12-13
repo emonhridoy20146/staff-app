@@ -2693,5 +2693,6 @@
   "syncEntityProspect": "সম্ভাব্য গ্রাহক",
   "syncEntityRequest": "অনুরোধ",
   "syncEntityRequestComment": "অনুরোধে মন্তব্য",
-  "errorLocalReadBody": "ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।"
+  "errorLocalReadBody": "ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।",
+  "trackingPausedBreak": "বিরতি — লোকেশন বন্ধ। বিরতি শেষ হলে আবার চালু হবে।"
 }

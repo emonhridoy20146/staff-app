@@ -8688,4 +8688,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLocalReadBody => 'The data on the phone could not be read. Try again; nothing was deleted.';
+
+  @override
+  String get trackingPausedBreak => 'On break — location off. It starts again when the break ends.';
 }

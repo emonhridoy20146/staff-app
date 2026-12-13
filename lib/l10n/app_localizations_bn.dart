@@ -8542,4 +8542,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get errorLocalReadBody => 'ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।';
+
+  @override
+  String get trackingPausedBreak => 'বিরতি — লোকেশন বন্ধ। বিরতি শেষ হলে আবার চালু হবে।';
 }

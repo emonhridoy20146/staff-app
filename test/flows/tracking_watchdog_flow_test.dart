@@ -23,6 +23,16 @@ import 'helpers.dart';
 /// from the native service reach the server, the watchdog's wake / alert pushes, and the location on promises and
 /// prospects.
 void main() {
+  test('FR-M-141: tracking is wanted on duty, on a break only when the office tracks breaks', () {
+    expect(trackingWanted(DayStatus.onDuty, trackDuringBreak: false), isTrue);
+    expect(trackingWanted(DayStatus.onBreak, trackDuringBreak: false), isFalse);
+    expect(trackingWanted(DayStatus.onBreak, trackDuringBreak: true), isTrue);
+    expect(trackingWanted(DayStatus.offDuty, trackDuringBreak: true), isFalse);
+    expect(trackingWanted(null, trackDuringBreak: true), isFalse);
+    expect(pausedForBreak(DayStatus.onBreak, trackDuringBreak: false), isTrue);
+    expect(pausedForBreak(DayStatus.onBreak, trackDuringBreak: true), isFalse);
+  });
+
   const channel = MethodChannel('com.howlader.staff/permissions');
 
   group('TrackingPushHandler', () {
@@ -196,6 +206,31 @@ void main() {
       expect(labels['gpsOn'], contains('{m}'));
       expect(labels['digits'], h.read(fmtProvider).digits == DigitStyle.bangla ? 'bn' : 'latin', reason: 'the app\'s digit setting');
       sub.close();
+    });
+
+    test('FR-M-141: a break stops tracking (location.trackDuringBreak off); the break end starts it again', () async {
+      await h.signIn();
+      final att = h.container.listen(todayAttendanceProvider, (_, _) {});
+      await workIn();
+      expect(tracker().isRunning, isTrue);
+      // What the background wiring does on each attendance change (locationBackgroundProvider).
+      Future<void> follow() async {
+        await idle();
+        await tracker().reconcile(onDuty: trackingWanted(h.read(todayAttendanceProvider).value?.status, trackDuringBreak: false));
+        await idle();
+      }
+
+      calls.clear();
+      await h.read(attendanceServiceProvider).record(AttendanceEventType.breakStart, fix: await h.read(locationEngineProvider).currentFix());
+      await follow();
+      expect(h.read(todayAttendanceProvider).value?.status, DayStatus.onBreak);
+      expect(calls.map((c) => c.method), contains('stopNativeTracking'), reason: 'no GPS at lunch');
+      expect(tracker().isRunning, isFalse);
+      calls.clear();
+      await h.read(attendanceServiceProvider).record(AttendanceEventType.breakEnd, fix: await h.read(locationEngineProvider).currentFix());
+      await follow();
+      expect(calls.map((c) => c.method), contains('startNativeTracking'));
+      att.close();
     });
 
     test('tracking.wake off duty does nothing at all (CLAUDE.md §2.6)', () async {
