@@ -93,6 +93,7 @@ class FakeFieldApi implements HttpClientAdapter {
   /// Sees every request that reached the fake server (headers included), e.g. an `Idempotency-Key` (FR-M-099).
   void Function(RequestOptions o)? onRequest;
   bool upgradeRequired = false;
+  int pullsFail = 0; // the next N pulls answer 503 (the server is reached but cannot answer)
   bool uploadsFail = false; // the storage host refuses photos (e.g. a misconfigured server)
   String trackingProvider = 'free'; // admin setting location.trackingProvider
   bool selfieRequired = true; // attendance.selfieRequired (master switch)
@@ -1457,6 +1458,10 @@ class FakeFieldApi implements HttpClientAdapter {
       case ('GET', '/sync/pull'):
         pullQueries.add(Map.of(o.queryParameters));
         syncClientHeaders.add(o.headers['X-Client'] as String?);
+        if (pullsFail > 0) {
+          pullsFail--;
+          return _json(503, _problem(503, 'UNAVAILABLE', 'Unavailable'));
+        }
         if (expireCursor) {
           expireCursor = false;
           return _json(410, _problem(410, 'CURSOR_EXPIRED', 'Cursor expired'));

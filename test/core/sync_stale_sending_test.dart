@@ -29,6 +29,24 @@ void main() {
     await h.dispose();
   });
 
+  test('saved while a run is under way, and that run then fails: it still goes up at once (FR-M-114)', () async {
+    final h = Harness();
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    h.api.latency = const Duration(milliseconds: 40);
+    h.api.pullsFail = 1;
+    final run = h.read(syncEngineProvider).kick(); // nothing to push; the pull will answer 503
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    await db.into(db.outbox).insert(OutboxCompanion.insert(mutationId: 'm-late', entity: 'note', op: 'create', payloadJson: '{}', createdAt: DateTime.utc(2026, 12, 12)));
+    await h.read(syncEngineProvider).kick(); // joins the run under way
+    await run;
+    expect(h.read(syncEngineProvider).current.lastErrorCode, isNotNull, reason: 'the run itself failed');
+    final row = await (db.select(db.outbox)..where((t) => t.mutationId.equals('m-late'))).getSingle();
+    expect(row.attempts, greaterThan(0), reason: 'it used to wait for some later sync');
+    expect(row.state, isNot('pending'));
+    await h.dispose();
+  });
+
   test('an item whose dependency was refused still goes up (one task never waits for another for ever)', () async {
     final h = Harness();
     await h.signIn();
