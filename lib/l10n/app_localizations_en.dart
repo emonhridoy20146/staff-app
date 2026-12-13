@@ -7927,4 +7927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promiseStatusRejected => 'Not accepted';
+
+  @override
+  String get photoNotSaved => 'The photo could not be stored on the phone, so nothing was saved. Free some space and try again.';
 }

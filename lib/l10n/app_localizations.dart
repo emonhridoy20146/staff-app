@@ -13723,6 +13723,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not accepted'**
   String get promiseStatusRejected;
+
+  /// No description provided for @photoNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be stored on the phone, so nothing was saved. Free some space and try again.'**
+  String get photoNotSaved;
 }
 
 class _AppLocalizationsDelegate

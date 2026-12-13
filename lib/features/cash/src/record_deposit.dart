@@ -15,7 +15,8 @@ import '../../collections/collections.dart';
 import 'deposit_rules.dart';
 
 /// What saving a deposit came to.
-enum DepositSaveResult { saved, changed, nothing, slipRequired }
+/// [photoNotSaved]: the slip photo could not be written to the phone (FR-M-126); nothing was saved or locked.
+enum DepositSaveResult { saved, changed, nothing, slipRequired, photoNotSaved }
 
 /// The media kind of a bank deposit slip (contract media kinds).
 const depositSlipKind = 'deposit_slip';
@@ -56,6 +57,26 @@ class RecordDeposit {
     final at = clock.nowUtc();
     final fix = await _ref.read(locationEngineProvider).currentFix(timeout: const Duration(seconds: 8));
     final slip = needsSlip ? await processPhoto(slipPhoto!, watermark: await _watermark(at, fix)) : null;
+    var result = DepositSaveResult.saved;
+    try {
+      await _save(id: id, at: at, fix: fix, slip: slip, shown: shown, destination: destination, reference: reference, setResult: (r) => result = r);
+    } on PhotoNotSaved {
+      // The whole save was one transaction: nothing was saved and nothing is locked.
+      return DepositSaveResult.photoNotSaved;
+    }
+    return _afterSave(result, slip: slip);
+  }
+
+  Future<void> _save({
+    required String id,
+    required DateTime at,
+    required GeoFix? fix,
+    required ProcessedPhoto? slip,
+    required DepositPlan shown,
+    required String destination,
+    required String? reference,
+    required void Function(DepositSaveResult) setResult,
+  }) async {
     var result = DepositSaveResult.saved;
     await _db.transaction(() async {
       // the plan for the amount that was confirmed (the in-hand cash may have changed meanwhile)
@@ -107,6 +128,10 @@ class RecordDeposit {
         'geo': ?fix?.toJson(),
       });
     });
+    setResult(result);
+  }
+
+  DepositSaveResult _afterSave(DepositSaveResult result, {required ProcessedPhoto? slip}) {
     if (result == DepositSaveResult.saved) {
       if (slip != null) unawaited(_ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
       unawaited(_ref.read(syncEngineProvider).kick(reason: 'money'));
