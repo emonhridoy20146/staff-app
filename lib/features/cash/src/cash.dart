@@ -208,20 +208,26 @@ class _Small extends StatelessWidget {
 
 /// One deposit with its state (on phone, sent, posted in ERP, refused); the slip thumbnail for a bank deposit.
 /// Collections a deposit handed in that no longer count (FR-M-116, contract 1.82.0): voided, refunded or removed
-/// in the ERP after the deposit. [key] = the deposit's client id and server id (collections carry either).
-final depositNotCountedProvider = StreamProvider.family<({int poisha, int count}), (String, String?)>((ref, key) {
+/// in the ERP after the deposit, by deposit id (a collection carries the deposit's client id, then its server id).
+/// One stream for every deposit on the screen.
+final depositsNotCountedProvider = StreamProvider<Map<String, ({int poisha, int count})>>((ref) {
   final db = ref.watch(databaseProvider);
-  final ids = [key.$1, ?key.$2];
   return db
       .customSelect(
-        'SELECT COALESCE(SUM(amount_poisha), 0) AS s, COUNT(*) AS n FROM collections WHERE deposit_id IN (${List.filled(ids.length, '?').join(', ')}) '
-        "AND (not_counted_reason IS NOT NULL OR status IN ('voided', 'resolved_voided', 'resolved_refund', 'rejected'))",
-        variables: [for (final i in ids) Variable.withString(i)],
+        'SELECT deposit_id AS d, COALESCE(SUM(amount_poisha), 0) AS s, COUNT(*) AS n FROM collections WHERE deposit_id IS NOT NULL '
+        "AND (not_counted_reason IS NOT NULL OR status IN ('voided', 'resolved_voided', 'resolved_refund', 'rejected')) GROUP BY deposit_id",
         readsFrom: {db.collections},
       )
-      .watchSingle()
-      .map((r) => (poisha: r.read<int>('s'), count: r.read<int>('n')));
+      .watch()
+      .map((rows) => {for (final r in rows) r.read<String>('d'): (poisha: r.read<int>('s'), count: r.read<int>('n'))});
 });
+
+/// What of deposit [d] no longer counts; null when nothing.
+({int poisha, int count})? notCountedOfDeposit(Map<String, ({int poisha, int count})> byDeposit, String clientId, String? serverId) {
+  final a = byDeposit[clientId], b = serverId == null ? null : byDeposit[serverId];
+  if (a == null && b == null) return null;
+  return (poisha: (a?.poisha ?? 0) + (b?.poisha ?? 0), count: (a?.count ?? 0) + (b?.count ?? 0));
+}
 
 class DepositTile extends ConsumerWidget {
   const DepositTile(this.d, {super.key});
@@ -240,7 +246,8 @@ class DepositTile extends ConsumerWidget {
       DepositState.deleted => (AppStatus.overdue, l.statusDeleted),
     };
     final count = d.collectionCount;
-    final notCounted = ref.watch(depositNotCountedProvider((d.clientId, d.serverId))).value;
+    final byDeposit = ref.watch(depositsNotCountedProvider).value;
+    final notCounted = byDeposit == null ? null : notCountedOfDeposit(byDeposit, d.clientId, d.serverId);
     final slipId = d.slipMediaClientId;
     final slip = slipId == null ? null : ref.watch(depositSlipProvider(slipId)).value;
     return ListTile(
