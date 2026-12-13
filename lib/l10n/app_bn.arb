@@ -2453,5 +2453,6 @@
   "adminRowsTotalOfAll": "প্রথম {count}টি দেখানো · মোট {amount}",
   "@adminRowsTotalOfAll": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
   "adminFirstPageOnly": "ফোনে প্রথম {count}টি দেখানো হচ্ছে। পুরো তালিকা অ্যাডমিন ওয়েবে দেখুন।",
-  "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}}
+  "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}},
+  "promiseStatusRejected": "সার্ভার নেয়নি"
 }

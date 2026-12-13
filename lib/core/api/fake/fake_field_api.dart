@@ -95,6 +95,9 @@ class FakeFieldApi implements HttpClientAdapter {
   bool upgradeRequired = false;
   /// Photos the server linked to a visit, by the visit's client id (1.83.0).
   final Map<String, List<String>> visitPhotoLinks = {};
+  /// Tests: entities whose next mutations the server refuses (400 VALIDATION_FAILED).
+  final refuseEntities = <String>{};
+
   int pullsFail = 0;
 
   /// 1.83.0: POST /sync/push answers with the caller's cash position too; off = an older server.
@@ -2063,6 +2066,8 @@ class FakeFieldApi implements HttpClientAdapter {
           'result': 'rejected',
           'error': _problem(400, 'VALIDATION_FAILED', 'amountPoisha must be ≥ 1'),
         };
+      } else if (refuseEntities.contains(entity)) {
+        r = {'mutationId': id, 'result': 'rejected', 'error': _problem(400, 'VALIDATION_FAILED', '$entity refused (test)')};
       } else if (entity == 'visit_photo' || (entity == 'visit' && payload['photoMediaIds'] is List && (payload['photoMediaIds'] as List).isNotEmpty && !payload.containsKey('customerId') && !payload.containsKey('checkInAt'))) {
         // 1.83.0: a visit's photo link, as `visit_photo` or in the shape older app builds sent as a `visit`.
         final visit = entity == 'visit_photo' ? payload['visitClientId'] : payload['clientId'];

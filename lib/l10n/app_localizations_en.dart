@@ -7850,15 +7850,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncEntityVisitPhoto => 'Visit photo';
 
   @override
-  String get syncVisitPhotoNote => 'The visit itself is on the server. Only the photo link was not accepted; the photo is safe. Deleting this item does not change the visit.';
+  String get syncVisitPhotoNote =>
+      'The visit itself is on the server. Only the photo link was not accepted; the photo is safe. Deleting this item does not change the visit.';
 
   @override
-  String get visitSavedNoPhoto => 'Visit saved, but the photo could not be kept';
+  String get visitSavedNoPhoto =>
+      'Visit saved, but the photo could not be kept';
+
+  @override
   String get actionUnderstood => 'OK';
 
   @override
   String get adminActionFailed =>
       'Could not be done. Nothing was changed; try again.';
+
+  @override
   String get navigateFailed =>
       'Could not open a map. No maps app or browser was found on this phone.';
 
@@ -7869,7 +7875,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusReversedInErp => 'Removed in the ERP';
 
   @override
-  String get collectionNotCountedNote => 'This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.';
+  String get collectionNotCountedNote =>
+      'This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.';
 
   @override
   String depositNotCountedLine(String amount, String count) {
@@ -7880,7 +7887,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerNotOnPhoneTitle => 'This customer is not on this phone';
 
   @override
-  String get customerNotOnPhoneBody => 'It comes with the next sync, or fetch it now (needs internet).';
+  String get customerNotOnPhoneBody =>
+      'It comes with the next sync, or fetch it now (needs internet).';
 
   @override
   String get customerNotOnPhoneLoad => 'Fetch now';
@@ -7889,13 +7897,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerNotOnPhoneOffline => 'No internet. Try again when online.';
 
   @override
-  String get customerNotOnPhoneGone => 'This customer is no longer in your list.';
+  String get customerNotOnPhoneGone =>
+      'This customer is no longer in your list.';
 
   @override
   String get newAssignmentsTitle => 'New assignments';
 
   @override
-  String get newAssignmentsEmpty => 'No customers were assigned to you in the last 7 days';
+  String get newAssignmentsEmpty =>
+      'No customers were assigned to you in the last 7 days';
 
   @override
   String newAssignmentsSince(String at) {
@@ -7914,4 +7924,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminFirstPageOnly(String count) {
     return 'The phone shows the first $count. See the full list in admin-web.';
   }
+
+  @override
+  String get promiseStatusRejected => 'Not accepted';
 }

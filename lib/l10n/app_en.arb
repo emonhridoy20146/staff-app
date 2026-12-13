@@ -3765,5 +3765,6 @@
   "adminRowsTotalOfAll": "First {count} shown · total {amount}",
   "@adminRowsTotalOfAll": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
   "adminFirstPageOnly": "The phone shows the first {count}. See the full list in admin-web.",
-  "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}}
+  "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}},
+  "promiseStatusRejected": "Not accepted"
 }

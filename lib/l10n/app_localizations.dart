@@ -13609,6 +13609,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visit saved, but the photo could not be kept'**
   String get visitSavedNoPhoto;
+
   /// No description provided for @actionUnderstood.
   ///
   /// In en, this message translates to:
@@ -13620,6 +13621,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not be done. Nothing was changed; try again.'**
   String get adminActionFailed;
+
   /// No description provided for @navigateFailed.
   ///
   /// In en, this message translates to:
@@ -13715,6 +13717,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The phone shows the first {count}. See the full list in admin-web.'**
   String adminFirstPageOnly(String count);
+
+  /// No description provided for @promiseStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get promiseStatusRejected;
 }
 
 class _AppLocalizationsDelegate
