@@ -5,7 +5,7 @@ library;
 export 'manifest.dart';
 export 'src/customer_providers.dart'
     show customerRepositoryProvider, customerFilterProvider, customerKindFilterProvider, promiseMakersProvider, myCustomerUserIdProvider, homeScopeUserIdProvider, multiBranchProvider, allCustomersProvider, branchCustomersProvider, customerProvider, customerPlansProvider, plansPaidTodayProvider, todayPrioritiesProvider, todayProvider, currentFixProvider, selectedBranchIdProvider, branchListProvider, promiseScopeCustomersProvider, brokenPromiseCustomersProvider, brokenPromiseCountProvider, workMarksFor;
-export 'src/data/customer_repository.dart' show CustomerRepository, PlanWithSchedule;
+export 'src/data/customer_repository.dart' show CustomerRepository, PlanWithSchedule, finishLeavingCustomers;
 export 'src/domain/bad_tag.dart' show BadTag, BadTagSource, tagKindOf, tagKindForChoice, tagKindForReason, badTagOf, runawayStands;
 export 'src/domain/customer.dart' show Customer, TodayPriorities, CustomerFilter, InvoiceKind, InvoiceKinds, prioritize, matchesFilter, matchesKind, inBranch, SearchQuery;
 export 'src/presentation/customer_detail_screen.dart' show CustomerDetailScreen, launchNavigate, launchCall;

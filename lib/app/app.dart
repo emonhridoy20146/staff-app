@@ -13,6 +13,7 @@ import '../core/providers.dart';
 import '../core/settings/ui_prefs.dart';
 import '../core/sync/sync_engine.dart';
 import '../core/theme/app_theme.dart';
+import '../features/customers/customers.dart' show finishLeavingCustomers;
 import '../features/visits/visits.dart' show resendVisitPhotoLinks;
 import '../features/attendance/attendance.dart';
 import '../features/auth/auth.dart';
@@ -82,6 +83,8 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
       unawaited(ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
       if (s.lastErrorCode != null || s.lastSuccessAt == null) return;
       _purgeOncePerDay();
+      // FR-M-124: customers that left my scope while I had unsent work about them go once that work is sent.
+      unawaited(finishLeavingCustomers(ref.read(databaseProvider)).catchError((Object _) => 0));
       // FR-M-061: after a reinstall, today's work-in comes back from the server instead of being asked again.
       unawaited(ref.read(attendanceServiceProvider).restoreTodayIfMissing().catchError((Object _) => 0));
     });

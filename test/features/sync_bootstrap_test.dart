@@ -29,6 +29,37 @@ void main() {
     expect(last.nextCursor, 's_96');
   });
 
+  test('one change the phone cannot read is left out; the rest of the page is kept (FR-M-124)', () {
+    final before = unreadableChanges;
+    final page = SyncPullResponse.fromJson({
+      'changes': [
+        {'seq': 1, 'entity': 'customer', 'op': 'upsert', 'id': 'c1', 'data': {'id': 'c1'}},
+        {'seq': 2, 'entity': 'customer', 'op': 'upsert', 'id': null, 'data': {'id': '?'}},
+        'not a change',
+        {'seq': 3, 'entity': 'customer', 'op': 'delete', 'id': 'c2'},
+      ],
+      'nextCursor': 's_3',
+      'hasMore': false,
+      'flags': {'module.visits': true, 'module.odd': 'yes'},
+      'target': {'amountPoisha': 100},
+    });
+    expect(page.changes.map((c) => c.id), ['c1', 'c2']);
+    expect(unreadableChanges - before, 2);
+    expect(page.flags, {'module.visits': true}, reason: 'a flag that is not true/false is left out');
+    expect(page.target, isNull, reason: 'a target without its date is left out, not the page');
+  });
+
+  test('one push result the phone cannot read: that item stays queued, the others keep their answers (FR-M-124)', () {
+    final res = SyncPushResponse.fromJson({
+      'results': [
+        {'mutationId': 'm1', 'result': 'applied', 'entityId': 'e1'},
+        {'mutationId': null, 'result': 'applied'},
+        {'mutationId': 'm3', 'result': 'rejected', 'error': {'code': 'VALIDATION_FAILED', 'status': 400, 'title': 'x'}},
+      ],
+    });
+    expect(res.results.map((r) => r.mutationId), ['m1', 'm3']);
+  });
+
   test('first login over several snapshot pages stores every customer and the pull cursor', () async {
     final h = Harness();
     h.api.bootstrapPageSize = 2;

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: one unreadable record stopped every sync; customers that left stayed for ever; FR-M-124; no schema or contract change)
+- **One record the phone cannot read no longer stops the sync.** A pull or first-download page was read in one go: a change with a missing id, a flag that is not true/false or a target without its date failed the whole page, every time, at the same place ("সিঙ্ক হয়নি, আবার চেষ্টা"; a first download could not finish). Such a change is left out and counted (`unreadableChanges`); the rest of the page is stored. A push answer with one unreadable item no longer fails the batch the server already applied (it was sent again on every run): that one item stays queued, the others keep their answers.
+- **Customers that left my scope are removed once my work about them is sent.** A customer reassigned while this phone still had unsent work naming it was kept (right) and marked "leaving", but the removal never came back: hidden from the list, it stayed in totals, search and direct links for ever. After each good sync the phone removes such customers once nothing unsent names them (`finishLeavingCustomers`). The outbox is never touched.
+- Tests: `test/features/sync_bootstrap_test.dart` (unreadable change, flag, target, push result), `test/flows/customer_leaving_test.dart`.
+
 ### Fixed (study 2026-12-12: Admin → Collections showed the first 50 as the day's total; FR-M-123; no schema or contract change)
 - **The total is the server's.** The collections review asks for one page (50) and summed only those rows, shown as the day's total: a branch with more than 50 collections a day saw a smaller figure than the dashboard. It now shows the server's `totals` of the whole query ("প্রথম 50টি দেখানো · মোট ৳…"), and when there are more rows than the page, says "ফোনে প্রথম 50টি দেখানো হচ্ছে। পুরো তালিকা অ্যাডমিন ওয়েবে দেখুন।". A list without totals (conflicts) keeps the page's own sum.
 - The fake API pages the list and sends `totals` like the server.
