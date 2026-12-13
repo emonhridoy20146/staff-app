@@ -15,17 +15,34 @@ class TrackingBootReceiver : BroadcastReceiver() {
     companion object {
         const val DUTY_FLAG_FILE = "on_duty_flag"
 
-        fun setOnDuty(context: Context, onDuty: Boolean) {
+        /** [stopAtMs]: when tracking must stop (FR-M-118); 0 = not known. */
+        fun setOnDuty(context: Context, onDuty: Boolean, stopAtMs: Long = 0L) {
             val file = File(context.filesDir, DUTY_FLAG_FILE)
             if (onDuty) {
-                file.writeText("1")
+                file.writeText(if (stopAtMs > 0L) stopAtMs.toString() else "1")
             } else {
                 file.delete()
             }
         }
 
+        fun stopAt(context: Context): Long = try {
+            TrackingStates.stopAtOf(File(context.filesDir, DUTY_FLAG_FILE).readText())
+        } catch (e: Exception) {
+            0L
+        }
+
+        /**
+         * On duty: the flag is there and its stop time has not passed. Past it, the flag is removed here, so a
+         * reboot or a wake push after the shift never starts tracking again (FR-M-118, CLAUDE.md §2.6).
+         */
         fun isOnDuty(context: Context): Boolean {
-            return File(context.filesDir, DUTY_FLAG_FILE).exists()
+            val file = File(context.filesDir, DUTY_FLAG_FILE)
+            if (!file.exists()) return false
+            if (TrackingStates.pastStop(System.currentTimeMillis(), stopAt(context))) {
+                file.delete()
+                return false
+            }
+            return true
         }
     }
 

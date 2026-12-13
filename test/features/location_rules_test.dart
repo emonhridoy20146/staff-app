@@ -3,6 +3,7 @@ import 'package:staff_app/core/location/location_engine.dart';
 import 'package:staff_app/core/location/tracking/filters.dart';
 import 'package:staff_app/core/location/tracking/sampling.dart';
 import 'package:staff_app/core/location/tracking/tracking_provider.dart';
+import 'package:staff_app/features/location/src/location_tracker.dart' show trackingStopAt;
 
 RawLocation at(int sec, {double lat = 22.7010, double lng = 90.3535, double acc = 10}) =>
     RawLocation(t: DateTime.utc(2026, 11, 15, 4).add(Duration(seconds: sec)), lat: lat, lng: lng, acc: acc);
@@ -72,5 +73,16 @@ void main() {
   test('geo fields: fix or explicit reason (contract 1.2.0)', () {
     expect(geoFields(null, 'permission_denied'), {'geo': null, 'geoUnavailableReason': 'permission_denied'});
     expect(geoFields(null, null), {'geo': null, 'geoUnavailableReason': 'no_fix'});
+  });
+
+  group('tracking stops at the end of the shift + 3 h (FR-M-118)', () {
+    test('a 21:00 shift stops at 00:00 the next day, counted from the day tracking started', () {
+      // Dhaka 2026-11-15 21:00 + 3 h = 2026-11-16 00:00 Dhaka = 2026-11-15 18:00 UTC.
+      expect(trackingStopAt('2026-11-15', '21:00'), DateTime.utc(2026, 11, 15, 18));
+      // Read again after midnight it is still that time (it used to move to the next day and never come).
+      expect(trackingStopAt('2026-11-15', '21:00').isBefore(DateTime.utc(2026, 11, 15, 18, 1)), isTrue);
+      expect(trackingStopAt('2026-11-15', '18:00'), DateTime.utc(2026, 11, 15, 15));
+      expect(trackingStopAt('2026-11-15', '23:30'), DateTime.utc(2026, 11, 15, 20, 30));
+    });
   });
 }

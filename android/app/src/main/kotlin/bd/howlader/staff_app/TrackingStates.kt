@@ -106,6 +106,16 @@ object TrackingStates {
         else -> requested
     }
 
+    /**
+     * FR-M-118 (CLAUDE.md §2.6): the duty flag file holds the time tracking must stop (epoch ms; shift end + 3 h of
+     * the day tracking started). Past it, the service stops itself and nothing restarts it, also with the app
+     * closed. "1" (written by builds before this one) or anything unreadable = no limit known, as before.
+     */
+    fun stopAtOf(flag: String?): Long = flag?.trim()?.toLongOrNull()?.takeIf { it > 1L } ?: 0L
+
+    /** True when tracking must not run at [nowMs] any more: a limit is known and it has passed. */
+    fun pastStop(nowMs: Long, stopAtMs: Long): Boolean = stopAtMs > 0L && nowMs >= stopAtMs
+
     /** Whether the repeating GPS-off alert is due now. */
     fun gpsAlertDue(gpsOn: Boolean, lastAlertAtMs: Long?, nowMs: Long, everyMs: Long = GPS_ALERT_EVERY_MS): Boolean =
         !gpsOn && (lastAlertAtMs == null || nowMs - lastAlertAtMs >= everyMs)
