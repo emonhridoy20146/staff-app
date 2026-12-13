@@ -54,8 +54,8 @@ final currentFixProvider = StreamProvider<GeoFix?>((ref) {
 /// 15 minutes. Opening a list or pulling it down still reads a fresh position.
 const fixRefresh = Duration(minutes: 15);
 
-/// Business date "today" in Dhaka, server-corrected.
-final todayProvider = Provider<String>((ref) => ref.watch(clockProvider).businessDate());
+/// Business date "today" in Dhaka, server-corrected; changes at Dhaka midnight ([businessDateProvider]).
+final todayProvider = Provider<String>((ref) => ref.watch(businessDateProvider));
 
 /// The signed-in user's id (whose customers are "mine").
 final myCustomerUserIdProvider = Provider<String?>((ref) => ref.watch(sessionProvider.select((s) => s.user?.id)));

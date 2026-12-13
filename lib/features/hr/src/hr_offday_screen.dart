@@ -61,7 +61,7 @@ class _HrOffDayScreenState extends ConsumerState<HrOffDayScreen> {
     // The countdown ticks on the minute.
     ref.watch(minuteTickerProvider);
     final now = ref.watch(clockProvider).nowUtc();
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final days = offDaysOfMonth(
       month: _month,
       from: _month == today.substring(0, 7) ? today : '$_month-01',
@@ -307,7 +307,7 @@ class HrOffDayTodayCard extends ConsumerWidget {
     // Nothing here until the phone has seen the ERP HR link work: Home must not fetch for an office that does
     // not use it (the screens themselves are what ask the server).
     if (!ref.watch(hrKnownOnProvider)) return const SizedBox.shrink();
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final month = today.substring(0, 7);
     // No minute ticker here: the card shows no countdown, only whether a day can still be chosen, and it is
     // rebuilt whenever the plans or the schedule change. A timer on Home would tick for nothing.

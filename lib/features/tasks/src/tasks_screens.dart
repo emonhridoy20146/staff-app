@@ -21,7 +21,7 @@ class TaskStatusChip extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final s = context.semanticColors;
     final cs = Theme.of(context).colorScheme;
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final (fg, bg, icon, label) = switch (task.shownStatus) {
       'resolved' => (s.success.fg, s.success.bg, Icons.check_circle_rounded, l.taskStatusResolved),
       'cancelled' => (cs.onSurfaceVariant, cs.surfaceContainerHigh, Icons.block_rounded, l.taskStatusCancelled),
@@ -95,7 +95,7 @@ class _TaskTile extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final s = context.semanticColors;
     final f = ref.watch(fmtProvider);
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final overdue = task.isOverdue(today);
     final due = task.row.dueDate;
     return AppCard(
@@ -216,7 +216,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       return Scaffold(appBar: AppBar(), body: PullToRefresh(child: PullableFill(child: Text(l.tasksEmpty))));
     }
     final s = context.semanticColors;
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final overdue = task.isOverdue(today);
     final due = task.row.dueDate;
     final events = task.events;
@@ -375,7 +375,7 @@ class TasksTodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
-    final today = ref.watch(clockProvider).businessDate();
+    final today = ref.watch(businessDateProvider);
     final open = ref.watch(openTasksProvider);
     if (open.isEmpty) return const SizedBox.shrink();
     final overdue = [for (final t in open) if (t.isOverdue(today)) t].length;

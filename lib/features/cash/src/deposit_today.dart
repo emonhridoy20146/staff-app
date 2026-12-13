@@ -18,9 +18,9 @@ int depositedTodayPoisha(Iterable<({DateTime at, int amountPoisha, String status
 /// Today's deposits from the local copy, re-read when a deposit is saved or answered (Home and the Deposit screen).
 final todayDepositedProvider = StreamProvider<int>((ref) {
   final db = ref.watch(databaseProvider);
-  final clock = ref.watch(clockProvider);
+  final today = ref.watch(businessDateProvider);
   return db.select(db.deposits).watch().map((rows) => depositedTodayPoisha(
         [for (final r in rows) (at: r.depositedAt, amountPoisha: r.amountPoisha, status: r.status, syncState: r.syncState)],
-        clock.businessDate(),
+        today,
       ));
 });

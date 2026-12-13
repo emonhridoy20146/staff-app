@@ -134,15 +134,14 @@ Stream<List<PromiseRow>> watchPromisesFor(WidgetRef ref, String customerId) {
 /// Open promises that fall due today (FR-M-044): the bell lists them.
 final promisesDueTodayProvider = StreamProvider<List<PromiseRow>>((ref) {
   final db = ref.watch(databaseProvider);
-  final today = ref.watch(clockProvider).businessDate();
+  final today = ref.watch(businessDateProvider);
   return (db.select(db.promises)..where((t) => t.status.equals('open') & t.promisedDate.equals(today))).watch();
 });
 
 /// Promises created today by me (end-of-day summary).
 final todayPromiseCountProvider = StreamProvider<int>((ref) {
   final db = ref.watch(databaseProvider);
-  final clock = ref.watch(clockProvider);
-  final start = parseBusinessDate(clock.businessDate()).subtract(dhakaOffset);
+  final start = parseBusinessDate(ref.watch(businessDateProvider)).subtract(dhakaOffset);
   final q = db.selectOnly(db.promises)
     ..addColumns([db.promises.clientId.count()])
     ..where(db.promises.createdAt.isBiggerOrEqualValue(start) & db.promises.createdByName.isNull());

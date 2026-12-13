@@ -120,8 +120,9 @@ class AttendanceService {
     });
   }
 
-  Stream<List<AttendanceEventIn>> watchToday() {
-    final date = _clock.businessDate();
+  /// [day]: the business date to watch; [todayAttendanceProvider] passes the live one (new day at midnight).
+  Stream<List<AttendanceEventIn>> watchToday([String? day]) {
+    final date = day ?? _clock.businessDate();
     return (_db.select(_db.attendanceEvents)
           ..where((t) => t.businessDate.equals(date))
           ..orderBy([(t) => OrderingTerm.asc(t.at)]))
@@ -287,6 +288,8 @@ final attendanceShownProvider = Provider<bool>((ref) {
 
 final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
   final s = ref.watch(attendanceServiceProvider);
+  // FR-M-113: a new Dhaka day starts a new attendance day, even while the app stays open overnight.
+  final today = ref.watch(businessDateProvider);
   // The branch's duty hours as the office set them (FR-M-047).
   final settings = ref.watch(serverSettingsProvider);
   final duty = DutySettings.of(settings);
@@ -295,7 +298,7 @@ final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
   // holidays and leave); until then the phone's estimate from its own events is shown.
   // One stream of both tables (a second provider here made readers that only `read` this one wait forever).
   final db = ref.watch(databaseProvider);
-  final serverDay = (db.select(db.attendanceDays)..where((t) => t.businessDate.equals(ref.read(clockProvider).businessDate()))).watchSingleOrNull();
+  final serverDay = (db.select(db.attendanceDays)..where((t) => t.businessDate.equals(today))).watchSingleOrNull();
   final out = StreamController<AttendanceDay>();
   List<AttendanceEventIn>? events;
   AttendanceDayRow? server;
@@ -317,7 +320,7 @@ final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
   }
 
   final subs = [
-    s.watchToday().listen((e) {
+    s.watchToday(today).listen((e) {
       events = e;
       emit();
     }, onError: out.addError),
@@ -416,7 +419,7 @@ final attendanceMonthRefreshProvider = FutureProvider.autoDispose.family<bool, S
 
 final _monthRowsProvider = StreamProvider.autoDispose.family<List<AttendanceDayRow>, String>((ref, month) {
   final db = ref.watch(databaseProvider);
-  final today = ref.watch(clockProvider).businessDate();
+  final today = ref.watch(businessDateProvider);
   return (db.select(db.attendanceDays)
         ..where((t) => t.businessDate.like('$month-%') & t.businessDate.isSmallerOrEqualValue(today))
         ..orderBy([(t) => OrderingTerm.desc(t.businessDate)]))
@@ -471,7 +474,7 @@ final attendanceMonthProvider = Provider.autoDispose.family<MonthView?, String>(
 /// Recent attendance days from the server snapshot (most recent first, up to 60).
 final recentAttendanceDaysProvider = StreamProvider<List<AttendanceDayRow>>((ref) {
   final db = ref.watch(databaseProvider);
-  final today = ref.watch(clockProvider).businessDate();
+  final today = ref.watch(businessDateProvider);
   return (db.select(db.attendanceDays)
         ..where((t) => t.businessDate.isSmallerOrEqualValue(today))
         ..orderBy([(t) => OrderingTerm.desc(t.businessDate)])

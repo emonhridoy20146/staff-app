@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: "today" did not change at midnight while the app stayed open; FR-M-113; no schema or contract change)
+- **Cause.** Every "today" was read once (`clock.businessDate()` when a provider was built) and nothing ever asked again. An app left in memory overnight showed, the next morning: yesterday's date on Home, yesterday's money under "আজ আদায়" (and not today's collections), "no target", yesterday's promises under "আজ", the one-payment-per-invoice-per-day warning for the wrong day, yesterday's deposits as "আজ জমা", and attendance still "ডিউটিতে" from yesterday with no "কাজ শুরু" button. Stored data was right; only what was shown was wrong, until the app was closed.
+- **Fix.** New `businessDateProvider` (core): today's Dhaka date as a value that changes. The app checks it every 30 s, when it comes back to the front and after every sync (the server may correct the clock); listeners are told only when the date really changed. `todayProvider`, today's collections and totals (`watchToday(date)`), today's deposits, receipts left, promises due today, today's promise and visit counts, tasks, the attendance day (`todayAttendanceProvider`, events and the server day), recent attendance days, the month views and the customer page's invoice summary all watch it.
+- **A new day syncs once** (reason `new-day`): due lists, the target and attendance are per day on the server.
+- Tests: `test/flows/midnight_rollover_test.dart` (the date changes exactly at Dhaka midnight = 18:00 UTC and tells listeners once; collected today and attendance start again, yesterday's rows stay stored).
+
 ### Fixed (study 2026-12-12: Admin → Approvals on a slow line, and failed decisions nobody saw; FR-M-099; no schema or contract change)
 - **Approvals no longer show error boxes while loading.** With nothing cached (first open, after a branch change or a sign-in), each part (leave, pins, tags, addresses, phones) read a failure that was not there yet and threw, so it showed Flutter's error box until its answer came. That state is now what it is: loading, with a spinner.
 - **A decision that failed is said in a dialog.** Void and conflict decisions on a collection, snooze and "mark handled" are sent from a bottom sheet that stays open when they fail; the message was a snack bar drawn by the page under the sheet, so nothing seemed to happen. `runDecision` now shows the reason in a dialog over the sheet ("ঠিক আছে" closes it, the sheet stays for the retry); success is still a snack bar.

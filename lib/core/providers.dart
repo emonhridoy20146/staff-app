@@ -28,6 +28,28 @@ import 'time/clock.dart';
 
 final envProvider = Provider<Env>((ref) => throw UnimplementedError('override envProvider'));
 final clockProvider = Provider<Clock>((ref) => SystemClock());
+
+/// Today's business date in Dhaka (`YYYY-MM-DD`), server-corrected, as a value that changes at Dhaka midnight.
+///
+/// Owner-facing bug (FR-M-113): everything "today" read `clock.businessDate()` once when its provider was built,
+/// so an app left open overnight kept showing yesterday (the date on Home, collected today, today's promises,
+/// the target, attendance) until it was closed. Providers and widgets watch this instead; the app checks it every
+/// 30 s, when it comes back to the front and after every sync (the server may correct the clock). It only tells
+/// its listeners when the date really changed.
+final businessDateProvider = NotifierProvider<BusinessDateNotifier, String>(BusinessDateNotifier.new);
+
+class BusinessDateNotifier extends Notifier<String> {
+  @override
+  String build() => ref.watch(clockProvider).businessDate();
+
+  /// Reads the clock again; true when a new day began.
+  bool check() {
+    final d = ref.read(clockProvider).businessDate();
+    if (d == state) return false;
+    state = d;
+    return true;
+  }
+}
 final secureStoreProvider = Provider<SecureStore>((ref) => const KeystoreSecureStore());
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('override databaseProvider'));
 final deviceIdentityProvider = Provider<DeviceIdentity>((ref) => throw UnimplementedError('override deviceIdentityProvider'));

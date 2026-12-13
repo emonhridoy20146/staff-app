@@ -176,9 +176,8 @@ int compareTasks(StaffTask a, StaffTask b, String today) {
 /// All my tasks, in the order described above.
 final tasksProvider = StreamProvider<List<StaffTask>>((ref) {
   final db = ref.watch(databaseProvider);
-  final clock = ref.read(clockProvider);
+  final today = ref.watch(businessDateProvider);
   return db.select(db.tasks).watch().map((rows) {
-    final today = clock.businessDate();
     final all = [for (final r in rows) StaffTask(r)]..sort((a, b) => compareTasks(a, b, today));
     return all;
   });

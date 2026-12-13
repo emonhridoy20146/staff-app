@@ -176,12 +176,13 @@ class CollectionRepository {
         ..orderBy([(t) => OrderingTerm.desc(t.recordedAt)]))
       .watch();
 
-  Stream<List<CollectionRow>> watchToday() => (_db.select(_db.collections)
-        ..where((t) => t.businessDate.equals(_clock.businessDate()) & t.status.isNotIn(['voided', 'resolved_voided', 'rejected']))
+  /// [date]: the business date to show; the providers pass the live one so the list moves on at midnight.
+  Stream<List<CollectionRow>> watchToday([String? date]) => (_db.select(_db.collections)
+        ..where((t) => t.businessDate.equals(date ?? _clock.businessDate()) & t.status.isNotIn(['voided', 'resolved_voided', 'rejected']))
         ..orderBy([(t) => OrderingTerm.desc(t.recordedAt)]))
       .watch();
 
-  Stream<DayTotals> watchTodayTotals() => watchToday().map((rows) {
+  Stream<DayTotals> watchTodayTotals([String? date]) => watchToday(date).map((rows) {
         var cash = 0, mobile = 0;
         for (final r in rows) {
           if (r.method == 'cash') {
