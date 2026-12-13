@@ -96,4 +96,13 @@ void main() {
       expect(find.byKey(const Key('action-location-dialog')), findsNothing);
     });
   });
+
+  test('a last known position stands in for a late fix only when it is at most 2 minutes old (FR-M-119)', () {
+    final now = DateTime.utc(2026, 12, 12, 10);
+    expect(isRecentFix(now.subtract(const Duration(seconds: 30)), now), isTrue);
+    expect(isRecentFix(now.subtract(const Duration(minutes: 2)), now), isTrue);
+    expect(isRecentFix(now.subtract(const Duration(minutes: 3)), now), isFalse);
+    expect(isRecentFix(now.subtract(const Duration(hours: 5)), now), isFalse, reason: 'where the phone was this morning');
+    expect(isRecentFix(now.add(const Duration(seconds: 20)), now), isTrue);
+  });
 }

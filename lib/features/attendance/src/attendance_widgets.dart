@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/location/action_location.dart';
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
@@ -31,6 +32,9 @@ DutyState dutyStateOf(AttendanceDay d) => switch (d.status) {
   _ => DutyState.off,
 };
 
+/// Stands for "no location fix" between the blocking task and the dialog that explains it.
+const _noFixMarker = '\u0000no-fix';
+
 /// Records an attendance event; opens the front camera first when the
 /// event needs a photo (`attendance.selfieEvents`). Camera only, never the
 /// gallery. Returns false when nothing was recorded.
@@ -44,7 +48,8 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
 
   // Check GPS is on before anything else.
   if (!await Geolocator.isLocationServiceEnabled()) {
-    if (context.mounted) showAppSnack(context, l.attendanceNeedsLocation, icon: Icons.location_off_rounded);
+    // FR-M-119: with the one-tap "turn on GPS" step, not only a message.
+    if (context.mounted) await showActionLocationDialog(context, ActionLocationBlock.locationOff);
     return false;
   }
 
@@ -68,7 +73,8 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
     succeeded: (f) => f == null,
     task: () async {
       final fix = await fixFuture;
-      if (fix == null) return (text: l.attendanceNeedsLocation, icon: Icons.location_off_rounded);
+      // FR-M-119: why there is no location decides what is said and which step is offered (below).
+      if (fix == null) return (text: _noFixMarker, icon: Icons.location_off_rounded);
       // Block fake/mock GPS.
       if (fix.mock) return (text: l.gpsMockWarning, icon: Icons.gps_off_rounded);
       try {
@@ -80,6 +86,13 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
     },
   );
   if (!context.mounted) return failure == null;
+  if (failure != null && failure.text == _noFixMarker) {
+    // FR-M-119: it used to say "turn on GPS" for every cause (permission taken away, indoors with no fix) and
+    // offered nothing; a break could then not be ended indoors. Same dialog and steps as a visit or a collection.
+    final reason = ref.read(locationEngineProvider).lastFailureReason;
+    await showActionLocationDialog(context, actionLocationBlock(required: true, fix: null, reason: reason)!);
+    return false;
+  }
   if (failure != null) {
     showAppSnack(context, failure.text, icon: failure.icon);
     return false;
