@@ -10,10 +10,12 @@ import '../../../core/db/colleague_activity.dart' show savedUserId;
 import '../../../core/notifications/push_sync.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
 import 'customer_providers.dart';
 import 'domain/customer.dart';
+import 'presentation/customer_work_row.dart';
 
 /// "New assignments" (field-api 1.78.0, FR-ASG-006, FR-M-104).
 ///
@@ -79,8 +81,57 @@ class NewAssignmentsTodayCard extends ConsumerWidget {
   }
 }
 
-/// The screen a tap opens (also a notification tap): the customer list filtered to mine.
-const newAssignmentsRoute = '/customers-mine';
+/// The screen a tap opens (also a notification tap): exactly the customers "N new" counts (FR-M-121). It used to
+/// open every customer assigned to me, sorted by days overdue, with nothing to tell the new ones apart, and it
+/// left the Customers tab on "Mine".
+const newAssignmentsRoute = '/customers-new';
+
+/// The newly assigned customers, newest assignment first, each with when it was noted.
+class NewAssignmentsScreen extends ConsumerWidget {
+  const NewAssignmentsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final fresh = ref.watch(newlyAssignedProvider);
+    final since = ref.watch(_sinceProvider).value ?? const <String, DateTime>{};
+    return Scaffold(
+      appBar: AppBar(title: Text(l.newAssignmentsTitle)),
+      body: fresh.isEmpty
+          ? EmptyState(icon: Icons.person_add_alt_1_rounded, title: l.newAssignmentsEmpty, body: '')
+          : ListView.separated(
+              padding: const EdgeInsets.only(bottom: Space.s32),
+              itemCount: fresh.length + 1,
+              separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : const Divider(indent: Space.s16, endIndent: Space.s16, height: 1),
+              itemBuilder: (context, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.screen, Space.s12, Space.screen, Space.s8),
+                    child: Text(l.todayNewAssigned(f.num(fresh.length)), style: Theme.of(context).textTheme.bodyMedium),
+                  );
+                }
+                final c = fresh[i - 1];
+                final at = since[c.id];
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  CustomerWorkRow(
+                    key: ValueKey('new-assignment-${c.id}'),
+                    customer: c,
+                    listDetails: true,
+                    onTap: () => context.push('/customers/${c.id}'),
+                    action: const OpenDetailsArrow(),
+                  ),
+                  if (at != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.s8),
+                      child: Text(l.newAssignmentsSince(f.dateTime(at)), style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    ),
+                ]);
+              },
+            ),
+    );
+  }
+}
 
 class NewAssignmentsBanner extends StatelessWidget {
   const NewAssignmentsBanner({super.key, required this.count, required this.countText, this.onTap});

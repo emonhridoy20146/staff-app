@@ -2439,5 +2439,14 @@
   "statusReversedInErp": "ERP থেকে বাদ দেওয়া হয়েছে",
   "collectionNotCountedNote": "এই পেমেন্ট আর কোনো হিসাবে ধরা হয় না (আজকের আদায়, হাতের নগদ, জমা)। রেকর্ডটি রাখা আছে।",
   "depositNotCountedLine": "এর মধ্যে {amount} ({count}টি আদায়) আর হিসাবে ধরা হয় না",
-  "@depositNotCountedLine": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "String"}}}
+  "@depositNotCountedLine": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "String"}}},
+  "customerNotOnPhoneTitle": "এই গ্রাহক এই ফোনে নেই",
+  "customerNotOnPhoneBody": "সিঙ্ক হলে আসবে, অথবা এখনই আনুন (ইন্টারনেট লাগবে)।",
+  "customerNotOnPhoneLoad": "এখনই আনুন",
+  "customerNotOnPhoneOffline": "ইন্টারনেট নেই। নেট পেলে আবার চেষ্টা করুন।",
+  "customerNotOnPhoneGone": "এই গ্রাহক এখন আপনার তালিকায় নেই।",
+  "newAssignmentsTitle": "নতুন দায়িত্ব",
+  "newAssignmentsEmpty": "গত ৭ দিনে নতুন কোনো গ্রাহক দেওয়া হয়নি",
+  "newAssignmentsSince": "দায়িত্ব পেয়েছেন {at}",
+  "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}}
 }

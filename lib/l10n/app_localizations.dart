@@ -13649,6 +13649,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'of which {amount} ({count} collections) no longer counts'**
   String depositNotCountedLine(String amount, String count);
+
+  /// No description provided for @customerNotOnPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer is not on this phone'**
+  String get customerNotOnPhoneTitle;
+
+  /// No description provided for @customerNotOnPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes with the next sync, or fetch it now (needs internet).'**
+  String get customerNotOnPhoneBody;
+
+  /// No description provided for @customerNotOnPhoneLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch now'**
+  String get customerNotOnPhoneLoad;
+
+  /// No description provided for @customerNotOnPhoneOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Try again when online.'**
+  String get customerNotOnPhoneOffline;
+
+  /// No description provided for @customerNotOnPhoneGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer is no longer in your list.'**
+  String get customerNotOnPhoneGone;
+
+  /// No description provided for @newAssignmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New assignments'**
+  String get newAssignmentsTitle;
+
+  /// No description provided for @newAssignmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers were assigned to you in the last 7 days'**
+  String get newAssignmentsEmpty;
+
+  /// No description provided for @newAssignmentsSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned {at}'**
+  String newAssignmentsSince(String at);
 }
 
 class _AppLocalizationsDelegate

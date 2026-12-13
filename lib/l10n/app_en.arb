@@ -3751,5 +3751,14 @@
   "statusReversedInErp": "Removed in the ERP",
   "collectionNotCountedNote": "This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.",
   "depositNotCountedLine": "of which {amount} ({count} collections) no longer counts",
-  "@depositNotCountedLine": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "String"}}}
+  "@depositNotCountedLine": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "String"}}},
+  "customerNotOnPhoneTitle": "This customer is not on this phone",
+  "customerNotOnPhoneBody": "It comes with the next sync, or fetch it now (needs internet).",
+  "customerNotOnPhoneLoad": "Fetch now",
+  "customerNotOnPhoneOffline": "No internet. Try again when online.",
+  "customerNotOnPhoneGone": "This customer is no longer in your list.",
+  "newAssignmentsTitle": "New assignments",
+  "newAssignmentsEmpty": "No customers were assigned to you in the last 7 days",
+  "newAssignmentsSince": "Assigned {at}",
+  "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}}
 }
