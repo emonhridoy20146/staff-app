@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed (owner report 2026-12-13: the Me tab looked messy; FR-M-133; no schema or contract change)
+- The Me tab now has a profile card (name, role, staff code, duty chip) and headed sections, each with a one-line description: Work & attendance, Money, Notices, Sync & data, Location & battery. These are followed by App (language, theme, all settings, version), Office tools (admins only, opens the Admin tab) and sign-out last. Before, a flat stack of a dozen cards sat in no order of meaning, with one "Settings" row.
+- Removed duplicates: the leaderboard was listed twice (its own entry and a row in performance).
+- Features place their entry with `MeEntryDef.section`. Design guide §5.1c.
+- Tests: `test/flows/me_sections_test.dart`. Golden `09-me` updated.
+
 ### Changed (owner report 2026-12-13: no useful duty notification; FR-M-132; no schema or contract change)
 - **The on-duty notification says something useful.** It shows when duty began, the GPS state (on with its accuracy, weak, off), when a location last reached the server, and how many items wait to sync. Before, it was one fixed line ("Stops when you end work"). It updates on each change and every minute, in the app's language and digits.
 - **It can be seen.** It is on a new "Duty status" channel at default importance without sound, so it sits in the status bar. The old low-importance channel was filed under "Silent" and collapsed on Xiaomi and Samsung, and is removed.

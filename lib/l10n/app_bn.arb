@@ -2469,5 +2469,21 @@
   "dutyNoticeNotSent": "এখনও কিছু পাঠানো হয়নি",
   "dutyNoticeWaiting": "{n}টি পাঠানোর অপেক্ষায়",
   "@dutyNoticeWaiting": {"placeholders": {"n": {"type": "String"}}},
-  "trackHealthNotifications": "ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।"
+  "trackHealthNotifications": "ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।",
+  "meSectionWork": "কাজ ও হাজিরা",
+  "meSectionWorkHint": "হাজিরা, ছুটি, কাজ, অনুরোধ ও মাসের হিসাব",
+  "meSectionMoney": "টাকা",
+  "meSectionMoneyHint": "হাতে থাকা নগদ ও হস্তান্তর",
+  "meSectionNotices": "নোটিশ",
+  "meSectionNoticesHint": "অফিস থেকে পাঠানো নোটিশ",
+  "meSectionData": "সিঙ্ক ও ডাটা",
+  "meSectionDataHint": "পাঠানোর অপেক্ষায় থাকা কাজ ও সমস্যা",
+  "meSectionTracking": "লোকেশন ও ব্যাটারি",
+  "meSectionTrackingHint": "ডিউটিতে লাইভ লোকেশন ঠিকমতো চলছে কি না",
+  "meSectionApp": "অ্যাপ",
+  "meSectionAppHint": "ভাষা, দেখার ধরন ও অ্যাপের তথ্য",
+  "meSectionOffice": "অফিসের কাজ",
+  "meSectionOfficeHint": "কর্মী, হাজিরা, টাকা ও অনুমোদন — অ্যাডমিন ট্যাবে",
+  "meAllSettings": "সব সেটিংস",
+  "meOpenAdmin": "অ্যাডমিন খুলুন"
 }

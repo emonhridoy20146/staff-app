@@ -28,7 +28,7 @@ final noticesManifest = FeatureManifest(
     ),
   ],
   todayCards: [TodayCardDef(id: 'notices', order: 0, alert: true, builder: (_) => const NoticesTodayBanner())],
-  meEntries: [MeEntryDef(id: 'notices', order: 6, builder: (_) => const NoticesMeEntry())],
+  meEntries: [MeEntryDef(id: 'notices', section: MeSection.notices, order: 6, builder: (_) => const NoticesMeEntry())],
   quickActions: [
     QuickActionDef(id: 'notices', order: 50, icon: Icons.campaign_rounded, tone: ActionTone.amber, label: (l) => l.noticesTitle, route: '/notices', badge: (ref) => ref.watch(unreadNoticesProvider).length),
   ],

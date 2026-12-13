@@ -28,7 +28,7 @@ final locationManifest = FeatureManifest(
   ],
   // FR-M-090: the watchdog's `tracking.wake` (restart + report) and `tracking.alert` (visible) pushes.
   pushMessages: [PushMessageDef(id: 'tracking', handle: (ref, data) => ref.read(trackingPushHandlerProvider).handle(data))],
-  meEntries: [MeEntryDef(id: 'tracking', order: 5, builder: (_) => const TrackingStatusCard())],
+  meEntries: [MeEntryDef(id: 'tracking', section: MeSection.tracking, order: 5, builder: (_) => const TrackingStatusCard())],
   settingsRows: [
     // Whether tracking runs now, and the way to the background set-up (FR-M-078). Never on off duty (§2.6).
     SettingsRowDef(

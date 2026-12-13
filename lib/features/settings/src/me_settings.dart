@@ -13,28 +13,44 @@ import '../../../core/theme/tag_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/admin.dart' show adminVisibleProvider;
+import '../../attendance/attendance.dart' show attendanceShownProvider, todayAttendanceProvider, DayStatus;
 import '../../auth/auth.dart';
 
-/// Me tab: profile, feature entries (attendance, cash, handovers, sync),
-/// settings and sign-out (FR-M-011, FR-M-016).
+/// Me tab (FR-M-011, FR-M-016; FR-M-133 owner report 2026-12-13 "the Me tab looks messy"): a profile card (name,
+/// role, staff code, duty state), then the features' entries grouped under headed sections with a one-line
+/// description (My work, Money, Notices, Sync & data, Location & battery), the app's own rows (language, display,
+/// all settings, version), Office tools for an admin, and sign-out last.
 class MeScreen extends ConsumerWidget {
   const MeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final lang = Localizations.localeOf(context).languageCode;
-    final user = ref.watch(sessionProvider).user;
     final access = ref.watch(accessProvider);
+    final p = ref.watch(uiPrefsProvider);
+    final ctrl = ref.read(uiPrefsProvider.notifier);
+    final f = ref.watch(fmtProvider);
     final entries = [
       for (final m in ref.watch(featureManifestsProvider))
         if (access.flag(m.flag))
           for (final e in m.meEntries)
             if ((e.permission == null || access.can(e.permission!)) && (e.visible?.call(ref) ?? true)) e,
     ]..sort((a, b) => a.order.compareTo(b.order));
-    final name = user?.name.of(lang) ?? '';
+    List<Widget> of(MeSection s) => [
+          for (final e in entries)
+            if (e.section == s) Padding(key: ValueKey('me-${e.id}'), padding: const EdgeInsets.only(bottom: Space.cardGap), child: e.builder(context)),
+        ];
+    final languages = {'bn': l.settingsLanguageBn, 'en': l.settingsLanguageEn};
+    final themes = {ThemeMode.system: l.settingsThemeSystem, ThemeMode.light: l.settingsThemeLight, ThemeMode.dark: l.settingsThemeDark};
+    final sections = <(MeSection, String, String)>[
+      (MeSection.work, l.meSectionWork, l.meSectionWorkHint),
+      (MeSection.money, l.meSectionMoney, l.meSectionMoneyHint),
+      (MeSection.notices, l.meSectionNotices, l.meSectionNoticesHint),
+      (MeSection.data, l.meSectionData, l.meSectionDataHint),
+      (MeSection.tracking, l.meSectionTracking, l.meSectionTrackingHint),
+    ];
 
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
@@ -45,44 +61,172 @@ class MeScreen extends ConsumerWidget {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(Space.screen, Space.s16, Space.screen, Space.s32),
           sliver: SliverList.list(children: [
-            Row(children: [
-              CircleAvatar(
-                radius: 32,
-                backgroundColor: cs.primary,
-                foregroundColor: cs.onPrimary,
-                child: Text(name.isEmpty ? '?' : name.characters.first, style: t.headlineSmall!.copyWith(color: cs.onPrimary)),
-              ),
-              const SizedBox(width: Space.s16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(name, style: t.titleLarge),
-                  if (user != null && user.employeeCode.isNotEmpty) Text(l.meStaffCode(user.employeeCode), style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-                ]),
-              ),
-            ]),
-            const SizedBox(height: Space.s20),
-            for (final e in entries) ...[e.builder(context), const SizedBox(height: Space.cardGap)],
+            const _ProfileCard(),
+            for (final (section, title, hint) in sections)
+              if (of(section) case final rows when rows.isNotEmpty) ...[
+                _MeHeading(key: ValueKey('me-section-${section.name}'), title: title, hint: hint),
+                ...rows,
+              ],
+            _MeHeading(key: const ValueKey('me-section-app'), title: l.meSectionApp, hint: l.meSectionAppHint),
             Card(
-              child: ListTile(
-                minTileHeight: 64,
-                leading: const Icon(Icons.settings_rounded),
-                title: Text(l.meSettings),
-                subtitle: Text(l.settingsMeHint),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.push('/settings'),
-              ),
+              child: Column(children: [
+                _MeRow(
+                  key: const ValueKey('me-language'),
+                  icon: Icons.translate_rounded,
+                  title: l.settingsLanguage,
+                  value: languages[p.language] ?? p.language,
+                  onTap: () => _pickOne<String>(context, title: l.settingsLanguage, current: p.language, options: languages, onPick: (v) => ctrl.update(p.copyWith(language: v))),
+                ),
+                const Divider(height: 1),
+                _MeRow(
+                  key: const ValueKey('me-theme'),
+                  icon: Icons.dark_mode_rounded,
+                  title: l.settingsTheme,
+                  value: themes[p.themeMode],
+                  onTap: () => _pickOne<ThemeMode>(context, title: l.settingsTheme, current: p.themeMode, options: themes, onPick: (v) => ctrl.update(p.copyWith(themeMode: v))),
+                ),
+                const Divider(height: 1),
+                _MeRow(
+                  key: const ValueKey('me-settings'),
+                  icon: Icons.settings_rounded,
+                  title: l.meAllSettings,
+                  hint: l.settingsMeHint,
+                  onTap: () => context.push('/settings'),
+                ),
+                const Divider(height: 1),
+                _MeRow(key: const ValueKey('me-version'), icon: Icons.info_rounded, title: l.settingsAbout, value: f.num(ref.watch(deviceIdentityProvider).appVersion)),
+              ]),
             ),
+            if (ref.watch(adminVisibleProvider)) ...[
+              _MeHeading(key: const ValueKey('me-section-office'), title: l.meSectionOffice, hint: l.meSectionOfficeHint),
+              Card(child: _MeRow(key: const ValueKey('me-admin'), icon: Icons.admin_panel_settings_rounded, title: l.meOpenAdmin, onTap: () => context.go('/admin'))),
+            ],
             const SizedBox(height: Space.s24),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(foregroundColor: cs.error, side: BorderSide(color: cs.error.withValues(alpha: 0.5))),
-              onPressed: () => confirmLogout(context, ref),
-              icon: const Icon(Icons.logout_rounded),
-              label: Text(l.meLogout),
+            SizedBox(
+              height: 48,
+              child: OutlinedButton.icon(
+                key: const ValueKey('me-logout'),
+                style: OutlinedButton.styleFrom(foregroundColor: cs.error, side: BorderSide(color: cs.error.withValues(alpha: 0.5))),
+                onPressed: () => confirmLogout(context, ref),
+                icon: const Icon(Icons.logout_rounded),
+                label: Text(l.meLogout),
+              ),
             ),
           ]),
         ),
       ]),
       ),
+    );
+  }
+}
+
+/// FR-M-133: who I am and whether I am on duty, at the top of Me.
+class _ProfileCard extends ConsumerWidget {
+  const _ProfileCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final sem = context.semanticColors;
+    final lang = Localizations.localeOf(context).languageCode;
+    final user = ref.watch(sessionProvider).user;
+    final name = user?.name.of(lang) ?? '';
+    final access = ref.watch(accessProvider);
+    // Duty state only for someone who gives attendance (a super admin does not, FR-M-070).
+    final status = access.flag('module.attendance') && ref.watch(attendanceShownProvider) ? ref.watch(todayAttendanceProvider).value?.status : null;
+    final (duty, tone, icon) = switch (status) {
+      DayStatus.onDuty => (l.dutyOn, sem.success, Icons.work_history_rounded),
+      DayStatus.onBreak => (l.dutyOnBreak, sem.warning, Icons.free_breakfast_rounded),
+      null => (null, sem.info, Icons.work_off_rounded),
+      _ => (l.dutyOff, sem.info, Icons.work_off_rounded),
+    };
+    return Card(
+      key: const ValueKey('me-profile'),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.s16),
+        child: Row(children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: cs.primary,
+            foregroundColor: cs.onPrimary,
+            child: Text(name.isEmpty ? '?' : name.characters.first, style: t.titleLarge!.copyWith(color: cs.onPrimary)),
+          ),
+          const SizedBox(width: Space.s16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: t.titleLarge),
+              if (user != null)
+                Text(
+                  [roleLabel(l, user.role), if (user.employeeCode.isNotEmpty) l.meStaffCode(user.employeeCode)].join(' · '),
+                  style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant),
+                ),
+              if (duty != null) ...[
+                const SizedBox(height: Space.s8),
+                Container(
+                  key: const ValueKey('me-duty'),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.s8, vertical: Space.s4),
+                  decoration: BoxDecoration(color: tone.bg, borderRadius: const BorderRadius.all(Radius.circular(Radii.full))),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(icon, size: 16, color: tone.fg),
+                    const SizedBox(width: Space.s4),
+                    Text(duty, style: t.labelLarge!.copyWith(color: tone.fg)),
+                  ]),
+                ),
+              ],
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A section heading with its one-line description (FR-M-133).
+class _MeHeading extends StatelessWidget {
+  const _MeHeading({super.key, required this.title, required this.hint});
+  final String title;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.s4, Space.s24, Space.s4, Space.s8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: t.titleMedium),
+          Text(hint, style: t.bodyMedium!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// One row of the App / Office sections: icon, title, optional hint and current value.
+class _MeRow extends StatelessWidget {
+  const _MeRow({super.key, required this.icon, required this.title, this.hint, this.value, this.onTap});
+  final IconData icon;
+  final String title;
+  final String? hint;
+  final String? value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return ListTile(
+      minTileHeight: 56,
+      leading: Icon(icon),
+      title: Text(title, style: t.bodyLarge),
+      subtitle: hint == null ? null : Text(hint!),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (value != null) Text(value!, style: t.bodyMedium!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        if (onTap != null) const Icon(Icons.chevron_right_rounded),
+      ]),
+      onTap: onTap,
     );
   }
 }

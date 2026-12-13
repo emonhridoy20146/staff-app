@@ -13789,6 +13789,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duty notifications are off, so your duty status is hidden. Tap to turn them on.'**
   String get trackHealthNotifications;
+
+  /// No description provided for @meSectionWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work & attendance'**
+  String get meSectionWork;
+
+  /// No description provided for @meSectionWorkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance, leave, tasks, requests and your month'**
+  String get meSectionWorkHint;
+
+  /// No description provided for @meSectionMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get meSectionMoney;
+
+  /// No description provided for @meSectionMoneyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in hand and handovers'**
+  String get meSectionMoneyHint;
+
+  /// No description provided for @meSectionNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices'**
+  String get meSectionNotices;
+
+  /// No description provided for @meSectionNoticesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices from the office'**
+  String get meSectionNoticesHint;
+
+  /// No description provided for @meSectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync & data'**
+  String get meSectionData;
+
+  /// No description provided for @meSectionDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is waiting to send, and any problems'**
+  String get meSectionDataHint;
+
+  /// No description provided for @meSectionTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Location & battery'**
+  String get meSectionTracking;
+
+  /// No description provided for @meSectionTrackingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether live location works while on duty'**
+  String get meSectionTrackingHint;
+
+  /// No description provided for @meSectionApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get meSectionApp;
+
+  /// No description provided for @meSectionAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, display and about the app'**
+  String get meSectionAppHint;
+
+  /// No description provided for @meSectionOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office tools'**
+  String get meSectionOffice;
+
+  /// No description provided for @meSectionOfficeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff, attendance, money and approvals — in the Admin tab'**
+  String get meSectionOfficeHint;
+
+  /// No description provided for @meAllSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'All settings'**
+  String get meAllSettings;
+
+  /// No description provided for @meOpenAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Admin'**
+  String get meOpenAdmin;
 }
 
 class _AppLocalizationsDelegate

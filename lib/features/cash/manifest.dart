@@ -20,7 +20,7 @@ final cashManifest = FeatureManifest(
   ],
   pullHandlers: [DepositPullHandler()],
   pushHandlers: [DepositPushHandler()],
-  meEntries: [MeEntryDef(id: 'cash', order: 10, permission: Perm.cashView, builder: (_) => const CashCard())],
+  meEntries: [MeEntryDef(id: 'cash', section: MeSection.money, order: 10, permission: Perm.cashView, builder: (_) => const CashCard())],
   quickActions: [
     // Owner request 2026-12-09: "জমা" replaces "হাতে নগদ"; the Deposit screen shows the cash in hand too.
     QuickActionDef(id: 'deposit', order: 30, icon: Icons.savings_rounded, tone: ActionTone.green, label: (l) => l.quickDeposit, route: '/cash/deposit', permission: Perm.cashView),

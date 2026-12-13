@@ -45,6 +45,7 @@ final syncManifest = FeatureManifest(
     MeEntryDef(
       id: 'sync',
       order: 40,
+      section: MeSection.data,
       builder: (c) => Card(
         child: ListTile(
           minTileHeight: 64,

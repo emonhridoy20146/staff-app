@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/feature/feature_manifest.dart';
 import '../../core/theme/tag_colors.dart' show ActionTone;
-import '../../core/theme/tokens.dart';
 import '../../core/ui/common.dart';
 import '../../l10n/app_localizations.dart';
 import 'src/leaderboard_screen.dart';
@@ -58,7 +57,7 @@ class _PerformanceMeEntry extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final board = ref.watch(leaderboardVisibleProvider);
+    // FR-M-133: the leaderboard has its own Me entry (FR-M-071); it is no longer repeated here.
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(children: [
@@ -70,16 +69,6 @@ class _PerformanceMeEntry extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.push('/performance'),
         ),
-        if (board) ...[
-          const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
-          ListTile(
-            minTileHeight: 56,
-            leading: const Icon(Icons.emoji_events_rounded),
-            title: Text(l.leaderboardTitle),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.push('/leaderboard'),
-          ),
-        ],
       ]),
     );
   }

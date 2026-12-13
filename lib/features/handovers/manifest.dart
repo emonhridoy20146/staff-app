@@ -28,7 +28,7 @@ final handoversManifest = FeatureManifest(
     ),
   ],
   todayCards: [TodayCardDef(id: 'handover-banner', order: 5, alert: true, builder: (_) => const _HandoverBanner())],
-  meEntries: [MeEntryDef(id: 'handovers', order: 30, builder: (_) => const _HandoverMeEntry())],
+  meEntries: [MeEntryDef(id: 'handovers', section: MeSection.money, order: 30, builder: (_) => const _HandoverMeEntry())],
   quickActions: [
     QuickActionDef(id: 'handovers', order: 130, icon: Icons.swap_horiz_rounded, tone: ActionTone.brand, label: (l) => l.meHandovers, route: '/handovers', badge: (ref) => ref.watch(pendingHandoversProvider).length),
   ],

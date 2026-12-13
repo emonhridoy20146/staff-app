@@ -111,10 +111,16 @@ class SettingsRowDef {
 }
 
 /// An entry in the Me tab.
+/// FR-M-133: the group a Me entry is shown in, under a heading with a one-line description.
+enum MeSection { work, money, notices, data, tracking }
+
 class MeEntryDef {
-  const MeEntryDef({required this.id, required this.order, required this.builder, this.permission, this.visible});
+  const MeEntryDef({required this.id, required this.order, required this.builder, this.permission, this.visible, this.section = MeSection.work});
   final String id;
   final int order;
+
+  /// FR-M-133: where the Me tab shows it.
+  final MeSection section;
   final String? permission;
 
   /// Extra condition from server data (e.g. an admin setting); null = always, once flag and permission allow.
