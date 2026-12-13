@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (FR-M-116 completed: deposits and the notice for payments that no longer count; contract 1.82.0; no schema change)
+- **A deposit says what of it no longer counts.** Under a deposit (Deposit screen, both lists) a line "এর মধ্যে ৳… (Nটি আদায়) আর হিসাবে ধরা হয় না" when collections it handed in were later voided, refunded or removed in the ERP (`depositNotCountedLine`, `depositNotCountedProvider`, from the collections on the phone, offline). The deposit itself is unchanged: it records what was handed over (server rule OD-41).
+- **The notice "ERP থেকে পেমেন্ট বাদ দেওয়া হয়েছে"** (`collection.reversed`) and "আদায় বাতিল" (`collection.voided`) pull at once, so the phone marks the payment and leaves it out of the totals; a tap opens that payment's receipt, which says why it no longer counts (the receipt route also takes the server's id).
+- Tests: `test/flows/not_counted_collection_test.dart` (deposit line after a removal, deposit unchanged; notice route).
+
 ### Fixed (privacy, coordinator approval 2026-12-12: location tracking stops by itself after the shift; FR-M-118, CLAUDE.md §2.6; no schema or contract change)
 - **The stop time comes from the day tracking started.** "Stop 3 hours after the shift ends" was computed from today's date each time it was checked. With a shift ending at 21:00 the limit is 00:00; read again after midnight it moved to the next day, so it never came, and a phone kept tracking all night when the staff member forgot "কাজ শেষ". `trackingStopAt(day, shiftEnd)` now uses the business date tracking started on.
 - **The Android service stops itself, also with the app closed.** The limit was only in the app: swiped away, the native service ran until the app was opened again, and a reboot or a wake push started it again. The app now gives the service its stop time when it starts it (`stopAtMs`, kept in the duty flag file). The service checks it every 10 s and stops for good (no "stopped while on duty" event, its notification goes); after the stop time the duty flag is removed, so a reboot, an app update or a `tracking.wake` push does not start tracking. A flag written by an older build ("1") has no limit, as before, until the app next starts tracking.

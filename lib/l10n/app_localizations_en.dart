@@ -7870,4 +7870,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectionNotCountedNote => 'This payment no longer counts anywhere (collected today, cash in hand, deposits). The record is kept.';
+
+  @override
+  String depositNotCountedLine(String amount, String count) {
+    return 'of which $amount ($count collections) no longer counts';
+  }
 }
