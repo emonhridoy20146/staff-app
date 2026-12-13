@@ -18,7 +18,7 @@ Future<void> seedOverride(Harness h) async {
   final answer = novemberAnswer();
   final days = [...(answer['days']! as List).cast<Map<String, Object?>>()];
   days[5] = overriddenDay('2026-11-13');
-  days[6] = overriddenDay('2026-11-15', status: 'present', halfDay: true, counted: 0.5, lateMin: 130);
+  days[6] = overriddenDay('2026-11-15', status: 'present', halfDay: true, counted: true, lateMin: 130);
   h.api.myMonths['2026-11'] = {...answer, 'days': days};
   h.clock.now = DateTime.utc(2026, 11, 15, 5, 10);
   await h.read(attendanceServiceProvider).refreshMonth('2026-11');

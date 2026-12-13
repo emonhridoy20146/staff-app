@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-13: past attendance days and absent days missing; FR-M-130; no schema or contract change)
+- **Every server attendance day was thrown away.** `countedPresent` is a boolean on the wire (contract 1.60.0), but the phone read it as a number. Every day the server sent therefore failed: the sync skipped it silently, and the month fetch rolled back the whole month. The attendance month showed only today's own work-in; past dates showed "no data", and days the office, the ERP or the nightly job marked absent never appeared. The day is now read as a boolean (true is a present day, half of one on a half day; false is none; a number is still accepted). One unreadable day in the month fetch is skipped without dropping the rest.
+- The ERP HR day list names `late` and `leave` days (from the app's own attendance) instead of showing the wire word.
+- The office already had every employee's month calendar (staff → month); it parsed the boolean correctly and is unchanged.
+- Tests: `test/flows/attendance_history_test.dart` (fails on the old reading: "bool is not a subtype of num?"); the fixtures now send `countedPresent` as the server does.
+
 ### Fixed (study 2026-12-13: office lists showed only their first page; FR-M-129; no schema or contract change)
 - The admin lists of a day's visits (100 per page), promises due today and broken without follow-up, and the inbox (50 per page) now read every page (`allPages`, up to 20 pages). Before, a busy branch saw only the first page with no sign that more existed, and the counts on those screens were too low. Staff lists already read every page; collections show "first page only" with the server's total (FR-M-123).
 - Tests: `test/features/admin_ops_rules_test.dart`.

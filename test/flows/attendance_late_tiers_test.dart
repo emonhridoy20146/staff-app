@@ -27,6 +27,8 @@ Map<String, Object?> lateDay(String date, int lateMin, {String? kind, bool sendK
     if (sendKind) 'lateKind': k,
     if (sendKind) 'halfDay': k == 'big',
     'flags': [if (k == 'big' && sendKind) 'half_day'],
+    // As field-api sends it (boolean since 1.60.0, FR-M-130): the phone used to throw on it and store no day.
+    'countedPresent': true,
   };
 }
 

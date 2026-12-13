@@ -17,7 +17,7 @@ import 'fcm_push_flow_test.dart' show FakePushTransport;
 import 'helpers.dart';
 
 /// The admin's override of 13 Nov (contract 1.60.0): a day the phone saw as on time is set absent.
-Map<String, Object?> overriddenDay(String date, {String status = 'absent', bool halfDay = false, num counted = 0, int lateMin = 0}) => {
+Map<String, Object?> overriddenDay(String date, {String status = 'absent', bool halfDay = false, bool counted = false, int lateMin = 0}) => {
       ...lateDay(date, lateMin),
       'halfDay': halfDay,
       'countedPresent': counted,
@@ -42,6 +42,15 @@ void main() {
 
     test("counted present: the server's number wins; else a work-in is 1, half a day 0.5, none 0", () {
       final t = DateTime.utc(2026, 11, 2, 3);
+      // FR-M-130: the wire value is a boolean (a number is still read).
+      expect([
+        countedPresentFromWire(true, halfDay: false),
+        countedPresentFromWire(true, halfDay: true),
+        countedPresentFromWire(false, halfDay: false),
+        countedPresentFromWire(0.5, halfDay: false),
+        countedPresentFromWire(null, halfDay: false),
+        countedPresentFromWire('x', halfDay: false),
+      ], [1, 0.5, 0, 0.5, null, null]);
       expect(countedPresentOf(counted: 0, firstIn: t, halfDay: false), 0);
       expect(countedPresentOf(counted: 0.5, firstIn: null, halfDay: false), 0.5);
       expect(countedPresentOf(counted: null, firstIn: t, halfDay: false), 1);
@@ -74,7 +83,7 @@ void main() {
       expect(DayOverride.decode(row.overrideJson)!.status, 'absent');
       await handler.upsert(db, 'a', lateDay('2026-11-13', 0));
       row = (await db.select(db.attendanceDays).get()).single;
-      expect([row.countedPresent, row.overrideJson], [null, null]);
+      expect([row.countedPresent, row.overrideJson], [1, null], reason: 'the server counts it present again; the override is gone');
     });
 
     test("today: the phone's big late estimate yields to the server's overridden day", () async {
@@ -87,7 +96,7 @@ void main() {
       expect(h.read(todayAttendanceProvider).value!.lateKind, LateKind.big);
 
       // The admin set today present (a field meeting): the server's day has no late and no kind yet.
-      final day = {...overriddenDay('2026-11-15', status: 'present', counted: 1), 'lateKind': null};
+      final day = {...overriddenDay('2026-11-15', status: 'present', counted: true), 'lateKind': null};
       await AttendanceDayPullHandler().upsert(h.read(databaseProvider), 'x', day);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       final today = h.read(todayAttendanceProvider).value!;
@@ -100,13 +109,13 @@ void main() {
       final answer = novemberAnswer();
       final days = [...(answer['days']! as List).cast<Map<String, Object?>>()];
       days[5] = overriddenDay('2026-11-13'); // was on time: now absent (0)
-      days[6] = overriddenDay('2026-11-15', status: 'present', halfDay: true, counted: 0.5, lateMin: 130);
+      days[6] = overriddenDay('2026-11-15', status: 'present', halfDay: true, counted: true, lateMin: 130);
       h.api.myMonths['2026-11'] = {...answer, 'days': days};
       final sub = h.container.listen(attendanceMonthProvider('2026-11'), (_, _) {});
       await h.read(attendanceServiceProvider).refreshMonth('2026-11');
       await Future<void>.delayed(const Duration(milliseconds: 50));
       final v = h.read(attendanceMonthProvider('2026-11'))!;
-      // 5 ordinary days (no countedPresent from this server: 1 each) + 0 + 0.5.
+      // 5 ordinary days (countedPresent true: 1 each) + 0 + 0.5 (true on a half day).
       expect(v.presentDays, 5.5);
       expect(v.days.firstWhere((d) => d.date == '2026-11-15').override!.isHalfDay, isTrue);
       sub.close();
