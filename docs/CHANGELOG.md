@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: "N new customers" opened every customer; a customer not on the phone was a dead end; FR-M-121; no schema or contract change)
+- **"নতুন দায়িত্ব: N" opens exactly those N.** The Home line and the `customer.assigned` notice opened the list of every customer assigned to me (hundreds, sorted by days overdue, nothing to tell the new ones apart), and left the Customers tab on "Mine". They open a new screen (`/customers-new`, `NewAssignmentsScreen`) with the newly assigned customers, newest first, each with when it was assigned. `/customers-mine` stays for notices of older builds.
+- **A customer that is not on the phone** (a notice tapped before the sync brought it, or no longer mine) showed "কোনো গ্রাহক মেলেনি" with nothing to do. The page now says "এই গ্রাহক এই ফোনে নেই" with "এখনই আনুন" (fetch from the server, online), and says when there is no internet or the customer is no longer in the list. Once fetched, the customer's page opens by itself. The error page has a back button too.
+- Tests: `test/flows/new_assignments_screen_test.dart`.
+
 ### Fixed (study 2026-12-12: counts that disagreed with their lists; FR-M-120; no schema or contract change)
 - **Sync centre: a refused item is a problem, not "waiting".** "আপলোডের অপেক্ষায়" counted refused items too, and listed them again under Problems: one refused visit read "1 waiting" and "1 problem", and the screen never said "nothing waiting", while Home said 0 waiting. The waiting counts and their lists now hold only what is still to be sent (held, pending, sending); refused items are under Problems only, as on Home.
 - **A task marked done offline leaves the open count at once.** Its chip already said "sent to the office", but it stayed in the Me badge and the Home card and could show the red "task overdue" banner until the network came back. A queued "done" now counts as sent (`openTasksOf`, `StaffTask.isOverdue`).

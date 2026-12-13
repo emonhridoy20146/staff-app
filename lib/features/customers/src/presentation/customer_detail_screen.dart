@@ -19,6 +19,7 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../core/time/clock.dart';
 import '../../../../core/ui/dashed_border.dart';
 import '../../../../core/ui/back_button.dart';
+import '../../../../core/ui/busy.dart';
 import '../../../../core/ui/common.dart';
 import '../../../../core/ui/erp_freshness.dart';
 import '../../../../core/ui/money_text.dart';
@@ -65,6 +66,60 @@ Future<bool> launchNavigate(double lat, double lng, String label, {Future<bool> 
 
 Future<bool> _launch(Uri uri, {LaunchMode mode = LaunchMode.platformDefault}) => launchUrl(uri, mode: mode);
 
+/// A customer this phone does not hold (FR-M-121): a notification tapped before the sync brought it, or one that
+/// is no longer mine. It said "no customer matches" with no way on; now it says so plainly and can fetch the
+/// customer (online). Once fetched, the page shows it by itself.
+class _NotOnPhone extends ConsumerStatefulWidget {
+  const _NotOnPhone({required this.customerId});
+  final String customerId;
+  @override
+  ConsumerState<_NotOnPhone> createState() => _NotOnPhoneState();
+}
+
+class _NotOnPhoneState extends ConsumerState<_NotOnPhone> {
+  bool _busy = false;
+  String? _message;
+
+  Future<void> _load() async {
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final r = await ref.read(customerRefreshServiceProvider).refresh(widget.customerId);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _message = switch (r.outcome) {
+        CustomerRefreshOutcome.offline => l.customerNotOnPhoneOffline,
+        CustomerRefreshOutcome.notFound || CustomerRefreshOutcome.denied => l.customerNotOnPhoneGone,
+        CustomerRefreshOutcome.ok => null,
+        _ => l.errorGeneric,
+      };
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(),
+      body: EmptyState(
+        key: const Key('customer-not-on-phone'),
+        icon: Icons.person_search_rounded,
+        title: l.customerNotOnPhoneTitle,
+        body: _message ?? l.customerNotOnPhoneBody,
+        action: FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, Sizes.minTarget)),
+          onPressed: _busy ? null : _load,
+          icon: const Icon(Icons.refresh_rounded),
+          label: BusyLabel(busy: _busy, label: l.customerNotOnPhoneLoad),
+        ),
+      ),
+    );
+  }
+}
+
 class CustomerDetailScreen extends ConsumerWidget {
   const CustomerDetailScreen({super.key, required this.customerId, this.initialAction});
   final String customerId;
@@ -78,8 +133,8 @@ class CustomerDetailScreen extends ConsumerWidget {
     final c = ref.watch(customerProvider(customerId));
     return c.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (_, _) => Scaffold(body: Center(child: Text(l.errorGeneric))),
-      data: (customer) => customer == null ? Scaffold(appBar: AppBar(), body: Center(child: Text(l.customersEmpty))) : _Detail(customer: customer, initialAction: initialAction),
+      error: (_, _) => Scaffold(appBar: AppBar(), body: Center(child: Text(l.errorGeneric))),
+      data: (customer) => customer == null ? _NotOnPhone(customerId: customerId) : _Detail(customer: customer, initialAction: initialAction),
     );
   }
 }

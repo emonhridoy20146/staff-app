@@ -29,7 +29,9 @@ FeatureManifest customersManifest(SyncHandlerRegistry Function() registry) => Fe
       permissions: const [Perm.customerView, Perm.customerLocationPropose, Perm.customerPhoneManage, Perm.customerAddressRequest, Perm.customerAddressManage, Perm.customerPhoneChange],
       routes: [
         // The list filtered to my customers: what a `customer.assigned` tap and the Home line open.
-        GoRoute(path: newAssignmentsRoute, builder: (_, _) => const CustomerListScreen(initialFilter: CustomerFilter.mine)),
+        GoRoute(path: newAssignmentsRoute, builder: (_, _) => const NewAssignmentsScreen()),
+        // Opened by notifications of builds before FR-M-121: still the list of my customers.
+        GoRoute(path: '/customers-mine', builder: (_, _) => const CustomerListScreen(initialFilter: CustomerFilter.mine)),
         GoRoute(path: '/customers/:id/address-history', builder: (_, s) => AddressHistoryScreen(customerId: s.pathParameters['id']!)),
         GoRoute(path: '/customers/:id/pin', builder: (_, s) => MapPinScreen(customerId: s.pathParameters['id']!)),
         GoRoute(path: '/customers/:id', builder: (_, s) => CustomerDetailScreen(customerId: s.pathParameters['id']!, initialAction: s.uri.queryParameters['action'])),

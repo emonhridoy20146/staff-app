@@ -7875,4 +7875,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String depositNotCountedLine(String amount, String count) {
     return 'of which $amount ($count collections) no longer counts';
   }
+
+  @override
+  String get customerNotOnPhoneTitle => 'This customer is not on this phone';
+
+  @override
+  String get customerNotOnPhoneBody => 'It comes with the next sync, or fetch it now (needs internet).';
+
+  @override
+  String get customerNotOnPhoneLoad => 'Fetch now';
+
+  @override
+  String get customerNotOnPhoneOffline => 'No internet. Try again when online.';
+
+  @override
+  String get customerNotOnPhoneGone => 'This customer is no longer in your list.';
+
+  @override
+  String get newAssignmentsTitle => 'New assignments';
+
+  @override
+  String get newAssignmentsEmpty => 'No customers were assigned to you in the last 7 days';
+
+  @override
+  String newAssignmentsSince(String at) {
+    return 'Assigned $at';
+  }
 }

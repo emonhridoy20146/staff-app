@@ -7815,4 +7815,30 @@ class AppLocalizationsBn extends AppLocalizations {
   String depositNotCountedLine(String amount, String count) {
     return 'এর মধ্যে $amount ($countটি আদায়) আর হিসাবে ধরা হয় না';
   }
+
+  @override
+  String get customerNotOnPhoneTitle => 'এই গ্রাহক এই ফোনে নেই';
+
+  @override
+  String get customerNotOnPhoneBody => 'সিঙ্ক হলে আসবে, অথবা এখনই আনুন (ইন্টারনেট লাগবে)।';
+
+  @override
+  String get customerNotOnPhoneLoad => 'এখনই আনুন';
+
+  @override
+  String get customerNotOnPhoneOffline => 'ইন্টারনেট নেই। নেট পেলে আবার চেষ্টা করুন।';
+
+  @override
+  String get customerNotOnPhoneGone => 'এই গ্রাহক এখন আপনার তালিকায় নেই।';
+
+  @override
+  String get newAssignmentsTitle => 'নতুন দায়িত্ব';
+
+  @override
+  String get newAssignmentsEmpty => 'গত ৭ দিনে নতুন কোনো গ্রাহক দেওয়া হয়নি';
+
+  @override
+  String newAssignmentsSince(String at) {
+    return 'দায়িত্ব পেয়েছেন $at';
+  }
 }
