@@ -47,6 +47,25 @@ void main() {
     await h.dispose();
   });
 
+  test('sent rows older than 7 days are purged; nothing unsent or refused is touched (FR-M-119)', () async {
+    final h = Harness();
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    final old = h.clock.nowUtc().subtract(const Duration(days: 8));
+    for (final (id, state) in [('m-done-old', 'done'), ('m-pending', 'pending'), ('m-failed', 'failed'), ('m-held', 'held'), ('m-discarded', 'discarded')]) {
+      await db.into(db.outbox).insert(OutboxCompanion.insert(
+            mutationId: id, entity: 'note', op: 'create', payloadJson: '{}', createdAt: old, state: Value(state), doneAt: Value(old)));
+    }
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+          mutationId: 'm-done-new', entity: 'note', op: 'create', payloadJson: '{}', createdAt: old, state: const Value('done'), doneAt: Value(h.clock.nowUtc())));
+    // Only the rows above: what the sign-in itself left is not part of this check.
+    await h.read(syncEngineProvider).purgeDone();
+    final left = {for (final r in await db.select(db.outbox).get()) r.mutationId};
+    expect(left.contains('m-done-old'), isFalse);
+    expect(left, containsAll(['m-pending', 'm-failed', 'm-held', 'm-discarded', 'm-done-new']));
+    await h.dispose();
+  });
+
   test('an item whose dependency was refused still goes up (one task never waits for another for ever)', () async {
     final h = Harness();
     await h.signIn();

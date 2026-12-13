@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: an old GPS position used as a fresh one, the wrong message at attendance, storage that only grew; FR-M-119; no schema or contract change)
+- **No more old positions.** When no GPS fix came in time (indoors, a cheap phone), the phone's last known position was used however old it was: a visit, a collection or a work-in could be stored where the phone was hours before, shown as "GPS accurate", or warn "far from the pin" for nothing. It is used now only when it is at most 2 minutes old (`isRecentFix`); otherwise the action says there is no location, as for any timeout.
+- **Attendance says why there is no location and offers the step.** Work-in, breaks and work-out said "GPS চালু করে আবার চেষ্টা করুন" for every cause, with nothing to tap, also when the location permission had been taken away or the phone simply had no fix indoors (a break then could not be ended inside). They now show the same dialog as a visit or a collection: turn GPS on (one tap), give the permission (opens the app's settings when it was blocked), or try again.
+- **Old data is cleaned up once a day** after a good sync: outbox rows sent more than 7 days ago and the files of photos the server confirmed more than 7 days ago (docs/06 §2; both clean-ups existed but were never called). Nothing unsent, refused, held or discarded is touched.
+- Tests: `test/core/action_location_test.dart` (fix age), `test/core/sync_stale_sending_test.dart` (purge keeps everything unsent).
+
 ### Added (FR-M-116 completed: deposits and the notice for payments that no longer count; contract 1.82.0; no schema change)
 - **A deposit says what of it no longer counts.** Under a deposit (Deposit screen, both lists) a line "এর মধ্যে ৳… (Nটি আদায়) আর হিসাবে ধরা হয় না" when collections it handed in were later voided, refunded or removed in the ERP (`depositNotCountedLine`, `depositNotCountedProvider`, from the collections on the phone, offline). The deposit itself is unchanged: it records what was handed over (server rule OD-41).
 - **The notice "ERP থেকে পেমেন্ট বাদ দেওয়া হয়েছে"** (`collection.reversed`) and "আদায় বাতিল" (`collection.voided`) pull at once, so the phone marks the payment and leaves it out of the totals; a tap opens that payment's receipt, which says why it no longer counts (the receipt route also takes the server's id).

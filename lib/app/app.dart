@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -80,6 +81,7 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
       if (s.running || !s.online) return;
       unawaited(ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
       if (s.lastErrorCode != null || s.lastSuccessAt == null) return;
+      _purgeOncePerDay();
       // FR-M-061: after a reinstall, today's work-in comes back from the server instead of being asked again.
       unawaited(ref.read(attendanceServiceProvider).restoreTodayIfMissing().catchError((Object _) => 0));
     });
@@ -126,6 +128,22 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
     if (!mounted) return;
     if (ref.read(businessDateProvider.notifier).check() && sync) _kick('new-day');
   }
+
+  /// FR-M-119 (docs/06 §2): once a day after a good sync, outbox rows sent more than 7 days ago and the files of
+  /// photos confirmed on the server more than 7 days ago are removed. They were never removed: storage only grew
+  /// on phones with little of it. Nothing unsent is touched (pending, failed, held and discarded rows stay).
+  void _purgeOncePerDay() {
+    final db = ref.read(databaseProvider);
+    final today = ref.read(businessDateProvider);
+    unawaited(() async {
+      if (await db.kvGet(_purgedKey) == jsonEncode(today)) return;
+      await db.kvSet(_purgedKey, jsonEncode(today));
+      await ref.read(syncEngineProvider).purgeDone();
+      await ref.read(mediaServiceProvider).purgeOld();
+    }().catchError((Object _) {}));
+  }
+
+  static const _purgedKey = 'maintenance.purgedOn';
 
   void _recoverMedia() {
     unawaited(ref.read(mediaServiceProvider).recover().catchError((Object _) {}));

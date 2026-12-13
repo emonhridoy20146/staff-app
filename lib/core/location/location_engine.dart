@@ -40,6 +40,13 @@ abstract class LocationEngine {
   String? get lastFailureReason;
 }
 
+/// How old the phone's last known position may be to stand in for a fix that did not come in time (FR-M-119).
+const maxLastKnownAge = Duration(minutes: 2);
+
+/// True when a last known position taken at [fixAt] may stand in at [now] (device times both; a fix from the
+/// future, a skewed GPS clock, counts as recent).
+bool isRecentFix(DateTime fixAt, DateTime now) => now.difference(fixAt) <= maxLastKnownAge;
+
 /// `geo` + `geoUnavailableReason` fields for a mutation payload (1.2.0):
 /// geo is null when there is no fix, with the reason alongside.
 Map<String, dynamic> geoFields(GeoFix? fix, String? reason) =>
@@ -68,8 +75,14 @@ class GeolocatorLocationEngine implements LocationEngine {
       );
       return _fromPosition(p);
     } on TimeoutException {
+      // No fix in time (indoors, a cheap GPS): the phone's last known position only when it is recent. An old one
+      // put a visit, a collection or a work-in where the phone was hours ago, shown as "GPS accurate" (study
+      // 2026-12-12, FR-M-119).
       final last = await lastKnown();
-      if (last == null) lastFailureReason = 'timeout';
+      if (last == null || !isRecentFix(last.fixAt, DateTime.now().toUtc())) {
+        lastFailureReason = 'timeout';
+        return null;
+      }
       return last;
     } catch (_) {
       lastFailureReason = 'no_fix';
