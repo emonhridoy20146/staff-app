@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/providers.dart';
-import 'package:staff_app/features/cash/src/cash.dart' show depositNotCountedProvider;
+import 'package:staff_app/features/cash/src/cash.dart' show depositsNotCountedProvider, notCountedOfDeposit;
 import 'package:staff_app/features/cash/src/record_deposit.dart';
 import 'package:staff_app/features/collections/collections.dart';
 import 'package:staff_app/features/collections/src/application/record_collection.dart';
@@ -90,11 +90,10 @@ void main() {
     await h.read(syncEngineProvider).syncNow();
     final db = h.read(databaseProvider);
     final dep = (await db.select(db.deposits).get()).single;
-    final key = (dep.clientId, dep.serverId);
     // Read through a listener: a provider nobody listens to is paused.
-    final seen = <({int poisha, int count})>[];
-    h.container.listen(depositNotCountedProvider(key), (_, v) {
-      if (v.value case final x?) seen.add(x);
+    final seen = <({int poisha, int count})?>[];
+    h.container.listen(depositsNotCountedProvider, (_, v) {
+      if (v.value case final m?) seen.add(notCountedOfDeposit(m, dep.clientId, dep.serverId));
     }, fireImmediately: true);
     Future<void> settle() async {
       for (var i = 0; i < 5; i++) {
@@ -103,7 +102,7 @@ void main() {
     }
 
     await settle();
-    expect(seen.last, (poisha: 0, count: 0));
+    expect(seen.last, isNull);
 
     final row = await (db.select(db.collections)..where((t) => t.clientId.equals(a.clientId))).getSingle();
     h.api.serverChange('collection', row.serverId!, {
