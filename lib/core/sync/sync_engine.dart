@@ -572,7 +572,14 @@ class SyncEngine {
   /// starting again. After the first page (permissions, flags, settings, today's attendance) the app may be used
   /// ([snapshotEssentialsIn]); the rest continues in the background. [restart] (a 410) starts over.
   Future<void> bootstrap({bool restart = false}) async {
-    if (restart) await _clearSnapshotResume();
+    if (restart) {
+      await _clearSnapshotResume();
+      // FR-M-128: a 410 snapshot also removes what the server no longer sends (the deletes the phone missed).
+      await _db.kvSet(_sweepKey, 'true');
+      await _db.kvDelete(_seenKey);
+    }
+    final sweeping = await _db.kvGet(_sweepKey) == 'true';
+    final seen = sweeping ? _seenFromJson(_decode(await _db.kvGet(_seenKey))) : <String, Set<String>>{};
     String? cursor = await _savedSnapshotCursor();
     var progress = cursor == null ? const BootstrapProgress() : BootstrapProgress.fromJson(_decode(await _db.kvGet(_snapshotProgressKey)));
     _emit(_current.copyWith(phase: SyncPhase.bootstrapping, bootstrapProgress: progress.fraction, bootstrap: progress));
@@ -588,12 +595,20 @@ class SyncEngine {
           await _clearSnapshotResume();
           cursor = null;
           progress = const BootstrapProgress();
+          seen.clear();
+          await _db.kvDelete(_seenKey);
           continue;
         }
         rethrow;
       }
       resumed = false;
       await _applyPage(page, bootstrap: true);
+      if (sweeping) {
+        for (final c in page.changes) {
+          if (c.op != 'delete' && _handlers.pullFor(c.entity) is SnapshotSweepable) (seen[c.entity] ??= {}).add(c.id);
+        }
+        await _db.kvSet(_seenKey, jsonEncode({for (final e in seen.entries) e.key: e.value.toList()}));
+      }
       await _pushDuringSnapshot();
       final last = !page.hasMore || page.bootstrapCursor == null;
       progress = progress.add([for (final c in page.changes) if (c.op != 'delete') c.entity], last: last);
@@ -608,10 +623,48 @@ class SyncEngine {
     }
     // Stopped part-way (disposed): the saved cursor stays, so the next run continues; never marked done here.
     if (_disposed) return;
+    if (sweeping) {
+      removedAfterResync += await _sweepUnseen(seen);
+      await _db.kvDelete(_sweepKey);
+      await _db.kvDelete(_seenKey);
+    }
     await _updateMeta(const SyncMetaCompanion(bootstrapDone: Value(true)));
     await _db.kvSet(_snapshotKey, _snapshotFormat);
     await _clearSnapshotResume();
   }
+
+  /// Rows removed by the last full resyncs (FR-M-128; tests and diagnostics).
+  int removedAfterResync = 0;
+
+  /// FR-M-128: after a complete 410 snapshot, each stored row of a [SnapshotSweepable] entity the snapshot did not
+  /// send is deleted through its handler (which keeps a row with unsent work). Only after the last page: a snapshot
+  /// stopped part-way removes nothing.
+  Future<int> _sweepUnseen(Map<String, Set<String>> seen) async {
+    var n = 0;
+    for (final entity in _handlers.pullEntities) {
+      final h = _handlers.pullFor(entity);
+      if (h == null || h is! SnapshotSweepable) continue;
+      final gone = (await (h as SnapshotSweepable).storedServerIds(_db)).difference(seen[entity] ?? const {});
+      for (final id in gone) {
+        try {
+          await _db.transaction(() => h.delete(_db, id, reason: 'resync'));
+          n++;
+        } catch (e) {
+          debugPrint('sync: resync could not remove $entity $id: $e');
+        }
+      }
+    }
+    return n;
+  }
+
+  static Map<String, Set<String>> _seenFromJson(Object? json) => {
+        if (json is Map)
+          for (final e in json.entries)
+            if (e.value is List) '${e.key}': {for (final id in e.value as List) '$id'},
+      };
+
+  static const _sweepKey = 'sync.snapshotSweep';
+  static const _seenKey = 'sync.snapshotSeen';
 
   Future<bool> _hasDuePending() async {
     final now = _clock.nowUtc();

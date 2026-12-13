@@ -21,7 +21,7 @@ import '../domain/work_marks.dart';
 /// Embedded `recentNotes` and `openPromise` are forwarded to the `note` /
 /// `promise` handlers of their own features through the registry, so this
 /// feature never writes another feature's tables.
-class CustomerPullHandler implements PullHandler {
+class CustomerPullHandler implements PullHandler, SnapshotSweepable {
   CustomerPullHandler(this._registry);
   final SyncHandlerRegistry Function() _registry;
 
@@ -304,6 +304,10 @@ class CustomerPullHandler implements PullHandler {
   /// (04-architecture §6); otherwise kept and retried on the next pull.
   @override
   Future<void> delete(AppDatabase db, String id, {String? reason}) => removeIfNothingUnsent(db, id);
+
+  /// FR-M-128: a customer a full resync did not send has left my scope (privacy: not kept on the phone).
+  @override
+  Future<Set<String>> storedServerIds(AppDatabase db) async => {for (final c in await db.select(db.customers).get()) c.serverId};
 
   /// Removes the customer and its invoices and payments, unless this phone still has unsent work naming it.
   static Future<void> removeIfNothingUnsent(AppDatabase db, String id) async {
