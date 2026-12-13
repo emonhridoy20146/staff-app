@@ -8401,4 +8401,112 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRuleAssignmentChanged => 'এর মধ্যে এই গ্রাহকদের দায়িত্ব বদলে গেছে। তালিকা আবার দেখে নিন।';
+
+  @override
+  String get adminUTargetTitle => 'দৈনিক লক্ষ্য';
+
+  @override
+  String adminUTargetLine(String amount, String visits) {
+    return '$amount · $visitsটি ভিজিট';
+  }
+
+  @override
+  String get adminUTargetToday => 'আজকের লক্ষ্য';
+
+  @override
+  String get adminUTargetSource => 'কোন লক্ষ্য';
+
+  @override
+  String adminUTargetBranchDefault(String line) {
+    return 'শাখার লক্ষ্য: $line';
+  }
+
+  @override
+  String adminUTargetAheadSet(String date, String line) {
+    return '$date থেকে নতুন লক্ষ্য: $line';
+  }
+
+  @override
+  String adminUTargetAheadCleared(String date) {
+    return '$date থেকে শাখার লক্ষ্যে ফিরবে';
+  }
+
+  @override
+  String get adminUTargetSet => 'লক্ষ্য ঠিক করুন';
+
+  @override
+  String get adminUTargetClear => 'শাখার লক্ষ্যে ফেরান';
+
+  @override
+  String get adminUTargetClearTitle => 'শাখার লক্ষ্যে ফেরাবেন?';
+
+  @override
+  String get adminUTargetCleared => 'শাখার লক্ষ্যে ফেরানো হয়েছে';
+
+  @override
+  String get adminUTargetHistory => 'লক্ষ্য বদলের ইতিহাস';
+
+  @override
+  String get adminUTargetNoHistory => 'এখনো কোনো ব্যক্তিগত লক্ষ্য দেওয়া হয়নি';
+
+  @override
+  String get adminUTargetHistCleared => 'শাখার লক্ষ্যে ফেরানো';
+
+  @override
+  String adminUTargetFromDate(String date) {
+    return '$date থেকে';
+  }
+
+  @override
+  String get adminUTargetLater => 'সামনে চালু হবে';
+
+  @override
+  String adminUTargetSetTitle(String name) {
+    return '$name-এর দৈনিক লক্ষ্য ঠিক করবেন?';
+  }
+
+  @override
+  String adminUTargetConfirmLine(String amount, String visits) {
+    return 'প্রতিদিন $amount আদায় ও $visitsটি ভিজিট';
+  }
+
+  @override
+  String get adminUTargetSaved => 'লক্ষ্য সেভ হয়েছে';
+
+  @override
+  String get adminUTargetAmount => 'দৈনিক আদায়ের লক্ষ্য';
+
+  @override
+  String get adminUTargetAmountError => 'টাকার অঙ্ক ঠিকমতো লিখুন (০ বা বেশি)';
+
+  @override
+  String get adminUTargetVisits => 'দৈনিক ভিজিট';
+
+  @override
+  String adminUTargetVisitsError(String max) {
+    return '০ থেকে $max এর মধ্যে ভিজিটের সংখ্যা লিখুন';
+  }
+
+  @override
+  String get adminUTargetFromLabel => 'কবে থেকে চালু';
+
+  @override
+  String adminUTargetFromToday(String date) {
+    return 'আজ, $date';
+  }
+
+  @override
+  String get adminUTargetFromPast => 'আজকের আগের দিন থেকে দেওয়া যায় না';
+
+  @override
+  String get adminUTargetReason => 'কারণ';
+
+  @override
+  String get adminUTargetReasonError => '৩ থেকে ৩০০ অক্ষরের কারণ লিখুন।';
+
+  @override
+  String get adminRuleTargetPast => 'আজকের আগের দিনের লক্ষ্য বদলানো যায় না। আজ বা পরের কোনো দিন থেকে দিন।';
+
+  @override
+  String get adminRuleTargetNoStaff => 'এই কর্মী আপনার এলাকার সক্রিয় মাঠকর্মী নন।';
 }
