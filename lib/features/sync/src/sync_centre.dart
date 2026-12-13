@@ -30,7 +30,8 @@ const moneyEntities = moneyMutationEntities;
 String syncEntityLabel(AppLocalizations l, String e, {String? op}) => switch (e) {
       'visit' when op != null && isVisitPhotoLink(e, op) => l.syncEntityVisitPhoto,
       'visit_photo' => l.syncEntityVisitPhoto,
-      'collection' => l.syncEntityCollection,
+      // A change to a collection (edit, withdraw) is money, named as the collection (UX audit 2026-12-13).
+      'collection' || 'collection_edit' || 'collection_withdraw' => l.syncEntityCollection,
       'visit' || 'visit_checkout' => l.syncEntityVisit,
       'note' => l.syncEntityNote,
       'promise' || 'promise_cancel' => l.syncEntityPromise,
@@ -39,11 +40,35 @@ String syncEntityLabel(AppLocalizations l, String e, {String? op}) => switch (e)
       'tag' => l.syncEntityTag,
       'place' || 'place_edit' || 'place_move_request' => l.syncEntityPlace,
       'customer_secondary_address' => l.syncEntityAddress,
+      // UX audit 2026-12-13: every type of the contract's SyncMutation.entity has its own name; "Other" only for an
+      // unknown future one.
+      'location_proposal' => l.syncEntityPins,
+      'handover_decision' => l.syncEntityHandover,
+      'cash_closing' => l.syncEntityCashClosing,
+      'contact_attempt' => l.syncEntityContact,
+      'broadcast_ack' => l.syncEntityNoticeRead,
+      'task_resolve_request' => l.syncEntityTaskDone,
+      'attendance_selfie' => l.syncEntitySelfie,
+      'customer_phone' || 'customer_phone_edit' => l.syncEntityPhone,
+      'prospect' => l.syncEntityProspect,
+      'request' => l.syncEntityRequest,
+      'request_comment' => l.syncEntityRequestComment,
       _ => l.syncEntityOther,
     };
 
 IconData syncEntityIcon(String e) => switch (e) {
-      'collection' => Icons.payments_rounded,
+      'collection' || 'collection_edit' || 'collection_withdraw' => Icons.payments_rounded,
+      'visit_photo' => Icons.photo_camera_rounded,
+      'location_proposal' => Icons.edit_location_alt_rounded,
+      'handover_decision' => Icons.swap_horiz_rounded,
+      'cash_closing' => Icons.point_of_sale_rounded,
+      'contact_attempt' => Icons.phone_in_talk_rounded,
+      'broadcast_ack' => Icons.campaign_rounded,
+      'task_resolve_request' => Icons.task_alt_rounded,
+      'attendance_selfie' => Icons.face_rounded,
+      'customer_phone' || 'customer_phone_edit' => Icons.contact_phone_rounded,
+      'prospect' => Icons.person_add_alt_1_rounded,
+      'request' || 'request_comment' => Icons.forum_rounded,
       'visit' || 'visit_checkout' => Icons.where_to_vote_rounded,
       'note' => Icons.sticky_note_2_rounded,
       'promise' || 'promise_cancel' => Icons.handshake_rounded,

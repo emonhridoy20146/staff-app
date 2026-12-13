@@ -144,7 +144,18 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             ...work.when(
               loading: () => [const SliverToBoxAdapter(child: _WorkSkeleton()), const SliverToBoxAdapter(child: SizedBox(height: Space.s48))],
               error: (_, _) => [
-                SliverToBoxAdapter(child: _CalmCard(child: EmptyState(icon: Icons.error_outline_rounded, title: l.errorGeneric, body: ''))),
+                // UX audit 2026-12-13: say what happened and offer a way out, not a dead end.
+                SliverToBoxAdapter(
+                  child: _CalmCard(
+                    child: EmptyState(
+                      key: const Key('today-work-error'),
+                      icon: Icons.error_outline_rounded,
+                      title: l.errorGeneric,
+                      body: l.errorLocalReadBody,
+                      action: SizedBox(height: 48, child: FilledButton.tonal(onPressed: () => ref.invalidate(homeWorkProvider), child: Text(l.actionRetry))),
+                    ),
+                  ),
+                ),
                 const SliverToBoxAdapter(child: SizedBox(height: Space.s48)),
               ],
               data: (w) => [

@@ -68,9 +68,16 @@ final homeScopeUserIdProvider = Provider<String?>((ref) {
   return user == null || user.role == 'field_staff' ? user?.id : null;
 });
 
-final allCustomersProvider = StreamProvider<List<Customer>>((ref) {
+/// The customers on the phone as stored, without distances: one database query that stays open.
+final _storedCustomersProvider = StreamProvider<List<Customer>>((ref) => ref.watch(customerRepositoryProvider).watchAll());
+
+/// UX audit 2026-12-13: a new position used to close and reopen the whole customer query (and rebuild every list
+/// from it); now only the distances are worked out again from the open query's last answer.
+final allCustomersProvider = StreamProvider<List<Customer>>((ref) async* {
+  final stored = ref.watch(_storedCustomersProvider);
   final fix = ref.watch(currentFixProvider).value;
-  return ref.watch(customerRepositoryProvider).watchAll().map((l) => withDistances(l, fix));
+  if (stored.hasError && !stored.hasValue) throw stored.error!;
+  if (stored.value case final l?) yield withDistances(l, fix);
 });
 
 final customerProvider = StreamProvider.family<Customer?, String>((ref, id) {

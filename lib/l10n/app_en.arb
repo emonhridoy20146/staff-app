@@ -179,7 +179,7 @@
       }
     }
   },
-  "syncProblems": "{count} problems",
+  "syncProblems": "{count, select, 1{1 problem} other{{count} problems}}",
   "@syncProblems": {
     "placeholders": {
       "count": {
@@ -254,7 +254,7 @@
   },
   "todayVisits": "Visits",
   "todayCashOnHand": "Cash on hand",
-  "todayProblemsBanner": "{count} problems need your attention",
+  "todayProblemsBanner": "{count, select, 1{1 problem needs your attention} other{{count} problems need your attention}}",
   "@todayProblemsBanner": {
     "placeholders": {
       "count": {
@@ -334,7 +334,7 @@
       }
     }
   },
-  "customersCount": "{count} customers",
+  "customersCount": "{count, select, 1{1 customer} other{{count} customers}}",
   "@customersCount": {
     "placeholders": {
       "count": {
@@ -719,7 +719,7 @@
   "settingsPrivacy": "Privacy notice",
   "settingsAbout": "About",
   "logoutTitle": "Sign out?",
-  "logoutBlocked": "{count} items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.",
+  "logoutBlocked": "{count, select, 1{1 item is not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.} other{{count} items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.}}",
   "@logoutBlocked": {
     "placeholders": {
       "count": {
@@ -756,7 +756,7 @@
   "workInTitle": "Start your day",
   "workInBody": "Your location is recorded from now until you end work.",
   "workOutTitle": "End of day",
-  "workOutUnsynced": "{count} items not uploaded yet. They are safe on your phone and will upload when online.",
+  "workOutUnsynced": "{count, select, 1{1 item not uploaded yet. It is safe on your phone and will upload when online.} other{{count} items not uploaded yet. They are safe on your phone and will upload when online.}}",
   "@workOutUnsynced": {
     "placeholders": {
       "count": {
@@ -899,7 +899,7 @@
     }
   },
   "syncMediaTitle": "Photos waiting",
-  "syncMediaCount": "{count} photos",
+  "syncMediaCount": "{count, select, 1{1 photo} other{{count} photos}}",
   "@syncMediaCount": {
     "placeholders": {
       "count": {
@@ -999,7 +999,7 @@
       }
     }
   },
-  "trackingPending": "{count} points waiting",
+  "trackingPending": "{count, select, 1{1 point waiting} other{{count} points waiting}}",
   "@trackingPending": {
     "placeholders": {
       "count": {
@@ -1431,7 +1431,7 @@
   "leaveRejected": "Not approved",
   "leaveCancelled": "Withdrawn",
   "leaveCancelDone": "Request withdrawn",
-  "leaveDays": "{n} days",
+  "leaveDays": "{n, select, 1{1 day} other{{n} days}}",
   "@leaveDays": {
     "placeholders": {
       "n": {
@@ -1772,7 +1772,7 @@
     }
   },
   "boardNotRankedMe": "Nothing of yours is verified in this period yet.",
-  "boardCount": "{n} collections",
+  "boardCount": "{n, select, 1{1 collection} other{{n} collections}}",
   "@boardCount": {
     "placeholders": {
       "n": { "type": "String" }
@@ -2106,7 +2106,7 @@
     }
   },
   "cashDepositNonCash": "Mobile / bank",
-  "cashDepositNonCashCount": "{count} collections",
+  "cashDepositNonCashCount": "{count, select, 1{1 collection} other{{count} collections}}",
   "@cashDepositNonCashCount": {
     "placeholders": {
       "count": { "type": "String" }
@@ -2748,7 +2748,7 @@
   "@erpAgeMinutes": {"placeholders": {"n": {"type": "String"}}},
   "erpAgeHours": "{n} h ago",
   "@erpAgeHours": {"placeholders": {"n": {"type": "String"}}},
-  "erpAgeDays": "{n} days ago",
+  "erpAgeDays": "{n, select, 1{1 day ago} other{{n} days ago}}",
   "@erpAgeDays": {"placeholders": {"n": {"type": "String"}}},
   "freshPullUpdated": "Updated from the ERP · {age}",
   "@freshPullUpdated": {"placeholders": {"age": {"type": "String"}}},
@@ -2824,7 +2824,7 @@
   "hrMonthSummaryTitle": "The month",
   "hrNoSummary": "The month's figures have not come yet.",
   "hrNoDays": "No days in this month",
-  "hrDays": "{days} days",
+  "hrDays": "{days, select, 1{1 day} other{{days} days}}",
   "@hrDays": {"placeholders": {"days": {"type": "String"}}},
   "hrPayableDays": "Days payable",
   "hrDeductionDays": "Days deducted",
@@ -3994,5 +3994,16 @@
   "adminUTargetReason": "Reason",
   "adminUTargetReasonError": "Write a reason of 3 to 300 characters.",
   "adminRuleTargetPast": "A past day's target cannot change. Start it today or later.",
-  "adminRuleTargetNoStaff": "This person is not active field staff in your scope."
+  "adminRuleTargetNoStaff": "This person is not active field staff in your scope.",
+  "syncEntityHandover": "Handover",
+  "syncEntityCashClosing": "Day cash closing",
+  "syncEntityContact": "Contact attempt",
+  "syncEntityNoticeRead": "Notice read",
+  "syncEntityTaskDone": "Task done",
+  "syncEntitySelfie": "Attendance photo",
+  "syncEntityPhone": "Phone number",
+  "syncEntityProspect": "Prospect",
+  "syncEntityRequest": "Request",
+  "syncEntityRequestComment": "Request comment",
+  "errorLocalReadBody": "The data on the phone could not be read. Try again; nothing was deleted."
 }

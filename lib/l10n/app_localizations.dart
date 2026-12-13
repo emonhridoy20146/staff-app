@@ -14851,6 +14851,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This person is not active field staff in your scope.'**
   String get adminRuleTargetNoStaff;
+
+  /// No description provided for @syncEntityHandover.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover'**
+  String get syncEntityHandover;
+
+  /// No description provided for @syncEntityCashClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Day cash closing'**
+  String get syncEntityCashClosing;
+
+  /// No description provided for @syncEntityContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact attempt'**
+  String get syncEntityContact;
+
+  /// No description provided for @syncEntityNoticeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice read'**
+  String get syncEntityNoticeRead;
+
+  /// No description provided for @syncEntityTaskDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Task done'**
+  String get syncEntityTaskDone;
+
+  /// No description provided for @syncEntitySelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance photo'**
+  String get syncEntitySelfie;
+
+  /// No description provided for @syncEntityPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get syncEntityPhone;
+
+  /// No description provided for @syncEntityProspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Prospect'**
+  String get syncEntityProspect;
+
+  /// No description provided for @syncEntityRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get syncEntityRequest;
+
+  /// No description provided for @syncEntityRequestComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Request comment'**
+  String get syncEntityRequestComment;
+
+  /// No description provided for @errorLocalReadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The data on the phone could not be read. Try again; nothing was deleted.'**
+  String get errorLocalReadBody;
 }
 
 class _AppLocalizationsDelegate

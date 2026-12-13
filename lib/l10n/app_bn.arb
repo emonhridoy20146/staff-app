@@ -2682,5 +2682,16 @@
   "adminUTargetReason": "কারণ",
   "adminUTargetReasonError": "৩ থেকে ৩০০ অক্ষরের কারণ লিখুন।",
   "adminRuleTargetPast": "আজকের আগের দিনের লক্ষ্য বদলানো যায় না। আজ বা পরের কোনো দিন থেকে দিন।",
-  "adminRuleTargetNoStaff": "এই কর্মী আপনার এলাকার সক্রিয় মাঠকর্মী নন।"
+  "adminRuleTargetNoStaff": "এই কর্মী আপনার এলাকার সক্রিয় মাঠকর্মী নন।",
+  "syncEntityHandover": "হস্তান্তর",
+  "syncEntityCashClosing": "দিনের নগদ হিসাব",
+  "syncEntityContact": "যোগাযোগের চেষ্টা",
+  "syncEntityNoticeRead": "নোটিশ পড়া",
+  "syncEntityTaskDone": "কাজ শেষের খবর",
+  "syncEntitySelfie": "হাজিরার ছবি",
+  "syncEntityPhone": "ফোন নম্বর",
+  "syncEntityProspect": "সম্ভাব্য গ্রাহক",
+  "syncEntityRequest": "অনুরোধ",
+  "syncEntityRequestComment": "অনুরোধে মন্তব্য",
+  "errorLocalReadBody": "ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।"
 }
