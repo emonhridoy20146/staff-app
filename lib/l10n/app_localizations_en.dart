@@ -7901,4 +7901,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String newAssignmentsSince(String at) {
     return 'Assigned $at';
   }
+
+  @override
+  String get adminSending => 'Sending…';
 }

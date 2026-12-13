@@ -13697,6 +13697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assigned {at}'**
   String newAssignmentsSince(String at);
+
+  /// No description provided for @adminSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get adminSending;
 }
 
 class _AppLocalizationsDelegate

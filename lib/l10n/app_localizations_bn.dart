@@ -7841,4 +7841,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String newAssignmentsSince(String at) {
     return 'দায়িত্ব পেয়েছেন $at';
   }
+
+  @override
+  String get adminSending => 'পাঠানো হচ্ছে…';
 }

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/ui/busy.dart';
+import 'admin_data.dart' show adminSummaryProvider;
 import 'admin_domain.dart';
 import 'admin_ops_domain.dart';
 import 'admin_widgets.dart';
@@ -98,9 +100,13 @@ class _DecisionDialogState extends State<_DecisionDialog> {
 Future<bool> runDecision(BuildContext context, WidgetRef ref, Future<AdminFailure?> Function() send, {required String done}) async {
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final failure = await send();
+  // FR-M-122: nothing could be tapped while it is sent (a second "reset password" made a second password, a
+  // second approve met ALREADY_DECIDED); the wait is shown, not a frozen screen.
+  final failure = await runBlocking<AdminFailure?>(context, message: l.adminSending, task: send);
   if (failure == null) {
     messenger.showSnackBar(SnackBar(content: Text(done)));
+    // The hub's counts (approvals, inbox, collections) change with every decision.
+    ref.invalidate(adminSummaryProvider);
     return true;
   }
   // A refusal is said in a dialog: most decisions are sent from a bottom sheet that stays open when they fail, and
@@ -132,30 +138,57 @@ String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.
       _ => adminErrorText(l, f),
     };
 
-/// Approve / reject buttons of one row (48 dp).
-class AdminDecideButtons extends StatelessWidget {
+/// Approve / reject buttons of one row (48 dp). Each callback answers whether the server took the decision; once it
+/// did, the row says so and its buttons are gone (FR-M-122): the list is asked again, but its first answer is the
+/// cached one from before, so the decided row stood there with live buttons and a second tap met ALREADY_DECIDED.
+class AdminDecideButtons extends StatefulWidget {
   const AdminDecideButtons({super.key, required this.id, required this.onApprove, this.onReject});
   final String id;
-  final VoidCallback onApprove;
-  final VoidCallback? onReject;
+  final Future<bool> Function() onApprove;
+  final Future<bool> Function()? onReject;
+
+  @override
+  State<AdminDecideButtons> createState() => _AdminDecideButtonsState();
+}
+
+class _AdminDecideButtonsState extends State<AdminDecideButtons> {
+  bool? _approved;
+
+  Future<void> _run(bool approve) async {
+    final ok = await (approve ? widget.onApprove() : widget.onReject!());
+    if (ok && mounted) setState(() => _approved = approve);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final approved = _approved;
+    if (approved != null) {
+      return Padding(
+        key: Key('admin-decided-${widget.id}'),
+        padding: const EdgeInsets.fromLTRB(Space.s16, 0, Space.s16, Space.s12),
+        child: Row(children: [
+          Icon(approved ? Icons.check_circle_rounded : Icons.cancel_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          const SizedBox(width: Space.s8),
+          Expanded(child: Text(approved ? l.adminApproved : l.adminRejected, style: Theme.of(context).textTheme.bodyLarge)),
+        ]),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.s16, 0, Space.s16, Space.s8),
       child: Row(children: [
-        if (onReject != null) ...[
-          Expanded(child: SizedBox(height: 48, child: OutlinedButton(key: Key('admin-reject-$id'), onPressed: onReject, child: Text(l.actionReject)))),
+        if (widget.onReject != null) ...[
+          Expanded(child: SizedBox(height: 48, child: OutlinedButton(key: Key('admin-reject-${widget.id}'), onPressed: () => _run(false), child: Text(l.actionReject)))),
           const SizedBox(width: Space.s8),
         ],
-        Expanded(child: SizedBox(height: 48, child: FilledButton(key: Key('admin-approve-$id'), onPressed: onApprove, child: Text(l.adminApprove)))),
+        Expanded(child: SizedBox(height: 48, child: FilledButton(key: Key('admin-approve-${widget.id}'), onPressed: () => _run(true), child: Text(l.adminApprove)))),
       ]),
     );
   }
 }
 
-Future<void> adminDecide(
+/// True when the server took the decision.
+Future<bool> adminDecide(
   BuildContext context,
   WidgetRef ref, {
   required bool approve,
@@ -166,6 +199,8 @@ Future<void> adminDecide(
 }) async {
   final l = AppLocalizations.of(context);
   final reason = await askDecision(context, title: title, details: details, confirmLabel: approve ? l.adminApprove : l.actionReject, reasonRequired: !approve, danger: !approve);
-  if (reason == null || !context.mounted) return;
-  if (await runDecision(context, ref, () => send(approve ? null : reason), done: approve ? l.adminApproved : l.adminRejected)) refresh();
+  if (reason == null || !context.mounted) return false;
+  final ok = await runDecision(context, ref, () => send(approve ? null : reason), done: approve ? l.adminApproved : l.adminRejected);
+  if (ok) refresh();
+  return ok;
 }

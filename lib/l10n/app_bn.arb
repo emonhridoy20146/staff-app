@@ -2448,5 +2448,6 @@
   "newAssignmentsTitle": "নতুন দায়িত্ব",
   "newAssignmentsEmpty": "গত ৭ দিনে নতুন কোনো গ্রাহক দেওয়া হয়নি",
   "newAssignmentsSince": "দায়িত্ব পেয়েছেন {at}",
-  "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}}
+  "@newAssignmentsSince": {"placeholders": {"at": {"type": "String"}}},
+  "adminSending": "পাঠানো হচ্ছে…"
 }

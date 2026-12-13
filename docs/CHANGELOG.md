@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: admin decisions with no feedback, rows that stayed decidable, hub counts that never moved; FR-M-122; no schema or contract change)
+- **Every admin decision shows its wait.** Approve / reject (leave, pins, tags, addresses, phones), activate / deactivate, unbind, inbox snooze / handled and the collection decisions now cover the screen with "পাঠানো হচ্ছে…" until the server answers; nothing can be tapped twice. "Reset password" does the same: a second tap used to make a second password, and the one shown first was already invalid. The one-time password dialog closes only with its button, not with a tap beside it.
+- **A decided row says so.** After an approve or reject the row shows "অনুমোদিত" / "বাতিল" instead of its buttons. The list is asked again, but its first answer was the cached one from before, so the row stood there with live buttons for seconds and a second tap met "already decided".
+- **Hub counts follow the decisions.** Every successful decision refreshes the hub's counts (approvals, inbox, collections); they used to stay until a pull-to-refresh.
+- Tests: `test/flows/admin_ops_flow_test.dart` (a decided row never offers its buttons again); all admin flows pass.
+
 ### Fixed (study 2026-12-12: "N new customers" opened every customer; a customer not on the phone was a dead end; FR-M-121; no schema or contract change)
 - **"নতুন দায়িত্ব: N" opens exactly those N.** The Home line and the `customer.assigned` notice opened the list of every customer assigned to me (hundreds, sorted by days overdue, nothing to tell the new ones apart), and left the Customers tab on "Mine". They open a new screen (`/customers-new`, `NewAssignmentsScreen`) with the newly assigned customers, newest first, each with when it was assigned. `/customers-mine` stays for notices of older builds.
 - **A customer that is not on the phone** (a notice tapped before the sync brought it, or no longer mine) showed "কোনো গ্রাহক মেলেনি" with nothing to do. The page now says "এই গ্রাহক এই ফোনে নেই" with "এখনই আনুন" (fetch from the server, online), and says when there is no internet or the customer is no longer in the list. Once fetched, the customer's page opens by itself. The error page has a back button too.

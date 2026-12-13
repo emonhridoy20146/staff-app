@@ -220,6 +220,9 @@ void main() {
     await settle(t, rounds: 3);
     await t.tap(find.byKey(const Key('admin-decision-confirm')));
     await settle(t);
+    // FR-M-122: a decided row never offers its buttons again (it says it was approved, or the new list has dropped it).
+    expect(find.byKey(const Key('admin-approve-tg-1')), findsNothing);
+    expect(h.api.admin.decisions.where((d) => d.contains('tg-1')), hasLength(1));
     await t.scrollUntilVisible(find.byKey(const Key('admin-approve-dv-1')), 200, scrollable: find.byType(Scrollable).last);
     expect(find.textContaining('সম্ভবত আবার ইনস্টল'), findsOneWidget);
     await t.tap(find.byKey(const Key('admin-approve-dv-1')));

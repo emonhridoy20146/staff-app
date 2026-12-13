@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../l10n/app_localizations.dart';
@@ -467,7 +468,8 @@ class StaffAccountActions extends ConsumerWidget {
           onPressed: () async {
             final ok = await askDecision(context, title: l.adminResetPassword, details: [name, l.adminResetNote], confirmLabel: l.adminResetPassword, danger: true);
             if (ok == null || !context.mounted) return;
-            final (pw, failure) = await svc.resetPassword(userId);
+            // FR-M-122: one request, shown while it runs; a second tap would make a second password.
+            final (pw, failure) = await runBlocking(context, message: l.adminSending, task: () => svc.resetPassword(userId));
             if (!context.mounted) return;
             if (failure != null) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(adminActionFailureText(l, failure))));
@@ -475,6 +477,8 @@ class StaffAccountActions extends ConsumerWidget {
             }
             await showDialog<void>(
               context: context,
+              // Shown once: only "done" closes it, never a stray tap beside it.
+              barrierDismissible: false,
               builder: (c) => AlertDialog(
                 title: Text(l.adminTempPassword),
                 content: SelectableText(pw ?? '—', key: const Key('admin-temp-password'), style: Theme.of(c).textTheme.headlineSmall),
