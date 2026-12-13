@@ -303,7 +303,10 @@ class CustomerPullHandler implements PullHandler {
   /// Removed only after this device's pending mutations for it are synced
   /// (04-architecture §6); otherwise kept and retried on the next pull.
   @override
-  Future<void> delete(AppDatabase db, String id, {String? reason}) async {
+  Future<void> delete(AppDatabase db, String id, {String? reason}) => removeIfNothingUnsent(db, id);
+
+  /// Removes the customer and its invoices and payments, unless this phone still has unsent work naming it.
+  static Future<void> removeIfNothingUnsent(AppDatabase db, String id) async {
     final pending = await (db.select(db.outbox)..where((t) => t.state.isNotIn(const ['done', 'discarded']) & t.payloadJson.like('%"customerId":"$id"%'))).get();
     if (pending.isNotEmpty) {
       await (db.update(db.customers)..where((t) => t.serverId.equals(id))).write(const CustomersCompanion(assigneeId: Value('__leaving__')));
@@ -316,6 +319,20 @@ class CustomerPullHandler implements PullHandler {
     await (db.delete(db.erpPayments)..where((t) => t.customerId.equals(id))).go();
     await (db.delete(db.customers)..where((t) => t.serverId.equals(id))).go();
   }
+}
+
+/// FR-M-124: customers whose removal waited for this phone's unsent work about them ([CustomerPullHandler.delete]
+/// marks them `__leaving__`) are removed once nothing unsent names them. The tombstone does not come again (the
+/// cursor moved on), so they used to stay for ever: hidden from the list, but in totals, search and direct links.
+/// Called after each good sync. Returns how many were removed.
+Future<int> finishLeavingCustomers(AppDatabase db) async {
+  final leaving = await (db.select(db.customers)..where((t) => t.assigneeId.equals('__leaving__'))).get();
+  var n = 0;
+  for (final c in leaving) {
+    await db.transaction(() => CustomerPullHandler.removeIfNothingUnsent(db, c.serverId));
+    if (await (db.select(db.customers)..where((t) => t.serverId.equals(c.serverId))).getSingleOrNull() == null) n++;
+  }
+  return n;
 }
 
 class PlanWithSchedule {

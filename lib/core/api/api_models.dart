@@ -236,7 +236,7 @@ class SyncPushResult {
     this.requestId,
   });
   factory SyncPushResult.fromJson(Json j) {
-    final c = j['conflict'] as Json?;
+    final c = j['conflict'] is Json ? j['conflict'] as Json : null;
     return SyncPushResult(
       mutationId: j['mutationId'] as String,
       result: j['result'] as String,
@@ -273,7 +273,13 @@ class SyncPushResult {
 class SyncPushResponse {
   const SyncPushResponse({required this.results, this.serverTime, this.cash});
   factory SyncPushResponse.fromJson(Json j) => SyncPushResponse(
-        results: ((j['results'] as List?) ?? const []).map((e) => SyncPushResult.fromJson(e as Json)).toList(),
+        // FR-M-124: an answer the phone cannot read for one item is left out: that item stays queued (NO_RESULT) and
+        // is sent again; the others keep their answers. It used to fail the whole batch, already applied on the
+        // server, which was then sent again on every run.
+        results: [
+          for (final e in (j['results'] as List?) ?? const [])
+            ?_tryOrNull(() => SyncPushResult.fromJson(e as Json)),
+        ],
         serverTime: _date(j['serverTime']),
         cash: j['cash'] is Map ? CashPositionDto.fromJson((j['cash'] as Map).cast<String, dynamic>()) : null,
       );
@@ -282,6 +288,36 @@ class SyncPushResponse {
 
   /// The caller's cash position after this batch (1.83.0, FR-M-117); null from an older server.
   final CashPositionDto? cash;
+}
+
+/// FR-M-124: one record the phone cannot read must not fail the whole page. A page used to be read in one go, so a
+/// change with a missing id (or a flag that is not true/false, a target without its date) failed the page for
+/// ever: every pull, and the first download, stopped at the same place ("sync failed, try again"). Unreadable
+/// changes are left out and counted in [unreadableChanges]; the rest of the page is stored.
+List<SyncChange> readableChanges(List<dynamic> raw) {
+  final out = <SyncChange>[];
+  for (final e in raw) {
+    try {
+      out.add(SyncChange.fromJson(e as Json));
+    } catch (_) {
+      unreadableChanges++;
+    }
+  }
+  return out;
+}
+
+/// Changes left out because the phone could not read them (see [readableChanges]).
+int unreadableChanges = 0;
+
+/// Feature flags; a value that is not a bool is left out rather than failing the page.
+Map<String, bool>? _flags(Object? raw) => raw is Map ? {for (final e in raw.entries) if (e.value is bool) '${e.key}': e.value as bool} : null;
+
+T? _tryOrNull<T>(T? Function() f) {
+  try {
+    return f();
+  } catch (_) {
+    return null;
+  }
 }
 
 class SyncChange {
@@ -357,16 +393,16 @@ class SyncPullResponse {
   factory SyncPullResponse._from(Json j, {required List<dynamic> changes, required String nextCursor, required bool hasMore, String? bootstrapCursor}) {
     final perms = j['permissions'] as Json?;
     return SyncPullResponse(
-      changes: changes.map((e) => SyncChange.fromJson(e as Json)).toList(),
+      changes: readableChanges(changes),
       nextCursor: nextCursor,
       hasMore: hasMore,
       bootstrapCursor: bootstrapCursor,
       permissions: perms == null ? null : ((perms['keys'] as List?) ?? const []).cast<String>(),
       attendanceRequired: attendanceRequiredIn(j),
-      flags: (j['flags'] as Json?)?.map((k, v) => MapEntry(k, v as bool)),
+      flags: _flags(j['flags']),
       settings: _opt<Json>(j, 'settings'),
-      cash: j['cash'] == null ? null : CashPositionDto.fromJson(j['cash'] as Json),
-      target: j['target'] == null ? null : MyTarget.fromJson(j['target'] as Json),
+      cash: j['cash'] is Json ? CashPositionDto.fromJson(j['cash'] as Json) : null,
+      target: _tryOrNull(() => j['target'] is Json ? MyTarget.fromJson(j['target'] as Json) : null),
       serverTime: _date(j['serverTime']),
       erpSync: j['erpSync'] is Json ? ErpSyncOutcome.fromJson(j['erpSync'] as Json) : null,
     );
