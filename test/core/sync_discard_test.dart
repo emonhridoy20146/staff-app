@@ -70,4 +70,17 @@ void main() {
     expect(m['photos[1]'], 'p1');
     expect(m['at'], f.dateTime(DateTime.utc(2026, 12, 11, 10)));
   });
+
+  test('a refused item is a problem, not "waiting" (FR-M-120): the waiting counts and list leave it out', () async {
+    final h = Harness();
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    await put(db, 'm-refused', 'visit', 'failed');
+    await put(db, 'm-held', 'note', 'held');
+    final reader = h.read(outboxReaderProvider);
+    expect(await reader.watchPendingByEntity().first, {'note': 1});
+    expect((await reader.watchUnsentRows().first).map((r) => r.mutationId), ['m-held']);
+    expect(await reader.watchFailedCount().first, 1);
+    await h.dispose();
+  });
 }

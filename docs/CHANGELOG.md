@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (study 2026-12-12: counts that disagreed with their lists; FR-M-120; no schema or contract change)
+- **Sync centre: a refused item is a problem, not "waiting".** "আপলোডের অপেক্ষায়" counted refused items too, and listed them again under Problems: one refused visit read "1 waiting" and "1 problem", and the screen never said "nothing waiting", while Home said 0 waiting. The waiting counts and their lists now hold only what is still to be sent (held, pending, sending); refused items are under Problems only, as on Home.
+- **A task marked done offline leaves the open count at once.** Its chip already said "sent to the office", but it stayed in the Me badge and the Home card and could show the red "task overdue" banner until the network came back. A queued "done" now counts as sent (`openTasksOf`, `StaffTask.isOverdue`).
+- Tests: `test/core/sync_discard_test.dart` (refused = problem only), `test/flows/tasks_flow_test.dart` (done offline).
+
 ### Fixed (study 2026-12-12: an old GPS position used as a fresh one, the wrong message at attendance, storage that only grew; FR-M-119; no schema or contract change)
 - **No more old positions.** When no GPS fix came in time (indoors, a cheap phone), the phone's last known position was used however old it was: a visit, a collection or a work-in could be stored where the phone was hours before, shown as "GPS accurate", or warn "far from the pin" for nothing. It is used now only when it is at most 2 minutes old (`isRecentFix`); otherwise the action says there is no location, as for any timeout.
 - **Attendance says why there is no location and offers the step.** Work-in, breaks and work-out said "GPS চালু করে আবার চেষ্টা করুন" for every cause, with nothing to tap, also when the location permission had been taken away or the phone simply had no fix indoors (a break then could not be ended inside). They now show the same dialog as a visit or a collection: turn GPS on (one tap), give the permission (opens the app's settings when it was blocked), or try again.

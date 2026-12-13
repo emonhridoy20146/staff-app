@@ -59,8 +59,6 @@ class OutboxWriter {
 /// Entities that carry money: never discarded on the phone (CLAUDE.md §2.3); a manager acts on them.
 const moneyMutationEntities = {'collection', 'deposit', 'cash_closing'};
 
-/// Every state of a mutation not sent yet, problems included (sync centre details, FR-M-111).
-const unsentOrFailedStates = ['held', 'pending', 'sending', 'failed'];
 
 /// Read helpers for UI (counts, problems) — streams from the local DB.
 class OutboxReader {
@@ -94,12 +92,14 @@ class OutboxReader {
     return q.map((r) => r.read(c) ?? 0).watchSingle();
   }
 
-  /// Counts of unsent mutations by entity (sync centre).
+  /// Counts of unsent mutations by entity (sync centre "waiting"). Refused ones are not waiting: they are listed
+  /// under Problems only, as on Home (FR-M-120; they were counted in both, so one refused visit read "1 waiting"
+  /// and "1 problem" and the screen never said "nothing waiting").
   Stream<Map<String, int>> watchPendingByEntity() {
     final c = _db.outbox.mutationId.count();
     final q = _db.selectOnly(_db.outbox)
       ..addColumns([_db.outbox.entity, c])
-      ..where(_db.outbox.state.isIn(['held', 'pending', 'sending', 'failed']))
+      ..where(_db.outbox.state.isIn(['held', 'pending', 'sending']))
       ..groupBy([_db.outbox.entity]);
     return q.watch().map((rows) => {for (final r in rows) r.read(_db.outbox.entity)!: r.read(c) ?? 0});
   }
@@ -112,9 +112,10 @@ class OutboxReader {
     return q.map((r) => r.read(m)).watchSingle();
   }
 
-  /// Every mutation not sent yet or refused, oldest first (sync centre details, FR-M-111).
+  /// Every mutation not sent yet, oldest first (sync centre "waiting" details, FR-M-111; refused ones are under
+  /// Problems, FR-M-120).
   Stream<List<OutboxRow>> watchUnsentRows() =>
-      (_db.select(_db.outbox)..where((t) => t.state.isIn(unsentOrFailedStates))..orderBy([(t) => OrderingTerm.asc(t.createdAt)])).watch();
+      (_db.select(_db.outbox)..where((t) => t.state.isIn(const ['held', 'pending', 'sending']))..orderBy([(t) => OrderingTerm.asc(t.createdAt)])).watch();
 
   /// The mutations [ids] (what an item waits for), any state.
   Future<List<OutboxRow>> byIds(List<String> ids) =>
