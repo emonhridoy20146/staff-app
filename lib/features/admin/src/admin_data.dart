@@ -479,13 +479,16 @@ final adminRouteProvider = StreamProvider.autoDispose.family<AdminResult<StaffRo
     (api, p) async {
       final history = api.locationHistory(userId: ask.userId, date: ask.date);
       final stops = api.locationStops(userId: ask.userId, date: ask.date);
+      // FR-M-134: the day's GPS-off and silent times. Never fails the route: without the key or on an older
+      // server the section is simply not shown.
+      final gaps = api.trackingGaps(userId: ask.userId, date: ask.date).then<Json?>((v) => v, onError: (Object _) => null);
       // Wait for every request together: awaiting them one by one leaves a later failure unhandled.
-      await Future.wait<Object?>([history, stops]);
-      return {'history': await history, 'stops': await stops};
+      await Future.wait<Object?>([history, stops, gaps]);
+      return {'history': await history, 'stops': await stops, 'gaps': await gaps};
     },
     (raw) {
       final m = raw as Json;
-      return StaffRoute.fromJson((m['history'] as Json?) ?? const {}, [for (final s in (m['stops'] as List?) ?? const []) if (s is Json) s]);
+      return StaffRoute.fromJson((m['history'] as Json?) ?? const {}, [for (final s in (m['stops'] as List?) ?? const []) if (s is Json) s], gaps: m['gaps'] as Json?);
     },
   );
 });

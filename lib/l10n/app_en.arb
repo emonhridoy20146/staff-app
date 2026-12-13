@@ -3797,5 +3797,13 @@
   "meSectionOffice": "Office tools",
   "meSectionOfficeHint": "Staff, attendance, money and approvals — in the Admin tab",
   "meAllSettings": "All settings",
-  "meOpenAdmin": "Open Admin"
+  "meOpenAdmin": "Open Admin",
+  "adminGapsTitle": "GPS off and silent times",
+  "adminGapGpsOff": "GPS off",
+  "adminGapPermission": "Location permission off",
+  "adminGapSilent": "No signal from the phone",
+  "adminGapStill": "still going",
+  "adminGapsNone": "No gaps while on duty",
+  "adminGapsTotal": "GPS off {off} · silent {silent}",
+  "@adminGapsTotal": {"placeholders": {"off": {"type": "String"}, "silent": {"type": "String"}}}
 }

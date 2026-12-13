@@ -2485,5 +2485,13 @@
   "meSectionOffice": "অফিসের কাজ",
   "meSectionOfficeHint": "কর্মী, হাজিরা, টাকা ও অনুমোদন — অ্যাডমিন ট্যাবে",
   "meAllSettings": "সব সেটিংস",
-  "meOpenAdmin": "অ্যাডমিন খুলুন"
+  "meOpenAdmin": "অ্যাডমিন খুলুন",
+  "adminGapsTitle": "GPS বন্ধ ও নীরব সময়",
+  "adminGapGpsOff": "GPS বন্ধ",
+  "adminGapPermission": "লোকেশনের অনুমতি বন্ধ",
+  "adminGapSilent": "ফোন থেকে কোনো সাড়া নেই",
+  "adminGapStill": "এখনও চলছে",
+  "adminGapsNone": "ডিউটির সময়ে কোনো ফাঁক নেই",
+  "adminGapsTotal": "GPS বন্ধ {off} · নীরব {silent}",
+  "@adminGapsTotal": {"placeholders": {"off": {"type": "String"}, "silent": {"type": "String"}}}
 }

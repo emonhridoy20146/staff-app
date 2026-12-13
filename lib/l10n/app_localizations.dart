@@ -13885,6 +13885,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Admin'**
   String get meOpenAdmin;
+
+  /// No description provided for @adminGapsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS off and silent times'**
+  String get adminGapsTitle;
+
+  /// No description provided for @adminGapGpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS off'**
+  String get adminGapGpsOff;
+
+  /// No description provided for @adminGapPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission off'**
+  String get adminGapPermission;
+
+  /// No description provided for @adminGapSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal from the phone'**
+  String get adminGapSilent;
+
+  /// No description provided for @adminGapStill.
+  ///
+  /// In en, this message translates to:
+  /// **'still going'**
+  String get adminGapStill;
+
+  /// No description provided for @adminGapsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No gaps while on duty'**
+  String get adminGapsNone;
+
+  /// No description provided for @adminGapsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS off {off} · silent {silent}'**
+  String adminGapsTotal(String off, String silent);
 }
 
 class _AppLocalizationsDelegate

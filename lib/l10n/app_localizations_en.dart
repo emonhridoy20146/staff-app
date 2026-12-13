@@ -8016,4 +8016,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meOpenAdmin => 'Open Admin';
+
+  @override
+  String get adminGapsTitle => 'GPS off and silent times';
+
+  @override
+  String get adminGapGpsOff => 'GPS off';
+
+  @override
+  String get adminGapPermission => 'Location permission off';
+
+  @override
+  String get adminGapSilent => 'No signal from the phone';
+
+  @override
+  String get adminGapStill => 'still going';
+
+  @override
+  String get adminGapsNone => 'No gaps while on duty';
+
+  @override
+  String adminGapsTotal(String off, String silent) {
+    return 'GPS off $off · silent $silent';
+  }
 }

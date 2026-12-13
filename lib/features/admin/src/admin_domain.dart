@@ -677,15 +677,53 @@ class RouteStop {
 
 /// A staff member's day on the map: the route and where they stayed.
 class StaffRoute {
-  const StaffRoute({required this.points, required this.stops});
-  factory StaffRoute.fromJson(Json history, List<Json> stops) => StaffRoute(
+  const StaffRoute({required this.points, required this.stops, this.gaps});
+  factory StaffRoute.fromJson(Json history, List<Json> stops, {Json? gaps}) => StaffRoute(
         points: decodePolyline((history['polyline'] as String?) ?? ''),
         stops: [for (final s in stops) RouteStop.fromJson(s)],
+        gaps: gaps == null ? null : TrackingGaps.fromJson(gaps),
       );
   final List<(double, double)> points;
   final List<RouteStop> stops;
 
+  /// FR-M-134: GPS-off and silent times of the day; null when the server did not answer them (no key, older server).
+  final TrackingGaps? gaps;
+
   bool get isEmpty => points.isEmpty && stops.isEmpty;
+}
+
+/// FR-M-134 (contract 1.58.0 `TrackingGaps`): when the phone's GPS was off or nothing came from it, on duty.
+class TrackingGaps {
+  const TrackingGaps({required this.gpsOffMin, required this.silentMin, required this.intervals});
+  factory TrackingGaps.fromJson(Json j) => TrackingGaps(
+        gpsOffMin: _int(j['gpsOffMin']),
+        silentMin: _int(j['silentMin']),
+        intervals: [
+          for (final i in (j['intervals'] as List?) ?? const [])
+            if (i is Json && _time(i['from']) != null)
+              TrackingGap(
+                kind: (i['kind'] as String?) ?? 'silent',
+                from: _time(i['from'])!,
+                to: _time(i['to']),
+                minutes: _int(i['minutes']),
+                open: i['open'] == true,
+                reason: i['reason'] as String?,
+              ),
+        ],
+      );
+  final int gpsOffMin;
+  final int silentMin;
+  final List<TrackingGap> intervals;
+}
+
+class TrackingGap {
+  const TrackingGap({required this.kind, required this.from, required this.to, required this.minutes, required this.open, this.reason});
+  final String kind; // gps_off | silent
+  final DateTime from;
+  final DateTime? to;
+  final int minutes;
+  final bool open;
+  final String? reason; // gps_off: gps_off | permission_denied
 }
 
 /// Two letters for a staff avatar: the first letters of the first two words (or the first two characters).

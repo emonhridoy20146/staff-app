@@ -297,6 +297,7 @@ class FakeAdmin {
       ('GET', '/dashboard/overview') => 'report.view',
       ('GET', '/location/latest') => 'location.view',
       ('GET', '/tracking/status') => _can('location.view') ? 'location.view' : 'attendance.view',
+      ('GET', '/tracking/gaps') => _can('location.view') ? 'location.view' : 'attendance.view',
       ('GET', '/attendance/days') || ('GET', '/attendance/overrides') => 'attendance.view',
       ('GET', '/admin/summary') => 'report.view',
       ('GET', '/users') || ('GET', '/users/directory') => 'user.view',
@@ -596,6 +597,17 @@ class FakeAdmin {
     if (method == 'GET' && path == '/location/history') {
       if (q['userId'] != 'u-fs-021') return (200, {'polyline': '', 'segments': const <Json>[], 'stops': const <Json>[], 'events': const <Json>[]});
       return (200, {'polyline': '_cgfC_d{fPkHwLsI_IoKsS', 'segments': const <Json>[], 'stops': const <Json>[], 'events': const <Json>[]});
+    }
+    if (method == 'GET' && path == '/tracking/gaps') {
+      final mine = q['userId'] == 'u-fs-021';
+      return (200, {
+        'userId': q['userId'], 'businessDate': q['date'], 'gpsOffMin': mine ? 25 : 0, 'silentMin': mine ? 30 : 0, //
+        'intervals': [
+          if (mine) {'kind': 'gps_off', 'from': '2026-11-15T04:20:00Z', 'to': '2026-11-15T04:45:00Z', 'minutes': 25, 'open': false, 'reason': 'gps_off'},
+          if (mine) {'kind': 'silent', 'from': '2026-11-15T08:00:00Z', 'to': '2026-11-15T08:30:00Z', 'minutes': 30, 'open': true, 'reason': null},
+        ],
+        'states': const <Json>[], 'incidents': const <Json>[],
+      });
     }
     if (method == 'GET' && path == '/location/stops') {
       if (q['userId'] != 'u-fs-021') return (200, const <Json>[]);

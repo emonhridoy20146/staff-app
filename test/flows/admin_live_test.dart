@@ -126,6 +126,23 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('FR-M-134: the route shows when the GPS was off and when nothing came from the phone', (t) async {
+    final h = await open(t, '/admin/live/u-fs-021/route?name=Sajib&date=2026-11-15');
+    final gaps = find.byKey(const Key('admin-route-gaps'));
+    await t.ensureVisible(gaps);
+    expect(find.descendant(of: gaps, matching: find.text('GPS বন্ধ')), findsOneWidget);
+    expect(find.descendant(of: gaps, matching: find.text('ফোন থেকে কোনো সাড়া নেই')), findsOneWidget);
+    expect(find.descendant(of: gaps, matching: find.textContaining('এখনও চলছে')), findsOneWidget);
+    await close(t, h);
+  });
+
+  testWidgets('FR-M-134: without a key for the gaps the route still shows, without the section', (t) async {
+    final h = await open(t, '/admin/live/u-fs-021/route?name=Sajib&date=2026-11-15', before: (h) => h.api.admin.denied.addAll(['location.view', 'attendance.view']));
+    expect(find.byKey(const Key('admin-route-map')), findsOneWidget);
+    expect(find.byKey(const Key('admin-route-gaps')), findsNothing);
+    await close(t, h);
+  });
+
   testWidgets('without location.history.view: no route button and the route screen says no access', (t) async {
     final h = await open(t, '/admin/live', before: (h) => h.api.admin.denied.add('location.history.view'));
     await t.ensureVisible(find.byKey(const Key('admin-loc-u-fs-021')));
