@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (FR-M-125 follow-up: no reminder for a promise the server refused; no schema or contract change)
+- After each sync the app cancels the local reminders of promises the server refused (`cancelRefusedPromiseReminders`); a refused promise reminded the staff member of a date the office never had. Cancelling twice is harmless.
+- ☐ The earlier promise that is open again does not get its reminder back yet (its reminder was cancelled when the refused one was saved).
+- Tests: `test/flows/promise_refused_test.dart`.
+
 ### Fixed (study 2026-12-12: a photo the phone could not store was kept in memory and lost; FR-M-126; no schema or contract change)
 - **A photo that cannot be written to the phone is an error the person sees.** When writing the photo file failed (storage full, a storage error) the photo was kept in memory only, without a word. After the app closed it was gone: its upload failed for ever ("file missing"), and a bank deposit waiting for its slip never went, with its cash locked. Now nothing that needs the photo is saved and the person is told: "ছবি ফোনে রাখা যায়নি, তাই কিছুই সেভ হয়নি। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।" (bank deposit, work-in/out selfie). A visit is still saved without its photo and says so (FR-M-112). The in-memory copy remains for the demo build and tests only (`mediaMemoryFallbackProvider`).
 - Tests: `test/flows/photo_not_saved_test.dart` (deposit: nothing saved or locked; work-in: nothing saved).
@@ -9,7 +14,7 @@
 ### Fixed (study 2026-12-12: a promise the server refused stayed open on the phone; FR-M-125; no schema or contract change)
 - **A refused promise is marked, and what it did on the phone is undone.** It stayed "open" (on Home, in "promised today", on the customer) and the customer's earlier promise stayed "superseded" although the server still had that one open. Now the refused promise is kept and marked "সার্ভার নেয়নি" (`rejected`, in its history and badge; the reason is under Problems), the newest promise it had superseded is open again (when no other promise of the customer is open), and the customer's open-promise date and amount follow it (cleared when there is none). Nothing is deleted.
 - The fake API can refuse the mutations of an entity (`refuseEntities`) for tests.
-- ☐ The local reminder of the refused promise is not cancelled yet; the promise cycle (broken / follow-up state) is corrected by the customer's next pull.
+- The promise cycle (broken / follow-up state) is corrected by the customer's next pull.
 - Tests: `test/flows/promise_refused_test.dart`.
 
 ### Fixed (study 2026-12-12: one unreadable record stopped every sync; customers that left stayed for ever; FR-M-124; no schema or contract change)
