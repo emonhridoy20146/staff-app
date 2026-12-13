@@ -22,6 +22,8 @@ class FakeAdmin {
     'target.manage',
     // 1.65.0 (FR-CUS-025).
     'customer.address.approve', 'customer.address.manage', 'customer.phone.change',
+    // 1.20.0 (FR-M-135).
+    'task.view', 'task.manage',
   ];
 
   /// Every `GET /reports/staff-activity` query.
@@ -505,10 +507,11 @@ class FakeAdmin {
         ('POST', _) when RegExp(r'^/tags/review-queue/[^/]+/decision$').hasMatch(path) => 'tag.approve',
         ('POST', _) when RegExp(r'^/devices/[^/]+/approve$').hasMatch(path) => 'device.manage',
         ('GET', _) when RegExp(r'^/users/[^/]+(/device-health)?$').hasMatch(path) => path.endsWith('/device-health') ? 'attendance.view' : 'user.view',
-        _ => _moreKey(method, path),
+        _ => _moreKey(method, path) ?? _taskKey(method, path),
       };
 
   (int, Object?) _ops(String method, String path, Map<String, dynamic> q, Json body) {
+    if (_taskKey(method, path) != null) return _taskRoute(method, path, q, body);
     if (_moreKey(method, path) != null) return _more(method, path, q, body);
     final seg = path.split('/');
     final id = seg.length > 2 ? seg[2] : '';
@@ -910,5 +913,154 @@ class FakeAdmin {
       return (200, null);
     }
     return _problem(404, 'NOT_FOUND');
+  }
+
+  // ── Tasks from the office (contract 1.20.0, FR-M-135) ────────────────────
+
+  /// The office's tasks by id, seeded on first use (one waiting for the check, one overdue, …).
+  final tasks = <String, Json>{};
+
+  /// Every `clientId` a `POST /tasks` carried, failed or not (the idempotency key must be the same on a retry).
+  final taskCreateIds = <String>[];
+
+  /// The next task decision is refused with 409 INVALID_STATE and this rule once (e.g. TASK_CHANGED).
+  String? taskRefusal;
+
+  final _taskByClientId = <String, String>{};
+  var _taskSeq = 0;
+
+  String? _taskKey(String method, String path) {
+    if (path == '/tasks') return method == 'GET' ? 'task.view' : (method == 'POST' ? 'task.manage' : null);
+    final m = RegExp(r'^/tasks/([^/]+)(/(verify|reject|cancel))?$').firstMatch(path);
+    if (m == null || m.group(1) == 'mine') return null;
+    if (m.group(2) == null) return method == 'GET' ? 'task.view' : null;
+    return method == 'POST' ? 'task.manage' : null;
+  }
+
+  Json _taskPerson(String id) {
+    final u = staff.firstWhere((x) => x['id'] == id);
+    return {'id': id, 'name': (u['name'] as Json)['bn'], 'employeeCode': 'FS${id.substring(5)}'};
+  }
+
+  static const _office = {'id': 'u-sa-001', 'name': 'অফিস অ্যাডমিন'};
+
+  Json _newTask(String id, String userId, String title, {String? note, String? due, String status = 'open', String? resolveNote, Duration ago = const Duration(days: 1)}) {
+    final created = _iso(ago);
+    final requested = status == 'open' || (status == 'cancelled' && resolveNote == null) ? null : _iso(const Duration(hours: 2));
+    final decided = status == 'resolved' || status == 'cancelled' ? _iso(const Duration(hours: 1)) : null;
+    final by = _taskPerson(userId);
+    return {
+      'id': id, 'branchId': (staff.firstWhere((x) => x['id'] == userId)['branchIds'] as List).first, 'assignee': by, 'createdBy': _office, //
+      'title': title, 'note': note, 'dueDate': due, 'status': status, 'overdue': false,
+      'resolveNote': resolveNote, 'resolveRequestedAt': requested,
+      'decisionNote': null, 'decidedBy': decided == null ? null : _office, 'decidedAt': decided,
+      'events': [
+        {'type': 'created', 'by': _office, 'at': created, 'note': null},
+        if (requested != null) {'type': 'resolve_requested', 'by': {'id': userId, 'name': by['name']}, 'at': requested, 'note': resolveNote},
+        if (status == 'resolved') {'type': 'verified', 'by': _office, 'at': decided, 'note': null},
+        if (status == 'cancelled') {'type': 'cancelled', 'by': _office, 'at': decided, 'note': null},
+      ],
+      'createdAt': created, 'updatedAt': decided ?? requested ?? created,
+    };
+  }
+
+  void _seedTasks() {
+    if (tasks.isNotEmpty || _taskSeq > 0) return;
+    _taskSeq = 1;
+    final today = clock.businessDate();
+    for (final t in [
+      _newTask('t-1', 'u-fs-021', 'বাজারের দোকানগুলোর তালিকা দিন', note: 'নতুন বাজারের সব দোকানের নাম ও ফোন', due: today, status: 'resolve_requested', resolveNote: 'তালিকা অফিসে জমা দিয়েছি'),
+      _newTask('t-2', 'u-fs-022', 'হাসান আলীর সাথে দেখা করুন', due: shiftBusinessDate(today, -2), ago: const Duration(days: 4)),
+      _newTask('t-3', 'u-fs-023', 'নতুন এলাকার ঠিকানা যাচাই', ago: const Duration(hours: 5)),
+      _newTask('t-4', 'u-fs-021', 'পুরনো রসিদ জমা দিন', status: 'resolved', resolveNote: 'জমা দিয়েছি', ago: const Duration(days: 3)),
+      _newTask('t-5', 'u-fs-024', 'শাখা মিটিংয়ে আসুন', status: 'cancelled', ago: const Duration(days: 2)),
+    ]) {
+      tasks[t['id'] as String] = t;
+    }
+  }
+
+  /// The task as the server sends it: `overdue` worked out for today.
+  Json _taskOut(Json t) {
+    final due = t['dueDate'] as String?;
+    final going = t['status'] == 'open' || t['status'] == 'resolve_requested';
+    return {...t, 'overdue': going && due != null && due.compareTo(clock.businessDate()) < 0};
+  }
+
+  (int, Object?) _taskRoute(String method, String path, Map<String, dynamic> q, Json body) {
+    _seedTasks();
+    if (path == '/tasks' && method == 'GET') {
+      final all = [for (final t in tasks.values) _taskOut(t)]..sort((a, b) => (b['createdAt'] as String).compareTo(a['createdAt'] as String));
+      final who = q['assigneeId'] as String?;
+      final scoped = [for (final t in all) if (who == null || (t['assignee'] as Json)['id'] == who) t];
+      final status = q['status'] as String?;
+      final overdue = '${q['overdue']}' == 'true';
+      final rows = [for (final t in scoped) if ((status == null || t['status'] == status) && (!overdue || t['overdue'] == true)) t];
+      final limit = int.tryParse('${q['limit'] ?? ''}') ?? 50;
+      final start = int.tryParse('${q['cursor'] ?? ''}') ?? 0;
+      final page = rows.skip(start).take(limit).toList();
+      int count(String s) => scoped.where((t) => t['status'] == s).length;
+      return (200, {
+        'items': page,
+        'nextCursor': start + limit < rows.length ? '${start + limit}' : null,
+        'counts': {
+          'open': count('open'), 'resolve_requested': count('resolve_requested'), 'resolved': count('resolved'), 'cancelled': count('cancelled'), //
+          'overdue': scoped.where((t) => t['overdue'] == true).length,
+        },
+      });
+    }
+    if (path == '/tasks') {
+      final clientId = body['clientId'] as String?;
+      if (clientId != null) taskCreateIds.add(clientId);
+      if (failNextDecision) {
+        failNextDecision = false;
+        return _problem(503, 'ERP_UNAVAILABLE');
+      }
+      if (_taskByClientId[clientId] case final String id) return (200, _taskOut(tasks[id]!));
+      final title = ((body['title'] as String?) ?? '').trim();
+      if (title.isEmpty || title.length > 120) return _problem(400, 'VALIDATION_FAILED');
+      final user = staff.where((u) => u['id'] == body['assigneeId']).firstOrNull;
+      if (user == null || user['role'] != 'field_staff' || (userActive[user['id']] ?? user['active']) == false) return _problem(422, 'BUSINESS_RULE', {'rule': 'TASK_INVALID_ASSIGNEE'});
+      final due = body['dueDate'] as String?;
+      if (due != null && due.compareTo(clock.businessDate()) < 0) return _problem(422, 'BUSINESS_RULE', {'rule': 'TASK_DUE_IN_PAST'});
+      final id = 't-new-${++_taskSeq}';
+      final t = {..._newTask(id, user['id'] as String, title, note: body['note'] as String?, due: due, ago: Duration.zero), if (body['branchId'] != null) 'branchId': body['branchId']};
+      tasks[id] = t;
+      if (clientId != null) _taskByClientId[clientId] = id;
+      decisions.add('task-create ${user['id']} $title');
+      return (201, _taskOut(t));
+    }
+    final seg = path.split('/');
+    final t = tasks[seg[2]];
+    if (t == null) return _problem(404, 'NOT_FOUND');
+    if (seg.length == 3) return (200, _taskOut(t));
+    final action = seg[3];
+    if (failNextDecision) {
+      failNextDecision = false;
+      return _problem(503, 'ERP_UNAVAILABLE');
+    }
+    final status = t['status'] as String;
+    final reason = ((body['reason'] as String?) ?? '').trim();
+    if (action == 'reject' && reason.length < 5) return _problem(422, 'BUSINESS_RULE', {'rule': 'REASON_REQUIRED'});
+    (int, Object?) refuse(String rule) => _problem(409, 'INVALID_STATE', {'reason': rule});
+    if (taskRefusal case final r?) {
+      taskRefusal = null;
+      return refuse(r);
+    }
+    // Idempotent repeats answer the task as it is.
+    if ((action == 'verify' && status == 'resolved') || (action == 'cancel' && status == 'cancelled')) return (200, _taskOut(t));
+    if (status == 'cancelled') return refuse('TASK_CANCELLED');
+    if (status == 'resolved') return refuse('TASK_RESOLVED');
+    if (action != 'cancel' && status == 'open') return refuse('TASK_OPEN');
+    final note = action == 'reject' ? reason : (body['note'] as String?);
+    final at = clock.nowUtc().toIso8601String();
+    final next = {
+      ...t,
+      'status': switch (action) { 'verify' => 'resolved', 'reject' => 'open', _ => 'cancelled' },
+      'decisionNote': note, 'decidedBy': _office, 'decidedAt': at, 'updatedAt': at,
+      'events': [...(t['events'] as List), {'type': switch (action) { 'verify' => 'verified', 'reject' => 'rejected', _ => 'cancelled' }, 'by': _office, 'at': at, 'note': note}],
+    };
+    tasks[t['id'] as String] = next;
+    decisions.add('task-$action ${t['id']}${action == 'reject' ? ' $reason' : ''}');
+    return (200, _taskOut(next));
   }
 }

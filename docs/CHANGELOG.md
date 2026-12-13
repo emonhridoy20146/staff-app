@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-13, admin control in the app: tasks; FR-M-135; no schema or contract change)
+- The Admin tab has a "Tasks" entry (`task.view`). It opens four lists: waiting for your check first (tasks a staff member marked done), then open, done and cancelled. Each list shows the server's counts (`GET /tasks` `counts`), and the open list puts overdue tasks first, marked with an icon and the word "overdue". Every page is read (`allPages`), and pull to refresh asks again.
+- A task's page shows the title, note, who has it (name and staff code), the due date (overdue marked), its status (colour, icon and word), the staff member's note and when they marked it done, and the history. With `task.manage` the office can verify it, send it back with a reason of at least 5 characters, or cancel it. Each action is confirmed first, and the page then shows the server's answer. A refusal (409 `TASK_OPEN`, `TASK_RESOLVED`, `TASK_CANCELLED`, `TASK_CHANGED`; 422 `REASON_REQUIRED`) is said in words, and the task is read again.
+- New task (`task.manage`): pick an active field staff member, write what to do, an optional note and an optional due date (today or later, from the app clock). A confirmation names the person before anything is sent. The `clientId` (UUIDv7) is made once when the form opens and is sent again on a retry, so a retry never gives a second task. 422 `TASK_INVALID_ASSIGNEE` and `TASK_DUE_IN_PAST` are said in words. After it is sent, the new task opens.
+- Online only like the rest of the Admin tab (ADR-M55, an ADR-M08 exception). `task.view` opens the Admin tab on its own; `Perm.taskView` / `Perm.taskManage` added. The field staff's own tasks (`lib/features/tasks`) are unchanged.
+- Tests: `test/flows/admin_tasks_flow_test.dart`, `test/features/admin_tasks_rules_test.dart`. Fake API: stateful `/tasks` office routes.
+
 ### Added (owner request 2026-12-13, admin control in the app: GPS gaps; FR-M-134; no schema or contract change)
 - The office's route of a staff member's day shows when the GPS was off (or location permission was off) and when nothing came from the phone while on duty. It lists each time span with its length, "still going" for one that is still running, and the day's totals. Before, the office saw only a GPS-off total in minutes on the attendance day. Source: `GET /tracking/gaps` (contract 1.58.0, `location.view` or `attendance.view`). A refused or failed answer never hides the route; the section is simply not shown.
 - Tests: `test/flows/admin_live_test.dart`.

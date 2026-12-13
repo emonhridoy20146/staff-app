@@ -7977,4 +7977,152 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminGapsTotal(String off, String silent) {
     return 'GPS বন্ধ $off · নীরব $silent';
   }
+
+  @override
+  String get adminTasksTitle => 'কাজ';
+
+  @override
+  String get adminTasksHint => 'স্টাফকে কাজ দিন, শেষ হলে যাচাই করুন';
+
+  @override
+  String get adminTaskTabWaiting => 'যাচাই বাকি';
+
+  @override
+  String get adminTaskTabOpen => 'চলছে';
+
+  @override
+  String get adminTaskTabDone => 'শেষ';
+
+  @override
+  String get adminTaskTabCancelled => 'বাতিল';
+
+  @override
+  String adminTaskTabCount(String label, String n) {
+    return '$label $n';
+  }
+
+  @override
+  String adminTaskOverdueCount(String n) {
+    return '$nটি কাজের শেষ তারিখ পেরিয়ে গেছে';
+  }
+
+  @override
+  String get adminTaskWaitingHelp => 'স্টাফ কাজ শেষ বলেছেন। দেখে যাচাই করুন বা ফেরত পাঠান।';
+
+  @override
+  String get adminTaskNew => 'নতুন কাজ';
+
+  @override
+  String get adminTaskAssignee => 'যাকে দেওয়া';
+
+  @override
+  String get adminTaskNote => 'নোট';
+
+  @override
+  String get adminTaskResolveNote => 'স্টাফের নোট';
+
+  @override
+  String adminTaskResolveAt(String time) {
+    return 'কাজ শেষ জানিয়েছেন $time';
+  }
+
+  @override
+  String adminTaskGivenBy(String name, String time) {
+    return '$name দিয়েছেন $time';
+  }
+
+  @override
+  String get adminTaskVerify => 'যাচাই করে শেষ';
+
+  @override
+  String get adminTaskVerifyTitle => 'কাজটি শেষ হয়েছে বলে মানবেন?';
+
+  @override
+  String get adminTaskVerified => 'কাজটি শেষ হিসেবে মানা হয়েছে';
+
+  @override
+  String get adminTaskReject => 'ফেরত পাঠান';
+
+  @override
+  String get adminTaskRejectTitle => 'কাজটি ফেরত পাঠাবেন?';
+
+  @override
+  String get adminTaskRejectHelp => 'কারণটি স্টাফ দেখতে পাবেন, কাজটি আবার চালু হবে।';
+
+  @override
+  String get adminTaskRejected => 'কাজটি ফেরত পাঠানো হয়েছে';
+
+  @override
+  String get adminTaskCancel => 'কাজ বাতিল';
+
+  @override
+  String get adminTaskCancelTitle => 'কাজটি বাতিল করবেন?';
+
+  @override
+  String get adminTaskCancelHelp => 'স্টাফকে জানানো হবে। বাতিল কাজ আর চালু করা যায় না।';
+
+  @override
+  String get adminTaskCancelled => 'কাজটি বাতিল করা হয়েছে';
+
+  @override
+  String get adminTaskPickStaff => 'স্টাফ বেছে নিন';
+
+  @override
+  String get adminTaskStaffRequired => 'একজন স্টাফ বেছে নিতে হবে';
+
+  @override
+  String get adminTaskNoStaff => 'কাজ দেওয়ার মতো মাঠকর্মী নেই';
+
+  @override
+  String get adminTaskTitleLabel => 'কী করতে হবে';
+
+  @override
+  String get adminTaskTitleRequired => 'কাজটি লিখতে হবে';
+
+  @override
+  String get adminTaskNoteHint => 'নোট (না দিলেও চলবে)';
+
+  @override
+  String get adminTaskDueLabel => 'শেষ করার তারিখ';
+
+  @override
+  String get adminTaskDuePick => 'তারিখ বাছুন';
+
+  @override
+  String get adminTaskDueClear => 'তারিখ সরান';
+
+  @override
+  String get adminTaskDuePast => 'আজ বা পরের কোনো তারিখ দিন';
+
+  @override
+  String get adminTaskGive => 'কাজ দিন';
+
+  @override
+  String adminTaskGiveTitle(String name) {
+    return '$name-কে এই কাজ দেবেন?';
+  }
+
+  @override
+  String get adminTaskGiven => 'কাজ দেওয়া হয়েছে';
+
+  @override
+  String get adminRuleTaskOpen => 'স্টাফ এখনো কাজটি শেষ বলেননি।';
+
+  @override
+  String get adminRuleTaskResolved => 'কাজটি আগেই শেষ হিসেবে মানা হয়েছে।';
+
+  @override
+  String get adminRuleTaskCancelled => 'কাজটি আগেই বাতিল হয়েছে।';
+
+  @override
+  String get adminRuleTaskChanged => 'এর মধ্যে কাজটি বদলে গেছে। আবার দেখে নিন।';
+
+  @override
+  String get adminRuleTaskAssignee => 'এই স্টাফকে কাজ দেওয়া যায় না: তিনি বন্ধ, মাঠকর্মী নন, বা আপনার শাখার নন।';
+
+  @override
+  String get adminRuleTaskDuePast => 'তারিখটি পেরিয়ে গেছে। আজ বা পরের তারিখ দিন।';
+
+  @override
+  String get adminRuleReasonRequired => 'কমপক্ষে ৫ অক্ষরের কারণ লিখুন।';
 }

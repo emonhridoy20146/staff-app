@@ -8039,4 +8039,152 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminGapsTotal(String off, String silent) {
     return 'GPS off $off · silent $silent';
   }
+
+  @override
+  String get adminTasksTitle => 'Tasks';
+
+  @override
+  String get adminTasksHint => 'Give staff tasks and check them when done';
+
+  @override
+  String get adminTaskTabWaiting => 'Waiting for your check';
+
+  @override
+  String get adminTaskTabOpen => 'Open';
+
+  @override
+  String get adminTaskTabDone => 'Done';
+
+  @override
+  String get adminTaskTabCancelled => 'Cancelled';
+
+  @override
+  String adminTaskTabCount(String label, String n) {
+    return '$label $n';
+  }
+
+  @override
+  String adminTaskOverdueCount(String n) {
+    return '$n past the due date';
+  }
+
+  @override
+  String get adminTaskWaitingHelp => 'The staff member says the work is done. Verify it or send it back.';
+
+  @override
+  String get adminTaskNew => 'New task';
+
+  @override
+  String get adminTaskAssignee => 'Given to';
+
+  @override
+  String get adminTaskNote => 'Note';
+
+  @override
+  String get adminTaskResolveNote => 'Staff member\'s note';
+
+  @override
+  String adminTaskResolveAt(String time) {
+    return 'Marked done $time';
+  }
+
+  @override
+  String adminTaskGivenBy(String name, String time) {
+    return 'Given by $name $time';
+  }
+
+  @override
+  String get adminTaskVerify => 'Verify as done';
+
+  @override
+  String get adminTaskVerifyTitle => 'Accept the task as done?';
+
+  @override
+  String get adminTaskVerified => 'Task verified as done';
+
+  @override
+  String get adminTaskReject => 'Send back';
+
+  @override
+  String get adminTaskRejectTitle => 'Send the task back?';
+
+  @override
+  String get adminTaskRejectHelp => 'The staff member sees the reason and the task opens again.';
+
+  @override
+  String get adminTaskRejected => 'Task sent back';
+
+  @override
+  String get adminTaskCancel => 'Cancel task';
+
+  @override
+  String get adminTaskCancelTitle => 'Cancel this task?';
+
+  @override
+  String get adminTaskCancelHelp => 'The staff member is told. A cancelled task cannot be opened again.';
+
+  @override
+  String get adminTaskCancelled => 'Task cancelled';
+
+  @override
+  String get adminTaskPickStaff => 'Choose a staff member';
+
+  @override
+  String get adminTaskStaffRequired => 'Choose a staff member';
+
+  @override
+  String get adminTaskNoStaff => 'No field staff to give a task to';
+
+  @override
+  String get adminTaskTitleLabel => 'What to do';
+
+  @override
+  String get adminTaskTitleRequired => 'Write the task';
+
+  @override
+  String get adminTaskNoteHint => 'Note (optional)';
+
+  @override
+  String get adminTaskDueLabel => 'Due date';
+
+  @override
+  String get adminTaskDuePick => 'Pick a date';
+
+  @override
+  String get adminTaskDueClear => 'Remove the date';
+
+  @override
+  String get adminTaskDuePast => 'Pick today or a later date';
+
+  @override
+  String get adminTaskGive => 'Give the task';
+
+  @override
+  String adminTaskGiveTitle(String name) {
+    return 'Give this task to $name?';
+  }
+
+  @override
+  String get adminTaskGiven => 'Task given';
+
+  @override
+  String get adminRuleTaskOpen => 'The staff member has not marked it done yet.';
+
+  @override
+  String get adminRuleTaskResolved => 'The task was already verified as done.';
+
+  @override
+  String get adminRuleTaskCancelled => 'The task was already cancelled.';
+
+  @override
+  String get adminRuleTaskChanged => 'The task changed meanwhile. Look at it again.';
+
+  @override
+  String get adminRuleTaskAssignee => 'This person cannot get tasks: inactive, not field staff, or outside your branches.';
+
+  @override
+  String get adminRuleTaskDuePast => 'That date has passed. Pick today or a later date.';
+
+  @override
+  String get adminRuleReasonRequired => 'Write a reason of at least 5 characters.';
 }

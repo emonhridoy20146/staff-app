@@ -688,4 +688,32 @@ class FieldApi {
 
   /// `erpSync` (erp.sync, 1.56.0 `wait: false`): queue a pull of what changed in the ERP; answers 202 at once.
   Future<Json> erpSyncNow() => _call(() => _dio.post<dynamic>('/system/erp-sync', data: {'wait': false}), (d) => (d as Json?) ?? const {});
+
+  // ── Tasks from the office (contract 1.20.0, FR-M-135) — online only, the Admin tab.
+
+  /// `listTasks` (task.view): tasks in scope, newest first, with `counts` of every status for the same filters.
+  Future<Json> listTasks({String? status, String? assigneeId, String? branchId, bool? overdue, String? q, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/tasks', queryParameters: {
+          'status': ?status, 'assigneeId': ?assigneeId, 'branchId': ?branchId, 'overdue': ?overdue, 'q': ?q, 'cursor': ?cursor, 'limit': limit, //
+        }),
+        (d) => d as Json,
+      );
+
+  /// `getTask` (task.view): one task with its history.
+  Future<Json> getTask(String id) => _call(() => _dio.get<dynamic>('/tasks/$id'), (d) => d as Json);
+
+  /// `createTask` (task.manage): idempotent by [clientId] (a repeat answers 200 with the same task).
+  Future<Json> createTask({required String clientId, required String assigneeId, String? branchId, required String title, String? note, String? dueDate}) => _call(
+        () => _dio.post<dynamic>('/tasks', data: {'clientId': clientId, 'assigneeId': assigneeId, 'branchId': ?branchId, 'title': title, 'note': ?note, 'dueDate': ?dueDate}),
+        (d) => d as Json,
+      );
+
+  /// `verifyTask` (task.manage): resolve_requested → resolved.
+  Future<Json> verifyTask(String id, {String? note}) => _call(() => _dio.post<dynamic>('/tasks/$id/verify', data: {'note': ?note}), (d) => d as Json);
+
+  /// `rejectTask` (task.manage): resolve_requested → open, with a reason (≥ 5) the assignee sees.
+  Future<Json> rejectTask(String id, {required String reason}) => _call(() => _dio.post<dynamic>('/tasks/$id/reject', data: {'reason': reason}), (d) => d as Json);
+
+  /// `cancelTask` (task.manage): an open or waiting task is withdrawn.
+  Future<Json> cancelTask(String id, {String? note}) => _call(() => _dio.post<dynamic>('/tasks/$id/cancel', data: {'note': ?note}), (d) => d as Json);
 }

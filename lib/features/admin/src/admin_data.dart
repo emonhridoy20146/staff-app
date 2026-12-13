@@ -32,6 +32,8 @@ const adminKeys = [
   Perm.erpSync,
   // 1.65.0 (FR-M-101): approvers of secondary-address requests (SA/AM/BM).
   Perm.customerAddressApprove,
+  // 1.20.0 (FR-M-135): an office user who only sees or gives tasks.
+  Perm.taskView,
 ];
 
 /// Whether the Admin tab and its Me entry exist for this user.
