@@ -8245,4 +8245,70 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRuleRequestTarget => 'এই মানুষকে অনুরোধ দেওয়া যায় না: নিষ্ক্রিয়, বা অনুরোধ নিয়ে কাজ করেন না।';
+
+  @override
+  String get adminAttSumTitle => 'মাসের হাজিরার হিসাব';
+
+  @override
+  String get adminAttSumOpen => 'মাসের হিসাব';
+
+  @override
+  String get adminAttSumSortAbsent => 'বেশি অনুপস্থিত আগে';
+
+  @override
+  String get adminAttSumSortLate => 'বেশি দেরি আগে';
+
+  @override
+  String get adminAttSumSortName => 'নাম অনুযায়ী';
+
+  @override
+  String adminAttSumTotals(String people, String absent, String late, String leave) {
+    return '$people জন · মোট অনুপস্থিত $absent দিন · দেরি $late দিন · ছুটি $leave দিন';
+  }
+
+  @override
+  String adminAttSumSoFar(String date) {
+    return '$date পর্যন্ত হিসাব';
+  }
+
+  @override
+  String get adminAttSumNote => 'সার্ভারের হিসাব। দেরির জন্য কাটা দিন অনুপস্থিতের মধ্যে ধরা নেই।';
+
+  @override
+  String adminAttSumLine(String present, String late, String leave) {
+    return 'উপস্থিত $present দিন · দেরি $late দিন · ছুটি $leave দিন';
+  }
+
+  @override
+  String adminAttSumHalfDays(String n) {
+    return 'অর্ধেক দিন $n';
+  }
+
+  @override
+  String adminAttSumLateCut(String n) {
+    return 'দেরির জন্য কাটা $n দিন';
+  }
+
+  @override
+  String adminAttSumLateTime(String time) {
+    return 'মোট দেরি $time';
+  }
+
+  @override
+  String adminAttSumOvertime(String time) {
+    return 'বাড়তি কাজ $time';
+  }
+
+  @override
+  String adminAttSumOffWorked(String n) {
+    return 'ছুটির দিনে কাজ $n দিন';
+  }
+
+  @override
+  String adminAttSumAbsent(String n) {
+    return 'অনুপস্থিত $n দিন';
+  }
+
+  @override
+  String get adminAttSumNoAbsent => 'কোনো দিন অনুপস্থিত নয়';
 }

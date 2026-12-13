@@ -264,6 +264,60 @@ class FakeAdmin {
     };
   }
 
+  // ── Attendance month summary (FR-M-137) ─────────────────────────────────
+
+  /// Every `GET /attendance/summary` query.
+  final summaryAsks = <Map<String, dynamic>>[];
+
+  /// `GET /attendance/summary`: every staff member of the branch (or of every branch) in the month. The current month
+  /// and the one before have their own figures; earlier months are quieter. A future month has no days yet (zeros),
+  /// as the server answers it.
+  (int, Object?) _attSummary(Map<String, dynamic> q) {
+    summaryAsks.add(Map.of(q));
+    final month = q['month'] as String?;
+    if (month == null || !RegExp(r'^\d{4}-\d{2}$').hasMatch(month)) return _problem(400, 'VALIDATION_FAILED');
+    final current = clock.businessDate().substring(0, 7);
+    final back = month == current ? 0 : (month.compareTo(current) > 0 ? -1 : (month == _prevMonth(current) ? 1 : 2));
+    final branch = q['branchId'] as String?;
+    Json row(String id, List<int> f, {int small = 0, int big = 0, int manual = 0, int overtime = 0, int offWorked = 0}) {
+      final u = staff.firstWhere((x) => x['id'] == id);
+      final cut = small ~/ 3 + big * 0.5;
+      return {
+        'userId': id, 'userName': (u['name'] as Json)['bn'], //
+        'present': f[0], 'late': small + big, 'absent': f[1], 'leave': f[2], 'holiday': f[3], 'weeklyOff': f[4],
+        'lateMin': small * 15 + big * 130, 'breakMin': f[0] * 40, 'dutyMin': f[0] * 480, 'overBreakDays': 0, 'overBreakMin': 0,
+        'overtimeMin': overtime, 'overtimeDays': overtime > 0 ? 1 : 0, 'offDaysWorked': offWorked,
+        'smallLateCount': small, 'bigLateCount': big, 'bigLateHalfDays': big, 'smallLateAbsences': small ~/ 3, 'bigLateAbsentDays': big * 0.5,
+        'lateDeductionDays': cut, 'lateAbsences': cut.floor(), 'manualHalfDays': manual,
+      };
+    }
+
+    final rows = switch (back) {
+      -1 => [for (final u in staff) row(u['id'] as String, const [0, 0, 0, 0, 0])],
+      0 => [
+          row('u-fs-021', const [10, 1, 1, 0, 2], small: 2, big: 1, overtime: 75),
+          row('u-fs-022', const [8, 3, 0, 0, 2], small: 4, manual: 1),
+          row('u-fs-023', const [12, 0, 0, 0, 2]),
+          row('u-fs-024', const [9, 2, 1, 0, 2], small: 1, offWorked: 1),
+        ],
+      1 => [
+          row('u-fs-021', const [22, 0, 2, 1, 5], small: 1),
+          row('u-fs-022', const [20, 2, 1, 1, 5], small: 3, big: 2),
+          row('u-fs-023', const [18, 5, 0, 1, 5]),
+          row('u-fs-024', const [23, 0, 0, 1, 5]),
+        ],
+      _ => [for (final u in staff) row(u['id'] as String, const [24, 0, 0, 1, 5])],
+    };
+    final inBranch = {for (final u in staff) if (branch == null || (u['branchIds'] as List).contains(branch)) u['id']};
+    return (200, {'month': month, 'items': [for (final r in rows) if (inBranch.contains(r['userId'])) r]});
+  }
+
+  static String _prevMonth(String month) {
+    final p = month.split('-').map(int.parse).toList();
+    final total = p[0] * 12 + p[1] - 2;
+    return '${total ~/ 12}-${((total % 12) + 1).toString().padLeft(2, '0')}';
+  }
+
   /// Branch codes of the demo branches.
   static const branchCodes = {'br-01': 'BRL01', 'br-02': 'PTK02'};
 
@@ -302,7 +356,7 @@ class FakeAdmin {
       ('GET', '/location/latest') => 'location.view',
       ('GET', '/tracking/status') => _can('location.view') ? 'location.view' : 'attendance.view',
       ('GET', '/tracking/gaps') => _can('location.view') ? 'location.view' : 'attendance.view',
-      ('GET', '/attendance/days') || ('GET', '/attendance/overrides') => 'attendance.view',
+      ('GET', '/attendance/days') || ('GET', '/attendance/overrides') || ('GET', '/attendance/summary') => 'attendance.view',
       ('GET', '/admin/summary') => 'report.view',
       ('GET', '/users') || ('GET', '/users/directory') => 'user.view',
       _ => ov != null ? 'attendance.override' : _opsKey(method, path, query),
@@ -317,6 +371,7 @@ class FakeAdmin {
       ('GET', '/tracking/status') => (200, _tracking()),
       ('GET', '/attendance/days') => (200, _attendanceDays(query)),
       ('GET', '/attendance/overrides') => (200, _overrideLog(query)),
+      ('GET', '/attendance/summary') => _attSummary(query),
       ('GET', '/admin/summary') => (200, summary),
       ('GET', '/users') => (200, {'items': staff, 'nextCursor': null}),
       ('GET', '/users/directory') => (200, _directory(query['since'] as String?)),

@@ -14431,6 +14431,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This person cannot take requests: inactive, or does not work with requests.'**
   String get adminRuleRequestTarget;
+
+  /// No description provided for @adminAttSumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance month summary'**
+  String get adminAttSumTitle;
+
+  /// No description provided for @adminAttSumOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Month summary'**
+  String get adminAttSumOpen;
+
+  /// No description provided for @adminAttSumSortAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Most absent first'**
+  String get adminAttSumSortAbsent;
+
+  /// No description provided for @adminAttSumSortLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Most late first'**
+  String get adminAttSumSortLate;
+
+  /// No description provided for @adminAttSumSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get adminAttSumSortName;
+
+  /// No description provided for @adminAttSumTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} people · absent {absent} days in all · late {late} days · leave {leave} days'**
+  String adminAttSumTotals(String people, String absent, String late, String leave);
+
+  /// No description provided for @adminAttSumSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted up to {date}'**
+  String adminAttSumSoFar(String date);
+
+  /// No description provided for @adminAttSumNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s count. Days cut for late coming are not part of absent.'**
+  String get adminAttSumNote;
+
+  /// No description provided for @adminAttSumLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Present {present} days · late {late} days · leave {leave} days'**
+  String adminAttSumLine(String present, String late, String leave);
+
+  /// No description provided for @adminAttSumHalfDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Half days {n}'**
+  String adminAttSumHalfDays(String n);
+
+  /// No description provided for @adminAttSumLateCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut for late {n} days'**
+  String adminAttSumLateCut(String n);
+
+  /// No description provided for @adminAttSumLateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Late in all {time}'**
+  String adminAttSumLateTime(String time);
+
+  /// No description provided for @adminAttSumOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime {time}'**
+  String adminAttSumOvertime(String time);
+
+  /// No description provided for @adminAttSumOffWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked on {n} off days'**
+  String adminAttSumOffWorked(String n);
+
+  /// No description provided for @adminAttSumAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent {n} days'**
+  String adminAttSumAbsent(String n);
+
+  /// No description provided for @adminAttSumNoAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'No absent day'**
+  String get adminAttSumNoAbsent;
 }
 
 class _AppLocalizationsDelegate

@@ -8307,4 +8307,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRuleRequestTarget => 'This person cannot take requests: inactive, or does not work with requests.';
+
+  @override
+  String get adminAttSumTitle => 'Attendance month summary';
+
+  @override
+  String get adminAttSumOpen => 'Month summary';
+
+  @override
+  String get adminAttSumSortAbsent => 'Most absent first';
+
+  @override
+  String get adminAttSumSortLate => 'Most late first';
+
+  @override
+  String get adminAttSumSortName => 'By name';
+
+  @override
+  String adminAttSumTotals(String people, String absent, String late, String leave) {
+    return '$people people · absent $absent days in all · late $late days · leave $leave days';
+  }
+
+  @override
+  String adminAttSumSoFar(String date) {
+    return 'Counted up to $date';
+  }
+
+  @override
+  String get adminAttSumNote => 'The server\'s count. Days cut for late coming are not part of absent.';
+
+  @override
+  String adminAttSumLine(String present, String late, String leave) {
+    return 'Present $present days · late $late days · leave $leave days';
+  }
+
+  @override
+  String adminAttSumHalfDays(String n) {
+    return 'Half days $n';
+  }
+
+  @override
+  String adminAttSumLateCut(String n) {
+    return 'Cut for late $n days';
+  }
+
+  @override
+  String adminAttSumLateTime(String time) {
+    return 'Late in all $time';
+  }
+
+  @override
+  String adminAttSumOvertime(String time) {
+    return 'Overtime $time';
+  }
+
+  @override
+  String adminAttSumOffWorked(String n) {
+    return 'Worked on $n off days';
+  }
+
+  @override
+  String adminAttSumAbsent(String n) {
+    return 'Absent $n days';
+  }
+
+  @override
+  String get adminAttSumNoAbsent => 'No absent day';
 }

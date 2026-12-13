@@ -424,6 +424,13 @@ class FieldApi {
         (d) => (d as List).cast<Json>(),
       );
 
+  /// `attendanceSummary` (attendance.view, FR-M-137): every staff member's Dhaka [month] (`YYYY-MM`) as the server
+  /// counted it (`{month, items: AttendanceSummaryRow[]}`), for a branch or every branch in scope.
+  Future<Json> attendanceSummary({required String month, String? branchId}) => _call(
+        () => _dio.get<dynamic>('/attendance/summary', queryParameters: {'month': month, 'branchId': ?branchId}),
+        (d) => d as Json,
+      );
+
   /// `overrideAttendanceDay` (attendance.override, 1.60.0): set one staff member's day status with a reason
   /// (≥ 5 characters); `auto` removes the override. Answers the day after the change.
   Future<Json> overrideAttendanceDay({required String userId, required String date, required String status, required String reason}) => _call(

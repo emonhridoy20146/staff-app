@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../core/feature/feature_manifest.dart';
+import 'src/admin_att_summary_screen.dart';
 import 'src/admin_attendance_screen.dart';
 import 'src/admin_attention_screens.dart';
 import 'src/admin_catalog_screens.dart';
@@ -26,7 +27,7 @@ import 'src/admin_visits_screen.dart';
 /// pins, tags, phones), staff details and targets. Phase 3 (FR-M-100): HR and payroll per staff member, HR data
 /// quality, notices, audit log, settings (read only), the ERP link and staff account actions. FR-M-135: tasks from
 /// the office (check what staff marked done, give a new task). FR-M-136: staff requests (assign, forward, resolve,
-/// close, reopen, comment).
+/// close, reopen, comment). FR-M-137: the branch's attendance month summary.
 ///
 /// Online only (an ADR-M08 exception): every screen reads the contract's admin routes through `FieldApi`, nothing
 /// is queued or stored in the database, and offline shows the last answer with its time or "needs internet".
@@ -43,6 +44,8 @@ final adminManifest = FeatureManifest(
     // FR-M-108 (contract 1.81.0): visits with where they were recorded.
     GoRoute(path: '/admin/visits', builder: (_, st) => AdminVisitsScreen(userId: st.uri.queryParameters['userId'], name: st.uri.queryParameters['name'], date: st.uri.queryParameters['date'])),
     GoRoute(path: '/admin/attendance', builder: (_, st) => AdminAttendanceScreen(date: st.uri.queryParameters['date'])),
+    // FR-M-137: the branch's attendance month, one row per staff member.
+    GoRoute(path: '/admin/attendance/summary', builder: (_, st) => AdminAttSummaryScreen(month: st.uri.queryParameters['month'], sort: st.uri.queryParameters['sort'])),
     GoRoute(
       path: '/admin/attendance/:userId/:date',
       builder: (_, st) => AdminDayScreen(userId: st.pathParameters['userId']!, date: st.pathParameters['date']!, name: st.uri.queryParameters['name']),
@@ -56,7 +59,7 @@ final adminManifest = FeatureManifest(
     GoRoute(path: '/admin/approvals', builder: (_, _) => const AdminApprovalsScreen()),
     GoRoute(path: '/admin/pins/:id', builder: (_, st) => AdminPinReviewScreen(id: st.pathParameters['id']!)),
     GoRoute(path: '/admin/staff', builder: (_, _) => const AdminStaffScreen()),
-    GoRoute(path: '/admin/staff/:id', builder: (_, st) => AdminStaffDetailScreen(userId: st.pathParameters['id']!)),
+    GoRoute(path: '/admin/staff/:id', builder: (_, st) => AdminStaffDetailScreen(userId: st.pathParameters['id']!, month: st.uri.queryParameters['month'])),
     GoRoute(path: '/admin/targets', builder: (_, _) => const AdminTargetsScreen()),
     // FR-M-135 (contract 1.20.0): tasks from the office — the check of what staff marked done, and new tasks.
     GoRoute(path: '/admin/tasks', builder: (_, st) => AdminTasksScreen(tab: st.uri.queryParameters['tab'])),

@@ -38,7 +38,8 @@ Color? boardGroupColor(BuildContext context, BoardGroup g) {
 
 /// Attendance board (FR-M-098, `GET /attendance/days`, attendance.view): everyone's day of one Dhaka date,
 /// grouped (on duty, on break, late, not started, absent, leave, off, done), today by default; earlier days by
-/// the arrows. A tap opens the day, where a holder of `attendance.override` can change it.
+/// the arrows. A tap opens the day, where a holder of `attendance.override` can change it. "Month summary" opens the
+/// month of the date on screen (FR-M-137).
 class AdminAttendanceScreen extends ConsumerStatefulWidget {
   const AdminAttendanceScreen({super.key, this.date});
   final String? date;
@@ -85,6 +86,20 @@ class _AdminAttendanceScreenState extends ConsumerState<AdminAttendanceScreen> {
                     icon: const Icon(Icons.chevron_right_rounded),
                   ),
                 ]),
+              ),
+              // FR-M-137: the month of the date on screen, one row per staff member.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.s4),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    key: const Key('admin-attsum-open'),
+                    icon: const Icon(Icons.calendar_month_rounded),
+                    label: Text(l.adminAttSumOpen),
+                    onPressed: () => context.push(Uri(path: '/admin/attendance/summary', queryParameters: {'month': _date.substring(0, 7)}).toString()),
+                  ),
+                ),
               ),
               Expanded(
                 child: PullToRefresh(

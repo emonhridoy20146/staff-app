@@ -431,8 +431,11 @@ class _AdminStaffScreenState extends ConsumerState<AdminStaffScreen> {
 }
 
 class AdminStaffDetailScreen extends ConsumerWidget {
-  const AdminStaffDetailScreen({super.key, required this.userId});
+  const AdminStaffDetailScreen({super.key, required this.userId, this.month});
   final String userId;
+
+  /// The month the attendance calendar opens on (`YYYY-MM`, FR-M-137); the current one when null.
+  final String? month;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -501,7 +504,7 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                     onPressed: () => context.push(Uri(path: '/admin/attendance/${u.id}/$today', queryParameters: {'name': u.name}).toString()),
                   ),
                 ),
-                AdminStaffMonth(userId: u.id, name: u.name),
+                AdminStaffMonth(userId: u.id, name: u.name, month: month),
               ],
               if (a.can(Perm.userManage)) ...[
                 SectionHeader(l.adminAccountTitle),
