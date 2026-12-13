@@ -3781,5 +3781,21 @@
   "dutyNoticeNotSent": "Nothing sent yet",
   "dutyNoticeWaiting": "{n} waiting to sync",
   "@dutyNoticeWaiting": {"placeholders": {"n": {"type": "String"}}},
-  "trackHealthNotifications": "Duty notifications are off, so your duty status is hidden. Tap to turn them on."
+  "trackHealthNotifications": "Duty notifications are off, so your duty status is hidden. Tap to turn them on.",
+  "meSectionWork": "Work & attendance",
+  "meSectionWorkHint": "Attendance, leave, tasks, requests and your month",
+  "meSectionMoney": "Money",
+  "meSectionMoneyHint": "Cash in hand and handovers",
+  "meSectionNotices": "Notices",
+  "meSectionNoticesHint": "Notices from the office",
+  "meSectionData": "Sync & data",
+  "meSectionDataHint": "What is waiting to send, and any problems",
+  "meSectionTracking": "Location & battery",
+  "meSectionTrackingHint": "Whether live location works while on duty",
+  "meSectionApp": "App",
+  "meSectionAppHint": "Language, display and about the app",
+  "meSectionOffice": "Office tools",
+  "meSectionOfficeHint": "Staff, attendance, money and approvals — in the Admin tab",
+  "meAllSettings": "All settings",
+  "meOpenAdmin": "Open Admin"
 }

@@ -7968,4 +7968,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackHealthNotifications => 'Duty notifications are off, so your duty status is hidden. Tap to turn them on.';
+
+  @override
+  String get meSectionWork => 'Work & attendance';
+
+  @override
+  String get meSectionWorkHint => 'Attendance, leave, tasks, requests and your month';
+
+  @override
+  String get meSectionMoney => 'Money';
+
+  @override
+  String get meSectionMoneyHint => 'Cash in hand and handovers';
+
+  @override
+  String get meSectionNotices => 'Notices';
+
+  @override
+  String get meSectionNoticesHint => 'Notices from the office';
+
+  @override
+  String get meSectionData => 'Sync & data';
+
+  @override
+  String get meSectionDataHint => 'What is waiting to send, and any problems';
+
+  @override
+  String get meSectionTracking => 'Location & battery';
+
+  @override
+  String get meSectionTrackingHint => 'Whether live location works while on duty';
+
+  @override
+  String get meSectionApp => 'App';
+
+  @override
+  String get meSectionAppHint => 'Language, display and about the app';
+
+  @override
+  String get meSectionOffice => 'Office tools';
+
+  @override
+  String get meSectionOfficeHint => 'Staff, attendance, money and approvals — in the Admin tab';
+
+  @override
+  String get meAllSettings => 'All settings';
+
+  @override
+  String get meOpenAdmin => 'Open Admin';
 }

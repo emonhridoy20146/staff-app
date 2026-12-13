@@ -7906,4 +7906,52 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get trackHealthNotifications => 'ডিউটির নোটিফিকেশন বন্ধ, তাই ফোনের উপরে ডিউটির অবস্থা দেখা যাচ্ছে না। চালু করতে চাপুন।';
+
+  @override
+  String get meSectionWork => 'কাজ ও হাজিরা';
+
+  @override
+  String get meSectionWorkHint => 'হাজিরা, ছুটি, কাজ, অনুরোধ ও মাসের হিসাব';
+
+  @override
+  String get meSectionMoney => 'টাকা';
+
+  @override
+  String get meSectionMoneyHint => 'হাতে থাকা নগদ ও হস্তান্তর';
+
+  @override
+  String get meSectionNotices => 'নোটিশ';
+
+  @override
+  String get meSectionNoticesHint => 'অফিস থেকে পাঠানো নোটিশ';
+
+  @override
+  String get meSectionData => 'সিঙ্ক ও ডাটা';
+
+  @override
+  String get meSectionDataHint => 'পাঠানোর অপেক্ষায় থাকা কাজ ও সমস্যা';
+
+  @override
+  String get meSectionTracking => 'লোকেশন ও ব্যাটারি';
+
+  @override
+  String get meSectionTrackingHint => 'ডিউটিতে লাইভ লোকেশন ঠিকমতো চলছে কি না';
+
+  @override
+  String get meSectionApp => 'অ্যাপ';
+
+  @override
+  String get meSectionAppHint => 'ভাষা, দেখার ধরন ও অ্যাপের তথ্য';
+
+  @override
+  String get meSectionOffice => 'অফিসের কাজ';
+
+  @override
+  String get meSectionOfficeHint => 'কর্মী, হাজিরা, টাকা ও অনুমোদন — অ্যাডমিন ট্যাবে';
+
+  @override
+  String get meAllSettings => 'সব সেটিংস';
+
+  @override
+  String get meOpenAdmin => 'অ্যাডমিন খুলুন';
 }
