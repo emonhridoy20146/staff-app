@@ -6,6 +6,7 @@ import '../../../core/feature/feature_manifest.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/settings/ui_prefs.dart';
+import 'domain/collection_rules.dart';
 
 /// The collections recorded on this phone on one business day, for Today's
 /// Work (FR-M-041). Voided and refused ones are left out. Money that is not
@@ -13,7 +14,7 @@ import '../../../core/settings/ui_prefs.dart';
 Stream<List<WorkLogEntry>> watchCollectionWorkLog(BuildContext context, WidgetRef ref, String businessDate) {
   final l = AppLocalizations.of(context);
   final db = ref.read(databaseProvider);
-  return (db.select(db.collections)..where((t) => t.businessDate.equals(businessDate) & t.status.isNotIn(['voided', 'resolved_voided', 'rejected']))).watch().map((rows) {
+  return (db.select(db.collections)..where((t) => t.businessDate.equals(businessDate) & t.status.isNotIn(notCountedStatuses) & t.notCountedReason.isNull())).watch().map((rows) {
     final f = ref.read(fmtProvider);
     return [
       for (final r in rows)

@@ -240,6 +240,14 @@ class Collections extends Table {
   TextColumn get status => text().withDefault(const Constant('queued'))();
   TextColumn get erpReceiptNo => text().nullable()();
 
+  /// Why this collection no longer counts as money (v29, contract 1.82.0, FR-M-116): `withdrawn`, `voided`,
+  /// `refunded` or `reversed_in_erp` (the office removed the payment in the ERP after it was posted; [status]
+  /// stays `posted`). Null = it counts, or the server has not said (then [status] decides, as before).
+  TextColumn get notCountedReason => text().nullable()();
+
+  /// When the ERP removed the payment (v29); null otherwise.
+  DateTimeColumn get erpReversedAt => dateTime().nullable()();
+
   /// The amount before the first edit (v12, contract 1.33.0); null = never edited.
   IntColumn get previousAmountPoisha => integer().nullable()();
 

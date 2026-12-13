@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 28;
+  int get schemaVersion => 29;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -287,6 +287,12 @@ class AppDatabase extends _$AppDatabase {
           // 1.9 s per list read instead of 0.01 s). No row is touched.
           if (from < 28) {
             await _createCustomerChildIndexes();
+          }
+          // v29 (contract 1.82.0, FR-M-116, owner report 2026-12-12): why a collection no longer counts and when
+          // the ERP removed it. Two nullable columns; the next pull fills them. Nothing unsynced is touched.
+          if (from < 29) {
+            await _ensureColumn(m, collections, collections.notCountedReason);
+            await _ensureColumn(m, collections, collections.erpReversedAt);
           }
         },
         beforeOpen: (details) async {

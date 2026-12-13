@@ -1322,7 +1322,7 @@ class _TimelineState extends ConsumerState<_Timeline> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(children: [
-                              Expanded(child: Text(entries[i].title, style: t.bodyLarge!.copyWith(fontWeight: FontWeight.w600))),
+                              Expanded(child: Text(entries[i].title, style: t.bodyLarge!.copyWith(fontWeight: FontWeight.w600, decoration: entries[i].struck ? TextDecoration.lineThrough : null, color: entries[i].struck ? Theme.of(context).colorScheme.onSurfaceVariant : null))),
                               ?entries[i].statusChip,
                             ]),
                             if (entries[i].subtitle != null) Text(entries[i].subtitle!, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
