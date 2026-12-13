@@ -11,7 +11,7 @@
 | Models | freezed + json_serializable |
 | Background work | workmanager (periodic sync), foreground service for tracking (via location engine) |
 | Location | `LocationEngine` interface → `flutter_background_geolocation` impl (if licensed) or `geolocator` + foreground service + `flutter_activity_recognition` impl (ADR-009) |
-| Maps | flutter_map (+ flutter_map_marker_cluster, flutter_map_tile_caching) with TileProvider from `/meta/app-config` |
+| Maps | flutter_map 8.3 through one `core/map/AppMap` (FR-M-142, ADR-M65): the map service from `GET /maps/config` (saved, OSM fallback), flutter_map's built-in tile cache (200 MB, 30 days), grid clustering in Dart |
 | Camera | camera (custom capture UI), image (compress/watermark in isolate) |
 | Push | firebase_messaging + flutter_local_notifications |
 | Secure storage | flutter_secure_storage (Keystore) |
@@ -73,7 +73,7 @@ class FeatureManifest {
 | `attendance` | `module.attendance` | `attendance.record`, `leave.request` | `attendance_events`, `attendance_day` | `attendance_event` |
 | `handovers` | `module.handovers` | — (receiver), `handover.request` | `handovers` | `handover_decision` |
 | `location` | `module.location` | — (staff on duty) | `location_queue`, `heartbeat_state` | (batch HTTP) |
-| `map` | `module.customers` | `customer.view` | `tile cache` (FMTC store) | — |
+| `map` | `module.customers` | `customer.view` | tile cache (flutter_map `BuiltInMapCachingProvider`, app cache folder `fm_cache`) | Settings row "Offline map" |
 | `notifications` | `module.notifications` | — | `notifications` | — |
 | `sync` | `module.sync` | — | `outbox`, `sync_state`, `id_map` | — |
 | `settings` | — | — | `kv_settings` | — |
@@ -172,6 +172,13 @@ Tracking that does not stop silently (FR-M-090, ADR-M51, contract 1.58.0): the n
 
 ### 5.6 Conflict display
 Collections show status chip: queued (pending) · sent (pending, "ERP-তে অপেক্ষমাণ") · posted (paid, with ERP receipt no.) · conflict (overdue colour, "ম্যানেজার দেখছেন") · resolved (paid/neutral with resolution text) · voided.
+
+### 5.7 Maps (FR-M-142, ADR-M65)
+- **One component.** Every map is `core/map/app_map.dart` `AppMap`; a screen passes its centre/zoom/fit, its callbacks and its layers (`children`). `AppMap` adds the tile layer (none when `mapTilesEnabledProvider` is false: tests, screenshots), min/max zoom of the service, the attribution (`MapAttribution`, key `map-attribution`) and the fallback notice. No other file builds a `FlutterMap` (tests aside).
+- **Config.** `core/map/map_config.dart` parses `MapConfig` (contract 1.95.0) and fills the key into the URL (`resolveTileUrl`; `{key}` and friends; an unknown placeholder makes the source unusable). `map_config_provider.dart`: `serverMapConfigProvider` (last good answer, `kv_settings.map_config`, loaded in `loadAppConfig`, asked again at sign-in and after a successful sync at most hourly) → `mapConfigProvider` (server answer, else `/meta/app-config.tileProvider`, else OSM) → `activeMapSourceProvider` (primary, or `fallback` once `mapFallbackActiveProvider` is set by 6 refused tiles in a row).
+- **Cache.** `core/map/tile_cache.dart`: `AppTileCache` delegates to `BuiltInMapCachingProvider.getOrCreateInstance(maxCacheSize: 200 MB, overrideFreshAge: 30 days, tileKeyGenerator: URL without key)`. Size = the files under `<app cache>/fm_cache`; clear = `destroy(deleteCache: true)`. Only map pictures live there: clearing never touches unsynced data.
+- **Offline areas.** `core/map/offline_area.dart`: plan (customers' box, zooms, tile count, size estimate, refusals) and download into the same cache, only when `MapConfig.offlineAllowed` (server says allowed, never public OSM). UI: `features/map/src/offline_map_screen.dart` (`/offline-map`, Settings → Display).
+- **Customer map.** `customerPinsProvider` works the pins out once per change of customers / filters / day (status computed before the sort); the screen memoises the `Marker`s by pins + selection and groups them with `gridCluster` (56 px cells) below zoom 16. The pin screens keep the point in a `ValueNotifier`, so moving the map rebuilds only the panel.
 
 ## 6. Handover on device
 Pull delivers `handover` (pending) → banner + push → summary screen → accept/reject (`handover_decision` mutation; requires online, because it changes scope — offline shows "ইন্টারনেট প্রয়োজন"). After acceptance pull brings new customers; for the outgoing staff, tombstones remove customers **only after** their pending mutations for those customers are synced.

@@ -99,6 +99,7 @@ void main() {
     await t.tap(find.byKey(const Key('place-move')));
     await settle(t);
     expect(find.text('নতুন বাজার সরান'), findsOneWidget);
+    expect(find.byKey(const Key('map-attribution')), findsWidgets, reason: 'FR-M-142: attribution on every map');
     // Not moved yet: sending is not possible.
     expect(t.widget<FilledButton>(find.ancestor(of: find.text('আগে ম্যাপ সরান'), matching: find.byWidgetPredicate((w) => w is FilledButton))).onPressed, isNull);
     await t.drag(find.byType(FlutterMap).last, const Offset(-120, 80));

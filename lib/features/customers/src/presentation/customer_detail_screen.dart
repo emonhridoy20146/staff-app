@@ -51,8 +51,12 @@ Future<void> launchCall(String phone) => launchUrl(Uri(scheme: 'tel', path: phon
 ///
 /// True when something opened. A phone with no maps app does not answer `false` for the `geo:` link, it throws
 /// (ACTIVITY_NOT_FOUND), so the web fallback never ran and the button did nothing (FR-M-115); both are tried,
-/// and the caller says so when neither opened.
+/// and the caller says so when neither opened. FR-M-142 (audit L7): Google Maps' turn-by-turn navigation is tried
+/// first (`google.navigation:`), then the `geo:` link, then the web.
 Future<bool> launchNavigate(double lat, double lng, String label, {Future<bool> Function(Uri, {LaunchMode mode}) launch = _launch}) async {
+  try {
+    if (await launch(Uri.parse('google.navigation:q=$lat,$lng'), mode: LaunchMode.externalApplication)) return true;
+  } catch (_) {}
   final geo = Uri.parse('geo:$lat,$lng?q=$lat,$lng(${Uri.encodeComponent(label)})');
   try {
     if (await launch(geo, mode: LaunchMode.platformDefault)) return true;

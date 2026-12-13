@@ -12,6 +12,7 @@ import '../core/device/device_identity.dart';
 import '../core/feature/feature_manifest.dart';
 import '../core/location/location_engine.dart';
 import '../core/location/tracking/tracking_provider.dart';
+import '../core/map/map_config_provider.dart';
 import '../core/media/media.dart';
 import '../core/providers.dart';
 import '../core/sync/sync_handlers.dart';
@@ -79,6 +80,8 @@ Future<ProviderContainer> bootstrap(Env env, {List<Override> extra = const []}) 
 /// Best effort: tile provider and minimum version from `/meta/app-config`
 /// (works offline — the previous value / defaults stay).
 Future<void> loadAppConfig(ProviderContainer c) async {
+  // FR-M-142: the last good map config, before any map is drawn (works offline).
+  await c.read(serverMapConfigProvider.notifier).restore();
   try {
     final cfg = await c.read(fieldApiProvider).appConfig();
     if (cfg.tileProvider != null) c.read(tileConfigProvider.notifier).state = cfg.tileProvider!;

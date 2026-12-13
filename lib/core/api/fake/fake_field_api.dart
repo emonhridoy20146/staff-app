@@ -46,6 +46,12 @@ class FakeFieldApi implements HttpClientAdapter {
   bool promiseHistoryV164 = true;
   int promiseHistoryCalls = 0;
 
+  /// `GET /maps/config` (1.95.0, FR-M-142): the answer to give instead of the demo's OpenStreetMap one (another
+  /// provider, a `problem`, something the phone cannot read), or the status to answer with (404 = older server).
+  Json? mapConfigAnswer;
+  int mapConfigStatus = 200;
+  int mapConfigCalls = 0;
+
   /// `outcome` of a promise by id on the 1.64.0 history (who paid towards it).
   final promiseOutcomes = <String, Json>{};
 
@@ -1596,6 +1602,10 @@ class FakeFieldApi implements HttpClientAdapter {
             'maxZoom': 19,
           },
         });
+      case ('GET', '/maps/config'):
+        mapConfigCalls++;
+        if (mapConfigStatus != 200) return _json(mapConfigStatus, _problem(mapConfigStatus, mapConfigStatus == 404 ? 'NOT_FOUND' : 'INTERNAL', 'maps config'));
+        return _json(200, mapConfigAnswer ?? demoMapConfig(o.queryParameters['client'] as String? ?? 'app'));
       case ('POST', '/auth/login'):
         final b = body as Json;
         if (b['password'] != _password || (b['phone'] as String?)?.replaceAll(RegExp(r'\D'), '') != '01712345678') {
@@ -2529,3 +2539,23 @@ class _Change {
 
 /// RFC 3339 date-time as JSON Schema `format: date-time` checks it: the offset (`Z` or `±hh:mm`) is required.
 bool isRfc3339(Object? v) => v is String && RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$').hasMatch(v);
+
+/// The demo's `GET /maps/config` answer (1.95.0): OpenStreetMap, nothing to save offline.
+Json demoMapConfig(String client) {
+  const osm = {
+    'provider': 'osm',
+    'tileUrl': 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    'styleUrl': null,
+    'attribution': '© OpenStreetMap contributors',
+    'minZoom': 3,
+    'maxZoom': 19,
+  };
+  return {
+    'client': client,
+    'configuredProvider': 'osm',
+    ...osm,
+    'problem': null,
+    'offline': {'allowed': false, 'maxAreaKm2': 0, 'maxZoom': 0},
+    'fallback': osm,
+  };
+}

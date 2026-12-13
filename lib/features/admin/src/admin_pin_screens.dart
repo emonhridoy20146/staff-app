@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/map/app_map.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
@@ -53,8 +54,6 @@ class PinCompareMap extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
     final cs = Theme.of(context).colorScheme;
-    final tiles = ref.watch(tileConfigProvider);
-    final tilesOn = ref.watch(mapTilesEnabledProvider);
     final proposed = LatLng(p.lat, p.lng);
     final current = p.hasCurrentPin ? LatLng(p.currentLat!, p.currentLng!) : null;
     final move = p.moveM;
@@ -73,17 +72,14 @@ class PinCompareMap extends ConsumerWidget {
         child: SizedBox(
           height: height,
           child: Stack(children: [
-            FlutterMap(
-              options: MapOptions(
-                initialCenter: proposed,
-                initialZoom: 17,
-                initialCameraFit: fit,
-                maxZoom: tiles.maxZoom.toDouble(),
-                backgroundColor: cs.surfaceContainer,
-                interactionOptions: InteractionOptions(flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none),
-              ),
+            AppMap(
+              initialCenter: proposed,
+              initialZoom: 17,
+              initialCameraFit: fit,
+              interactionOptions: InteractionOptions(flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none),
+              // The distance chip sits bottom-left.
+              attributionAlignment: Alignment.bottomRight,
               children: [
-                if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
                 if (p.accuracyCircleM != null)
                   CircleLayer(circles: [
                     CircleMarker(

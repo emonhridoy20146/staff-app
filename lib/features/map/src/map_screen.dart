@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -7,6 +9,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/feature/feature_manifest.dart';
 import '../../../core/location/location_engine.dart';
+import '../../../core/map/app_map.dart';
+import '../../../core/map/clustering.dart';
+import '../../../core/map/map_config_provider.dart';
 import '../../../core/map/map_defaults.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
@@ -50,6 +55,52 @@ List<Customer> byDistance(List<Customer> list) => [...list]..sort((a, b) {
     return a.row.nameBn.compareTo(b.row.nameBn);
   });
 
+/// One customer's pin, worked out once per change of the customers, the filters or the day (FR-M-142): the map
+/// no longer recomputes every status and re-sorts a thousand pins on each rebuild.
+class CustomerPin {
+  const CustomerPin({required this.customer, required this.point, required this.status, required this.rank});
+  final Customer customer;
+  final LatLng point;
+
+  /// The pin's colour and icon: returned when every invoice was returned (FR-M-085), else the primary status.
+  final AppStatus status;
+
+  /// Drawing order: higher = more urgent = drawn later, on top.
+  final int rank;
+}
+
+/// Urgency of a pin's status: the most urgent pins are drawn last so they sit on top.
+const _pinRank = {AppStatus.current: 0, AppStatus.paid: 0, AppStatus.dueToday: 2, AppStatus.overdue: 3, AppStatus.promised: 4, AppStatus.tagged: 1};
+
+/// The pins of [pinned], least urgent first. Each status is computed once, before the sort (not in the comparator);
+/// the sort is stable, so equal ranks keep the customers' order.
+List<CustomerPin> customerPins(List<Customer> pinned, String today) {
+  final pins = [
+    for (final c in pinned)
+      if (c.hasPin)
+        () {
+          final st = c.primaryStatus(today);
+          return CustomerPin(customer: c, point: LatLng(c.row.lat!, c.row.lng!), status: c.onlyReturned ? AppStatus.returned : st, rank: _pinRank[st] ?? 0);
+        }(),
+  ];
+  final order = List<int>.generate(pins.length, (i) => i)..sort((a, b) {
+      final r = pins[a].rank.compareTo(pins[b].rank);
+      return r != 0 ? r : a.compareTo(b);
+    });
+  return [for (final i in order) pins[i]];
+}
+
+/// The map's pins after the filters, memoised: recomputed only when the customers, the filters or the day change.
+final customerPinsProvider = Provider<List<CustomerPin>>((ref) {
+  final today = ref.watch(todayProvider);
+  final everyone = ref.watch(branchCustomersProvider).value ?? const <Customer>[];
+  final filters = ref.watch(mapFiltersProvider);
+  return customerPins(applyMapFilters(everyone, filters, today), today);
+});
+
+/// Below this zoom, pins that share a screen cell become one count bubble.
+const customerClusterBelowZoom = 16.0;
+
 class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
   final _map = MapController();
   String? _selected;
@@ -61,6 +112,35 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
   bool _locating = false;
   bool _ready = false;
   bool _touched = false;
+
+  /// Pin markers by customer id, rebuilt only when the pins or the selection change (FR-M-142).
+  Map<String, Marker> _markers = const {};
+  List<CustomerPin>? _markersOf;
+  String? _markersSelected;
+
+  Map<String, Marker> _markersFor(List<CustomerPin> pins) {
+    if (identical(pins, _markersOf) && _markersSelected == _selected) return _markers;
+    _markersOf = pins;
+    _markersSelected = _selected;
+    return _markers = {
+      for (final p in pins)
+        p.customer.id: Marker(
+          key: ValueKey('pin-${p.customer.id}'),
+          point: p.point,
+          width: 48,
+          height: 48,
+          alignment: Alignment.topCenter,
+          // FR-M-085: a customer whose every invoice was returned has a pin in the returned colour that does
+          // not open; one with some returned invoices carries the returned mark on its pin.
+          child: _Pin(
+            status: p.status,
+            selected: p.customer.id == _selected,
+            returned: p.customer.hasReturned,
+            onTap: p.customer.onlyReturned ? null : () => setState(() => _selected = p.customer.id),
+          ),
+        ),
+    };
+  }
 
   @override
   void initState() {
@@ -95,15 +175,14 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
     final filters = ref.watch(mapFiltersProvider);
     final listMode = ref.watch(mapListModeProvider);
     final all = applyMapFilters(everyone, filters, today);
-    final pinned = all.where((c) => c.hasPin).toList();
+    final pins = ref.watch(customerPinsProvider);
     final unpinned = everyone.where((c) => !c.hasPin).toList();
     final access = ref.watch(accessProvider);
     final canPropose = access.can(Perm.customerLocationPropose);
     // The reading taken here wins: the shared one may be the phone's old last known position (owner 2026-12-03).
     final fix = _fresh ?? ref.watch(currentFixProvider).value;
-    final tiles = ref.watch(tileConfigProvider);
-    final tilesOn = ref.watch(mapTilesEnabledProvider);
-    final selected = pinned.where((c) => c.id == _selected && !c.onlyReturned).firstOrNull;
+    final maxZoom = ref.watch(activeMapSourceProvider).maxZoom.toDouble();
+    final selected = pins.where((p) => p.customer.id == _selected && !p.customer.onlyReturned).firstOrNull?.customer;
     // Layers of other features (map places, FR-PLC-001), each behind its flag and permission.
     final layers = ref.watch(mapLayersProvider);
     final longPress = layers.where((x) => x.onLongPress != null).firstOrNull;
@@ -114,18 +193,14 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
     if (fix != null) {
       center = LatLng(fix.lat, fix.lng);
       zoom = 14;
-    } else if (pinned.isNotEmpty) {
-      center = LatLng(pinned.map((c) => c.row.lat!).reduce((a, b) => a + b) / pinned.length, pinned.map((c) => c.row.lng!).reduce((a, b) => a + b) / pinned.length);
+    } else if (pins.isNotEmpty) {
+      center = LatLng(pins.map((p) => p.point.latitude).reduce((a, b) => a + b) / pins.length, pins.map((p) => p.point.longitude).reduce((a, b) => a + b) / pins.length);
       zoom = 14;
     }
 
-    // Draw the most urgent pins last so they sit on top.
-    final order = {AppStatus.current: 0, AppStatus.paid: 0, AppStatus.dueToday: 2, AppStatus.overdue: 3, AppStatus.promised: 4, AppStatus.tagged: 1};
-    final sorted = [...pinned]..sort((a, b) => (order[a.primaryStatus(today)] ?? 0).compareTo(order[b.primaryStatus(today)] ?? 0));
-
     final controls = _Controls(
       everyone: everyone,
-      shown: listMode ? all.length : pinned.length,
+      shown: listMode ? all.length : pins.length,
       listMode: listMode,
       noPin: unpinned.isNotEmpty && canPropose && !listMode ? _NoPinChip(count: unpinned.length, onTap: () => _showUnpinned(context, unpinned)) : null,
     );
@@ -160,42 +235,51 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          FlutterMap(
+          AppMap(
             mapController: _map,
-            options: MapOptions(initialCenter: center, initialZoom: zoom, onMapReady: () => _ready = true, onPositionChanged: (_, gesture) {
+            initialCenter: center,
+            initialZoom: zoom,
+            interactionOptions: const InteractionOptions(),
+            onMapReady: () => _ready = true,
+            onPositionChanged: (_, gesture) {
               if (gesture) _touched = true;
-            }, maxZoom: tiles.maxZoom.toDouble(), backgroundColor: cs.surfaceContainer, onTap: (_, _) => setState(() => _selected = null), onLongPress: longPress == null ? null : (_, p) => longPress.onLongPress!(context, ref, p.latitude, p.longitude)),
+            },
+            onTap: (_, _) => setState(() => _selected = null),
+            onLongPress: longPress == null ? null : (_, p) => longPress.onLongPress!(context, ref, p.latitude, p.longitude),
+            attributionPadding: EdgeInsets.only(bottom: selected == null ? 0 : 196 + Space.screen),
             children: [
-              if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
               for (final x in layers) x.layer(context, ref, MapLayerMode.interactive),
-              MarkerLayer(
-                markers: [
-                  for (final c in sorted)
-                    Marker(
-                      point: LatLng(c.row.lat!, c.row.lng!),
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.topCenter,
-                      // FR-M-085: a customer whose every invoice was returned has a pin in the returned colour that does
-                      // not open; one with some returned invoices carries the returned mark on its pin.
-                      child: _Pin(
-                        status: c.onlyReturned ? AppStatus.returned : c.primaryStatus(today),
-                        selected: c.id == _selected,
-                        returned: c.hasReturned,
-                        onTap: c.onlyReturned ? null : () => setState(() => _selected = c.id),
-                      ),
-                    ),
-                  if (fix != null) Marker(point: LatLng(fix.lat, fix.lng), width: 28, height: 28, child: const _MeDot()),
-                ],
-              ),
-              if (tilesOn)
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Text(tiles.attribution, style: Theme.of(context).textTheme.labelSmall!.copyWith(color: cs.onSurfaceVariant)),
-                  ),
-                ),
+              Builder(builder: (context) {
+                final camera = MapCamera.of(context);
+                final markers = _markersFor(pins);
+                // Zoomed out, pins sharing a screen cell are one count bubble that zooms in when tapped (FR-M-142).
+                final clusters = camera.zoom >= customerClusterBelowZoom || pins.length < 2
+                    ? null
+                    : gridCluster<CustomerPin>(pins, pointOf: (p) => p.point, project: (p) => camera.projectAtZoom(p), cellPx: 56);
+                return MarkerLayer(
+                  markers: [
+                    if (clusters == null)
+                      for (final p in pins) markers[p.customer.id]!
+                    else ...[
+                      for (final c in clusters)
+                        if (!c.single)
+                          Marker(
+                            point: c.center,
+                            width: 48,
+                            height: 48,
+                            child: _ClusterBubble(
+                              count: c.items.length,
+                              onTap: () => _map.move(c.center, math.min(camera.zoom + 2, maxZoom)),
+                            ),
+                          ),
+                      // Single pins on top, the most urgent last (the order of [pins]).
+                      for (final c in clusters)
+                        if (c.single) markers[c.items.first.customer.id]!,
+                    ],
+                    if (fix != null) Marker(point: LatLng(fix.lat, fix.lng), width: 28, height: 28, child: const _MeDot()),
+                  ],
+                );
+              }),
             ],
           ),
           SafeArea(
@@ -204,7 +288,7 @@ class _CustomerMapScreenState extends ConsumerState<CustomerMapScreen> {
               child: controls,
             ),
           ),
-          if (pinned.isEmpty)
+          if (pins.isEmpty)
             Center(
               child: Card(
                 child: Padding(padding: const EdgeInsets.all(Space.s16), child: Text(filters.isEmpty ? l.mapNoPins : l.mapListEmpty)),
@@ -476,6 +560,43 @@ class _Pin extends StatelessWidget {
               ),
             ),
         ]),
+      ),
+    );
+  }
+}
+
+/// Several customers' pins in one place, zoomed out: their number; a tap zooms in (FR-M-142).
+class _ClusterBubble extends ConsumerWidget {
+  const _ClusterBubble({required this.count, required this.onTap});
+  final int count;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final n = ref.watch(fmtProvider).num(count);
+    return Semantics(
+      button: true,
+      label: l.mapClusterA11y(n),
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const Key('map-cluster'),
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: cs.primary,
+            shape: BoxShape.circle,
+            border: Border.all(color: cs.surface, width: 3),
+            boxShadow: Shadows.of(Theme.of(context).brightness, Shadows.md),
+          ),
+          child: FittedBox(
+            child: Padding(
+              padding: const EdgeInsets.all(Space.s4),
+              child: Text(n, style: Theme.of(context).textTheme.titleSmall!.copyWith(color: cs.onPrimary, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ),
       ),
     );
   }

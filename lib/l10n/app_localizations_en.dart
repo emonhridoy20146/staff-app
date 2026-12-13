@@ -361,13 +361,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncProblems(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 problem',
-        'other': '$count problems',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 problem',
+      'other': '$count problems',
+    });
     return '$_temp0';
   }
 
@@ -492,13 +489,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String todayProblemsBanner(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 problem needs your attention',
-        'other': '$count problems need your attention',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 problem needs your attention',
+      'other': '$count problems need your attention',
+    });
     return '$_temp0';
   }
 
@@ -644,13 +638,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String customersCount(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 customer',
-        'other': '$count customers',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 customer',
+      'other': '$count customers',
+    });
     return '$_temp0';
   }
 
@@ -1296,13 +1287,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String logoutBlocked(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 item is not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.',
-        'other': '$count items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 item is not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.',
+      'other':
+          '$count items are not uploaded yet. Connect to the internet and sync first. Nothing will be deleted.',
+    });
     return '$_temp0';
   }
 
@@ -1358,13 +1347,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String workOutUnsynced(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 item not uploaded yet. It is safe on your phone and will upload when online.',
-        'other': '$count items not uploaded yet. They are safe on your phone and will upload when online.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 item not uploaded yet. It is safe on your phone and will upload when online.',
+      'other':
+          '$count items not uploaded yet. They are safe on your phone and will upload when online.',
+    });
     return '$_temp0';
   }
 
@@ -1591,13 +1578,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncMediaCount(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 photo',
-        'other': '$count photos',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 photo',
+      'other': '$count photos',
+    });
     return '$_temp0';
   }
 
@@ -1728,13 +1712,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackingPending(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 point waiting',
-        'other': '$count points waiting',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 point waiting',
+      'other': '$count points waiting',
+    });
     return '$_temp0';
   }
 
@@ -2475,13 +2456,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String leaveDays(String n) {
-    String _temp0 = intl.Intl.selectLogic(
-      n,
-      {
-        '1': '1 day',
-        'other': '$n days',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(n, {
+      '1': '1 day',
+      'other': '$n days',
+    });
     return '$_temp0';
   }
 
@@ -3018,13 +2996,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String boardCount(String n) {
-    String _temp0 = intl.Intl.selectLogic(
-      n,
-      {
-        '1': '1 collection',
-        'other': '$n collections',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(n, {
+      '1': '1 collection',
+      'other': '$n collections',
+    });
     return '$_temp0';
   }
 
@@ -3582,13 +3557,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cashDepositNonCashCount(String count) {
-    String _temp0 = intl.Intl.selectLogic(
-      count,
-      {
-        '1': '1 collection',
-        'other': '$count collections',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': '1 collection',
+      'other': '$count collections',
+    });
     return '$_temp0';
   }
 
@@ -5023,13 +4995,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String erpAgeDays(String n) {
-    String _temp0 = intl.Intl.selectLogic(
-      n,
-      {
-        '1': '1 day ago',
-        'other': '$n days ago',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(n, {
+      '1': '1 day ago',
+      'other': '$n days ago',
+    });
     return '$_temp0';
   }
 
@@ -5260,13 +5229,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hrDays(String days) {
-    String _temp0 = intl.Intl.selectLogic(
-      days,
-      {
-        '1': '1 day',
-        'other': '$days days',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(days, {
+      '1': '1 day',
+      'other': '$days days',
+    });
     return '$_temp0';
   }
 
@@ -8013,13 +7979,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promiseStatusRejected => 'Not accepted';
 
   @override
-  String get photoNotSaved => 'The photo could not be stored on the phone, so nothing was saved. Free some space and try again.';
+  String get photoNotSaved =>
+      'The photo could not be stored on the phone, so nothing was saved. Free some space and try again.';
 
   @override
   String get noticesAllOffice => 'All office notices';
 
   @override
-  String get noticesAllOfficeBody => 'Every notice sent in your area, with who has read it';
+  String get noticesAllOfficeBody =>
+      'Every notice sent in your area, with who has read it';
 
   @override
   String dutyNoticeSince(String time) {
@@ -8051,13 +8019,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trackHealthNotifications => 'Duty notifications are off, so your duty status is hidden. Tap to turn them on.';
+  String get trackHealthNotifications =>
+      'Duty notifications are off, so your duty status is hidden. Tap to turn them on.';
 
   @override
   String get meSectionWork => 'Work & attendance';
 
   @override
-  String get meSectionWorkHint => 'Attendance, leave, tasks, requests and your month';
+  String get meSectionWorkHint =>
+      'Attendance, leave, tasks, requests and your month';
 
   @override
   String get meSectionMoney => 'Money';
@@ -8081,7 +8051,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meSectionTracking => 'Location & battery';
 
   @override
-  String get meSectionTrackingHint => 'Whether live location works while on duty';
+  String get meSectionTrackingHint =>
+      'Whether live location works while on duty';
 
   @override
   String get meSectionApp => 'App';
@@ -8093,7 +8064,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meSectionOffice => 'Office tools';
 
   @override
-  String get meSectionOfficeHint => 'Staff, attendance, money and approvals — in the Admin tab';
+  String get meSectionOfficeHint =>
+      'Staff, attendance, money and approvals — in the Admin tab';
 
   @override
   String get meAllSettings => 'All settings';
@@ -8153,7 +8125,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminTaskWaitingHelp => 'The staff member says the work is done. Verify it or send it back.';
+  String get adminTaskWaitingHelp =>
+      'The staff member says the work is done. Verify it or send it back.';
 
   @override
   String get adminTaskNew => 'New task';
@@ -8193,7 +8166,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTaskRejectTitle => 'Send the task back?';
 
   @override
-  String get adminTaskRejectHelp => 'The staff member sees the reason and the task opens again.';
+  String get adminTaskRejectHelp =>
+      'The staff member sees the reason and the task opens again.';
 
   @override
   String get adminTaskRejected => 'Task sent back';
@@ -8205,7 +8179,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTaskCancelTitle => 'Cancel this task?';
 
   @override
-  String get adminTaskCancelHelp => 'The staff member is told. A cancelled task cannot be opened again.';
+  String get adminTaskCancelHelp =>
+      'The staff member is told. A cancelled task cannot be opened again.';
 
   @override
   String get adminTaskCancelled => 'Task cancelled';
@@ -8252,7 +8227,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTaskGiven => 'Task given';
 
   @override
-  String get adminRuleTaskOpen => 'The staff member has not marked it done yet.';
+  String get adminRuleTaskOpen =>
+      'The staff member has not marked it done yet.';
 
   @override
   String get adminRuleTaskResolved => 'The task was already verified as done.';
@@ -8261,22 +8237,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminRuleTaskCancelled => 'The task was already cancelled.';
 
   @override
-  String get adminRuleTaskChanged => 'The task changed meanwhile. Look at it again.';
+  String get adminRuleTaskChanged =>
+      'The task changed meanwhile. Look at it again.';
 
   @override
-  String get adminRuleTaskAssignee => 'This person cannot get tasks: inactive, not field staff, or outside your branches.';
+  String get adminRuleTaskAssignee =>
+      'This person cannot get tasks: inactive, not field staff, or outside your branches.';
 
   @override
-  String get adminRuleTaskDuePast => 'That date has passed. Pick today or a later date.';
+  String get adminRuleTaskDuePast =>
+      'That date has passed. Pick today or a later date.';
 
   @override
-  String get adminRuleReasonRequired => 'Write a reason of at least 5 characters.';
+  String get adminRuleReasonRequired =>
+      'Write a reason of at least 5 characters.';
 
   @override
   String get adminRequestsTitle => 'Staff requests';
 
   @override
-  String get adminRequestsHint => 'See and settle what staff ask, report or complain about';
+  String get adminRequestsHint =>
+      'See and settle what staff ask, report or complain about';
 
   @override
   String get adminRequestTabAction => 'Needs action';
@@ -8308,7 +8289,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminRequestViewOnly => 'You can see it and comment only.';
 
   @override
-  String get adminRequestSuperAdminLevel => 'This is at super admin level; only they can act on it.';
+  String get adminRequestSuperAdminLevel =>
+      'This is at super admin level; only they can act on it.';
 
   @override
   String get adminRequestAssign => 'Assign';
@@ -8345,7 +8327,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminRequestResolveTitle => 'Mark this request resolved?';
 
   @override
-  String get adminRequestResolveHelp => 'Write what was done. The sender sees it.';
+  String get adminRequestResolveHelp =>
+      'Write what was done. The sender sees it.';
 
   @override
   String get adminRequestResolved => 'Request resolved';
@@ -8357,13 +8340,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminRequestCloseTitle => 'Close this request?';
 
   @override
-  String get adminRequestCloseHelp => 'A closed request takes no comments. It can be reopened if needed.';
+  String get adminRequestCloseHelp =>
+      'A closed request takes no comments. It can be reopened if needed.';
 
   @override
   String get adminRequestClosed => 'Request closed';
 
   @override
-  String get adminRequestReopenHelp => 'Say why you reopen it. It goes back to where it was.';
+  String get adminRequestReopenHelp =>
+      'Say why you reopen it. It goes back to where it was.';
 
   @override
   String get adminRequestNote => 'Note';
@@ -8387,10 +8372,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminRuleRequestResolved => 'The request was already resolved.';
 
   @override
-  String get adminRuleRequestOpen => 'The request is still open; it need not be reopened.';
+  String get adminRuleRequestOpen =>
+      'The request is still open; it need not be reopened.';
 
   @override
-  String get adminRuleRequestTarget => 'This person cannot take requests: inactive, or does not work with requests.';
+  String get adminRuleRequestTarget =>
+      'This person cannot take requests: inactive, or does not work with requests.';
 
   @override
   String get adminAttSumTitle => 'Attendance month summary';
@@ -8408,7 +8395,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAttSumSortName => 'By name';
 
   @override
-  String adminAttSumTotals(String people, String absent, String late, String leave) {
+  String adminAttSumTotals(
+    String people,
+    String absent,
+    String late,
+    String leave,
+  ) {
     return '$people people · absent $absent days in all · late $late days · leave $leave days';
   }
 
@@ -8418,7 +8410,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminAttSumNote => 'The server\'s count. Days cut for late coming are not part of absent.';
+  String get adminAttSumNote =>
+      'The server\'s count. Days cut for late coming are not part of absent.';
 
   @override
   String adminAttSumLine(String present, String late, String leave) {
@@ -8476,7 +8469,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminMovePickReceiver => 'Pick who gets them';
 
   @override
-  String get adminMoveSamePerson => 'They cannot go to the same person. Pick someone else.';
+  String get adminMoveSamePerson =>
+      'They cannot go to the same person. Pick someone else.';
 
   @override
   String get adminMovePickCustomers => 'Pick at least one customer';
@@ -8546,7 +8540,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminMoveNoReceiver => 'No other field staff to give them to';
 
   @override
-  String get adminRuleAssignmentChanged => 'These customers\' assignments changed meanwhile. Check the list again.';
+  String get adminRuleAssignmentChanged =>
+      'These customers\' assignments changed meanwhile. Check the list again.';
 
   @override
   String get adminUTargetTitle => 'Daily target';
@@ -8648,13 +8643,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminUTargetReason => 'Reason';
 
   @override
-  String get adminUTargetReasonError => 'Write a reason of 3 to 300 characters.';
+  String get adminUTargetReasonError =>
+      'Write a reason of 3 to 300 characters.';
 
   @override
-  String get adminRuleTargetPast => 'A past day\'s target cannot change. Start it today or later.';
+  String get adminRuleTargetPast =>
+      'A past day\'s target cannot change. Start it today or later.';
 
   @override
-  String get adminRuleTargetNoStaff => 'This person is not active field staff in your scope.';
+  String get adminRuleTargetNoStaff =>
+      'This person is not active field staff in your scope.';
 
   @override
   String get syncEntityHandover => 'Handover';
@@ -8687,10 +8685,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncEntityRequestComment => 'Request comment';
 
   @override
-  String get errorLocalReadBody => 'The data on the phone could not be read. Try again; nothing was deleted.';
+  String get errorLocalReadBody =>
+      'The data on the phone could not be read. Try again; nothing was deleted.';
 
   @override
-  String get trackingPausedBreak => 'On break — location off. It starts again when the break ends.';
+  String get trackingPausedBreak =>
+      'On break — location off. It starts again when the break ends.';
 
   @override
   String trackBufWaiting(String n) {
@@ -8711,11 +8711,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get oemGuideTranssionName => 'Tecno / Infinix / itel (HiOS, XOS)';
 
   @override
-  String get oemGuideTranssionStep1 => 'Phone Master app → Auto-start management → turn this app on';
+  String get oemGuideTranssionStep1 =>
+      'Phone Master app → Auto-start management → turn this app on';
 
   @override
-  String get oemGuideTranssionStep2 => 'Settings → Apps → [this app] → Battery → No restrictions (or Allow background activity)';
+  String get oemGuideTranssionStep2 =>
+      'Settings → Apps → [this app] → Battery → No restrictions (or Allow background activity)';
 
   @override
-  String get oemGuideTranssionStep3 => 'Open Recent apps → pull this app\'s card down to lock it (padlock)';
+  String get oemGuideTranssionStep3 =>
+      'Open Recent apps → pull this app\'s card down to lock it (padlock)';
+
+  @override
+  String get mapFallbackNotice =>
+      'Map service not available, showing the backup map';
+
+  @override
+  String mapClusterA11y(String n) {
+    return '$n customers here; tap to zoom in';
+  }
+
+  @override
+  String get offlineMapTitle => 'Offline map';
+
+  @override
+  String get offlineMapHint =>
+      'Map pictures kept on this phone; they show without a network';
+
+  @override
+  String offlineMapUsed(String size) {
+    return '$size MB used';
+  }
+
+  @override
+  String offlineMapCap(String size) {
+    return 'At most $size MB; the oldest pictures go by themselves';
+  }
+
+  @override
+  String get offlineMapClear => 'Clear map cache';
+
+  @override
+  String get offlineMapClearHint =>
+      'Deletes only map pictures, none of your work';
+
+  @override
+  String get offlineMapCleared => 'Map cache cleared';
+
+  @override
+  String get offlineMapDownload => 'Download my area';
+
+  @override
+  String get offlineMapDownloadHint =>
+      'Your customers\' area, to see it without a network';
+
+  @override
+  String offlineMapEstimate(String tiles, String size, String area) {
+    return '$tiles pictures, about $size MB, $area km²';
+  }
+
+  @override
+  String offlineMapProgress(String done, String total) {
+    return '$done of $total pictures';
+  }
+
+  @override
+  String get offlineMapDone => 'Area downloaded';
+
+  @override
+  String get offlineMapCancelled => 'Download cancelled';
+
+  @override
+  String get offlineMapFailed =>
+      'Download stopped; check the network and try again';
+
+  @override
+  String offlineMapTooBig(String area, String max) {
+    return 'The area is $area km²; at most $max km² can be saved';
+  }
+
+  @override
+  String get offlineMapTooMany =>
+      'That many pictures would not fit in the map cache';
+
+  @override
+  String get offlineMapNoPins =>
+      'No customer has a location yet, so there is no area to save';
+
+  @override
+  String get offlineMapNotAllowed =>
+      'This map service does not allow saving areas; only what you have viewed is kept';
 }

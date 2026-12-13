@@ -115,6 +115,11 @@ class FieldApi {
   Future<AppConfig> appConfig() =>
       _call(() => _dio.get<dynamic>('/meta/app-config'), (d) => AppConfig.fromJson(d as Json));
 
+  /// The map this app should draw (contract 1.95.0, FR-SET-005, FR-M-142): raw `MapConfig` JSON, parsed by
+  /// `core/map/map_config.dart` (which keeps the last good answer when this one cannot be used).
+  Future<Json> mapsConfig() =>
+      _call(() => _dio.get<dynamic>('/maps/config', queryParameters: {'client': 'app'}), (d) => d as Json);
+
   Future<LoginResponse> login({required String phone, required String password}) => _call(
         () => _dio.post<dynamic>('/auth/login', data: {'phone': phone, 'password': password, 'client': 'app'}),
         (d) => LoginResponse.fromJson(d as Json),

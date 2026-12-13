@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/feature/feature_manifest.dart';
 import '../../../../core/location/location_engine.dart';
+import '../../../../core/map/app_map.dart';
 import '../../../../core/map/map_defaults.dart';
 import '../../../../core/media/media.dart';
 import '../../../../core/providers.dart';
@@ -40,7 +41,10 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
   final _map = MapController();
   final _note = TextEditingController();
   LatLng? _start;
-  LatLng? _point;
+
+  /// Where the pin points. A notifier, not state (FR-M-142): the map moving under the pin rebuilds only the
+  /// panel and the send button, not the map with its layers on every frame.
+  final _point = ValueNotifier<LatLng?>(null);
   bool _ready = false;
   bool _moving = false;
   bool _touched = false;
@@ -58,6 +62,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
   @override
   void dispose() {
     _note.dispose();
+    _point.dispose();
     super.dispose();
   }
 
@@ -83,7 +88,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
 
   void _go(LatLng p, {double? zoom}) {
     _map.move(p, zoom ?? (_map.camera.zoom < 17 ? 18 : _map.camera.zoom));
-    setState(() => _point = p);
+    _point.value = p;
   }
 
   Future<void> _takePhoto() async {
@@ -125,8 +130,6 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
     final cs = Theme.of(context).colorScheme;
     final f = ref.watch(fmtProvider);
     final lang = Localizations.localeOf(context).languageCode;
-    final tiles = ref.watch(tileConfigProvider);
-    final tilesOn = ref.watch(mapTilesEnabledProvider);
     final policy = ref.watch(staffPinApprovalProvider);
     final approver = ref.watch(canApprovePinsProvider);
     final c = ref.watch(customerProvider(widget.customerId)).value;
@@ -134,9 +137,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
 
     final old = c.hasPin ? LatLng(c.row.lat!, c.row.lng!) : null;
     final start = _start ??= old ?? (_phone != null ? LatLng(_phone!.lat, _phone!.lng) : null) ?? defaultMapCenter;
-    final p = _point ?? start;
-    final check = checkMapPin(lat: p.latitude, lng: p.longitude, phone: _phone, customerHasUsablePin: c.pinUsable, policy: policy, canApprove: approver);
-    final movedM = old == null ? null : distanceMeters(old.latitude, old.longitude, p.latitude, p.longitude);
+    MapPinCheck checkAt(LatLng p) => checkMapPin(lat: p.latitude, lng: p.longitude, phone: _phone, customerHasUsablePin: c.pinUsable, policy: policy, canApprove: approver);
 
     return Scaffold(
       appBar: AppBar(
@@ -151,30 +152,24 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                 children: [
                   Semantics(
                     label: l.pinMapLabel,
-                    child: FlutterMap(
+                    child: AppMap(
                       mapController: _map,
-                      options: MapOptions(
-                        initialCenter: start,
-                        initialZoom: old != null || _phone != null ? 18 : defaultMapZoom,
-                        maxZoom: tiles.maxZoom.toDouble(),
-                        backgroundColor: cs.surfaceContainer,
-                        interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-                        onMapReady: () {
-                          _ready = true;
-                          _jumpToPhone();
-                        },
-                        onMapEvent: _onEvent,
-                        onPositionChanged: (camera, gesture) {
-                          if (gesture) _touched = true;
-                          setState(() => _point = camera.center);
-                        },
-                        onTap: (_, at) {
-                          _touched = true;
-                          _go(at, zoom: _map.camera.zoom);
-                        },
-                      ),
+                      initialCenter: start,
+                      initialZoom: old != null || _phone != null ? 18 : defaultMapZoom,
+                      onMapReady: () {
+                        _ready = true;
+                        _jumpToPhone();
+                      },
+                      onMapEvent: _onEvent,
+                      onPositionChanged: (camera, gesture) {
+                        if (gesture) _touched = true;
+                        _point.value = camera.center;
+                      },
+                      onTap: (_, at) {
+                        _touched = true;
+                        _go(at, zoom: _map.camera.zoom);
+                      },
                       children: [
-                        if (tilesOn) TileLayer(urlTemplate: tiles.urlTemplate, subdomains: tiles.subdomains, userAgentPackageName: 'bd.howlader.field.staff'),
                         // Landmarks of other features (map places) help find the spot; reference only, so a tap still moves the pin.
                         for (final x in ref.watch(mapLayersProvider)) x.layer(context, ref, MapLayerMode.reference),
                         MarkerLayer(
@@ -183,14 +178,6 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                             if (_phone != null) Marker(point: LatLng(_phone!.lat, _phone!.lng), width: 28, height: 28, child: const _PhoneDot()),
                           ],
                         ),
-                        if (tilesOn)
-                          Align(
-                            alignment: Alignment.bottomLeft,
-                            child: Padding(
-                              padding: const EdgeInsets.all(Space.s4),
-                              child: Text(tiles.attribution, style: t.labelSmall!.copyWith(color: cs.onSurfaceVariant)),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -211,80 +198,88 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                 ],
               ),
             ),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: box.maxHeight * 0.45),
-              child: Material(
-                color: cs.surface,
-                elevation: 4,
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.fromLTRB(Space.screen, Space.s12, Space.screen, Space.s8),
-                  children: [
-                    Text(c.nameOf(lang), style: t.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: Space.s4),
-                    Text(l.pinIntro, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
-                    const SizedBox(height: Space.s8),
-                    Semantics(
-                      liveRegion: true,
-                      label: '${l.pinAt} ${formatCoords(p.latitude, p.longitude)}',
-                      excludeSemantics: true,
-                      child: Row(
-                        children: [
-                          Icon(Icons.location_on_rounded, size: 20, color: cs.primary),
-                          const SizedBox(width: Space.s8),
-                          Text(formatCoords(p.latitude, p.longitude), style: t.bodyMedium!.copyWith(fontFamily: AppTheme.monoFamily)),
-                        ],
-                      ),
-                    ),
-                    if (movedM != null) Text(l.pinDistanceFromOld(f.distance(movedM)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
-                    Text(
-                      _locating && _phone == null
-                          ? l.collectGpsSearching
-                          : check.phoneDistanceM == null
-                          ? l.pinPhoneUnknown
-                          : (check.farFromPhone ? l.pinPhoneFar(f.distance(check.phoneDistanceM!)) : l.pinPhoneDistance(f.distance(check.phoneDistanceM!))),
-                      style: t.bodySmall!.copyWith(color: check.farFromPhone ? context.semanticColors.warning.fg : cs.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: Space.s8),
-                    if (check.outside)
-                      InfoBanner(icon: Icons.wrong_location_rounded, tone: BannerTone.danger, text: l.pinOutside)
-                    else if (check.phoneMock)
-                      InfoBanner(icon: Icons.gpp_maybe_rounded, tone: BannerTone.warning, text: l.pinPhoneMock)
-                    else
-                      InfoBanner(
-                        icon: check.appliesAtOnce ? Icons.bolt_rounded : Icons.verified_user_rounded,
-                        tone: check.appliesAtOnce ? BannerTone.success : BannerTone.info,
-                        text: !check.appliesAtOnce ? l.pinNeedsManager : (approver ? l.pinWillApplyApprover : l.pinWillApply),
-                      ),
-                    const SizedBox(height: Space.s8),
-                    Row(
+            ValueListenableBuilder<LatLng?>(
+              valueListenable: _point,
+              builder: (context, at, _) {
+                final p = at ?? start;
+                final check = checkAt(p);
+                final movedM = old == null ? null : distanceMeters(old.latitude, old.longitude, p.latitude, p.longitude);
+                return ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: box.maxHeight * 0.45),
+                  child: Material(
+                    color: cs.surface,
+                    elevation: 4,
+                    child: ListView(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.fromLTRB(Space.screen, Space.s12, Space.screen, Space.s8),
                       children: [
-                        if (_photo != null) ...[
-                          ClipRRect(
-                            borderRadius: Radii.brMd,
-                            child: Image.memory(_photo!, width: 48, height: 48, fit: BoxFit.cover),
+                        Text(c.nameOf(lang), style: t.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        const SizedBox(height: Space.s4),
+                        Text(l.pinIntro, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
+                        const SizedBox(height: Space.s8),
+                        Semantics(
+                          liveRegion: true,
+                          label: '${l.pinAt} ${formatCoords(p.latitude, p.longitude)}',
+                          excludeSemantics: true,
+                          child: Row(
+                            children: [
+                              Icon(Icons.location_on_rounded, size: 20, color: cs.primary),
+                              const SizedBox(width: Space.s8),
+                              Text(formatCoords(p.latitude, p.longitude), style: t.bodyMedium!.copyWith(fontFamily: AppTheme.monoFamily)),
+                            ],
                           ),
-                          const SizedBox(width: Space.s8),
-                        ],
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _takePhoto,
-                            icon: Icon(_photo == null ? Icons.photo_camera_rounded : Icons.refresh_rounded),
-                            label: Text(_photo == null ? l.pinPhotoOptional : l.visitRetake, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                        if (movedM != null) Text(l.pinDistanceFromOld(f.distance(movedM)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+                        Text(
+                          _locating && _phone == null
+                              ? l.collectGpsSearching
+                              : check.phoneDistanceM == null
+                              ? l.pinPhoneUnknown
+                              : (check.farFromPhone ? l.pinPhoneFar(f.distance(check.phoneDistanceM!)) : l.pinPhoneDistance(f.distance(check.phoneDistanceM!))),
+                          style: t.bodySmall!.copyWith(color: check.farFromPhone ? context.semanticColors.warning.fg : cs.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: Space.s8),
+                        if (check.outside)
+                          InfoBanner(icon: Icons.wrong_location_rounded, tone: BannerTone.danger, text: l.pinOutside)
+                        else if (check.phoneMock)
+                          InfoBanner(icon: Icons.gpp_maybe_rounded, tone: BannerTone.warning, text: l.pinPhoneMock)
+                        else
+                          InfoBanner(
+                            icon: check.appliesAtOnce ? Icons.bolt_rounded : Icons.verified_user_rounded,
+                            tone: check.appliesAtOnce ? BannerTone.success : BannerTone.info,
+                            text: !check.appliesAtOnce ? l.pinNeedsManager : (approver ? l.pinWillApplyApprover : l.pinWillApply),
                           ),
+                        const SizedBox(height: Space.s8),
+                        Row(
+                          children: [
+                            if (_photo != null) ...[
+                              ClipRRect(
+                                borderRadius: Radii.brMd,
+                                child: Image.memory(_photo!, width: 48, height: 48, fit: BoxFit.cover),
+                              ),
+                              const SizedBox(width: Space.s8),
+                            ],
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _takePhoto,
+                                icon: Icon(_photo == null ? Icons.photo_camera_rounded : Icons.refresh_rounded),
+                                label: Text(_photo == null ? l.pinPhotoOptional : l.visitRetake, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: Space.s8),
+                        TextField(
+                          controller: _note,
+                          maxLines: 1,
+                          maxLength: 500,
+                          decoration: InputDecoration(hintText: l.pinNoteHint, labelText: l.actionNote, counterText: ''),
                         ),
                       ],
                     ),
-                    const SizedBox(height: Space.s8),
-                    TextField(
-                      controller: _note,
-                      maxLines: 1,
-                      maxLength: 500,
-                      decoration: InputDecoration(hintText: l.pinNoteHint, labelText: l.actionNote, counterText: ''),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -292,10 +287,17 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.screen, Space.s8, Space.screen, Space.s16),
-          child: FilledButton.icon(
-            icon: Icon(check.appliesAtOnce ? Icons.add_location_alt_rounded : Icons.send_rounded),
-            onPressed: !check.canSend || _busy ? null : () => _send(c, p, check),
-            label: BusyLabel(busy: _busy, label: check.appliesAtOnce ? l.pinSubmitApply : l.pinSubmit),
+          child: ValueListenableBuilder<LatLng?>(
+            valueListenable: _point,
+            builder: (context, at, _) {
+              final p = at ?? start;
+              final check = checkAt(p);
+              return FilledButton.icon(
+                icon: Icon(check.appliesAtOnce ? Icons.add_location_alt_rounded : Icons.send_rounded),
+                onPressed: !check.canSend || _busy ? null : () => _send(c, p, check),
+                label: BusyLabel(busy: _busy, label: check.appliesAtOnce ? l.pinSubmitApply : l.pinSubmit),
+              );
+            },
           ),
         ),
       ),

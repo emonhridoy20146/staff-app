@@ -198,6 +198,7 @@ void main() {
       await t.tap(find.byKey(const Key('admin-visit-vi-2')));
       await settle(t, rounds: 4);
       expect(find.byKey(const Key('admin-visit-map')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('admin-visit-map')), matching: find.byKey(const Key('map-attribution'))), findsOneWidget);
       expect(t.widget<Text>(find.byKey(const Key('admin-visit-place'))).data, 'দূরত্ব 420 মি');
       expect(find.textContaining('নির্ভুলতা 18 মি'), findsOneWidget);
       await t.tap(find.byKey(const Key('admin-visit-route')));
