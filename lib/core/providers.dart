@@ -86,6 +86,9 @@ class TokenStore implements TokenProvider {
 
   bool get hasSession => _refresh != null && _refresh!.isNotEmpty;
 
+  /// The stored refresh token (after [load], the one another process may have saved).
+  String? get refreshToken => _refresh;
+
   Future<void> save(String access, String refresh) async {
     _access = access;
     _refresh = refresh;
@@ -155,7 +158,7 @@ final fieldApiProvider = Provider<FieldApi>((ref) {
   final tokens = ref.watch(tokenStoreProvider);
   tokens.refresher = (rt) async {
     try {
-      final r = await api.refresh(rt);
+      final r = await _refreshOnce(api, tokens, rt);
       await tokens.save(r.accessToken, r.refreshToken.isEmpty ? rt : r.refreshToken);
       // 1.45.0: the refresh answer says too whether this user gives attendance (FR-M-070).
       if (r.attendanceRequired != null) {
@@ -179,6 +182,24 @@ final fieldApiProvider = Provider<FieldApi>((ref) {
   };
   return api;
 });
+
+/// field-api 1.86.0 (PR 146): `409 REFRESH_RACE` = another refresh of the same token won the rotation (e.g. the
+/// background isolate). The winner's tokens are read back from secure storage and the refresh is tried once more,
+/// with the newest refresh token; a second race keeps the session ([RefreshUnavailable]). Never a sign-out.
+Future<LoginResponse> _refreshOnce(FieldApi api, TokenStore tokens, String rt) async {
+  try {
+    return await api.refresh(rt);
+  } on ApiException catch (e) {
+    if (e.statusCode != 409) rethrow;
+    await tokens.load();
+    try {
+      return await api.refresh(tokens.refreshToken ?? rt);
+    } on ApiException catch (e2) {
+      if (e2.statusCode == 409) throw const RefreshUnavailable();
+      rethrow;
+    }
+  }
+}
 
 final outboxWriterProvider = Provider<OutboxWriter>((ref) => OutboxWriter(ref.watch(databaseProvider), ref.watch(clockProvider)));
 final outboxReaderProvider = Provider<OutboxReader>((ref) => OutboxReader(ref.watch(databaseProvider)));

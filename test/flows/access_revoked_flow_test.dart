@@ -116,6 +116,25 @@ void main() {
     await h.dispose();
   });
 
+  test('409 REFRESH_RACE: the refresh is tried once more; a second race keeps the session, never a sign-out', () async {
+    final h = Harness();
+    await h.signIn();
+    final tokens = h.read(tokenStoreProvider);
+    var expired = 0;
+    final before = tokens.onSessionExpired;
+    tokens.onSessionExpired = () {
+      expired++;
+      before?.call();
+    };
+    h.api.refreshRaces = 1;
+    expect(await tokens.refreshAccessToken(), isNotNull, reason: 'the second try wins');
+    h.api.refreshRaces = 2;
+    expect(await tokens.refreshAccessToken(), isNull);
+    expect(expired, 0);
+    expect(h.read(sessionProvider).stage, SessionStage.ready);
+    await h.dispose();
+  });
+
   test('LoginFailure: 401 ACCOUNT_DISABLED is its own error with bn/en words', () {
     final bn = lookupAppLocalizations(const Locale('bn'));
     final en = lookupAppLocalizations(const Locale('en'));

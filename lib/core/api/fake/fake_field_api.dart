@@ -98,6 +98,9 @@ class FakeFieldApi implements HttpClientAdapter {
   /// Tests: entities whose next mutations the server refuses (400 VALIDATION_FAILED).
   final refuseEntities = <String>{};
 
+  /// Tests: the next N refreshes answer 409 REFRESH_RACE (field-api 1.86.0).
+  int refreshRaces = 0;
+
   int pullsFail = 0;
 
   /// 1.83.0: POST /sync/push answers with the caller's cash position too; off = an older server.
@@ -1432,6 +1435,10 @@ class FakeFieldApi implements HttpClientAdapter {
         if (accessRevokedCode == 'ACCOUNT_DISABLED') return _json(401, _problem(401, 'ACCOUNT_DISABLED', 'Account disabled'));
         return _json(200, _loginBody());
       case ('POST', '/auth/refresh'):
+        if (refreshRaces > 0) {
+          refreshRaces--;
+          return _json(409, _problem(409, 'REFRESH_RACE', 'Another refresh won'));
+        }
         return _json(200, _loginBody());
       case ('POST', '/auth/password/change'):
         final b = body as Json;
