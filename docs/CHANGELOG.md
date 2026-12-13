@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-13, admin control in the app: attendance month summary; FR-M-137; no schema or contract change)
+- The attendance board has a "Month summary" button. It opens the month of the date on the board for the branch picked in the top bar (`GET /attendance/summary?branchId&month`, `attendance.view`). Each staff member has one row with the server's figures: days present, late, on leave, absent (colour, icon and words), half days (by the late rule and set by an admin), the days the late rule cuts (`lateDeductionDays`, halves), minutes late, overtime and off days worked. A header line gives the month's totals, says "counted up to <today>" for the current month, and says that late cuts are not part of absent. Nothing is counted on the phone.
+- Rows are sorted with the most absent first (then most late, then by name). Chips sort by most late or by name, without asking the server again. The arrows go back month by month. The next arrow stops at the current month (the app clock's Dhaka date), and a link with a future month opens the current one.
+- A row opens the person's staff page (`/admin/staff/:id?month=`), and the attendance calendar opens on the same month (`AdminStaffMonth` takes an optional `month`). Without `user.view` the rows are shown but do not open.
+- Online only like the rest of the Admin tab (ADR-M55, an ADR-M08 exception), kept in `admin_cache` with "as of". Without `attendance.view` nothing is asked; a 403 says "no permission" in words. `FieldApi.attendanceSummary` added.
+- Tests: `test/flows/admin_att_summary_flow_test.dart`, `test/features/admin_att_summary_rules_test.dart`. Fake API: `GET /attendance/summary` with figures for the current and the previous month, filtered by branch.
+
 ### Added (owner request 2026-12-13, admin control in the app: staff requests; FR-M-136; no schema or contract change)
 - The Admin tab has a "Staff requests" entry (`request.view`, shown only while `module.requests` is on). It opens four lists: needs action first (open, reopened, forwarded, in progress), then assigned to me, resolved and closed. Each list shows its count (`GET /requests` `counts`; "assigned to me" from a one-row `assigneeId=me` read), every page is read (`allPages`), and pull to refresh asks again. A row shows the title, who sent it, the type, how long ago, the status (colour, icon and word) and "super admin · very important" for an important one.
 - A request's page shows the title, body, sender, type, branch, where it is now (the person or the queue), when it was sent, the resolution note and the full timeline (sent, comments, forwards, assignments, resolved, closed, reopened), drawn by the staff feature's timeline tile through its barrel.

@@ -8,6 +8,7 @@ import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
+import 'admin_att_summary_domain.dart' show attSummaryMonth;
 import 'admin_data.dart';
 import 'admin_day_screen.dart' show overrideRawLabel;
 import 'admin_domain.dart';
@@ -19,18 +20,20 @@ import 'admin_widgets.dart';
 /// A staff member's attendance month on the admin's staff page (FR-M-098 amendment): month arrows (never past the
 /// current month), a Saturday-first calendar coloured by what each day counts as, a mark on days an admin changed,
 /// the month's counts, a legend, and the month's override changes. A day opens the day screen (where it can be
-/// changed by a holder of `attendance.override`).
+/// changed by a holder of `attendance.override`). [month] opens another month than the current one (FR-M-137: a row
+/// of the branch's month summary opens the person on that month).
 class AdminStaffMonth extends ConsumerStatefulWidget {
-  const AdminStaffMonth({super.key, required this.userId, required this.name});
+  const AdminStaffMonth({super.key, required this.userId, required this.name, this.month});
   final String userId;
   final String name;
+  final String? month;
 
   @override
   ConsumerState<AdminStaffMonth> createState() => _AdminStaffMonthState();
 }
 
 class _AdminStaffMonthState extends ConsumerState<AdminStaffMonth> {
-  late String _month = ref.read(clockProvider).businessDate().substring(0, 7);
+  late String _month = attSummaryMonth(widget.month, ref.read(clockProvider).businessDate().substring(0, 7));
 
   @override
   Widget build(BuildContext context) {
