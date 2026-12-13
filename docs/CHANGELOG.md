@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed (owner report 2026-12-13: no useful duty notification; FR-M-132; no schema or contract change)
+- **The on-duty notification says something useful.** It shows when duty began, the GPS state (on with its accuracy, weak, off), when a location last reached the server, and how many items wait to sync. Before, it was one fixed line ("Stops when you end work"). It updates on each change and every minute, in the app's language and digits.
+- **It can be seen.** It is on a new "Duty status" channel at default importance without sound, so it sits in the status bar. The old low-importance channel was filed under "Silent" and collapsed on Xiaomi and Samsung, and is removed.
+- **Hidden notifications are reported.** If notifications or the channel are turned off while on duty, Today says so, and a tap opens the app's notification settings. Before, the permission was asked once at sign-up and never checked again.
+- Unchanged: the notification and tracking exist only on duty (CLAUDE.md §2.6). A super admin, who gives no attendance, is never tracked, and tracking needs the server flag `module.location` (default off on field-api).
+- Native: `DutyStatus.kt` (JVM tests `DutyStatusTest.kt`), `updateTrackingStatus`, `areDutyNotificationsShown`, `openNotificationSettings`. Tests: `tracking_watchdog_flow_test.dart`, `tracking_health_ui_test.dart`; device checks in `07-test-plan.md`.
+
 ### Fixed (owner report 2026-12-13: admins could not see notices; FR-M-131; no schema or contract change)
 - Notices go to field staff by default (field-api `createBroadcast`), and the phone's Notices list holds only the notices addressed to its user, so an office user's list was empty. A sender (`notification.broadcast`: super admin, area manager, branch manager) now sees an "All office notices" card at the top of Notices. It opens the office list (`GET /broadcasts`) with who read each notice.
 - The office list reads every page (30 a page, `allPages`) and shows two lines of each notice's text. A notice's page shows the full notice above who read it; before, the office saw only titles and could not read what was sent.

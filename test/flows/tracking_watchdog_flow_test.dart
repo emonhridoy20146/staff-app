@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:staff_app/core/feature/feature_manifest.dart';
 import 'package:staff_app/core/location/location_engine.dart';
 import 'package:staff_app/core/notifications/push_router.dart';
+import 'package:staff_app/core/format/digits.dart';
 import 'package:staff_app/core/providers.dart';
+import 'package:staff_app/core/settings/ui_prefs.dart';
 import 'package:staff_app/core/time/clock.dart';
 import 'package:staff_app/features/attendance/attendance.dart';
 import 'package:staff_app/features/location/location.dart';
@@ -178,6 +180,22 @@ void main() {
       expect(e['reason'], 'wake:gps_off');
       expect(e.keys.toSet().difference({'at', 'kind', 'permission', 'gpsOn', 'batteryOptimized', 'reason'}), isEmpty, reason: 'only LocationStateEvent fields');
       expect(h.api.heartbeats.length, greaterThan(hb));
+    });
+
+    test('FR-M-132: the native start carries the duty start and the notification words', () async {
+      await h.signIn();
+      // In the app the background wiring listens to today's attendance; here the test does.
+      final sub = h.container.listen(todayAttendanceProvider, (_, _) {});
+      await workIn();
+      final start = calls.lastWhere((c) => c.method == 'startNativeTracking').arguments as Map;
+      final firstIn = h.read(todayAttendanceProvider).value!.firstIn!;
+      expect(start['sinceMs'], firstIn.millisecondsSinceEpoch);
+      final labels = (start['labels'] as Map).cast<String, String>();
+      expect(labels['since'], contains('{time}'));
+      expect(labels['waiting'], contains('{n}'));
+      expect(labels['gpsOn'], contains('{m}'));
+      expect(labels['digits'], h.read(fmtProvider).digits == DigitStyle.bangla ? 'bn' : 'latin', reason: 'the app\'s digit setting');
+      sub.close();
     });
 
     test('tracking.wake off duty does nothing at all (CLAUDE.md §2.6)', () async {

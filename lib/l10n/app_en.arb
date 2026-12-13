@@ -3769,5 +3769,17 @@
   "promiseStatusRejected": "Not accepted",
   "photoNotSaved": "The photo could not be stored on the phone, so nothing was saved. Free some space and try again.",
   "noticesAllOffice": "All office notices",
-  "noticesAllOfficeBody": "Every notice sent in your area, with who has read it"
+  "noticesAllOfficeBody": "Every notice sent in your area, with who has read it",
+  "dutyNoticeSince": "On duty since {time}",
+  "@dutyNoticeSince": {"placeholders": {"time": {"type": "String"}}},
+  "dutyNoticeGpsOn": "GPS on (±{m} m)",
+  "@dutyNoticeGpsOn": {"placeholders": {"m": {"type": "String"}}},
+  "dutyNoticeGpsWeak": "GPS weak",
+  "dutyNoticeGpsOff": "GPS off",
+  "dutyNoticeLastSent": "Last sent {time}",
+  "@dutyNoticeLastSent": {"placeholders": {"time": {"type": "String"}}},
+  "dutyNoticeNotSent": "Nothing sent yet",
+  "dutyNoticeWaiting": "{n} waiting to sync",
+  "@dutyNoticeWaiting": {"placeholders": {"n": {"type": "String"}}},
+  "trackHealthNotifications": "Duty notifications are off, so your duty status is hidden. Tap to turn them on."
 }

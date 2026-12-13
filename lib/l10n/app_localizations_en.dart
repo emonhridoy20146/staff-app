@@ -7936,4 +7936,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticesAllOfficeBody => 'Every notice sent in your area, with who has read it';
+
+  @override
+  String dutyNoticeSince(String time) {
+    return 'On duty since $time';
+  }
+
+  @override
+  String dutyNoticeGpsOn(String m) {
+    return 'GPS on (±$m m)';
+  }
+
+  @override
+  String get dutyNoticeGpsWeak => 'GPS weak';
+
+  @override
+  String get dutyNoticeGpsOff => 'GPS off';
+
+  @override
+  String dutyNoticeLastSent(String time) {
+    return 'Last sent $time';
+  }
+
+  @override
+  String get dutyNoticeNotSent => 'Nothing sent yet';
+
+  @override
+  String dutyNoticeWaiting(String n) {
+    return '$n waiting to sync';
+  }
+
+  @override
+  String get trackHealthNotifications => 'Duty notifications are off, so your duty status is hidden. Tap to turn them on.';
 }

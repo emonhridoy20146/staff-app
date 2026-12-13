@@ -92,7 +92,34 @@ class MainActivity : FlutterActivity() {
                     val title = call.argument<String>("title") ?: "On duty"
                     val text = call.argument<String>("text") ?: "Location is being tracked"
                     TrackingBootReceiver.setOnDuty(this, true, call.argument<Number>("stopAtMs")?.toLong() ?: 0L)
+                    // FR-M-132: what the ongoing notification shows, before the service posts it.
+                    LocationTrackingService.updateStatus(
+                        this,
+                        call.argument<Number>("sinceMs")?.toLong(),
+                        call.argument<Number>("waiting")?.toInt(),
+                        call.argument<Map<String, String?>>("labels"),
+                    )
                     LocationTrackingService.start(this, title, text, call.argument<String>("reason"))
+                    result.success(true)
+                }
+                "updateTrackingStatus" -> {
+                    LocationTrackingService.updateStatus(
+                        this,
+                        call.argument<Number>("sinceMs")?.toLong(),
+                        call.argument<Number>("waiting")?.toInt(),
+                        call.argument<Map<String, String?>>("labels"),
+                    )
+                    result.success(true)
+                }
+                // FR-M-132: notifications allowed and the duty channel not turned off (else the duty notice is hidden).
+                "areDutyNotificationsShown" -> result.success(dutyNotificationsShown())
+                "openNotificationSettings" -> {
+                    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    } else {
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply { data = Uri.fromParts("package", packageName, null) }
+                    }
+                    try { startActivity(intent) } catch (_: Exception) {}
                     result.success(true)
                 }
                 // FR-M-090: state events the native service queued (the app sends them with the access token).
@@ -199,6 +226,15 @@ class MainActivity : FlutterActivity() {
         pendingResult = result
         pendingRequestCode = RC_CAMERA
         ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), RC_CAMERA)
+    }
+
+    private fun dutyNotificationsShown(): Boolean {
+        if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ch = getSystemService(android.app.NotificationManager::class.java).getNotificationChannel(LocationTrackingService.CHANNEL_ID)
+            if (ch != null && ch.importance == android.app.NotificationManager.IMPORTANCE_NONE) return false
+        }
+        return true
     }
 
     private fun requestNotifications(result: MethodChannel.Result) {

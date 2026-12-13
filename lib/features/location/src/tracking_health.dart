@@ -10,8 +10,11 @@ import 'location_tracker.dart';
 /// What the phone reports about background tracking. `null` = unknown (no native channel, e.g. in tests or on a
 /// platform without the service): unknown is never shown as a problem.
 class DeviceTrackingProbe {
-  const DeviceTrackingProbe({this.nativeRunning, this.authFailed, this.batteryOptimised, this.manufacturer});
+  const DeviceTrackingProbe({this.nativeRunning, this.authFailed, this.batteryOptimised, this.manufacturer, this.notificationsShown});
   final bool? nativeRunning;
+
+  /// FR-M-132: false when notifications or the duty channel are turned off (the duty notification is hidden).
+  final bool? notificationsShown;
   final bool? authFailed;
   final bool? batteryOptimised;
   final String? manufacturer;
@@ -30,6 +33,7 @@ class NativeTrackingProbe implements TrackingProbe {
         authFailed: await NativeTrackingService.probeAuthFailed(),
         batteryOptimised: await NativeTrackingService.probeBatteryOptimised(),
         manufacturer: await NativeTrackingService.manufacturer(),
+        notificationsShown: await NativeTrackingService.probeDutyNotificationsShown(),
       );
 }
 
@@ -45,6 +49,9 @@ enum TrackingIssue {
 
   /// Android may stop the app to save battery.
   batteryOptimised,
+
+  /// FR-M-132: tracking runs, but notifications are turned off, so the on-duty notification is hidden.
+  notificationsHidden,
 }
 
 /// Pure rule (unit-tested). Off duty there is never an issue: tracking is off on purpose (CLAUDE.md §2.6).
@@ -53,6 +60,7 @@ TrackingIssue? trackingIssueFor({required bool onDuty, required bool locationOn,
   if (!trackerRunning || probe.nativeRunning == false) return TrackingIssue.notRunning;
   if (probe.authFailed == true) return TrackingIssue.authRefused;
   if (probe.batteryOptimised == true) return TrackingIssue.batteryOptimised;
+  if (probe.notificationsShown == false) return TrackingIssue.notificationsHidden;
   return null;
 }
 

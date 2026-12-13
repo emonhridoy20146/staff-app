@@ -13741,6 +13741,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every notice sent in your area, with who has read it'**
   String get noticesAllOfficeBody;
+
+  /// No description provided for @dutyNoticeSince.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty since {time}'**
+  String dutyNoticeSince(String time);
+
+  /// No description provided for @dutyNoticeGpsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS on (±{m} m)'**
+  String dutyNoticeGpsOn(String m);
+
+  /// No description provided for @dutyNoticeGpsWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS weak'**
+  String get dutyNoticeGpsWeak;
+
+  /// No description provided for @dutyNoticeGpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS off'**
+  String get dutyNoticeGpsOff;
+
+  /// No description provided for @dutyNoticeLastSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sent {time}'**
+  String dutyNoticeLastSent(String time);
+
+  /// No description provided for @dutyNoticeNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get dutyNoticeNotSent;
+
+  /// No description provided for @dutyNoticeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} waiting to sync'**
+  String dutyNoticeWaiting(String n);
+
+  /// No description provided for @trackHealthNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Duty notifications are off, so your duty status is hidden. Tap to turn them on.'**
+  String get trackHealthNotifications;
 }
 
 class _AppLocalizationsDelegate
