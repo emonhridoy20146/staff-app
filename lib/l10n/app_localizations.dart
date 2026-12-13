@@ -13927,6 +13927,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GPS off {off} · silent {silent}'**
   String adminGapsTotal(String off, String silent);
+
+  /// No description provided for @adminTasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get adminTasksTitle;
+
+  /// No description provided for @adminTasksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give staff tasks and check them when done'**
+  String get adminTasksHint;
+
+  /// No description provided for @adminTaskTabWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your check'**
+  String get adminTaskTabWaiting;
+
+  /// No description provided for @adminTaskTabOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminTaskTabOpen;
+
+  /// No description provided for @adminTaskTabDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get adminTaskTabDone;
+
+  /// No description provided for @adminTaskTabCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get adminTaskTabCancelled;
+
+  /// No description provided for @adminTaskTabCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {n}'**
+  String adminTaskTabCount(String label, String n);
+
+  /// No description provided for @adminTaskOverdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} past the due date'**
+  String adminTaskOverdueCount(String n);
+
+  /// No description provided for @adminTaskWaitingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The staff member says the work is done. Verify it or send it back.'**
+  String get adminTaskWaitingHelp;
+
+  /// No description provided for @adminTaskNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get adminTaskNew;
+
+  /// No description provided for @adminTaskAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Given to'**
+  String get adminTaskAssignee;
+
+  /// No description provided for @adminTaskNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get adminTaskNote;
+
+  /// No description provided for @adminTaskResolveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member\'s note'**
+  String get adminTaskResolveNote;
+
+  /// No description provided for @adminTaskResolveAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked done {time}'**
+  String adminTaskResolveAt(String time);
+
+  /// No description provided for @adminTaskGivenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Given by {name} {time}'**
+  String adminTaskGivenBy(String name, String time);
+
+  /// No description provided for @adminTaskVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify as done'**
+  String get adminTaskVerify;
+
+  /// No description provided for @adminTaskVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the task as done?'**
+  String get adminTaskVerifyTitle;
+
+  /// No description provided for @adminTaskVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Task verified as done'**
+  String get adminTaskVerified;
+
+  /// No description provided for @adminTaskReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Send back'**
+  String get adminTaskReject;
+
+  /// No description provided for @adminTaskRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the task back?'**
+  String get adminTaskRejectTitle;
+
+  /// No description provided for @adminTaskRejectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The staff member sees the reason and the task opens again.'**
+  String get adminTaskRejectHelp;
+
+  /// No description provided for @adminTaskRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Task sent back'**
+  String get adminTaskRejected;
+
+  /// No description provided for @adminTaskCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel task'**
+  String get adminTaskCancel;
+
+  /// No description provided for @adminTaskCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this task?'**
+  String get adminTaskCancelTitle;
+
+  /// No description provided for @adminTaskCancelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The staff member is told. A cancelled task cannot be opened again.'**
+  String get adminTaskCancelHelp;
+
+  /// No description provided for @adminTaskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Task cancelled'**
+  String get adminTaskCancelled;
+
+  /// No description provided for @adminTaskPickStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a staff member'**
+  String get adminTaskPickStaff;
+
+  /// No description provided for @adminTaskStaffRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a staff member'**
+  String get adminTaskStaffRequired;
+
+  /// No description provided for @adminTaskNoStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'No field staff to give a task to'**
+  String get adminTaskNoStaff;
+
+  /// No description provided for @adminTaskTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get adminTaskTitleLabel;
+
+  /// No description provided for @adminTaskTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the task'**
+  String get adminTaskTitleRequired;
+
+  /// No description provided for @adminTaskNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get adminTaskNoteHint;
+
+  /// No description provided for @adminTaskDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get adminTaskDueLabel;
+
+  /// No description provided for @adminTaskDuePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get adminTaskDuePick;
+
+  /// No description provided for @adminTaskDueClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the date'**
+  String get adminTaskDueClear;
+
+  /// No description provided for @adminTaskDuePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick today or a later date'**
+  String get adminTaskDuePast;
+
+  /// No description provided for @adminTaskGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the task'**
+  String get adminTaskGive;
+
+  /// No description provided for @adminTaskGiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this task to {name}?'**
+  String adminTaskGiveTitle(String name);
+
+  /// No description provided for @adminTaskGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Task given'**
+  String get adminTaskGiven;
+
+  /// No description provided for @adminRuleTaskOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The staff member has not marked it done yet.'**
+  String get adminRuleTaskOpen;
+
+  /// No description provided for @adminRuleTaskResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'The task was already verified as done.'**
+  String get adminRuleTaskResolved;
+
+  /// No description provided for @adminRuleTaskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The task was already cancelled.'**
+  String get adminRuleTaskCancelled;
+
+  /// No description provided for @adminRuleTaskChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The task changed meanwhile. Look at it again.'**
+  String get adminRuleTaskChanged;
+
+  /// No description provided for @adminRuleTaskAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'This person cannot get tasks: inactive, not field staff, or outside your branches.'**
+  String get adminRuleTaskAssignee;
+
+  /// No description provided for @adminRuleTaskDuePast.
+  ///
+  /// In en, this message translates to:
+  /// **'That date has passed. Pick today or a later date.'**
+  String get adminRuleTaskDuePast;
+
+  /// No description provided for @adminRuleReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason of at least 5 characters.'**
+  String get adminRuleReasonRequired;
 }
 
 class _AppLocalizationsDelegate

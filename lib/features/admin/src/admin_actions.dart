@@ -132,6 +132,14 @@ String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.
       (AdminError.server, _) => l.adminServerAction,
       (AdminError.refused, 'ALREADY_DECIDED') => l.adminRuleAlreadyDecided,
       (AdminError.refused, 'CANNOT_DECIDE_OWN_LEAVE') => l.adminRuleOwnLeave,
+      // Tasks (FR-M-135, contract 1.20.0).
+      (AdminError.refused, 'TASK_OPEN') => l.adminRuleTaskOpen,
+      (AdminError.refused, 'TASK_RESOLVED') => l.adminRuleTaskResolved,
+      (AdminError.refused, 'TASK_CANCELLED') => l.adminRuleTaskCancelled,
+      (AdminError.refused, 'TASK_CHANGED') => l.adminRuleTaskChanged,
+      (AdminError.refused, 'TASK_INVALID_ASSIGNEE') => l.adminRuleTaskAssignee,
+      (AdminError.refused, 'TASK_DUE_IN_PAST') => l.adminRuleTaskDuePast,
+      (AdminError.refused, 'REASON_REQUIRED') => l.adminRuleReasonRequired,
       (AdminError.refused, final String rule) => l.adminRuleRefused(f.message ?? rule),
       // An action, not a load: nothing was changed.
       (AdminError.refused, _) || (AdminError.failed, _) => l.adminActionFailed,

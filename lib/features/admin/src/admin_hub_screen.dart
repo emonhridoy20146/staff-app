@@ -132,6 +132,16 @@ final adminEntries = <AdminEntry>[
     anyOf: const [Perm.targetView],
   ),
   AdminEntry(
+    id: 'tasks',
+    section: AdminSection.staff,
+    icon: Icons.assignment_rounded,
+    tone: ActionTone.violet,
+    title: (l) => l.adminTasksTitle,
+    hint: (l) => l.adminTasksHint,
+    route: '/admin/tasks',
+    anyOf: const [Perm.taskView],
+  ),
+  AdminEntry(
     id: 'collections',
     section: AdminSection.money,
     icon: Icons.payments_rounded,
