@@ -7930,4 +7930,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoNotSaved => 'The photo could not be stored on the phone, so nothing was saved. Free some space and try again.';
+
+  @override
+  String get noticesAllOffice => 'All office notices';
+
+  @override
+  String get noticesAllOfficeBody => 'Every notice sent in your area, with who has read it';
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/permissions/permission_service.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -45,20 +46,58 @@ class NoticesScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final notices = ref.watch(noticesProvider).value ?? const <Notice>[];
+    // FR-M-131 (owner report 2026-12-13): notices go to field staff, so an office user's own list is mostly empty.
+    // A sender (notification.broadcast) reaches every notice in scope, with who read it, from here.
+    final sender = ref.watch(accessProvider).can(Perm.notificationBroadcast);
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(title: Text(l.noticesTitle), backgroundColor: cs.surfaceContainer),
       body: PullToRefresh(
-        child: notices.isEmpty
+        child: notices.isEmpty && !sender
           ? PullableFill(child: EmptyState(icon: Icons.campaign_rounded, title: l.noticesEmpty, body: l.noticesEmptyBody))
-          : ListView.separated(
+          : ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(Space.screen, Space.s16, Space.screen, Space.s32),
-              itemCount: notices.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Space.cardGap),
-              itemBuilder: (_, i) => _NoticeTile(notice: notices[i]),
+              children: [
+                if (sender) ...[const _AllNoticesCard(), const SizedBox(height: Space.cardGap)],
+                if (notices.isEmpty)
+                  EmptyState(icon: Icons.campaign_rounded, title: l.noticesEmpty, body: l.noticesEmptyBody)
+                else
+                  for (final (i, n) in notices.indexed) ...[
+                    if (i > 0) const SizedBox(height: Space.cardGap),
+                    _NoticeTile(notice: n),
+                  ],
+              ],
             ),
       ),
+    );
+  }
+}
+
+/// FR-M-131: the office's list of every notice (the admin tab, online), for a sender.
+class _AllNoticesCard extends StatelessWidget {
+  const _AllNoticesCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return AppCard(
+      key: const Key('notices-all-office'),
+      onTap: () => context.push('/admin/notices'),
+      child: Row(children: [
+        Icon(Icons.campaign_rounded, color: cs.primary),
+        const SizedBox(width: Space.s12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.noticesAllOffice, style: t.titleMedium),
+            const SizedBox(height: Space.s2),
+            Text(l.noticesAllOfficeBody, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
+          ]),
+        ),
+        const Icon(Icons.chevron_right_rounded),
+      ]),
     );
   }
 }

@@ -235,11 +235,15 @@ class AdminNoticesScreen extends ConsumerWidget {
                   ListTile(
                     key: Key('admin-notice-${n.id}'),
                     title: Text(n.title),
+                    // FR-M-131: what the notice says (two lines), then when, who and who read it.
                     subtitle: Text([
-                      if (n.createdAt != null) f.dateTime(n.createdAt!),
-                      n.byName,
-                      if (n.requireAck) l.adminNoticeRead(f.num(n.ackCount), f.num(n.recipientCount)) else l.adminStaffCount(f.num(n.recipientCount)),
-                    ].where((s) => s.isNotEmpty).join(' · ')),
+                      if (n.body.isNotEmpty) n.body,
+                      [
+                        if (n.createdAt != null) f.dateTime(n.createdAt!),
+                        n.byName,
+                        if (n.requireAck) l.adminNoticeRead(f.num(n.ackCount), f.num(n.recipientCount)) else l.adminStaffCount(f.num(n.recipientCount)),
+                      ].where((s) => s.isNotEmpty).join(' · '),
+                    ].join('\n'), maxLines: 3, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push(Uri(path: '/admin/notices/${n.id}', queryParameters: {'title': n.title}).toString()),
                   ),
@@ -272,6 +276,20 @@ class AdminNoticeRecipientsScreen extends ConsumerWidget {
           value: ref.watch(adminRecipientsProvider(id)),
           onRetry: () => ref.invalidate(adminRecipientsProvider(id)),
           builder: (rows) => [
+            // FR-M-131: the notice itself (from the list), so the office can read what was sent.
+            if (ref.watch(adminNoticesProvider).value?.data?.where((n) => n.id == id).firstOrNull case final n?) ...[
+              AppCard(
+                key: const Key('admin-notice-body'),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(n.title, style: Theme.of(context).textTheme.titleMedium),
+                  if (n.body.isNotEmpty) ...[const SizedBox(height: Space.s8), Text(n.body, style: Theme.of(context).textTheme.bodyLarge)],
+                  const SizedBox(height: Space.s8),
+                  Text([if (n.createdAt != null) f.dateTime(n.createdAt!), n.byName].where((s) => s.isNotEmpty).join(' · '),
+                      style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ]),
+              ),
+              const SizedBox(height: Space.s12),
+            ],
             Text(l.adminNoticeRead(f.num(rows.where((r) => r.acked).length), f.num(rows.length)), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: Space.s8),
             RowsCard(children: [

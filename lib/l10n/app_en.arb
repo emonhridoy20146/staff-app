@@ -3767,5 +3767,7 @@
   "adminFirstPageOnly": "The phone shows the first {count}. See the full list in admin-web.",
   "@adminFirstPageOnly": {"placeholders": {"count": {"type": "String"}}},
   "promiseStatusRejected": "Not accepted",
-  "photoNotSaved": "The photo could not be stored on the phone, so nothing was saved. Free some space and try again."
+  "photoNotSaved": "The photo could not be stored on the phone, so nothing was saved. Free some space and try again.",
+  "noticesAllOffice": "All office notices",
+  "noticesAllOfficeBody": "Every notice sent in your area, with who has read it"
 }

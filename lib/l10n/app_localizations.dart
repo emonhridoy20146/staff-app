@@ -13729,6 +13729,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photo could not be stored on the phone, so nothing was saved. Free some space and try again.'**
   String get photoNotSaved;
+
+  /// No description provided for @noticesAllOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'All office notices'**
+  String get noticesAllOffice;
+
+  /// No description provided for @noticesAllOfficeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every notice sent in your area, with who has read it'**
+  String get noticesAllOfficeBody;
 }
 
 class _AppLocalizationsDelegate
