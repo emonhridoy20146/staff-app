@@ -51,6 +51,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Admin: move a staff member's customers to another, confirmed with the count and both names (FR-M-138) | ✅ 2026-12-13 flow + unit tests |
 | Admin: a staff member's daily target, its history, set or back to the branch default (FR-M-139) | ✅ 2026-12-13 flow + unit tests |
 | UX quick wins: sync names, retry, plurals, steady customer query (FR-M-140) | ✅ 2026-12-13 unit + flow tests |
+| Tracking reliability: break pause, ≤ 500-point batches, set-aside and capped buffer, work-in hold and retry, no loss between buffer and upload, one collector, Transsion guide (FR-M-141) | ✅ 2026-12-13 JVM + flow tests; ☐ device checks in 07-test-plan §3 |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

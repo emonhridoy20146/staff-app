@@ -11,6 +11,11 @@ enum DropReason { lowAccuracy, impossibleSpeed, futureTime, duplicate }
 /// (field-api ADR-041, ADR-M20): indoors a phone often reports 100–500 m.
 const hardMaxAccuracyM = 5000;
 
+/// FR-M-141 (M3): the accuracy of a native point that had none. The contract requires `acc`, so it is sent as this
+/// rough value (kept for the live map only, never "perfect" 0.0); the same value as the native side
+/// (`PointBuffer.UNKNOWN_ACCURACY_M`).
+const unknownAccuracyM = 1000.0;
+
 /// Point filters (04-architecture §5.5): accuracy ≤ [hardMaxAccuracyM],
 /// speed ≤ 120 km/h from the previous kept point (allowing for both fixes'
 /// accuracy), not in the future, de-duplicated.

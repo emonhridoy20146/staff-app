@@ -79,6 +79,14 @@ abstract class TrackingProvider {
   return (provider: free, fellBack: false);
 }
 
+/// FR-M-141 (M3, GPS audit 2026-12-13): whether the app itself records the points of its provider. While the
+/// native tracking service runs it is the one collector (it keeps going with the app closed, buffers and uploads);
+/// the free provider's geolocator stream then still feeds the screen (last point, visit suggestions) but its points
+/// are not stored, or the route got every position twice and zig-zagged between the two. Only when the native
+/// service is not running (or unknown: no native side, tests) does the app record, as the fallback. The paid SDK
+/// is its own collector and always records.
+bool appRecordsPoints({required String? providerId, required bool? nativeRunning}) => providerId != 'free' || nativeRunning != true;
+
 /// Test / demo provider: points are pushed by hand.
 class FakeTrackingProvider implements TrackingProvider {
   FakeTrackingProvider({this.id = 'free', this.isAvailable = true});

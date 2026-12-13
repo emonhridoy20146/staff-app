@@ -61,17 +61,214 @@ class LocationTrackingService : Service() {
         private const val PREF_WAITING = "waiting_sync"
         private const val PREF_LABELS = "status_labels"
 
-        /** [reason] goes into `service_started.reason` (duty_start, app_open, wake, boot, …). */
-        fun start(context: Context, title: String, text: String, reason: String? = null) {
+        /** FR-M-141: batches (or single points) the server refused for good (400), kept with the reason, never
+         *  retried and never deleted without a trace (JSON lines: the buffered point plus `_why`). */
+        const val REJECTED_FILE = "native_location_points_rejected.jsonl"
+        /** FR-M-141 (M2): the batch being sent right now; back into the buffer if the process dies mid-upload. */
+        private const val INFLIGHT_FILE = "native_location_points_inflight.jsonl"
+        /** FR-M-141 (M1): points the server refused as "not on duty yet" in this pass; back into the buffer after it. */
+        private const val DEFER_FILE = "native_location_points_deferred.jsonl"
+        /** FR-M-141 (M2): points the app has read but not yet confirmed as saved in its own database. */
+        private const val CLAIM_FILE = "native_location_points_claimed.jsonl"
+        /** FR-M-141: a short local log of what happened to points (dropped oldest, set aside). Last 200 lines. */
+        const val LOG_FILE = "native_tracking_log.txt"
+        private const val PREF_SET_ASIDE = "points_set_aside"
+        private const val PREF_DROPPED = "points_dropped"
+        private const val PREF_COUNTS_DATE = "points_counts_date"
+        /** FR-M-141 (M1): the business date for which the app said the work-in is on the server. */
+        private const val PREF_WORKIN_DATE = "workin_confirmed_date"
+        private const val PREF_HOLD_DATE = "workin_hold_date"
+        private const val PREF_HOLD_SINCE = "workin_hold_since_ms"
+
+        /**
+         * FR-M-141 (M2): one lock for every read or write of the point files — the service's location callback (main
+         * thread), its upload thread and MainActivity (the app importing points). Before, the upload read then
+         * emptied the file while a new point was appended unlocked, and that point was lost.
+         */
+        private val pointsLock = Any()
+
+        /** One upload pass at a time (timer, GPS back on, start, stop, the app's word may overlap). */
+        private val uploadLock = Any()
+
+        private fun linesOf(file: File): List<String> =
+            if (file.exists()) file.readLines().filter { it.isNotBlank() } else emptyList()
+
+        private fun writeLines(file: File, lines: List<String>) {
+            if (lines.isEmpty()) file.writeText("") else file.writeText(lines.joinToString("\n") + "\n")
+        }
+
+        private fun pointsFile(context: Context, name: String) = File(context.filesDir, name)
+
+        /** Appends one buffered point (JSON line). */
+        fun appendPoint(context: Context, line: String) {
+            synchronized(pointsLock) { pointsFile(context, POINTS_FILE).appendText(line + "\n") }
+        }
+
+        /**
+         * Puts orphaned points back at the head of the buffer: a batch in flight or deferred when the process died,
+         * and points the app claimed but never confirmed ([PointBuffer.claimStale]). Duplicates are possible (the
+         * server answers DUPLICATE), losses are not.
+         */
+        fun recoverPoints(context: Context) {
+            synchronized(pointsLock) {
+                val buffer = pointsFile(context, POINTS_FILE)
+                val inflight = pointsFile(context, INFLIGHT_FILE)
+                val deferred = pointsFile(context, DEFER_FILE)
+                val claim = pointsFile(context, CLAIM_FILE)
+                val claimBack = claim.exists() && PointBuffer.claimStale(claim.lastModified(), System.currentTimeMillis())
+                val back = linesOf(inflight) + linesOf(deferred) + (if (claimBack) linesOf(claim) else emptyList())
+                if (back.isNotEmpty()) writeLines(buffer, back + linesOf(buffer))
+                // Deleted only after the buffer holds them again.
+                inflight.delete()
+                deferred.delete()
+                if (claimBack) claim.delete()
+            }
+        }
+
+        /**
+         * FR-M-141 (M2): the app reads the buffered points without removing them: they move to [CLAIM_FILE], and stay
+         * there until the app confirms it saved them ([confirmClaim]). A claim not yet confirmed is handed out again.
+         */
+        fun claimPoints(context: Context): List<String> = synchronized(pointsLock) {
+            val claim = pointsFile(context, CLAIM_FILE)
+            val claimed = linesOf(claim)
+            if (claimed.isNotEmpty()) return claimed
+            val buffer = pointsFile(context, POINTS_FILE)
+            val lines = linesOf(buffer)
+            if (lines.isEmpty()) return emptyList()
+            writeLines(claim, lines)
+            writeLines(buffer, emptyList())
+            lines
+        }
+
+        /** The app saved the [count] claimed points in its own database: they leave the phone's native files. */
+        fun confirmClaim(context: Context, count: Int): Boolean = synchronized(pointsLock) {
+            val claim = pointsFile(context, CLAIM_FILE)
+            if (linesOf(claim).size != count) return false
+            claim.delete()
+            true
+        }
+
+        /** FR-M-141: what waits in the buffer, what was set aside and what was dropped today (for the Me card). */
+        fun bufferStats(context: Context): Map<String, Int> {
+            val buffered = synchronized(pointsLock) {
+                var n = 0
+                for (name in listOf(POINTS_FILE, INFLIGHT_FILE, DEFER_FILE, CLAIM_FILE)) {
+                    n += try { linesOf(pointsFile(context, name)).size } catch (_: Exception) { 0 }
+                }
+                n
+            }
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val today = PointBuffer.businessDate(System.currentTimeMillis())
+            val date = prefs.getString(PREF_COUNTS_DATE, null)
+            return mapOf(
+                "buffered" to buffered,
+                "setAside" to PointBuffer.countToday(prefs.getInt(PREF_SET_ASIDE, 0), date, today),
+                "dropped" to PointBuffer.countToday(prefs.getInt(PREF_DROPPED, 0), date, today),
+            )
+        }
+
+        /** Adds [n] to today's counter [key] (set aside / dropped). */
+        private fun addToCount(context: Context, key: String, n: Int) {
+            if (n <= 0) return
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val today = PointBuffer.businessDate(System.currentTimeMillis())
+            val date = prefs.getString(PREF_COUNTS_DATE, null)
+            val e = prefs.edit().putString(PREF_COUNTS_DATE, today)
+            for (k in listOf(PREF_SET_ASIDE, PREF_DROPPED)) {
+                val now = PointBuffer.countToday(prefs.getInt(k, 0), date, today)
+                e.putInt(k, if (k == key) now + n else now)
+            }
+            e.apply()
+        }
+
+        /** One line in the local log (and logcat): what happened to points, so nothing is lost without a trace. */
+        private fun log(context: Context, message: String) {
+            android.util.Log.w("LocationTracking", message)
+            try {
+                synchronized(pointsLock) {
+                    val file = pointsFile(context, LOG_FILE)
+                    writeLines(file, (linesOf(file) + "${nowIso()} $message").takeLast(200))
+                }
+            } catch (_: Exception) {}
+        }
+
+        /** FR-M-141: points refused for good go to [REJECTED_FILE] with the reason, counted (never retried). */
+        private fun setAside(context: Context, lines: List<String>, why: String) {
+            if (lines.isEmpty()) return
+            var overflow = 0
+            synchronized(pointsLock) {
+                val file = pointsFile(context, REJECTED_FILE)
+                val tagged = lines.map { line ->
+                    try {
+                        JSONObject(line).put("_why", why).toString()
+                    } catch (_: Exception) {
+                        JSONObject().put("raw", line).put("_why", why).toString()
+                    }
+                }
+                val (kept, dropped) = PointBuffer.capOldest(linesOf(file) + tagged)
+                writeLines(file, kept)
+                overflow = dropped
+            }
+            addToCount(context, PREF_SET_ASIDE, lines.size)
+            log(context, "set aside ${lines.size} point(s): $why")
+            if (overflow > 0) {
+                addToCount(context, PREF_DROPPED, overflow)
+                log(context, "set-aside file full: dropped the $overflow oldest set-aside point(s)")
+            }
+        }
+
+        /** After an upload could not happen: at most [PointBuffer.MAX_POINTS_KEPT] points stay, the oldest go (counted). */
+        private fun capBuffer(context: Context) {
+            var dropped = 0
+            synchronized(pointsLock) {
+                val file = pointsFile(context, POINTS_FILE)
+                val lines = linesOf(file)
+                if (PointBuffer.overflow(lines.size) > 0) {
+                    val (kept, n) = PointBuffer.capOldest(lines)
+                    writeLines(file, kept)
+                    dropped = n
+                }
+            }
+            if (dropped == 0) return
+            addToCount(context, PREF_DROPPED, dropped)
+            log(context, "buffer full after failed uploads: dropped the $dropped oldest point(s)")
+        }
+
+        /**
+         * FR-M-141 (M1): the app says the day's work-in is on the server ([date] = its business date; null = not yet,
+         * e.g. duty ended or a break began). Until then the service keeps points on the phone (at most
+         * [PointBuffer.WORK_IN_HOLD_MAX_MS]); when it comes, they go at once.
+         */
+        fun setWorkInConfirmed(context: Context, date: String?) {
+            val e = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            if (date == null) e.remove(PREF_WORKIN_DATE) else e.putString(PREF_WORKIN_DATE, date)
+            e.apply()
+            val s = instance ?: return
+            if (date != null) Thread { s.uploadBufferedPoints() }.start()
+        }
+
+        /**
+         * [reason] goes into `service_started.reason` (duty_start, app_open, wake, boot, …). False when Android refused
+         * the start (L4: a foreground start from the background on Android 12+, or without the location permission on
+         * 14+, throws): recorded as `service_stopped` instead of crashing the app or the boot receiver.
+         */
+        fun start(context: Context, title: String, text: String, reason: String? = null): Boolean {
             val intent = Intent(context, LocationTrackingService::class.java).apply {
                 putExtra("title", title)
                 putExtra("text", text)
                 if (reason != null) putExtra("reason", reason)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+                true
+            } catch (e: Exception) {
+                recordState(context, currentStateEvent(context, TrackingStates.SERVICE_STOPPED, "start refused: ${e.javaClass.simpleName}"))
+                false
             }
         }
 
@@ -356,14 +553,25 @@ class LocationTrackingService : Service() {
         // FR-M-118: past the end of the shift (+3 h) the service does not start again, whoever asks (Android's sticky
         // restart included); a foreground start must still show its notification before it stops.
         if (!TrackingBootReceiver.isOnDuty(this)) {
-            startForegroundCompat(currentNotification())
+            try { startForegroundCompat(currentNotification()) } catch (_: Exception) {}
             stopForSelf()
             return START_NOT_STICKY
         }
         notifTitle = intent?.getStringExtra("title") ?: notifTitle
         notifText = intent?.getStringExtra("text") ?: notifText
 
-        startForegroundCompat(currentNotification())
+        // L4: Android 14+ refuses a location foreground service without the location permission (and 12+ one started
+        // from the background) with an exception; it crashed the app, at boot too. Now it is reported and the
+        // service stops cleanly; the app starts it again when it is opened.
+        try {
+            startForegroundCompat(currentNotification())
+        } catch (e: Exception) {
+            recordState(this, currentStateEvent(this, TrackingStates.SERVICE_STOPPED, "foreground start refused: ${e.javaClass.simpleName}"))
+            shiftEnded = true // not "stopped while on duty" by Android: it never ran
+            getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(PREF_RUNNING, false).apply()
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         val reason = TrackingStates.startReason(intent?.getStringExtra("reason"), intentWasNull = intent == null)
         if (!started) {
@@ -655,7 +863,15 @@ class LocationTrackingService : Service() {
         locationManager = null
     }
 
+    /** Time of the last GPS fix (`Location.time`), so a network fix around it can be left out (M3). */
+    private var lastGpsFixTimeMs: Long? = null
+
     private fun onFix(location: Location) {
+        // M3: one source at a time — a network fix next to a recent GPS fix only made the route zig-zag.
+        val isNetwork = location.provider == LocationManager.NETWORK_PROVIDER
+        if (!PointBuffer.keepFix(isNetwork, location.time, lastGpsFixTimeMs)) return
+        if (location.provider == LocationManager.GPS_PROVIDER) lastGpsFixTimeMs = location.time
+        val firstFix = lastPointAtMs == null
         lastPointAtMs = System.currentTimeMillis()
         val wasWeak = lastAccuracyM == null || lastAccuracyM!! > DutyStatus.WEAK_ACCURACY_M
         lastAccuracyM = if (location.hasAccuracy()) location.accuracy else null
@@ -668,6 +884,8 @@ class LocationTrackingService : Service() {
         }
         lastMock = mock
         writePoint(location)
+        // The office sees the staff member within seconds of the start, not after the first two-minute timer.
+        if (firstFix) Thread { uploadBufferedPoints() }.start()
     }
 
     /** One fresh fix (heartbeat point, wake push); GPS first, the network provider as well when it is on. */
@@ -693,51 +911,145 @@ class LocationTrackingService : Service() {
                 put("t", isoFormat.format(Date(location.time)))
                 put("lat", location.latitude)
                 put("lng", location.longitude)
-                put("acc", location.accuracy.toDouble())
+                // M3: no accuracy = absent, never 0.0 ("perfect"); see PointBuffer.wireAccuracy for the upload.
+                PointBuffer.bufferedAccuracy(location.hasAccuracy(), location.accuracy)?.let { put("acc", it) }
                 if (location.hasSpeed()) put("spd", location.speed.toDouble())
                 if (location.hasBearing()) put("hdg", location.bearing.toDouble())
                 if (location.hasAltitude()) put("alt", location.altitude)
                 @Suppress("DEPRECATION")
                 put("mock", if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) location.isMock else location.isFromMockProvider)
             }
-            val file = File(filesDir, POINTS_FILE)
-            file.appendText(json.toString() + "\n")
+            appendPoint(this, json.toString())
         } catch (_: Exception) {}
     }
 
-    private val uploadLock = Any()
-
-    /** One upload at a time (timer, GPS back on, start, stop may overlap). */
-    private fun uploadBufferedPoints() {
-        synchronized(uploadLock) { uploadOnce() }
+    /** One upload pass at a time ([uploadLock] is shared with every caller in this process). */
+    internal fun uploadBufferedPoints() {
+        synchronized(uploadLock) {
+            try {
+                uploadOnce()
+            } finally {
+                // Points deferred in this pass ("not on duty yet") go back into the buffer for the next one.
+                recoverPoints(this)
+            }
+        }
     }
 
+    /** Result of one request. */
+    private sealed class Sent {
+        /** 200: the indexes of the points the server refused, with the reason. */
+        class Ok(val refused: List<Refusal>) : Sent()
+        /** 400: the body is invalid; sending it again would fail again. */
+        object BadRequest : Sent()
+        /** Offline, a server error, a refused token: everything stays for the next pass. */
+        object Failed : Sent()
+    }
+
+    /** One entry of the 200 answer's `rejected[]`: index, reason and (field-api 1.96.0) `retry`, null when absent. */
+    private class Refusal(val index: Int, val reason: String, val retry: Boolean?)
+
+    private class Upload(val baseUrl: String, val token: String, val deviceId: String)
+
+    /**
+     * FR-M-141 (H2, M1, M2): sends the buffer in batches of at most [PointBuffer.MAX_POINTS_PER_UPLOAD] (the contract's
+     * limit; before, one request carried everything and a buffer over 500 points failed with 400 for the rest of the
+     * day). Each batch sits in [INFLIGHT_FILE] while it is out, so a killed process loses nothing. A batch answered 400
+     * is split once and a half refused again is set aside ([REJECTED_FILE], counted), never retried for ever. Points
+     * the server refuses as "not on duty yet" are kept and sent again later (bounded, [PointBuffer.onRefused]).
+     */
     private fun uploadOnce() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val apiBaseUrl = prefs.getString("api_base_url", null) ?: return
-        val deviceId = prefs.getString("device_id", null) ?: return
+        recoverPoints(this)
+        val apiBaseUrl = prefs.getString("api_base_url", null)
+        val deviceId = prefs.getString("device_id", null)
+        if (apiBaseUrl == null || deviceId == null) {
+            capBuffer(this)
+            return
+        }
         // FR-M-077: points go up only with the tracking token. None, or past its expiry: keep every point
         // buffered and ask (in the notification) for the app to be opened, which renews the token.
         val trackingToken = prefs.getString("tracking_token", null)
         val expiresAt = prefs.getLong("tracking_token_expires_at", 0L)
         if (trackingToken == null || (expiresAt > 0L && System.currentTimeMillis() >= expiresAt)) {
             setAuthFailed(true)
+            capBuffer(this)
             return
         }
-
-        val file = File(filesDir, POINTS_FILE)
-        val lines: List<String>
-        synchronized(this) {
-            lines = if (file.exists()) file.readLines().filter { it.isNotBlank() } else emptyList()
-            if (lines.isNotEmpty()) file.writeText("")
+        // M1: until the app says the day's work-in is on the server, points (and states) wait on the phone, else
+        // the server refuses them as OFF_DUTY. At most an hour, so nothing waits for ever.
+        val now = System.currentTimeMillis()
+        val today = PointBuffer.businessDate(now)
+        val holdSince = if (prefs.getString(PREF_HOLD_DATE, null) == today) prefs.getLong(PREF_HOLD_SINCE, 0L).takeIf { it > 0L } else null
+        if (PointBuffer.holdForWorkIn(prefs.getString(PREF_WORKIN_DATE, null), today, holdSince, now)) {
+            if (holdSince == null) prefs.edit().putString(PREF_HOLD_DATE, today).putLong(PREF_HOLD_SINCE, now).apply()
+            capBuffer(this)
+            return
         }
-        // FR-M-090: state events ride along (contract 1.58.0 `states`, at most 100 per request).
-        val allStates = takeStates(this)
-        val states = allStates.take(TrackingStates.MAX_EVENTS_PER_UPLOAD)
-        restoreStates(this, allStates.drop(TrackingStates.MAX_EVENTS_PER_UPLOAD))
-        if (lines.isEmpty() && states.isEmpty()) return
+        val up = Upload(apiBaseUrl, trackingToken, deviceId)
 
-        val pointsArray = JSONArray()
+        // FR-M-090: state events ride along with the first batch (contract 1.58.0 `states`, at most 100 per request).
+        val allStates = takeStates(this)
+        var states = allStates.take(TrackingStates.MAX_EVENTS_PER_UPLOAD)
+        restoreStates(this, allStates.drop(TrackingStates.MAX_EVENTS_PER_UPLOAD))
+
+        var batches = 0
+        while (batches < PointBuffer.MAX_BATCHES_PER_PASS) {
+            batches++
+            val batch = takeInflight(PointBuffer.MAX_POINTS_PER_UPLOAD)
+            if (batch.isEmpty() && states.isEmpty()) return
+            val points = parsePoints(batch)
+            if (points.isEmpty()) {
+                clearInflight()
+                // States alone go on /location/state; a 400 there would repeat for ever, so those are dropped.
+                if (states.isNotEmpty()) {
+                    when (post(up, emptyList(), states)) {
+                        is Sent.Failed -> restoreStates(this, states)
+                        else -> {}
+                    }
+                    states = emptyList()
+                }
+                if (batch.size < PointBuffer.MAX_POINTS_PER_UPLOAD) return
+                continue
+            }
+            when (val r = post(up, points, states)) {
+                is Sent.Ok -> {
+                    afterAnswer(points, r.refused)
+                    clearInflight()
+                }
+                is Sent.BadRequest -> {
+                    if (states.isNotEmpty()) {
+                        // The states may be what the server refused: they are dropped (as on /location/state) and the
+                        // same points go again on their own.
+                        states = emptyList()
+                        putInflightBack()
+                        continue
+                    }
+                    if (!sendRefusedBatch(up, points)) {
+                        putInflightBack()
+                        capBuffer(this)
+                        return
+                    }
+                    clearInflight()
+                }
+                is Sent.Failed -> {
+                    putInflightBack()
+                    restoreStates(this, states)
+                    capBuffer(this)
+                    return
+                }
+            }
+            states = emptyList()
+            if (batch.size < PointBuffer.MAX_POINTS_PER_UPLOAD) return
+        }
+    }
+
+    /** One point of a batch: the buffer line and the point as the contract wants it. */
+    private class Point(val line: String, val wire: JSONObject)
+
+    /** Turns buffer lines into contract points; a line that cannot be read is set aside (never dropped). */
+    private fun parsePoints(lines: List<String>): List<Point> {
+        val out = ArrayList<Point>(lines.size)
+        val unreadable = ArrayList<String>()
         for (line in lines) {
             try {
                 val p = JSONObject(line)
@@ -745,73 +1057,162 @@ class LocationTrackingService : Service() {
                     put("t", p.getString("t"))
                     put("lat", p.getDouble("lat"))
                     put("lng", p.getDouble("lng"))
-                    put("acc", p.getDouble("acc"))
+                    put("acc", PointBuffer.wireAccuracy(if (p.has("acc")) p.getDouble("acc") else null))
                     if (p.has("spd")) put("spd", p.getDouble("spd"))
                     if (p.has("hdg")) put("hdg", p.getDouble("hdg"))
                     if (p.has("alt")) put("alt", p.getDouble("alt"))
                     if (p.has("mock")) put("mock", p.getBoolean("mock"))
                 }
-                pointsArray.put(point)
-            } catch (_: Exception) {}
+                out.add(Point(line, point))
+            } catch (_: Exception) {
+                unreadable.add(line)
+            }
         }
+        if (unreadable.isNotEmpty()) {
+            setAside(this, unreadable, "UNREADABLE")
+            // The in-flight copy now holds only what is still to be sent.
+            setInflight(out.map { it.line })
+        }
+        return out
+    }
+
+    /**
+     * A batch the server answered 400 ([PointBuffer.onBadRequest]): split once in halves and each half sent on its
+     * own; a half refused again (or a single point) is set aside. False when a half could not be sent (offline):
+     * the in-flight copy then holds what is still to be sent.
+     */
+    private fun sendRefusedBatch(up: Upload, points: List<Point>): Boolean {
+        if (PointBuffer.onBadRequest(points.size, alreadySplit = false) == PointBuffer.BadBatch.SET_ASIDE) {
+            setAside(this, points.map { it.line }, "BAD_REQUEST")
+            return true
+        }
+        val (first, second) = PointBuffer.halves(points)
+        for ((i, half) in listOf(first, second).withIndex()) {
+            if (half.isEmpty()) continue
+            when (val r = post(up, half, emptyList())) {
+                is Sent.Ok -> afterAnswer(half, r.refused)
+                is Sent.BadRequest -> setAside(this, half.map { it.line }, "BAD_REQUEST")
+                is Sent.Failed -> return false
+            }
+            // What is left in flight: the halves not yet answered.
+            setInflight(if (i == 0) second.map { it.line } else emptyList())
+        }
+        return true
+    }
+
+    /** A 200 answer: refused points are done, kept for another try (deferred) or set aside ([PointBuffer.onRefused]). */
+    private fun afterAnswer(points: List<Point>, refused: List<Refusal>) {
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putLong(PREF_LAST_SENT_MS, System.currentTimeMillis()).apply()
+        handler.post { refreshNotification() }
+        val retry = ArrayList<String>()
+        val aside = HashMap<String, MutableList<String>>()
+        for (r in refused) {
+            val reason = r.reason
+            val p = points.getOrNull(r.index) ?: continue
+            val attempts = try { JSONObject(p.line).optInt("_r", 0) } catch (_: Exception) { 0 }
+            when (PointBuffer.onRefused(reason, r.retry, attempts)) {
+                PointBuffer.Refused.RETRY -> retry.add(try { JSONObject(p.line).put("_r", attempts + 1).toString() } catch (_: Exception) { p.line })
+                PointBuffer.Refused.SET_ASIDE -> aside.getOrPut(if (attempts > 0) "$reason after $attempts tries" else reason) { mutableListOf() }.add(p.line)
+                PointBuffer.Refused.DONE -> {}
+            }
+        }
+        if (retry.isNotEmpty()) {
+            synchronized(pointsLock) { File(filesDir, DEFER_FILE).appendText(retry.joinToString("\n") + "\n") }
+        }
+        for ((reason, lines) in aside) setAside(this, lines, reason)
+    }
+
+    /** Moves the oldest [max] points from the buffer to [INFLIGHT_FILE] (written first: a crash makes a duplicate, never a loss). */
+    private fun takeInflight(max: Int): List<String> = synchronized(pointsLock) {
+        val buffer = File(filesDir, POINTS_FILE)
+        val lines = linesOf(buffer)
+        val batch = PointBuffer.nextBatch(lines, max)
+        if (batch.isEmpty()) return emptyList()
+        writeLines(File(filesDir, INFLIGHT_FILE), batch)
+        writeLines(buffer, lines.drop(batch.size))
+        batch
+    }
+
+    private fun setInflight(lines: List<String>) {
+        synchronized(pointsLock) { writeLines(File(filesDir, INFLIGHT_FILE), lines) }
+    }
+
+    private fun clearInflight() {
+        synchronized(pointsLock) { File(filesDir, INFLIGHT_FILE).delete() }
+    }
+
+    /** The batch in flight goes back to the head of the buffer (then the in-flight copy is removed). */
+    private fun putInflightBack() {
+        synchronized(pointsLock) {
+            val inflight = File(filesDir, INFLIGHT_FILE)
+            val back = linesOf(inflight)
+            if (back.isNotEmpty()) {
+                val buffer = File(filesDir, POINTS_FILE)
+                writeLines(buffer, back + linesOf(buffer))
+            }
+            inflight.delete()
+        }
+    }
+
+    /** One request: points (with any states) on /location/points, states alone on /location/state. */
+    private fun post(up: Upload, points: List<Point>, states: List<String>): Sent {
         val statesArray = JSONArray()
         for (line in states) {
             try { statesArray.put(JSONObject(line)) } catch (_: Exception) {}
         }
-        if (pointsArray.length() == 0 && statesArray.length() == 0) return
-
-        // Points (with any states) on /location/points; states alone on /location/state (both take the tracking token).
-        val withPoints = pointsArray.length() > 0
+        val withPoints = points.isNotEmpty()
+        if (!withPoints && statesArray.length() == 0) return Sent.Ok(emptyList())
         val body = JSONObject().apply {
-            put("deviceId", deviceId)
+            put("deviceId", up.deviceId)
             if (withPoints) {
-                put("points", pointsArray)
+                put("points", JSONArray().apply { for (p in points) put(p.wire) })
                 if (statesArray.length() > 0) put("states", statesArray)
             } else {
                 put("events", statesArray)
             }
         }
-
-        fun putBack() {
-            synchronized(this) {
-                val existing = if (file.exists()) file.readLines().filter { it.isNotBlank() } else emptyList()
-                val restored = lines + existing
-                if (restored.isNotEmpty()) file.writeText(restored.joinToString("\n") + "\n")
-            }
-            restoreStates(this, states)
-        }
-
-        try {
+        return try {
             val request = Request.Builder()
-                .url(if (withPoints) "$apiBaseUrl/location/points" else "$apiBaseUrl/location/state")
+                .url(if (withPoints) "${up.baseUrl}/location/points" else "${up.baseUrl}/location/state")
                 // Contract 1.49.0 / 1.58.0 (field-api ADR-067, ADR-076): the tracking scheme, accepted only by these routes.
-                .addHeader("Authorization", "Tracking $trackingToken")
+                .addHeader("Authorization", "Tracking ${up.token}")
                 .addHeader("Content-Type", "application/json")
                 .post(body.toString().toRequestBody("application/json".toMediaType()))
                 .build()
-
-            val response = httpClient.newCall(request).execute()
-            if (response.isSuccessful) {
-                response.close()
-                setAuthFailed(false)
-                if (withPoints) {
-                    // FR-M-132: "last sent" in the notification.
-                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putLong(PREF_LAST_SENT_MS, System.currentTimeMillis()).apply()
-                    handler.post { refreshNotification() }
+            httpClient.newCall(request).execute().use { response ->
+                val code = response.code
+                when {
+                    response.isSuccessful -> {
+                        setAuthFailed(false)
+                        Sent.Ok(if (withPoints) refusedOf(response.body?.string()) else emptyList())
+                    }
+                    // Refused token (401 TRACKING_TOKEN_INVALID / _EXPIRED; never refreshed here): points stay buffered
+                    // and the notification asks to open the app, which issues a new one.
+                    code == 401 || code == 403 -> {
+                        setAuthFailed(true)
+                        Sent.Failed
+                    }
+                    code == 400 -> Sent.BadRequest
+                    else -> Sent.Failed
                 }
-                return
             }
-
-            val code = response.code
-            response.close()
-            // Refused token (401 TRACKING_TOKEN_INVALID / _EXPIRED; never refreshed here): points stay buffered
-            // and the notification asks to open the app, which issues a new one.
-            if (code == 401 || code == 403) setAuthFailed(true)
-            // 400 on states alone would repeat for ever: those are dropped (points are never dropped here).
-            if (code == 400 && !withPoints) return
-            putBack()
         } catch (_: Exception) {
-            putBack()
+            Sent.Failed
+        }
+    }
+
+    /** `rejected[]` of the 200 answer (contract `ingestPoints`): index, reason, `retry`. An unreadable answer = none refused. */
+    private fun refusedOf(body: String?): List<Refusal> {
+        if (body.isNullOrBlank()) return emptyList()
+        return try {
+            val arr = JSONObject(body).optJSONArray("rejected") ?: return emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                if (!o.has("index")) null
+                else Refusal(o.getInt("index"), o.optString("reason", ""), if (o.has("retry")) o.optBoolean("retry", false) else null)
+            }
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 }

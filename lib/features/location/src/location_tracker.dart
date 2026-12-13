@@ -119,6 +119,15 @@ class LocationTracker {
 
   bool get isRunning => _provider?.isRunning ?? false;
 
+  /// Whether the native tracking service runs (null: unknown, no native side). Read at start and every few minutes.
+  bool? _nativeRunning;
+
+  /// FR-M-141 (M3): whether points from the provider's stream are stored by the app (see [appRecordsPoints]).
+  bool get recordsPoints => appRecordsPoints(providerId: _provider?.id, nativeRunning: _nativeRunning);
+
+  /// The business date the native service was told the work-in is on the server for (FR-M-141, M1).
+  String? _workInConfirmedFor;
+
   /// Evaluates duty, flag and setting; starts / stops / switches provider.
   Future<void> reconcile({required bool onDuty}) async {
     final allowed = onDuty && _ref.read(accessProvider).flag('module.location') && _withinShift();
@@ -159,6 +168,8 @@ class LocationTracker {
       since: _ref.read(todayAttendanceProvider).value?.firstIn,
       labels: dutyNoticeLabels(l, _ref.read(fmtProvider).digits),
     );
+    // M3: not awaited, so starting keeps its timing (the timers below are made before anything else can interleave).
+    unawaited(NativeTrackingService.probeRunning().then((v) => _nativeRunning = v));
     try {
       await provider.start(_profile!, notificationTitle: l.trackingNotificationTitle, notificationText: l.trackingNotificationText);
     } catch (_) {
@@ -236,6 +247,8 @@ class LocationTracker {
   }
 
   Future<void> _everyFewMinutes() async {
+    // M3: the native service may have been stopped by Android; the app then records again (and stops when it is back).
+    if (_wantRunning) _nativeRunning = await NativeTrackingService.probeRunning();
     try {
       await ensureRecentPoint();
     } catch (_) {}
@@ -314,6 +327,7 @@ class LocationTracker {
 
   Future<void> stop() async {
     _trackingDay = null;
+    _workInConfirmedFor = null;
     _uploadTimer?.cancel();
     _heartbeatTimer?.cancel();
     _uploadTimer = null;
@@ -337,25 +351,34 @@ class LocationTracker {
     }
   }
 
-  /// Reads location points that the native Android service collected while
-  /// Flutter was not running, and inserts them into the drift location queue.
-  Future<void> _importBufferedPoints() async {
+  /// Reads location points that the native Android service buffered and inserts them into the drift location queue.
+  ///
+  /// FR-M-141 (M2): all of them in one transaction, and only then the native side is told to remove exactly those
+  /// ([NativeTrackingService.clearBufferedPoints]). Before, the native file was emptied when it was read, so a
+  /// failure or the app dying halfway lost the points. Now a failure leaves them on the native side (read again
+  /// next time); at worst a point is saved twice, and the server answers DUPLICATE.
+  Future<void> importBufferedPoints() async {
     try {
       final points = await NativeTrackingService.readBufferedPoints();
       if (points.isEmpty) return;
-      for (final p in points) {
-        await _db.into(_db.locationQueue).insert(LocationQueueCompanion.insert(
-              t: DateTime.parse(p['t'] as String),
-              lat: (p['lat'] as num).toDouble(),
-              lng: (p['lng'] as num).toDouble(),
-              acc: (p['acc'] as num).toDouble(),
-              spd: Value((p['spd'] as num?)?.toDouble()),
-              hdg: Value((p['hdg'] as num?)?.toDouble()),
-              alt: Value((p['alt'] as num?)?.toDouble()),
-              mock: Value(p['mock'] as bool? ?? false),
-            ));
-      }
+      await _db.transaction(() async {
+        for (final p in points) {
+          await _db.into(_db.locationQueue).insert(nativePointRow(p));
+        }
+      });
+      await NativeTrackingService.clearBufferedPoints(points.length);
     } catch (_) {}
+  }
+
+  Future<void> _importBufferedPoints() => importBufferedPoints();
+
+  /// FR-M-141 (M1): once no attendance event is unsent, the day's work-in is on the server: the native service may
+  /// send its points (it keeps them until then, else the server refuses them as OFF_DUTY). Said once per day.
+  Future<void> _confirmWorkIn() async {
+    if (!_wantRunning) return;
+    final day = _clock.businessDate();
+    if (_workInConfirmedFor == day) return;
+    if (await NativeTrackingService.confirmWorkIn(day) == true) _workInConfirmedFor = day;
   }
 
   Future<void> _tick() async {
@@ -382,18 +405,22 @@ class LocationTracker {
     // A rough fix is sent (live map) but never becomes the reference for speed or dwell.
     final firstPoint = _ref.read(trackingStatusProvider).lastPointAt == null;
     if (!rough) _prev = p;
-    await _db.into(_db.locationQueue).insert(LocationQueueCompanion.insert(
-          t: p.t,
-          lat: p.lat,
-          lng: p.lng,
-          acc: p.acc,
-          spd: Value(speed),
-          hdg: Value(p.hdg),
-          alt: Value(p.alt),
-          act: Value(act.wire),
-          mock: Value(p.mock),
-        ));
-    await _enforceCap();
+    // FR-M-141 (M3): while the native service runs it is the one collector; this point only feeds the screen.
+    final record = recordsPoints;
+    if (record) {
+      await _db.into(_db.locationQueue).insert(LocationQueueCompanion.insert(
+            t: p.t,
+            lat: p.lat,
+            lng: p.lng,
+            acc: p.acc,
+            spd: Value(speed),
+            hdg: Value(p.hdg),
+            alt: Value(p.alt),
+            act: Value(act.wire),
+            mock: Value(p.mock),
+          ));
+      await _enforceCap();
+    }
     _ref.read(trackingStatusProvider.notifier).state = _ref.read(trackingStatusProvider).copyWith(lastPointAt: p.t);
 
     final next = profileFor(act, _config);
@@ -402,7 +429,7 @@ class LocationTracker {
       await _provider?.updateProfile(next);
     }
     if (!rough) await _checkDwell(p);
-    if (firstPoint || await pendingCount() >= uploadBatchTrigger) unawaited(uploadPending());
+    if (firstPoint || (record && await pendingCount() >= uploadBatchTrigger)) unawaited(uploadPending());
   }
 
   double _speedBetween(RawLocation a, RawLocation b) {
@@ -441,6 +468,7 @@ class LocationTracker {
   Future<void> uploadPending() async {
     if (_uploading) return;
     if (await _ref.read(outboxReaderProvider).hasUnsentOf('attendance_event')) return;
+    unawaited(_confirmWorkIn());
     _uploading = true;
     try {
       final api = _ref.read(fieldApiProvider);
@@ -525,6 +553,19 @@ class LocationTracker {
   }
 }
 
+/// FR-M-141: one point of the native buffer as a queue row. A point without `acc` (the fix had none) gets
+/// [unknownAccuracyM]: rough, never "perfect" 0.0.
+LocationQueueCompanion nativePointRow(Map<String, dynamic> p) => LocationQueueCompanion.insert(
+      t: DateTime.parse(p['t'] as String),
+      lat: (p['lat'] as num).toDouble(),
+      lng: (p['lng'] as num).toDouble(),
+      acc: (p['acc'] as num?)?.toDouble() ?? unknownAccuracyM,
+      spd: Value((p['spd'] as num?)?.toDouble()),
+      hdg: Value((p['hdg'] as num?)?.toDouble()),
+      alt: Value((p['alt'] as num?)?.toDouble()),
+      mock: Value(p['mock'] as bool? ?? false),
+    );
+
 /// `LocationPoint` wire shape.
 Json pointJson(LocationPointRow r) => {
       't': r.t.toUtc().toIso8601String(),
@@ -559,14 +600,23 @@ Map<String, String> dutyNoticeLabels(AppLocalizations l, DigitStyle digits) => {
       'digits': digits == DigitStyle.bangla ? 'bn' : 'latin',
     };
 
+/// FR-M-141 (GPS audit 2026-12-13, CLAUDE.md §2.6): whether location may be collected now. On duty yes; on a break
+/// only when the office set `location.trackDuringBreak` (default off); otherwise never. Before, a break counted as
+/// duty and the phone kept collecting GPS at lunch.
+bool trackingWanted(DayStatus? status, {required bool trackDuringBreak}) =>
+    status == DayStatus.onDuty || (status == DayStatus.onBreak && trackDuringBreak);
+
+/// Whether the current break pauses tracking (the Me card says so instead of "off").
+bool pausedForBreak(DayStatus? status, {required bool trackDuringBreak}) => status == DayStatus.onBreak && !trackDuringBreak;
+
 /// Background wiring: re-evaluate whenever duty status, flags or settings
 /// change. Watched by the app root.
 final locationBackgroundProvider = Provider<void>((ref) {
   final tracker = ref.watch(locationTrackerProvider);
-  bool onDuty() {
-    final s = ref.read(todayAttendanceProvider).value?.status;
-    return s == DayStatus.onDuty || s == DayStatus.onBreak;
-  }
+  bool onDuty() => trackingWanted(
+        ref.read(todayAttendanceProvider).value?.status,
+        trackDuringBreak: ref.read(serverSettingsProvider)['location.trackDuringBreak'] == true,
+      );
 
   // While today's attendance is still loading (app start) nothing is decided: before, the first evaluation saw
   // "not on duty", stopped the native service and dropped its token, only to start both again a moment later.
@@ -606,4 +656,11 @@ final pendingPointsProvider = StreamProvider<int>((ref) {
   final db = ref.watch(databaseProvider);
   final c = db.locationQueue.id.count();
   return (db.selectOnly(db.locationQueue)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+});
+
+/// FR-M-141 (H2): the native buffer's counts for the Me card (waiting, set aside today, dropped today). Read again
+/// with every new point while the card is shown; none when unknown (no native side).
+final trackingBufferStatsProvider = FutureProvider.autoDispose<TrackingBufferStats>((ref) async {
+  ref.watch(trackingStatusProvider);
+  return await NativeTrackingService.bufferStats() ?? TrackingBufferStats.none;
 });

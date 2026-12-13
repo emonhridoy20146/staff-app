@@ -8542,4 +8542,34 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get errorLocalReadBody => 'ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।';
+
+  @override
+  String get trackingPausedBreak => 'বিরতি — লোকেশন বন্ধ। বিরতি শেষ হলে আবার চালু হবে।';
+
+  @override
+  String trackBufWaiting(String n) {
+    return 'ফোনে পাঠানোর অপেক্ষায় আছে $nটি লোকেশন';
+  }
+
+  @override
+  String trackBufSetAside(String n) {
+    return 'আজ সার্ভার $nটি লোকেশন নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে';
+  }
+
+  @override
+  String trackBufDropped(String n) {
+    return 'আজ না-পাঠানো লোকেশন খুব বেশি জমে যাওয়ায় সবচেয়ে পুরোনো $nটি বাদ গেছে';
+  }
+
+  @override
+  String get oemGuideTranssionName => 'Tecno / Infinix / itel (HiOS, XOS)';
+
+  @override
+  String get oemGuideTranssionStep1 => 'Phone Master অ্যাপ → Auto-start management (অটো-স্টার্ট) → এই অ্যাপ চালু করুন';
+
+  @override
+  String get oemGuideTranssionStep2 => 'সেটিংস → Apps → [এই অ্যাপ] → Battery → No restrictions (বা Allow background activity)';
+
+  @override
+  String get oemGuideTranssionStep3 => 'সাম্প্রতিক অ্যাপ (Recent) খুলুন → এই অ্যাপের কার্ড নিচে টেনে লক (তালা) করুন';
 }

@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/location/tracking/native_tracking_service.dart' show TrackingBufferStats;
+import '../../../core/providers.dart' show serverSettingsProvider;
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../attendance/attendance.dart' show todayAttendanceProvider;
 import 'location_tracker.dart';
 import 'tracking_health.dart';
 import 'tracking_setup_screen.dart';
@@ -69,6 +72,7 @@ class TrackingStatusCard extends ConsumerWidget {
     final sem = context.semanticColors;
     final s = ref.watch(trackingStatusProvider);
     final pending = ref.watch(pendingPointsProvider).value ?? 0;
+    final buffer = ref.watch(trackingBufferStatsProvider).value ?? TrackingBufferStats.none;
     final provider = s.providerId == 'paid' ? l.trackingProviderPaid : l.trackingProviderFree;
     final tone = s.running ? sem.success : sem.info;
     return AppCard(
@@ -81,7 +85,16 @@ class TrackingStatusCard extends ConsumerWidget {
             Expanded(child: Text(l.trackingTitle, style: t.titleMedium)),
           ]),
           const SizedBox(height: Space.s8),
-          Text(s.running ? l.trackingOn(provider) : l.trackingOff, style: t.bodyLarge),
+          Text(
+            s.running
+                ? l.trackingOn(provider)
+                // FR-M-141: a break pauses tracking; say so rather than "off".
+                : pausedForBreak(ref.watch(todayAttendanceProvider).value?.status, trackDuringBreak: ref.watch(serverSettingsProvider)['location.trackDuringBreak'] == true)
+                    ? l.trackingPausedBreak
+                    : l.trackingOff,
+            key: const Key('tracking-state-line'),
+            style: t.bodyLarge,
+          ),
           if (s.lastPointAt != null) ...[
             const SizedBox(height: Space.s4),
             Text(l.trackingLastPoint(f.time(s.lastPointAt!)), style: t.bodyMedium),
@@ -89,6 +102,19 @@ class TrackingStatusCard extends ConsumerWidget {
           if (pending > 0) ...[
             const SizedBox(height: Space.s4),
             Text(l.trackingPending(f.num(pending)), style: t.bodyMedium),
+          ],
+          // FR-M-141 (H2): what the native service holds, in plain words, only when there is something to say.
+          if (buffer.buffered > 0) ...[
+            const SizedBox(height: Space.s4),
+            Text(l.trackBufWaiting(f.num(buffer.buffered)), key: const Key('tracking-buffer-waiting'), style: t.bodyMedium),
+          ],
+          if (buffer.setAside > 0) ...[
+            const SizedBox(height: Space.s4),
+            Text(l.trackBufSetAside(f.num(buffer.setAside)), key: const Key('tracking-buffer-set-aside'), style: t.bodyMedium),
+          ],
+          if (buffer.dropped > 0) ...[
+            const SizedBox(height: Space.s4),
+            Text(l.trackBufDropped(f.num(buffer.dropped)), key: const Key('tracking-buffer-dropped'), style: t.bodyMedium),
           ],
           if (s.fellBack) ...[
             const SizedBox(height: Space.s12),

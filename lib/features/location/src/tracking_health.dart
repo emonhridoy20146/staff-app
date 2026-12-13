@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/location/tracking/native_tracking_service.dart';
+import '../../../core/providers.dart' show serverSettingsProvider;
 import '../../../core/permissions/permission_service.dart';
 import '../../attendance/attendance.dart';
 import 'location_tracker.dart';
@@ -71,10 +72,12 @@ final trackingProbeStateProvider = FutureProvider<DeviceTrackingProbe>((ref) asy
   return ref.watch(trackingProbeProvider).read();
 });
 
-bool _onDuty(Ref ref) {
-  final s = ref.watch(todayAttendanceProvider).value?.status;
-  return s == DayStatus.onDuty || s == DayStatus.onBreak;
-}
+/// Whether tracking should be running now: on duty, or on a break when the office tracks breaks (FR-M-141). A break
+/// that pauses tracking is not a problem.
+bool _onDuty(Ref ref) => trackingWanted(
+      ref.watch(todayAttendanceProvider).value?.status,
+      trackDuringBreak: ref.watch(serverSettingsProvider)['location.trackDuringBreak'] == true,
+    );
 
 final trackingOnDutyProvider = Provider<bool>(_onDuty);
 
