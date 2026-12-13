@@ -35,10 +35,21 @@ void main() {
     final c = await (db.select(db.customers)..where((t) => t.serverId.equals(cid))).getSingle();
     expect([c.openPromiseDate, c.openPromisePoisha], ['2026-11-20', 50000]);
     expect(await h.read(outboxReaderProvider).watchFailedCount().first, 1, reason: 'it is under Problems with its reason');
-    // Its reminder is cancelled; the earlier promise keeps its own.
+    // Its reminder is cancelled. The earlier promise lost its own when it was superseded (FR-M-127): it is set again,
+    // once.
     expect(h.reminders.scheduled.containsKey(reminderIdFor(refused.clientId)), isTrue, reason: 'scheduled when it was saved');
-    expect(await cancelRefusedPromiseReminders(db, h.reminders), 1);
+    expect(h.reminders.scheduled.containsKey(reminderIdFor(first.clientId)), isFalse, reason: 'cancelled when superseded');
+    var asked = 0;
+    ({String title, String body}) text(p, c) {
+      asked++;
+      return (title: 't', body: 'b');
+    }
+
+    expect(await cancelRefusedPromiseReminders(db, h.reminders, reminderText: text), 1);
     expect(h.reminders.scheduled.containsKey(reminderIdFor(refused.clientId)), isFalse);
+    expect(h.reminders.scheduled[reminderIdFor(first.clientId)], '2026-11-20');
+    await cancelRefusedPromiseReminders(db, h.reminders, reminderText: text);
+    expect(asked, 1, reason: 'set once, not after every sync');
     await h.dispose();
   });
 

@@ -82,7 +82,20 @@ class _FieldAppState extends ConsumerState<FieldApp> with WidgetsBindingObserver
       // A sync may have corrected the clock (server time), and with it the date.
       if (!s.running) _checkDay(sync: false);
       // FR-M-125: a promise the server refused does not remind anybody.
-      if (!s.running) unawaited(cancelRefusedPromiseReminders(ref.read(databaseProvider), ref.read(reminderSchedulerProvider)).catchError((Object _) => 0));
+      if (!s.running) {
+        final lang = ref.read(languageCodeProvider);
+        final l = lookupAppLocalizations(Locale(lang));
+        final f = ref.read(fmtProvider);
+        unawaited(cancelRefusedPromiseReminders(
+          ref.read(databaseProvider),
+          ref.read(reminderSchedulerProvider),
+          // FR-M-127: the reopened promise's reminder, worded as when it was saved.
+          reminderText: (p, c) => (
+            title: l.reminderTitle(c == null ? '' : (lang == 'en' ? (c.nameEn ?? c.nameBn) : c.nameBn)),
+            body: l.reminderBody(f.money(p.promisedAmountPoisha)),
+          ),
+        ).catchError((Object _) => 0));
+      }
       if (s.running || !s.online) return;
       unawaited(ref.read(mediaServiceProvider).uploadPending().catchError((Object _) {}));
       if (s.lastErrorCode != null || s.lastSuccessAt == null) return;
