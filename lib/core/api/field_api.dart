@@ -716,4 +716,40 @@ class FieldApi {
 
   /// `cancelTask` (task.manage): an open or waiting task is withdrawn.
   Future<Json> cancelTask(String id, {String? note}) => _call(() => _dio.post<dynamic>('/tasks/$id/cancel', data: {'note': ?note}), (d) => d as Json);
+
+  // ── Staff requests, the office's side (contract 1.48.0, FR-M-136) — online only, the Admin tab.
+
+  /// `listRequests` (request.view: the branches in scope): newest first, with `counts` per status for the same filters
+  /// without `status`. [status] is one value or several joined by commas; [assigneeId] may be `me`.
+  Future<Json> listRequests({String? status, String? queue, String? assigneeId, String? branchId, String? q, String? from, String? to, String? cursor, int limit = 50}) => _call(
+        () => _dio.get<dynamic>('/requests', queryParameters: {
+          'status': ?status, 'queue': ?queue, 'assigneeId': ?assigneeId, 'branchId': ?branchId, 'q': ?q, 'from': ?from, 'to': ?to, 'cursor': ?cursor, 'limit': limit, //
+        }),
+        (d) => d as Json,
+      );
+
+  /// `getRequest`: one request with its full timeline (out of scope is 404).
+  Future<Json> getRequest(String id) => _call(() => _dio.get<dynamic>('/requests/$id'), (d) => d as Json);
+
+  /// `commentRequest`: idempotent by [clientId] (a retry sends the same one and the server keeps one comment).
+  Future<Json> commentRequest(String id, {required String clientId, required String text}) =>
+      _call(() => _dio.post<dynamic>('/requests/$id/comment', data: {'clientId': clientId, 'text': text}), (d) => d as Json);
+
+  /// `forwardRequest` (request.manage): to a queue (`area_manager` / `super_admin`) or a person, with a note. Exactly one
+  /// of [queue] / [userId].
+  Future<Json> forwardRequest(String id, {String? queue, String? userId, required String note}) {
+    assert((queue == null) != (userId == null), 'exactly one of queue / userId');
+    return _call(() => _dio.post<dynamic>('/requests/$id/forward', data: {'queue': ?queue, 'userId': ?userId, 'note': note}), (d) => d as Json);
+  }
+
+  /// `assignRequest` (request.manage): give it to a person; status in_progress.
+  Future<Json> assignRequest(String id, {required String userId, String? note}) =>
+      _call(() => _dio.post<dynamic>('/requests/$id/assign', data: {'userId': userId, 'note': ?note}), (d) => d as Json);
+
+  /// `resolveRequest` (request.manage or the assignee): a note is required.
+  Future<Json> resolveRequest(String id, {required String note}) =>
+      _call(() => _dio.post<dynamic>('/requests/$id/resolve', data: {'note': note}), (d) => d as Json);
+
+  /// `closeRequest` (request.manage or the creator): the note is optional.
+  Future<Json> closeRequest(String id, {String? note}) => _call(() => _dio.post<dynamic>('/requests/$id/close', data: {'note': ?note}), (d) => d as Json);
 }

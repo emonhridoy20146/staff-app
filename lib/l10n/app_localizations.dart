@@ -14203,6 +14203,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write a reason of at least 5 characters.'**
   String get adminRuleReasonRequired;
+
+  /// No description provided for @adminRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff requests'**
+  String get adminRequestsTitle;
+
+  /// No description provided for @adminRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See and settle what staff ask, report or complain about'**
+  String get adminRequestsHint;
+
+  /// No description provided for @adminRequestTabAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs action'**
+  String get adminRequestTabAction;
+
+  /// No description provided for @adminRequestTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to me'**
+  String get adminRequestTabMine;
+
+  /// No description provided for @adminRequestAge.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} ago'**
+  String adminRequestAge(String age);
+
+  /// No description provided for @adminRequestFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get adminRequestFromLabel;
+
+  /// No description provided for @adminRequestBranchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get adminRequestBranchLabel;
+
+  /// No description provided for @adminRequestWithLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'With now'**
+  String get adminRequestWithLabel;
+
+  /// No description provided for @adminRequestSentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get adminRequestSentLabel;
+
+  /// No description provided for @adminRequestResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution note'**
+  String get adminRequestResolution;
+
+  /// No description provided for @adminRequestViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see it and comment only.'**
+  String get adminRequestViewOnly;
+
+  /// No description provided for @adminRequestSuperAdminLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'This is at super admin level; only they can act on it.'**
+  String get adminRequestSuperAdminLevel;
+
+  /// No description provided for @adminRequestAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign'**
+  String get adminRequestAssign;
+
+  /// No description provided for @adminRequestAssignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this request to {name}?'**
+  String adminRequestAssignTitle(String name);
+
+  /// No description provided for @adminRequestAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Request assigned'**
+  String get adminRequestAssigned;
+
+  /// No description provided for @adminRequestForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get adminRequestForward;
+
+  /// No description provided for @adminRequestForwardTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward to'**
+  String get adminRequestForwardTo;
+
+  /// No description provided for @adminRequestForwardPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'A person'**
+  String get adminRequestForwardPerson;
+
+  /// No description provided for @adminRequestForwardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward to {to}?'**
+  String adminRequestForwardTitle(String to);
+
+  /// No description provided for @adminRequestForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Request forwarded'**
+  String get adminRequestForwarded;
+
+  /// No description provided for @adminRequestResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve'**
+  String get adminRequestResolve;
+
+  /// No description provided for @adminRequestResolveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this request resolved?'**
+  String get adminRequestResolveTitle;
+
+  /// No description provided for @adminRequestResolveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what was done. The sender sees it.'**
+  String get adminRequestResolveHelp;
+
+  /// No description provided for @adminRequestResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Request resolved'**
+  String get adminRequestResolved;
+
+  /// No description provided for @adminRequestClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get adminRequestClose;
+
+  /// No description provided for @adminRequestCloseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this request?'**
+  String get adminRequestCloseTitle;
+
+  /// No description provided for @adminRequestCloseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A closed request takes no comments. It can be reopened if needed.'**
+  String get adminRequestCloseHelp;
+
+  /// No description provided for @adminRequestClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Request closed'**
+  String get adminRequestClosed;
+
+  /// No description provided for @adminRequestReopenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why you reopen it. It goes back to where it was.'**
+  String get adminRequestReopenHelp;
+
+  /// No description provided for @adminRequestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get adminRequestNote;
+
+  /// No description provided for @adminRequestNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note (up to 1000 characters)'**
+  String get adminRequestNoteRequired;
+
+  /// No description provided for @adminRequestCommented.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment sent'**
+  String get adminRequestCommented;
+
+  /// No description provided for @adminRequestPickPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get adminRequestPickPerson;
+
+  /// No description provided for @adminRequestNoPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody found'**
+  String get adminRequestNoPeople;
+
+  /// No description provided for @adminRuleRequestClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The request is closed.'**
+  String get adminRuleRequestClosed;
+
+  /// No description provided for @adminRuleRequestResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was already resolved.'**
+  String get adminRuleRequestResolved;
+
+  /// No description provided for @adminRuleRequestOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The request is still open; it need not be reopened.'**
+  String get adminRuleRequestOpen;
+
+  /// No description provided for @adminRuleRequestTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'This person cannot take requests: inactive, or does not work with requests.'**
+  String get adminRuleRequestTarget;
 }
 
 class _AppLocalizationsDelegate

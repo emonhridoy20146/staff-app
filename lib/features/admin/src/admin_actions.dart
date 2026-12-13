@@ -13,7 +13,9 @@ import 'admin_widgets.dart';
 /// server needs one, and nothing is sent before the admin confirms.
 
 /// Asks for a confirmation, with a reason field when [reasonRequired]. Returns the reason ('' without a field) or
-/// null when cancelled. [details] are shown above the field (amount, customer, person, dates).
+/// null when cancelled. [details] are shown above the field (amount, customer, person, dates). [reasonOptional] shows
+/// the field without requiring it; [reasonLabel], [reasonError], [reasonValid] and [reasonMax] fit it to a note that
+/// is not an override reason (FR-M-136: a request's note is 1–1000 characters).
 Future<String?> askDecision(
   BuildContext context, {
   required String title,
@@ -21,20 +23,52 @@ Future<String?> askDecision(
   required String confirmLabel,
   bool reasonRequired = false,
   bool danger = false,
+  bool reasonOptional = false,
+  String? reasonLabel,
+  String? reasonError,
+  bool Function(String reason) reasonValid = actionReasonValid,
+  int reasonMax = 500,
 }) {
   return showDialog<String>(
     context: context,
-    builder: (c) => _DecisionDialog(title: title, details: details, confirmLabel: confirmLabel, reasonRequired: reasonRequired, danger: danger),
+    builder: (c) => _DecisionDialog(
+      title: title,
+      details: details,
+      confirmLabel: confirmLabel,
+      reasonRequired: reasonRequired,
+      danger: danger,
+      reasonOptional: reasonOptional,
+      reasonLabel: reasonLabel,
+      reasonError: reasonError,
+      reasonValid: reasonValid,
+      reasonMax: reasonMax,
+    ),
   );
 }
 
 class _DecisionDialog extends StatefulWidget {
-  const _DecisionDialog({required this.title, required this.details, required this.confirmLabel, required this.reasonRequired, required this.danger});
+  const _DecisionDialog({
+    required this.title,
+    required this.details,
+    required this.confirmLabel,
+    required this.reasonRequired,
+    required this.danger,
+    required this.reasonOptional,
+    required this.reasonLabel,
+    required this.reasonError,
+    required this.reasonValid,
+    required this.reasonMax,
+  });
   final String title;
   final List<String> details;
   final String confirmLabel;
   final bool reasonRequired;
   final bool danger;
+  final bool reasonOptional;
+  final String? reasonLabel;
+  final String? reasonError;
+  final bool Function(String reason) reasonValid;
+  final int reasonMax;
 
   @override
   State<_DecisionDialog> createState() => _DecisionDialogState();
@@ -51,7 +85,7 @@ class _DecisionDialogState extends State<_DecisionDialog> {
   }
 
   void _confirm() {
-    if (widget.reasonRequired && !actionReasonValid(_reason.text)) {
+    if (widget.reasonRequired && !widget.reasonValid(_reason.text)) {
       setState(() => _error = true);
       return;
     }
@@ -67,18 +101,22 @@ class _DecisionDialogState extends State<_DecisionDialog> {
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final d in widget.details) Padding(padding: const EdgeInsets.only(bottom: Space.s4), child: Text(d, key: const Key('admin-decision-detail'))),
-          if (widget.reasonRequired) ...[
+          if (widget.reasonRequired || widget.reasonOptional) ...[
             const SizedBox(height: Space.s8),
             TextField(
               key: const Key('admin-decision-reason'),
               controller: _reason,
               minLines: 2,
               maxLines: 4,
-              maxLength: 500,
+              maxLength: widget.reasonMax,
               onChanged: (_) {
-                if (_error) setState(() => _error = !actionReasonValid(_reason.text));
+                if (_error) setState(() => _error = !widget.reasonValid(_reason.text));
               },
-              decoration: InputDecoration(labelText: l.adminOverrideReason, errorText: _error ? l.adminOverrideReasonError : null, border: const OutlineInputBorder()),
+              decoration: InputDecoration(
+                labelText: widget.reasonLabel ?? l.adminOverrideReason,
+                errorText: _error ? (widget.reasonError ?? l.adminOverrideReasonError) : null,
+                border: const OutlineInputBorder(),
+              ),
             ),
           ],
         ]),
@@ -140,6 +178,11 @@ String adminActionFailureText(AppLocalizations l, AdminFailure f) => switch ((f.
       (AdminError.refused, 'TASK_INVALID_ASSIGNEE') => l.adminRuleTaskAssignee,
       (AdminError.refused, 'TASK_DUE_IN_PAST') => l.adminRuleTaskDuePast,
       (AdminError.refused, 'REASON_REQUIRED') => l.adminRuleReasonRequired,
+      // Staff requests (FR-M-136, contract 1.48.0).
+      (AdminError.refused, 'REQUEST_CLOSED') => l.adminRuleRequestClosed,
+      (AdminError.refused, 'REQUEST_RESOLVED') => l.adminRuleRequestResolved,
+      (AdminError.refused, 'REQUEST_OPEN') => l.adminRuleRequestOpen,
+      (AdminError.refused, 'REQUEST_INVALID_TARGET') => l.adminRuleRequestTarget,
       (AdminError.refused, final String rule) => l.adminRuleRefused(f.message ?? rule),
       // An action, not a load: nothing was changed.
       (AdminError.refused, _) || (AdminError.failed, _) => l.adminActionFailed,

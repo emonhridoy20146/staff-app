@@ -8187,4 +8187,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRuleReasonRequired => 'Write a reason of at least 5 characters.';
+
+  @override
+  String get adminRequestsTitle => 'Staff requests';
+
+  @override
+  String get adminRequestsHint => 'See and settle what staff ask, report or complain about';
+
+  @override
+  String get adminRequestTabAction => 'Needs action';
+
+  @override
+  String get adminRequestTabMine => 'Assigned to me';
+
+  @override
+  String adminRequestAge(String age) {
+    return '$age ago';
+  }
+
+  @override
+  String get adminRequestFromLabel => 'From';
+
+  @override
+  String get adminRequestBranchLabel => 'Branch';
+
+  @override
+  String get adminRequestWithLabel => 'With now';
+
+  @override
+  String get adminRequestSentLabel => 'Sent';
+
+  @override
+  String get adminRequestResolution => 'Resolution note';
+
+  @override
+  String get adminRequestViewOnly => 'You can see it and comment only.';
+
+  @override
+  String get adminRequestSuperAdminLevel => 'This is at super admin level; only they can act on it.';
+
+  @override
+  String get adminRequestAssign => 'Assign';
+
+  @override
+  String adminRequestAssignTitle(String name) {
+    return 'Give this request to $name?';
+  }
+
+  @override
+  String get adminRequestAssigned => 'Request assigned';
+
+  @override
+  String get adminRequestForward => 'Forward';
+
+  @override
+  String get adminRequestForwardTo => 'Forward to';
+
+  @override
+  String get adminRequestForwardPerson => 'A person';
+
+  @override
+  String adminRequestForwardTitle(String to) {
+    return 'Forward to $to?';
+  }
+
+  @override
+  String get adminRequestForwarded => 'Request forwarded';
+
+  @override
+  String get adminRequestResolve => 'Resolve';
+
+  @override
+  String get adminRequestResolveTitle => 'Mark this request resolved?';
+
+  @override
+  String get adminRequestResolveHelp => 'Write what was done. The sender sees it.';
+
+  @override
+  String get adminRequestResolved => 'Request resolved';
+
+  @override
+  String get adminRequestClose => 'Close';
+
+  @override
+  String get adminRequestCloseTitle => 'Close this request?';
+
+  @override
+  String get adminRequestCloseHelp => 'A closed request takes no comments. It can be reopened if needed.';
+
+  @override
+  String get adminRequestClosed => 'Request closed';
+
+  @override
+  String get adminRequestReopenHelp => 'Say why you reopen it. It goes back to where it was.';
+
+  @override
+  String get adminRequestNote => 'Note';
+
+  @override
+  String get adminRequestNoteRequired => 'Write a note (up to 1000 characters)';
+
+  @override
+  String get adminRequestCommented => 'Comment sent';
+
+  @override
+  String get adminRequestPickPerson => 'Choose a person';
+
+  @override
+  String get adminRequestNoPeople => 'Nobody found';
+
+  @override
+  String get adminRuleRequestClosed => 'The request is closed.';
+
+  @override
+  String get adminRuleRequestResolved => 'The request was already resolved.';
+
+  @override
+  String get adminRuleRequestOpen => 'The request is still open; it need not be reopened.';
+
+  @override
+  String get adminRuleRequestTarget => 'This person cannot take requests: inactive, or does not work with requests.';
 }

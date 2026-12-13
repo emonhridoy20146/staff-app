@@ -542,14 +542,181 @@ class FakeFieldApi implements HttpClientAdapter {
     return {'mutationId': mutationId, 'result': 'applied', 'entityId': id};
   }
 
-  /// POST /requests/{id}/reopen (1.48.0): the creator, a resolved or closed request, a note.
-  (int, Json) _reopenRequest(String id, Json body) {
-    final r = requests[id];
-    if (r == null) return (404, _problem(404, 'NOT_FOUND', 'No such request'));
-    if (!['resolved', 'closed'].contains(r['status'])) return (409, {..._problem(409, 'INVALID_STATE', 'open'), 'details': {'reason': 'REQUEST_OPEN'}});
-    final note = (body['note'] as String?)?.trim() ?? '';
-    if (note.isEmpty) return (400, _problem(400, 'VALIDATION_FAILED', 'note'));
-    _requestStep(id, 'reopened', actor: _me, note: note, to: _targetOf(r), status: 'reopened', patch: {'resolvedAt': null, 'resolvedBy': null, 'resolutionNote': null, 'closedAt': null});
+  // ── staff requests, the office's side (contract 1.48.0, FR-M-136): GET /requests, GET /requests/{id} and the
+  // comment / forward / assign / resolve / close / reopen routes, with the server's scope and refusal rules.
+
+  /// Every `clientId` a POST /requests/{id}/comment carried, refused or not (a retry must send the same one).
+  final requestCommentIds = <String>[];
+
+  /// The next office request action is refused with 409 INVALID_STATE and this reason once (e.g. REQUEST_CLOSED).
+  String? requestRefusal;
+  var _requestsSeeded = false;
+
+  bool _hasKey(String k) => _permissions.contains(k);
+
+  /// A few requests of colleagues for the office screens, made the first time an office user (request.view) reads.
+  void _seedOfficeRequests() {
+    if (_requestsSeeded || !_hasKey('request.view')) return;
+    _requestsSeeded = true;
+    Json person(String id) {
+      final u = admin.staff.firstWhere((x) => x['id'] == id);
+      return {'id': id, 'name': (u['name'] as Json)['bn']};
+    }
+
+    void seed(String id, String by, String title, String body, {required Duration ago, String type = 'request', String priority = 'normal', String status = 'open', Json? assignee, String? queue, String? note}) {
+      final made = clock.nowUtc().subtract(ago).toIso8601String();
+      final later = clock.nowUtc().subtract(ago ~/ 2).toIso8601String();
+      final level = priority == 'important' ? 'super_admin' : 'area_manager';
+      final maker = person(by);
+      requests[id] = {
+        'id': id, 'clientId': 'cl-$id', 'type': type, 'priority': priority, 'title': title, 'body': body, 'customerId': null,
+        'photoMediaIds': <String>[], 'branchId': 'br-01', 'createdBy': maker, 'createdAt': made, 'createdDate': clock.businessDate(),
+        'status': status, 'currentQueue': assignee == null ? (queue ?? level) : 'assignee', 'level': queue ?? level, 'assignee': assignee,
+        'dueAt': null, 'resolvedAt': status == 'resolved' ? later : null, 'resolvedBy': status == 'resolved' ? _office : null,
+        'resolutionNote': status == 'resolved' ? note : null, 'closedAt': status == 'closed' ? later : null, 'updatedAt': later, 'version': 2,
+        'timeline': [
+          {'id': 'rte-${++_requestEventSeq}', 'kind': 'created', 'at': made, 'actor': maker, 'note': null, 'from': null, 'to': _queueTarget(level), 'status': {'from': null, 'to': 'open'}},
+          if (status != 'open')
+            {
+              'id': 'rte-${++_requestEventSeq}',
+              'kind': switch (status) { 'in_progress' => 'assigned', 'reopened' => 'reopened', _ => status },
+              'at': later, 'actor': status == 'reopened' ? maker : _office, 'note': note, 'from': null,
+              'to': assignee != null ? _personTarget(assignee) : (queue != null ? _queueTarget(queue) : null),
+              'status': {'from': 'open', 'to': status},
+            },
+        ],
+      };
+    }
+
+    seed('rq-o1', 'u-fs-021', 'দোকানের সামনের রাস্তা ভাঙা', 'বাজারের তিনটি দোকানে যেতে কষ্ট হচ্ছে', type: 'report', ago: const Duration(hours: 3));
+    seed('rq-o2', 'u-fs-022', 'গ্রাহক খারাপ ব্যবহার করেছেন', 'হাসান আলী টাকা চাইলে গালি দেন', type: 'complaint', priority: 'important', status: 'forwarded', queue: 'super_admin', note: 'সুপার অ্যাডমিন দেখুন', ago: const Duration(days: 1));
+    seed('rq-o3', 'u-fs-023', 'নতুন রসিদ বই লাগবে', 'আমার রসিদ বই শেষ', status: 'in_progress', assignee: _me, note: 'আপনি দেখুন', ago: const Duration(days: 2));
+    seed('rq-o4', 'u-fs-021', 'মোবাইল ডাটা শেষ', 'এই মাসের ডাটা শেষ হয়ে গেছে', status: 'resolved', note: 'রিচার্জ করা হয়েছে', ago: const Duration(days: 4));
+    seed('rq-o5', 'u-fs-024', 'ছুটির নিয়ম জানতে চাই', 'অর্ধদিবস ছুটি কীভাবে নেব?', type: 'inform', status: 'closed', ago: const Duration(days: 5));
+    seed('rq-o6', 'u-fs-022', 'বেতনের হিসাব মিলছে না', 'গত মাসের ভাতা কম এসেছে', status: 'reopened', note: 'এখনো ঠিক হয়নি', ago: const Duration(days: 6));
+  }
+
+  /// What the caller may see: request.view = everything (one branch in the fake); otherwise what they made or hold now.
+  bool _requestInScope(Json r) {
+    if (_hasKey('request.view')) return true;
+    final me = user['id'];
+    return (r['createdBy'] as Json?)?['id'] == me || (r['assignee'] as Json?)?['id'] == me;
+  }
+
+  (int, Json) _requestRefused(String reason) => (409, {..._problem(409, 'INVALID_STATE', reason), 'details': {'reason': reason}});
+
+  /// A forward / assign target (an active user who works with requests), or null.
+  Json? _requestTarget(Object? userId) {
+    if (userId == user['id']) return _me;
+    final u = admin.staff.where((x) => x['id'] == userId).firstOrNull;
+    if (u == null || (admin.userActive[u['id']] ?? u['active']) == false) return null;
+    return {'id': u['id'], 'name': (u['name'] as Json)['bn']};
+  }
+
+  /// The office's request routes; null when [path] is not one of them.
+  (int, Json)? _requestRoute(String method, String path, Map<String, dynamic> q, Json body) {
+    if (method == 'GET' && path == '/requests') {
+      if (!_hasKey('request.view') && !_hasKey('request.create')) return (403, _problem(403, 'FORBIDDEN', 'request.view'));
+      _seedOfficeRequests();
+      final me = user['id'];
+      final statuses = (q['status'] as String?)?.split(',').where((x) => x.isNotEmpty).toSet();
+      final who = q['assigneeId'] == 'me' ? me : q['assigneeId'];
+      final text = (q['q'] as String?)?.toLowerCase();
+      final scoped = [
+        for (final r in requests.values)
+          if (_requestInScope(r) &&
+              (who == null || (r['assignee'] as Json?)?['id'] == who) &&
+              (q['queue'] == null || r['currentQueue'] == q['queue']) &&
+              (q['from'] == null || (r['createdDate'] as String).compareTo(q['from'] as String) >= 0) &&
+              (q['to'] == null || (r['createdDate'] as String).compareTo(q['to'] as String) <= 0) &&
+              (text == null || '${r['title']} ${r['body']}'.toLowerCase().contains(text)))
+            Map<String, dynamic>.of(r),
+      ]..sort((a, b) => (b['createdAt'] as String).compareTo(a['createdAt'] as String));
+      final rows = [for (final r in scoped) if (statuses == null || statuses.contains(r['status'])) r];
+      final limit = int.tryParse('${q['limit'] ?? ''}') ?? 50;
+      final start = int.tryParse('${q['cursor'] ?? ''}') ?? 0;
+      return (200, {
+        'items': rows.skip(start).take(limit).toList(),
+        'nextCursor': start + limit < rows.length ? '${start + limit}' : null,
+        'total': rows.length,
+        'counts': {for (final st in const ['open', 'in_progress', 'forwarded', 'resolved', 'closed', 'reopened']) st: scoped.where((r) => r['status'] == st).length},
+      });
+    }
+    final m = RegExp(r'^/requests/([^/]+)(/(comment|forward|assign|resolve|close|reopen))?$').firstMatch(path);
+    if (m == null) return null;
+    final action = m.group(3);
+    if ((action == null) != (method == 'GET') || (action != null && method != 'POST')) return null;
+    _seedOfficeRequests();
+    final r = requests[m.group(1)];
+    if (r == null || !_requestInScope(r)) return (404, _problem(404, 'NOT_FOUND', 'No such request'));
+    final id = r['id'] as String;
+    if (action == null) return (200, Map<String, dynamic>.of(r));
+    if (action == 'comment') requestCommentIds.add('${body['clientId']}');
+    if (admin.failNextDecision) {
+      admin.failNextDecision = false;
+      return (503, _problem(503, 'ERP_UNAVAILABLE', 'Unavailable'));
+    }
+    final me = user['id'];
+    final status = r['status'] as String;
+    final finished = status == 'resolved' || status == 'closed';
+    // At super admin level only request.important.manage moves, resolves or closes it.
+    final manages = _hasKey('request.manage') && (r['level'] != 'super_admin' || _hasKey('request.important.manage'));
+    final creator = (r['createdBy'] as Json?)?['id'] == me;
+    final assignee = (r['assignee'] as Json?)?['id'] == me;
+    final allowed = switch (action) {
+      'comment' => true,
+      'forward' || 'assign' => manages,
+      'resolve' => manages || assignee,
+      _ => manages || creator, // close, reopen
+    };
+    if (!allowed) return (403, _problem(403, 'FORBIDDEN', 'request.manage'));
+    if (requestRefusal case final reason?) {
+      requestRefusal = null;
+      return _requestRefused(reason);
+    }
+    final note = ((body['note'] as String?) ?? '').trim();
+    switch (action) {
+      case 'comment':
+        if (status == 'closed') return _requestRefused('REQUEST_CLOSED');
+        final text = ((body['text'] as String?) ?? '').trim();
+        final cid = body['clientId'] as String?;
+        if (text.isEmpty || text.length > 2000 || cid == null) return (400, _problem(400, 'VALIDATION_FAILED', 'text'));
+        if (_requestComments.add(cid)) {
+          _requestStep(id, 'comment', actor: _me, note: text);
+          ((r['timeline'] as List).last as Json)['clientId'] = cid;
+          admin.decisions.add('request-comment $id $text');
+        }
+      case 'forward' || 'assign':
+        if (finished) return _requestRefused(status == 'closed' ? 'REQUEST_CLOSED' : 'REQUEST_RESOLVED');
+        final queue = action == 'forward' ? body['queue'] as String? : null;
+        final userId = body['userId'];
+        if (action == 'forward' && ((queue == null) == (userId == null) || note.isEmpty)) return (400, _problem(400, 'VALIDATION_FAILED', 'queue / userId / note'));
+        if (queue != null && !const ['area_manager', 'super_admin'].contains(queue)) return (400, _problem(400, 'VALIDATION_FAILED', 'queue'));
+        if (queue != null) {
+          _requestStep(id, 'forwarded', actor: _me, note: note, to: _queueTarget(queue), status: 'forwarded', patch: {'currentQueue': queue, 'level': queue, 'assignee': null});
+          admin.decisions.add('request-forward $id $queue $note');
+        } else {
+          final to = _requestTarget(userId);
+          if (to == null) return (422, {..._problem(422, 'BUSINESS_RULE', 'Invalid target'), 'details': {'rule': 'REQUEST_INVALID_TARGET'}});
+          _requestStep(id, action == 'forward' ? 'forwarded' : 'assigned',
+              actor: _me, note: note.isEmpty ? null : note, to: _personTarget(to), status: action == 'forward' ? 'forwarded' : 'in_progress', patch: {'currentQueue': 'assignee', 'assignee': to});
+          admin.decisions.add('request-$action $id ${to['id']}${note.isEmpty ? '' : ' $note'}');
+        }
+      case 'resolve':
+        if (finished) return _requestRefused(status == 'closed' ? 'REQUEST_CLOSED' : 'REQUEST_RESOLVED');
+        if (note.isEmpty) return (400, _problem(400, 'VALIDATION_FAILED', 'note'));
+        _requestStep(id, 'resolved', actor: _me, note: note, status: 'resolved', patch: {'resolvedAt': clock.nowUtc().toIso8601String(), 'resolvedBy': _me, 'resolutionNote': note});
+        admin.decisions.add('request-resolve $id $note');
+      case 'close':
+        if (status == 'closed') return _requestRefused('REQUEST_CLOSED');
+        _requestStep(id, 'closed', actor: _me, note: note.isEmpty ? null : note, status: 'closed', patch: {'closedAt': clock.nowUtc().toIso8601String()});
+        admin.decisions.add('request-close $id${note.isEmpty ? '' : ' $note'}');
+      case 'reopen':
+        if (!finished) return _requestRefused('REQUEST_OPEN');
+        if (note.isEmpty) return (400, _problem(400, 'VALIDATION_FAILED', 'note'));
+        _requestStep(id, 'reopened', actor: _me, note: note, to: _targetOf(r), status: 'reopened', patch: {'resolvedAt': null, 'resolvedBy': null, 'resolutionNote': null, 'closedAt': null});
+        if (!creator) admin.decisions.add('request-reopen $id $note');
+    }
     return (200, Map<String, dynamic>.of(r));
   }
 
@@ -1615,11 +1782,7 @@ class FakeFieldApi implements HttpClientAdapter {
           serverChange('customer', c['id'] as String, {...c, 'phones': [for (final d in next) d['number']], 'phoneDetails': next});
           return _json(200, {});
         }
-        final rr = RegExp(r'^/requests/([^/]+)/reopen$').firstMatch(path);
-        if (rr != null && o.method == 'POST') {
-          final r = _reopenRequest(rr.group(1)!, (body as Json?) ?? const {});
-          return _json(r.$1, r.$2);
-        }
+        if (_requestRoute(o.method, path, o.queryParameters, body is Json ? body : const <String, dynamic>{}) case final r?) return _json(r.$1, r.$2);
         final cw = RegExp(r'^/collections/([^/]+)(/withdraw)?$').firstMatch(path);
         if (cw != null && ((o.method == 'POST' && cw.group(2) != null) || (o.method == 'PATCH' && cw.group(2) == null))) {
           final r = _changeCollection(cw.group(1)!, withdraw: cw.group(2) != null, body: (body as Json?) ?? const {});
