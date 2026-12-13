@@ -50,7 +50,8 @@ class OemBatteryGuideScreen extends StatelessWidget {
   }
 }
 
-enum OemBrandId { xiaomi, samsung, oppo, vivo, huawei, oneplus, other }
+/// [transsion]: Tecno, Infinix and itel (one maker, HiOS / XOS / itel OS with Phone Master), very common in Bangladesh.
+enum OemBrandId { xiaomi, samsung, oppo, vivo, huawei, oneplus, transsion, other }
 
 class OemBrand {
   const OemBrand({required this.id, required this.name, required this.steps});
@@ -67,6 +68,11 @@ List<OemBrand> oemBrands(AppLocalizations l) => [
       OemBrand(id: OemBrandId.vivo, name: l.oemGuideVivoName, steps: [l.oemGuideVivoStep1, l.oemGuideVivoStep2, l.oemGuideVivoStep3]),
       OemBrand(id: OemBrandId.huawei, name: l.oemGuideHuaweiName, steps: [l.oemGuideHuaweiStep1, l.oemGuideHuaweiStep2, l.oemGuideHuaweiStep3]),
       OemBrand(id: OemBrandId.oneplus, name: l.oemGuideOneplusName, steps: [l.oemGuideOneplusStep1, l.oemGuideOneplusStep2]),
+      OemBrand(
+        id: OemBrandId.transsion,
+        name: l.oemGuideTranssionName,
+        steps: [l.oemGuideTranssionStep1, l.oemGuideTranssionStep2, l.oemGuideTranssionStep3],
+      ),
       OemBrand(id: OemBrandId.other, name: l.oemGuideOtherName, steps: [l.oemGuideOtherStep1, l.oemGuideOtherStep2]),
     ];
 
@@ -80,6 +86,8 @@ OemBrandId oemBrandFor(String? manufacturer) {
   if (any(['vivo', 'iqoo'])) return OemBrandId.vivo;
   if (any(['huawei', 'honor'])) return OemBrandId.huawei;
   if (any(['oneplus', 'nothing'])) return OemBrandId.oneplus;
+  // FR-M-141 (L5): the same brands MainActivity.oemBatteryIntents opens Phone Master for.
+  if (any(['tecno', 'infinix', 'itel'])) return OemBrandId.transsion;
   return OemBrandId.other;
 }
 

@@ -133,6 +133,8 @@ class MainActivity : FlutterActivity() {
                 // FR-M-090: Google Play services' one-tap "turn on location" dialog; the settings screen without it.
                 "requestGpsEnable" -> requestGpsEnable(result)
                 "stopNativeTracking" -> {
+                    // FR-M-141 (M1): the next duty (or the end of a break) waits for its own attendance event again.
+                    LocationTrackingService.setWorkInConfirmed(this, null)
                     TrackingBootReceiver.setOnDuty(this, false)
                     LocationTrackingService.stop(this)
                     LocationTrackingService.markStopped(this)
@@ -141,8 +143,20 @@ class MainActivity : FlutterActivity() {
                 "isNativeTrackingRunning" -> {
                     result.success(LocationTrackingService.isRunning(this))
                 }
+                // FR-M-141 (M2): read without removing (the points are "claimed"); removed only when the app confirms
+                // it saved them ("clearBufferedPoints" with their count), so a failure in between loses nothing.
                 "readBufferedPoints" -> {
-                    result.success(readAndClearBufferedPoints())
+                    result.success(readBufferedPoints())
+                }
+                "clearBufferedPoints" -> result.success(
+                    LocationTrackingService.confirmClaim(this, call.argument<Number>("count")?.toInt() ?: -1)
+                )
+                // FR-M-141 (H2): for the Me card: points waiting, set aside and dropped today.
+                "trackingBufferStats" -> result.success(LocationTrackingService.bufferStats(this))
+                // FR-M-141 (M1): the day's work-in is on the server; the service may send its points.
+                "setWorkInConfirmed" -> {
+                    LocationTrackingService.setWorkInConfirmed(this, call.argument<String>("date"))
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }
@@ -201,16 +215,10 @@ class MainActivity : FlutterActivity() {
         false
     }
 
-    private fun readAndClearBufferedPoints(): String {
-        val file = java.io.File(filesDir, LocationTrackingService.POINTS_FILE)
-        if (!file.exists()) return "[]"
-        return try {
-            val lines = file.readLines().filter { it.isNotBlank() }
-            file.writeText("")
-            "[${lines.joinToString(",")}]"
-        } catch (_: Exception) {
-            "[]"
-        }
+    private fun readBufferedPoints(): String = try {
+        "[${LocationTrackingService.claimPoints(this).joinToString(",")}]"
+    } catch (_: Exception) {
+        "[]"
     }
 
     private fun requestCamera(result: MethodChannel.Result) {

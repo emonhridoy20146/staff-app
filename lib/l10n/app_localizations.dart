@@ -14923,6 +14923,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On break — location off. It starts again when the break ends.'**
   String get trackingPausedBreak;
+
+  /// No description provided for @trackBufWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} locations are waiting on the phone to be sent'**
+  String trackBufWaiting(String n);
+
+  /// No description provided for @trackBufSetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Today the server refused {n} locations — they are kept aside on the phone'**
+  String trackBufSetAside(String n);
+
+  /// No description provided for @trackBufDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {n} of the oldest locations were removed: too many were waiting unsent'**
+  String trackBufDropped(String n);
+
+  /// No description provided for @oemGuideTranssionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tecno / Infinix / itel (HiOS, XOS)'**
+  String get oemGuideTranssionName;
+
+  /// No description provided for @oemGuideTranssionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Master app → Auto-start management → turn this app on'**
+  String get oemGuideTranssionStep1;
+
+  /// No description provided for @oemGuideTranssionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps → [this app] → Battery → No restrictions (or Allow background activity)'**
+  String get oemGuideTranssionStep2;
+
+  /// No description provided for @oemGuideTranssionStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Recent apps → pull this app\'s card down to lock it (padlock)'**
+  String get oemGuideTranssionStep3;
 }
 
 class _AppLocalizationsDelegate

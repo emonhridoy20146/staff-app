@@ -50,16 +50,23 @@ class TrackingBootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
 
-        if (!isOnDuty(context)) return
+        // L4: nothing here may crash at boot. Android 14+ refuses a location foreground service without the
+        // permission (12+ from the background in some cases); [LocationTrackingService.start] records that, and
+        // anything else is caught here.
+        try {
+            if (!isOnDuty(context)) return
 
-        // FR-M-090: the phone restarted during duty; reported before the service starts (which says service_started).
-        val boot = intent.action == Intent.ACTION_BOOT_COMPLETED
-        if (boot) {
-            LocationTrackingService.recordState(context, LocationTrackingService.currentStateEvent(context, TrackingStates.BOOT))
+            // FR-M-090: the phone restarted during duty; reported before the service starts (which says service_started).
+            val boot = intent.action == Intent.ACTION_BOOT_COMPLETED
+            if (boot) {
+                LocationTrackingService.recordState(context, LocationTrackingService.currentStateEvent(context, TrackingStates.BOOT))
+            }
+
+            // Restart the native location service with default strings.
+            // The Flutter engine will update the notification text when it starts.
+            LocationTrackingService.start(context, "On duty", "Location is being tracked", if (boot) "boot" else "app_updated")
+        } catch (e: Exception) {
+            android.util.Log.w("TrackingBootReceiver", "restart after boot failed: ${e.javaClass.simpleName}")
         }
-
-        // Restart the native location service with default strings.
-        // The Flutter engine will update the notification text when it starts.
-        LocationTrackingService.start(context, "On duty", "Location is being tracked", if (boot) "boot" else "app_updated")
     }
 }

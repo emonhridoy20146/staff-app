@@ -4006,5 +4006,15 @@
   "syncEntityRequest": "Request",
   "syncEntityRequestComment": "Request comment",
   "errorLocalReadBody": "The data on the phone could not be read. Try again; nothing was deleted.",
-  "trackingPausedBreak": "On break — location off. It starts again when the break ends."
+  "trackingPausedBreak": "On break — location off. It starts again when the break ends.",
+  "trackBufWaiting": "{n} locations are waiting on the phone to be sent",
+  "@trackBufWaiting": {"placeholders": {"n": {"type": "String"}}},
+  "trackBufSetAside": "Today the server refused {n} locations — they are kept aside on the phone",
+  "@trackBufSetAside": {"placeholders": {"n": {"type": "String"}}},
+  "trackBufDropped": "Today {n} of the oldest locations were removed: too many were waiting unsent",
+  "@trackBufDropped": {"placeholders": {"n": {"type": "String"}}},
+  "oemGuideTranssionName": "Tecno / Infinix / itel (HiOS, XOS)",
+  "oemGuideTranssionStep1": "Phone Master app → Auto-start management → turn this app on",
+  "oemGuideTranssionStep2": "Settings → Apps → [this app] → Battery → No restrictions (or Allow background activity)",
+  "oemGuideTranssionStep3": "Open Recent apps → pull this app's card down to lock it (padlock)"
 }

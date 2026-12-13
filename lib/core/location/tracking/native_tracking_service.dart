@@ -143,6 +143,9 @@ class NativeTrackingService {
     }
   }
 
+  /// FR-M-141 (M2): the points the native service buffered, read WITHOUT removing them (the native side keeps them
+  /// "claimed"). Call [clearBufferedPoints] with their count once they are saved in the app's database; until then a
+  /// failure (or the app dying) loses nothing: the same points are handed out again, or the service sends them.
   static Future<List<Map<String, dynamic>>> readBufferedPoints() async {
     try {
       final json = await _channel.invokeMethod<String>('readBufferedPoints');
@@ -153,4 +156,54 @@ class NativeTrackingService {
       return [];
     }
   }
+
+  /// FR-M-141 (M2): the [count] points last read with [readBufferedPoints] are saved: the native side removes them.
+  /// False when the native side did not (its claim changed, or no channel); they are then read again next time.
+  static Future<bool> clearBufferedPoints(int count) async {
+    try {
+      return await _channel.invokeMethod<bool>('clearBufferedPoints', {'count': count}) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// FR-M-141 (M1): tells the native service that the work-in of business date [date] is on the server, so it may
+  /// send its points (until then it keeps them, at most an hour, else the server refuses them as OFF_DUTY).
+  /// True when the native side took it; null when unknown (no channel).
+  static Future<bool?> confirmWorkIn(String date) async {
+    try {
+      return await _channel.invokeMethod<bool>('setWorkInConfirmed', {'date': date});
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// FR-M-141 (H2): the native buffer's counts for the Me card; null when unknown (no channel).
+  static Future<TrackingBufferStats?> bufferStats() async {
+    try {
+      final m = await _channel.invokeMethod<Map<Object?, Object?>>('trackingBufferStats');
+      return m == null ? null : TrackingBufferStats.fromMap(m);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// FR-M-141 (H2): what the native service holds: points [buffered] (waiting to be sent), [setAside] today (refused
+/// by the server for good, kept on the phone) and [dropped] today (the oldest, when the phone held too many unsent).
+class TrackingBufferStats {
+  const TrackingBufferStats({this.buffered = 0, this.setAside = 0, this.dropped = 0});
+
+  factory TrackingBufferStats.fromMap(Map<Object?, Object?> m) {
+    int n(String k) => (m[k] as num?)?.toInt() ?? 0;
+    return TrackingBufferStats(buffered: n('buffered'), setAside: n('setAside'), dropped: n('dropped'));
+  }
+
+  static const none = TrackingBufferStats();
+
+  final int buffered;
+  final int setAside;
+  final int dropped;
+
+  bool get isEmpty => buffered == 0 && setAside == 0 && dropped == 0;
 }

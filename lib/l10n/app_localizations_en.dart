@@ -8691,4 +8691,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackingPausedBreak => 'On break — location off. It starts again when the break ends.';
+
+  @override
+  String trackBufWaiting(String n) {
+    return '$n locations are waiting on the phone to be sent';
+  }
+
+  @override
+  String trackBufSetAside(String n) {
+    return 'Today the server refused $n locations — they are kept aside on the phone';
+  }
+
+  @override
+  String trackBufDropped(String n) {
+    return 'Today $n of the oldest locations were removed: too many were waiting unsent';
+  }
+
+  @override
+  String get oemGuideTranssionName => 'Tecno / Infinix / itel (HiOS, XOS)';
+
+  @override
+  String get oemGuideTranssionStep1 => 'Phone Master app → Auto-start management → turn this app on';
+
+  @override
+  String get oemGuideTranssionStep2 => 'Settings → Apps → [this app] → Battery → No restrictions (or Allow background activity)';
+
+  @override
+  String get oemGuideTranssionStep3 => 'Open Recent apps → pull this app\'s card down to lock it (padlock)';
 }

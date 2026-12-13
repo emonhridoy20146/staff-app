@@ -53,7 +53,7 @@ class BusinessDateNotifier extends Notifier<String> {
 final secureStoreProvider = Provider<SecureStore>((ref) => const KeystoreSecureStore());
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('override databaseProvider'));
 final deviceIdentityProvider = Provider<DeviceIdentity>((ref) => throw UnimplementedError('override deviceIdentityProvider'));
-final locationEngineProvider = Provider<LocationEngine>((ref) => GeolocatorLocationEngine());
+final locationEngineProvider = Provider<LocationEngine>((ref) => GeolocatorLocationEngine(clock: ref.watch(clockProvider)));
 
 /// Only non-null in demo mode / tests.
 final fakeApiProvider = Provider<FakeFieldApi?>((ref) => null);

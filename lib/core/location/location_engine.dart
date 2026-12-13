@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:geolocator/geolocator.dart';
 
+import '../time/clock.dart';
+
 /// One GPS fix (`GeoFix` in the contract).
 class GeoFix {
   const GeoFix({required this.lat, required this.lng, required this.accuracyM, this.mock = false, required this.fixAt});
@@ -47,12 +49,19 @@ const maxLastKnownAge = Duration(minutes: 2);
 /// future, a skewed GPS clock, counts as recent).
 bool isRecentFix(DateTime fixAt, DateTime now) => now.difference(fixAt) <= maxLastKnownAge;
 
+/// FR-M-141 (L1): [isRecentFix] against the server-corrected [Clock] (CLAUDE.md §2.12). The fix time comes from the
+/// GPS; the raw device clock may be hours off, which let an old position pass as recent (or a fresh one fail).
+bool isRecentFixNow(DateTime fixAt, Clock clock) => isRecentFix(fixAt, clock.nowUtc());
+
 /// `geo` + `geoUnavailableReason` fields for a mutation payload (1.2.0):
 /// geo is null when there is no fix, with the reason alongside.
 Map<String, dynamic> geoFields(GeoFix? fix, String? reason) =>
     fix != null ? {'geo': fix.toJson()} : {'geo': null, 'geoUnavailableReason': reason ?? 'no_fix'};
 
 class GeolocatorLocationEngine implements LocationEngine {
+  GeolocatorLocationEngine({Clock? clock}) : _clock = clock ?? SystemClock();
+  final Clock _clock;
+
   @override
   String? lastFailureReason;
 
@@ -79,7 +88,7 @@ class GeolocatorLocationEngine implements LocationEngine {
       // put a visit, a collection or a work-in where the phone was hours ago, shown as "GPS accurate" (study
       // 2026-12-12, FR-M-119).
       final last = await lastKnown();
-      if (last == null || !isRecentFix(last.fixAt, DateTime.now().toUtc())) {
+      if (last == null || !isRecentFixNow(last.fixAt, _clock)) {
         lastFailureReason = 'timeout';
         return null;
       }

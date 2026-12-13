@@ -2694,5 +2694,15 @@
   "syncEntityRequest": "অনুরোধ",
   "syncEntityRequestComment": "অনুরোধে মন্তব্য",
   "errorLocalReadBody": "ফোনের তথ্য পড়া যায়নি। আবার চেষ্টা করুন; কিছুই মুছে যায়নি।",
-  "trackingPausedBreak": "বিরতি — লোকেশন বন্ধ। বিরতি শেষ হলে আবার চালু হবে।"
+  "trackingPausedBreak": "বিরতি — লোকেশন বন্ধ। বিরতি শেষ হলে আবার চালু হবে।",
+  "trackBufWaiting": "ফোনে পাঠানোর অপেক্ষায় আছে {n}টি লোকেশন",
+  "@trackBufWaiting": {"placeholders": {"n": {"type": "String"}}},
+  "trackBufSetAside": "আজ সার্ভার {n}টি লোকেশন নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে",
+  "@trackBufSetAside": {"placeholders": {"n": {"type": "String"}}},
+  "trackBufDropped": "আজ না-পাঠানো লোকেশন খুব বেশি জমে যাওয়ায় সবচেয়ে পুরোনো {n}টি বাদ গেছে",
+  "@trackBufDropped": {"placeholders": {"n": {"type": "String"}}},
+  "oemGuideTranssionName": "Tecno / Infinix / itel (HiOS, XOS)",
+  "oemGuideTranssionStep1": "Phone Master অ্যাপ → Auto-start management (অটো-স্টার্ট) → এই অ্যাপ চালু করুন",
+  "oemGuideTranssionStep2": "সেটিংস → Apps → [এই অ্যাপ] → Battery → No restrictions (বা Allow background activity)",
+  "oemGuideTranssionStep3": "সাম্প্রতিক অ্যাপ (Recent) খুলুন → এই অ্যাপের কার্ড নিচে টেনে লক (তালা) করুন"
 }
