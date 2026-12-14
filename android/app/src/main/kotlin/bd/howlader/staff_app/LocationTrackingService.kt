@@ -72,6 +72,10 @@ class LocationTrackingService : Service() {
         private const val CLAIM_FILE = "native_location_points_claimed.jsonl"
         /** FR-M-141: a short local log of what happened to points (dropped oldest, set aside). Last 200 lines. */
         const val LOG_FILE = "native_tracking_log.txt"
+        /** FR-M-090: state events the server refused with 400, kept with the reason (JSON lines plus `_why`), never
+         *  retried and never deleted without a trace; the newest [TrackingStates.MAX_EVENTS_KEPT] are kept. */
+        const val STATES_REJECTED_FILE = "native_location_states_rejected.jsonl"
+        private const val PREF_STATES_SET_ASIDE = "states_set_aside"
         private const val PREF_SET_ASIDE = "points_set_aside"
         private const val PREF_DROPPED = "points_dropped"
         private const val PREF_COUNTS_DATE = "points_counts_date"
@@ -165,6 +169,7 @@ class LocationTrackingService : Service() {
                 "buffered" to buffered,
                 "setAside" to PointBuffer.countToday(prefs.getInt(PREF_SET_ASIDE, 0), date, today),
                 "dropped" to PointBuffer.countToday(prefs.getInt(PREF_DROPPED, 0), date, today),
+                "statesSetAside" to PointBuffer.countToday(prefs.getInt(PREF_STATES_SET_ASIDE, 0), date, today),
             )
         }
 
@@ -175,7 +180,7 @@ class LocationTrackingService : Service() {
             val today = PointBuffer.businessDate(System.currentTimeMillis())
             val date = prefs.getString(PREF_COUNTS_DATE, null)
             val e = prefs.edit().putString(PREF_COUNTS_DATE, today)
-            for (k in listOf(PREF_SET_ASIDE, PREF_DROPPED)) {
+            for (k in listOf(PREF_SET_ASIDE, PREF_DROPPED, PREF_STATES_SET_ASIDE)) {
                 val now = PointBuffer.countToday(prefs.getInt(k, 0), date, today)
                 e.putInt(k, if (k == key) now + n else now)
             }
@@ -191,6 +196,25 @@ class LocationTrackingService : Service() {
                     writeLines(file, (linesOf(file) + "${nowIso()} $message").takeLast(200))
                 }
             } catch (_: Exception) {}
+        }
+
+        /** FR-M-090: state events refused with 400 go to [STATES_REJECTED_FILE] with the reason, counted; only that
+         *  batch, never a point. */
+        private fun setAsideStates(context: Context, states: List<String>, why: String) {
+            if (states.isEmpty()) return
+            synchronized(statesLock) {
+                val file = pointsFile(context, STATES_REJECTED_FILE)
+                val tagged = states.map { line ->
+                    try {
+                        JSONObject(line).put("_why", why).toString()
+                    } catch (_: Exception) {
+                        JSONObject().put("raw", line).put("_why", why).toString()
+                    }
+                }
+                writeLines(file, TrackingStates.capped(linesOf(file) + tagged))
+            }
+            addToCount(context, PREF_STATES_SET_ASIDE, states.size)
+            log(context, "set aside ${states.size} state event(s): $why")
         }
 
         /** FR-M-141: points refused for good go to [REJECTED_FILE] with the reason, counted (never retried). */
@@ -1013,10 +1037,11 @@ class LocationTrackingService : Service() {
             val points = parsePoints(batch)
             if (points.isEmpty()) {
                 clearInflight()
-                // States alone go on /location/state; a 400 there would repeat for ever, so those are dropped.
+                // States alone go on /location/state; a 400 there would repeat for ever, so that batch is set aside.
                 if (states.isNotEmpty()) {
                     when (post(up, emptyList(), states)) {
                         is Sent.Failed -> restoreStates(this, states)
+                        is Sent.BadRequest -> setAsideStates(this, states, "BAD_REQUEST")
                         else -> {}
                     }
                     states = emptyList()
@@ -1031,8 +1056,9 @@ class LocationTrackingService : Service() {
                 }
                 is Sent.BadRequest -> {
                     if (states.isNotEmpty()) {
-                        // The states may be what the server refused: they are dropped (as on /location/state) and the
-                        // same points go again on their own.
+                        // The states may be what the server refused: they are set aside (as on /location/state) and
+                        // the same points go again on their own; no point is touched by this.
+                        setAsideStates(this, states, "BAD_REQUEST_WITH_POINTS")
                         states = emptyList()
                         putInflightBack()
                         continue

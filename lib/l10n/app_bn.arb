@@ -2762,5 +2762,7 @@
   "todayDoneHide": "লুকাতে চাপুন",
   "homeDayProgress": "আজ {done}/{total} জন গ্রাহক হয়ে গেছে",
   "@homeDayProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
-  "homeNextCustomer": "পরের গ্রাহক (সবচেয়ে কাছে)"
+  "homeNextCustomer": "পরের গ্রাহক (সবচেয়ে কাছে)",
+  "trackBufStatesSetAside": "আজ সার্ভার {n}টি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে",
+  "@trackBufStatesSetAside": {"placeholders": {"n": {"type": "String"}}}
 }

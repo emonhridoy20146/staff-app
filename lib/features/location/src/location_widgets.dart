@@ -112,6 +112,11 @@ class TrackingStatusCard extends ConsumerWidget {
             const SizedBox(height: Space.s4),
             Text(l.trackBufSetAside(f.num(buffer.setAside)), key: const Key('tracking-buffer-set-aside'), style: t.bodyMedium),
           ],
+          // FR-M-090: state events the server refused today (by the app and by the native service), kept aside.
+          if (buffer.statesSetAside + (ref.watch(setAsideStatesTodayProvider).value ?? 0) case final n when n > 0) ...[
+            const SizedBox(height: Space.s4),
+            Text(l.trackBufStatesSetAside(f.num(n)), key: const Key('tracking-states-set-aside'), style: t.bodyMedium),
+          ],
           if (buffer.dropped > 0) ...[
             const SizedBox(height: Space.s4),
             Text(l.trackBufDropped(f.num(buffer.dropped)), key: const Key('tracking-buffer-dropped'), style: t.bodyMedium),

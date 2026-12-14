@@ -15228,6 +15228,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next customer (nearest)'**
   String get homeNextCustomer;
+
+  /// No description provided for @trackBufStatesSetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Today the server refused {n} status reports (GPS, permission) — they are kept aside on the phone'**
+  String trackBufStatesSetAside(String n);
 }
 
 class _AppLocalizationsDelegate

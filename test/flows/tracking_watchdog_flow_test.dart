@@ -12,6 +12,7 @@ import 'package:staff_app/core/settings/ui_prefs.dart';
 import 'package:staff_app/core/time/clock.dart';
 import 'package:staff_app/features/attendance/attendance.dart';
 import 'package:staff_app/features/location/location.dart';
+import 'package:staff_app/features/location/src/location_tracker.dart' show setAsideStatesKey;
 import 'package:staff_app/features/promises/promises.dart';
 import 'package:staff_app/features/prospects/prospects.dart';
 import 'package:staff_app/l10n/app_localizations_bn.dart';
@@ -174,21 +175,29 @@ void main() {
       expect(h.api.locationStates.map((e) => e['kind']), ['battery_saver_on']);
     });
 
-    test('a batch the server refuses with 400 is let go, so later events still arrive; precise (1.96.0) is accepted', () async {
+    test('a batch the server refuses with 400 is set aside and counted (never deleted), so later events still arrive; precise (1.96.0) is accepted', () async {
       await h.signIn();
       await workIn();
       h.api.locationStates.clear();
       nativeStates = jsonEncode([
         {'at': '2026-11-15T04:30:00.000Z', 'kind': 'gps_off', 'gpsOn': false, 'unknownField': 1},
       ]);
+      final pointsBefore = await h.read(databaseProvider).select(h.read(databaseProvider).locationQueue).get();
       await tracker().sendBufferedStates();
       expect(h.api.locationStates, isEmpty, reason: 'refused with 400');
+      // Set aside on the phone with the reason and counted, never deleted; no point is touched.
+      final kept = jsonDecode((await h.read(databaseProvider).kvGet(setAsideStatesKey))!) as Map<String, dynamic>;
+      final event = (kept['events'] as List).single as Map<String, dynamic>;
+      expect([kept['today'], event['kind'], event['_why']], [1, 'gps_off', 'VALIDATION_FAILED']);
+      expect(await h.read(databaseProvider).select(h.read(databaseProvider).locationQueue).get(), hasLength(pointsBefore.length));
       nativeStates = jsonEncode([
         {'at': '2026-11-15T04:31:00.000Z', 'kind': 'permission_changed', 'permission': 'while_in_use', 'precise': false},
       ]);
       await tracker().sendBufferedStates();
-      expect(h.api.locationStates.map((e) => e['kind']), ['permission_changed'], reason: 'the refused batch no longer holds the next one back');
+      expect(h.api.locationStates.map((e) => e['kind']), ['permission_changed'], reason: 'only the refused batch is affected; the next one goes');
       expect(h.api.locationStates.single['precise'], false);
+      final after = jsonDecode((await h.read(databaseProvider).kvGet(setAsideStatesKey))!) as Map<String, dynamic>;
+      expect(after['today'], 1, reason: 'a batch the server took is not counted');
     });
 
     test('tracking.wake on duty: the service is (re)started with reason wake and the state is reported', () async {

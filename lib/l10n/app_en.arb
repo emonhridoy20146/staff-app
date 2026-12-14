@@ -4074,5 +4074,7 @@
   "todayDoneHide": "Tap to hide",
   "homeDayProgress": "Today {done} of {total} customers done",
   "@homeDayProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
-  "homeNextCustomer": "Next customer (nearest)"
+  "homeNextCustomer": "Next customer (nearest)",
+  "trackBufStatesSetAside": "Today the server refused {n} status reports (GPS, permission) — they are kept aside on the phone",
+  "@trackBufStatesSetAside": {"placeholders": {"n": {"type": "String"}}}
 }

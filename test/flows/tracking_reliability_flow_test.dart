@@ -13,7 +13,7 @@ import 'package:staff_app/core/theme/app_theme.dart';
 import 'package:staff_app/core/time/clock.dart';
 import 'package:staff_app/features/attendance/attendance.dart';
 import 'package:staff_app/features/location/location.dart';
-import 'package:staff_app/features/location/src/location_tracker.dart' show trackingBufferStatsProvider;
+import 'package:staff_app/features/location/src/location_tracker.dart' show trackingBufferStatsProvider, setAsideStateEvents;
 import 'package:staff_app/features/location/src/location_widgets.dart';
 import 'package:staff_app/features/location/src/oem_battery_guide_screen.dart' show oemBrands;
 import 'package:staff_app/l10n/app_localizations.dart';
@@ -63,6 +63,9 @@ void main() {
     final s = TrackingBufferStats.fromMap({'buffered': 12, 'setAside': 3, 'dropped': 0});
     expect((s.buffered, s.setAside, s.dropped), (12, 3, 0));
     expect(TrackingBufferStats.fromMap({}).isEmpty, isTrue);
+    // FR-M-090: state events the native service set aside after a 400.
+    final st = TrackingBufferStats.fromMap({'statesSetAside': 2});
+    expect((st.statesSetAside, st.isEmpty), (2, false));
   });
 
   group('on the phone', () {
@@ -232,10 +235,19 @@ void main() {
       await done(t, h);
     });
 
+    testWidgets('FR-M-090: state events set aside (native and app) are said in one line', (t) async {
+      final h = await show(t, const TrackingBufferStats(statesSetAside: 2), lang: 'en');
+      await t.runAsync(() => setAsideStateEvents(h.read(databaseProvider), [{'kind': 'gps_on'}], why: 'HTTP_400', businessDate: h.read(businessDateProvider)));
+      await settle(t);
+      expect(find.text('Today the server refused 3 status reports (GPS, permission) — they are kept aside on the phone'), findsOneWidget);
+      await done(t, h);
+    });
+
     testWidgets('H2: nothing to say → no lines; waiting points in Bangla', (t) async {
       final h = await show(t, TrackingBufferStats.none);
       expect(find.byKey(const Key('tracking-buffer-waiting')), findsNothing);
       expect(find.byKey(const Key('tracking-buffer-set-aside')), findsNothing);
+      expect(find.byKey(const Key('tracking-states-set-aside')), findsNothing);
       expect(find.byKey(const Key('tracking-buffer-dropped')), findsNothing);
       await done(t, h);
       final h2 = await show(t, const TrackingBufferStats(buffered: 40));

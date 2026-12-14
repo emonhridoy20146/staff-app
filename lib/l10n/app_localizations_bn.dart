@@ -8767,4 +8767,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeNextCustomer => 'পরের গ্রাহক (সবচেয়ে কাছে)';
+
+  @override
+  String trackBufStatesSetAside(String n) {
+    return 'আজ সার্ভার $nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে';
+  }
 }

@@ -8888,4 +8888,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNextCustomer => 'Next customer (nearest)';
+
+  @override
+  String trackBufStatesSetAside(String n) {
+    return 'Today the server refused $n status reports (GPS, permission) — they are kept aside on the phone';
+  }
 }
