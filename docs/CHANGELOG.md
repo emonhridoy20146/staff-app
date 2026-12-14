@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (UX audit item 13: cash in hand names and receipts; FR-M-149; display only)
+- Cash in hand showed the server's placeholder ("গ্রাহক c-1001") and receipt numbers cut with "…". A line now shows the customer's name as this phone holds it (the server's only for a customer not on the phone) and the whole receipt number, on two lines if it must. Test: `cash_in_hand_offline_test.dart` (360 dp at text 1.3).
+
 ### Changed (UX audit item 7: problem cards say what to do; FR-M-148; schema 31; contract 1.100.0 fields wired)
 - A collection in conflict now says what happens next (`resolutionHint`: "ম্যানেজার গ্রাহকের সাথে যাচাই করে সিদ্ধান্ত নেবেন।", "ইআরপির দিকে একটি সমস্যা আছে; অফিস ঠিক করবে।", "আপনার পরিবর্তন ম্যানেজারের অনুমোদনের অপেক্ষায়।"), when the office was alerted (`notifiedAt`), and always "রসিদ রেখে দিন। আবার টাকা নেবেন না।". An older server's conflict reads exactly as before; an unknown hint shows its raw key.
 - Schema 31: `collections.conflict_hint` and `collections.conflict_notified_at` (nullable, added only when missing; nothing unsynced is touched), filled from the push answer and from pull.

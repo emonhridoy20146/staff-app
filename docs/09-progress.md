@@ -57,6 +57,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Precise location step in the duty gate; native `precise` on state events, precise/approximate switch reported (FR-M-144) | ✅ 2026-12-14 unit + widget tests, Kotlin unit tests; ☐ Android 12+ phone: choose "Approximate", work in, see the step, fix it from the dialog and from settings |
 | Home v3.1: done today folded "হয়ে গেছে (N)", day line, posted/pending apart, next customer on duty (FR-M-145..147) | ✅ 2026-12-14 unit + flow tests; ☐ phone: a real day (collect, visit, promise) and the next card while walking |
 | Problem cards: what happens next (`resolutionHint`), office alerted at (`notifiedAt`), keep the receipt (FR-M-148, schema 31) | ✅ 2026-12-14 unit + flow + migration tests |
+| Cash in hand: own customer names and whole receipt numbers (FR-M-149) | ✅ 2026-12-14 flow test |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

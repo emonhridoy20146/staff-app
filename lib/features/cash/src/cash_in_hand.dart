@@ -13,6 +13,7 @@ import '../../../core/ui/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/db/app_database.dart';
 import '../../collections/collections.dart';
+import '../../customers/customers.dart' show customerProvider;
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/theme/status_colors.dart';
 import 'cash.dart' show unsentDepositProvider, depositsProvider, showDepositSheet, DepositTile;
@@ -340,6 +341,10 @@ class _Tile extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final id = item.customerId;
+    // UX audit item 13 (FR-M-149): the customer's own name from this phone when it holds the customer; the server's
+    // name (or code) only when it does not.
+    final local = id == null ? null : ref.watch(customerProvider(id)).value;
+    final name = local?.nameOf(lang) ?? item.nameOf(lang);
     final lines = [
       if (item.erpPlanId.isNotEmpty) l.cashInHandInvoice(item.erpPlanId),
       if (item.recordedAt != null) f.dateTime(item.recordedAt!),
@@ -347,10 +352,11 @@ class _Tile extends ConsumerWidget {
     return ListTile(
       onTap: id == null ? null : () => context.push('/customers/$id'),
       minTileHeight: Sizes.row2,
-      title: Text(item.nameOf(lang), style: t.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(name, key: const Key('cash-item-name'), style: t.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(lines.join(' · '), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
-        Text(item.receiptNo, style: AppTheme.tabular(t.bodySmall!).copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+        // The whole receipt number, on two lines if it must: its end is what a staff member reads out (FR-M-149).
+        Text(item.receiptNo, key: const Key('cash-item-receipt'), style: AppTheme.tabular(t.bodySmall!).copyWith(color: cs.onSurfaceVariant), maxLines: 2),
         if (item.partly) Text(l.cashInHandPartOf(f.money(item.amountPoisha)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -359,7 +365,7 @@ class _Tile extends ConsumerWidget {
         // Until a deposit covers it, the cash can still be changed or deleted (FR-M-058).
         if (!item.partly && item.collectionId.isNotEmpty && !locked)
           _ActionsMenu(
-            target: _Target(collectionId: item.collectionId, customerId: item.customerId ?? '', amountPoisha: item.amountPoisha, customerName: item.nameOf(lang)),
+            target: _Target(collectionId: item.collectionId, customerId: item.customerId ?? '', amountPoisha: item.amountPoisha, customerName: name),
             onChanged: onChanged,
           ),
       ]),

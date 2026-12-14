@@ -65,6 +65,37 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
   });
 
+  testWidgets('FR-M-149 (UX audit item 13): a line from the server shows the customer\'s own name and the whole receipt number', (t) async {
+    final h = Harness();
+    await t.runAsync(h.signIn);
+    final r = (await t.runAsync(() => h.read(recordCollectionProvider).call(cash('c-1001', 150000))))!;
+    await t.runAsync(() => h.read(syncEngineProvider).kick());
+    final db = h.read(databaseProvider);
+    final own = (await t.runAsync(() => (db.select(db.customers)..where((c) => c.serverId.equals('c-1001'))).getSingle()))!;
+
+    t.view.physicalSize = const Size(360, 1400) * 2;
+    t.view.devicePixelRatio = 2;
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(UncontrolledProviderScope(container: h.container, child: const FieldApp(watchConnectivity: false)));
+    await settle(t);
+    unawaited(h.read(routerProvider).push('/cash/in-hand'));
+    await settle(t);
+
+    final names = [for (final w in t.widgetList<Text>(find.byKey(const Key('cash-item-name')))) w.data];
+    expect(names, contains(own.nameBn), reason: 'the name this phone holds for c-1001');
+    expect(find.text('গ্রাহক c-1001'), findsNothing, reason: 'not the server\'s placeholder');
+    final receipts = [for (final w in t.widgetList<Text>(find.byKey(const Key('cash-item-receipt')))) w];
+    final mine = receipts.firstWhere((w) => w.data == r.receiptNo);
+    expect(mine.overflow, isNull, reason: 'never cut with "…"');
+    expect(t.takeException(), isNull);
+
+    await t.pumpWidget(const SizedBox.shrink());
+    h.container.dispose();
+    await t.pump(const Duration(milliseconds: 50));
+  });
+
   testWidgets('a deposit of everything: the headline says ৳0 and stays ৳0 after the deposit is sent', (t) async {
     // The headline is the server's figure of the moment the screen loaded plus what this phone has not sent.
     // Once the deposit was sent, "not sent" went back to 0 and the old server figure was on the screen again,
