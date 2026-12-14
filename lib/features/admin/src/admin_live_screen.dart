@@ -21,6 +21,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../customers/customers.dart' show launchCall;
 import 'admin_data.dart';
 import 'admin_domain.dart';
+import 'admin_ops_domain.dart' show StaffUser;
 import 'admin_ops_data.dart';
 import 'admin_widgets.dart';
 
@@ -79,8 +80,8 @@ class _AdminLiveScreenState extends ConsumerState<AdminLiveScreen> {
                       LiveStaffMap(locations: live.locations, branchOf: branchOf),
                       const SizedBox(height: Space.cardGap),
                     ],
-                    _TrackingList(rows: live.tracking, live: live),
-                    if (access.can(Perm.locationView)) _LocationList(locations: live.locations, live: live),
+                    // FR-M-155 (UX audit item 19): one row per person, problems first (was two lists naming people twice).
+                    _PeopleList(people: mergeLive(live.tracking, access.can(Perm.locationView) ? live.locations : const [])),
                   ];
                 },
               ),
@@ -353,22 +354,26 @@ class _FreshnessLegend extends StatelessWidget {
   }
 }
 
-class _TrackingList extends ConsumerWidget {
-  const _TrackingList({required this.rows, required this.live});
-  final List<TrackingRow> rows;
-  final LiveStaff live;
+class _PeopleList extends ConsumerWidget {
+  const _PeopleList({required this.people});
+  final List<LivePerson> people;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
-    final problems = rows.where((r) => !r.healthy).length;
+    final onDuty = people.where((p) => p.tracking != null).toList();
+    final problems = onDuty.where((p) => !p.tracking!.healthy).length;
+    // Phones for the call button: from the office's staff list, only for a holder of user.view (as the staff sheet).
+    final phones = ref.watch(accessProvider).can(Perm.userView)
+        ? {for (final u in ref.watch(adminStaffProvider).value?.data ?? const <StaffUser>[]) if ((u.phone ?? '').isNotEmpty) u.id: u.phone!}
+        : const <String, String>{};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionHeader(l.adminTrackingTitle, count: f.num(rows.length)),
-      if (rows.isEmpty)
+      SectionHeader(l.adminTrackingTitle, count: f.num(people.length)),
+      if (people.isEmpty)
         Text(l.adminNoOneOnDuty, key: const Key('admin-no-duty'))
       else ...[
-        if (problems == 0)
+        if (onDuty.isNotEmpty && problems == 0)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.s8),
             child: InfoBanner(icon: Icons.verified_rounded, tone: BannerTone.success, text: l.adminTrackingAllOk),
@@ -376,9 +381,9 @@ class _TrackingList extends ConsumerWidget {
         Card(
           margin: EdgeInsets.zero,
           child: Column(children: [
-            for (var i = 0; i < rows.length; i++) ...[
+            for (var i = 0; i < people.length; i++) ...[
               if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
-              _TrackingTile(row: rows[i]),
+              _PersonTile(p: people[i], phone: people[i].tracking == null ? null : phones[people[i].userId]),
             ],
           ]),
         ),
@@ -387,59 +392,55 @@ class _TrackingList extends ConsumerWidget {
   }
 }
 
-class _TrackingTile extends ConsumerWidget {
-  const _TrackingTile({required this.row});
-  final TrackingRow row;
+/// One person: tracking health (when on duty) and the last location with today's work, a call button only while on
+/// duty (a tracking row; nobody off duty is called from here), the staff sheet on tap.
+class _PersonTile extends ConsumerWidget {
+  const _PersonTile({required this.p, this.phone});
+  final LivePerson p;
+  final String? phone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
     final sem = context.semanticColors;
-    final color = row.healthy ? sem.success.fg : sem.danger.fg;
-    final lines = [
-      trackingLabel(l, row),
-      if (row.onBreak) l.dutyOnBreak,
-      if (row.incidentSince != null) l.adminSince(f.time(row.incidentSince!)),
-      if (row.lastSignalAt != null) l.adminLastSignal(f.time(row.lastSignalAt!)),
-    ];
+    final row = p.tracking;
+    final s = p.location;
+    final trackLines = row == null
+        ? const <String>[]
+        : [
+            trackingLabel(l, row),
+            if (row.onBreak) l.dutyOnBreak,
+            if (row.incidentSince != null) l.adminSince(f.time(row.incidentSince!)),
+            if (row.lastSignalAt != null) l.adminLastSignal(f.time(row.lastSignalAt!)),
+          ];
+    final locLines = s == null ? const <String>[] : [for (final x in _locationLines(l, f, s)) if (row == null || x != l.dutyOnBreak) x, l.adminTodayWork(f.num(s.todayVisits), f.money(s.todayCollectedPoisha))];
+    final icon = row != null
+        ? Icon(trackingIcon(row.state), color: row.healthy ? sem.success.fg : sem.danger.fg)
+        : Icon(Icons.person_pin_circle_rounded, color: freshnessColor(context, s!.freshness));
+    final number = phone;
     return ListTile(
-      key: Key('admin-track-${row.userId}'),
+      key: Key(row != null ? 'admin-track-${p.userId}' : 'admin-loc-${p.userId}'),
       minVerticalPadding: Space.s8,
-      leading: Icon(trackingIcon(row.state), color: color),
-      title: Text(ref.watch(adminStaffLabelProvider)(row.userId, row.name, code: row.branchCode)),
-      subtitle: Text(lines.join(' · ')),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => showStaffSheet(context, userId: row.userId, name: row.name),
+      leading: icon,
+      title: Text(ref.watch(adminStaffLabelProvider)(p.userId, p.name, code: p.branchCode)),
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        if (trackLines.isNotEmpty) Text(trackLines.join(' · '), style: t.bodyMedium),
+        if (locLines.isNotEmpty) Text(locLines.join(' · '), key: row != null ? Key('admin-loc-${p.userId}') : null, style: t.bodyMedium),
+      ]),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (number != null)
+          IconButton(
+            key: Key('admin-live-call-${p.userId}'),
+            tooltip: l.adminCall,
+            icon: const Icon(Icons.call_rounded),
+            onPressed: () => launchCall(number),
+          ),
+        const Icon(Icons.chevron_right_rounded),
+      ]),
+      onTap: () => showStaffSheet(context, userId: p.userId, name: p.name),
     );
-  }
-}
-
-class _LocationList extends ConsumerWidget {
-  const _LocationList({required this.locations, required this.live});
-  final List<StaffLocation> locations;
-  final LiveStaff live;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    final sorted = [...locations]..sort((a, b) => a.name.compareTo(b.name));
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionHeader(l.adminLocationsTitle, count: f.num(sorted.length)),
-      if (sorted.isEmpty)
-        Text(l.adminLiveMapEmpty)
-      else
-        Card(
-          margin: EdgeInsets.zero,
-          child: Column(children: [
-            for (var i = 0; i < sorted.length; i++) ...[
-              if (i > 0) const Divider(height: 1, indent: Space.s16, endIndent: Space.s16),
-              _LocationTile(s: sorted[i]),
-            ],
-          ]),
-        ),
-    ]);
   }
 }
 
@@ -454,27 +455,6 @@ List<String> _locationLines(AppLocalizations l, Fmt f, StaffLocation s) {
     if (s.lowAccuracy) l.adminApprox,
     if (s.fromAttendance) l.adminFromAttendance,
   ];
-}
-
-class _LocationTile extends ConsumerWidget {
-  const _LocationTile({required this.s});
-  final StaffLocation s;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final f = ref.watch(fmtProvider);
-    final lines = [..._locationLines(l, f, s), l.adminTodayWork(f.num(s.todayVisits), f.money(s.todayCollectedPoisha))];
-    return ListTile(
-      key: Key('admin-loc-${s.userId}'),
-      minVerticalPadding: Space.s8,
-      leading: Icon(Icons.person_pin_circle_rounded, color: freshnessColor(context, s.freshness)),
-      title: Text(ref.watch(adminStaffLabelProvider)(s.userId, s.name, code: s.branchCode)),
-      subtitle: Text(lines.join(' · ')),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => showStaffSheet(context, userId: s.userId, name: s.name),
-    );
-  }
 }
 
 /// The person behind a marker or a row: last seen, battery, accuracy and fake GPS, today's visits and money,

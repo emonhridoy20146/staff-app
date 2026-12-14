@@ -338,6 +338,22 @@ List<TrackingRow> sortTracking(Iterable<TrackingRow> rows) => [...rows]..sort((a
     return h != 0 ? h : a.name.compareTo(b.name);
   });
 
+/// FR-M-155 (UX audit item 19): one row per person on the live screen: their tracking health (on duty) and their
+/// last location, which the server sent as two lists. People with a tracking problem first (as [sortTracking]),
+/// then the healthy, then anyone the server located without a tracking row, by name.
+typedef LivePerson = ({String userId, String name, String? branchCode, TrackingRow? tracking, StaffLocation? location});
+
+List<LivePerson> mergeLive(List<TrackingRow> tracking, List<StaffLocation> locations) {
+  final at = {for (final s in locations) s.userId: s};
+  final out = <LivePerson>[
+    for (final r in sortTracking(tracking)) (userId: r.userId, name: r.name, branchCode: r.branchCode ?? at[r.userId]?.branchCode, tracking: r, location: at[r.userId]),
+  ];
+  final seen = {for (final r in tracking) r.userId};
+  final rest = [for (final s in locations) if (!seen.contains(s.userId)) s]..sort((a, b) => a.name.compareTo(b.name));
+  out.addAll([for (final s in rest) (userId: s.userId, name: s.name, branchCode: s.branchCode, tracking: null, location: s)]);
+  return out;
+}
+
 /// What an admin may set a day to (`AttendanceOverrideRequest.status`); [auto] removes the override.
 enum OverrideStatus { absent, present, halfDay, leave, holiday, weeklyOff, auto }
 

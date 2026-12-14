@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (UX audit item 19: live staff, one row per person; FR-M-155)
+- The office live staff screen had two lists (tracking health, then last locations) that named the same people twice. Now each person is one row with both, tracking problems first, then the healthy, then anyone the server located without a tracking row. A call button sits on the row only for someone on duty and only for a holder of `user.view`; a tap still opens the staff sheet with everything it had. Fake server: the staff list carries `phone` as the contract's `User` does. Test: `admin_live_test.dart`.
+
 ### Changed (UX audit item 21: office collections by stage and by collector; FR-M-154; contract 1.98.0 `totalsByStage` wired)
 - The office collections list shows the server's three figures for the whole filter: "ERP তে জমা ৳X (n)", "ERP তে বাকি ৳Y (n)" and, when there are any, problems, side by side and never added. The rows are grouped by collector with their own posted and waiting money (most money first), and a row still waiting for the ERP says for how long ("২ ঘ ১০ মি ধরে অপেক্ষায়"). Fake server answers `totalsByStage` as field-api counts it. Tests: `admin_ops_flow_test.dart`, `test/features/admin_collection_groups_test.dart`.
 

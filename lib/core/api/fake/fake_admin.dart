@@ -375,7 +375,8 @@ class FakeAdmin {
       ('GET', '/attendance/overrides') => (200, _overrideLog(query)),
       ('GET', '/attendance/summary') => _attSummary(query),
       ('GET', '/admin/summary') => (200, summary),
-      ('GET', '/users') => (200, {'items': staff, 'nextCursor': null}),
+      // `User.phone` is on the list too (contract `UserPage`), the same number as the user's own page.
+      ('GET', '/users') => (200, {'items': [for (final u in staff) {...u, 'phone': '0171100002${(u['id'] as String).substring((u['id'] as String).length - 1)}'}], 'nextCursor': null}),
       ('GET', '/users/directory') => (200, _directory(query['since'] as String?)),
       _ when ov == null => _ops(method, path, query, (body as Json?) ?? const {}),
       _ => method == 'PUT' ? _override(ov.group(1)!, ov.group(2)!, (body as Json?) ?? const {}) : (200, _history(ov.group(1)!, ov.group(2)!)),
@@ -423,7 +424,11 @@ class FakeAdmin {
     };
   }
 
+  /// Tests: more last locations (e.g. someone the server located without a tracking row).
+  final extraLatest = <Json>[];
+
   List<Json> _latest() => [
+        ...extraLatest,
         {'userId': 'u-fs-021', 'name': 'সজীব আহমেদ', 'branchCode': 'BRL01', 'lat': 22.1652, 'lng': 90.4271, 'accuracyM': 12, 'recordedAt': _iso(const Duration(minutes: 2)), 'freshness': 'fresh', 'battery': 0.81, 'onBreak': false, 'mock': false, 'todayVisits': 9, 'todayCollectedPoisha': 4200000, 'source': 'track', 'lowAccuracy': false},
         {'userId': 'u-fs-022', 'name': 'মিতু আক্তার', 'branchCode': 'BRL01', 'lat': 22.1588, 'lng': 90.4199, 'accuracyM': 85, 'recordedAt': _iso(const Duration(minutes: 24)), 'freshness': 'stale', 'battery': 0.34, 'onBreak': false, 'mock': false, 'todayVisits': 4, 'todayCollectedPoisha': 1500000, 'source': 'track', 'lowAccuracy': true},
         {'userId': 'u-fs-024', 'name': 'রুমা বেগম', 'branchCode': 'PTK02', 'lat': 22.1711, 'lng': 90.4355, 'accuracyM': 20, 'recordedAt': _iso(const Duration(hours: 2)), 'freshness': 'lost', 'battery': 0.12, 'onBreak': true, 'mock': false, 'todayVisits': 2, 'todayCollectedPoisha': 0, 'source': 'attendance', 'lowAccuracy': false},
