@@ -225,7 +225,7 @@ void main() {
     expect(overdue.top, greaterThanOrEqualTo(collect.bottom - 1));
     expect(find.descendant(of: row, matching: find.text('2 মাস 15 দিন বকেয়া')), findsOneWidget);
     // Promised: who took it.
-    expect(find.descendant(of: row, matching: find.text('প্রতিশ্রুতি নিয়েছেন: করিম উদ্দিন')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Promise নিয়েছেন: করিম উদ্দিন')), findsOneWidget);
 
     await t.tap(find.descendant(of: row, matching: find.text('আদায়')));
     await settle(t, rounds: 3);

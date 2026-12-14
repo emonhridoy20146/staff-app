@@ -86,7 +86,7 @@ void main() {
     await showGrid(t);
     expect(find.byKey(const ValueKey('quick-today-work')), findsOneWidget); // the grid is there
     expect(find.byKey(const ValueKey('quick-attendance')), findsNothing);
-    expect(find.text('উপস্থিতি'), findsNothing); // the Home attendance tile
+    expect(find.text('হাজিরা'), findsNothing); // the Home attendance tile
     h.read(routerProvider).go('/me');
     await settle(t);
     expect(find.byType(AttendanceCard), findsNothing);
@@ -101,6 +101,6 @@ void main() {
     expect(find.byType(DutyGlance), findsOneWidget);
     await showGrid(t);
     expect(find.byKey(const ValueKey('quick-attendance')), findsOneWidget);
-    expect(find.text('উপস্থিতি'), findsWidgets);
+    expect(find.text('হাজিরা'), findsWidgets);
   });
 }

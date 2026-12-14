@@ -150,13 +150,13 @@ void main() {
     // Customer page
     h.read(routerProvider).go('/customers/$customer');
     await settle(t);
-    final action = find.text('নতুন প্রতিশ্রুতি (ফলো-আপ)', skipOffstage: false);
+    final action = find.text('নতুন promise (ফলো-আপ)', skipOffstage: false);
     await t.scrollUntilVisible(action, 200, scrollable: find.byType(Scrollable).first);
     await settle(t);
     expect(find.text('কথা রাখেননি'), findsWidgets); // Broken
     await t.tap(action);
     await settle(t);
-    expect(find.textContaining('ভাঙা প্রতিশ্রুতির ফলো-আপ'), findsOneWidget);
+    expect(find.textContaining('ভাঙা promise-এর ফলো-আপ'), findsOneWidget);
     expect(find.textContaining('চেষ্টা 2'), findsOneWidget);
     await t.tap(find.text('সংরক্ষণ'));
     await settle(t);
@@ -166,7 +166,7 @@ void main() {
     // The chain on the timeline, and the follow-up action is gone.
     expect(find.textContaining('চেষ্টা 2', skipOffstage: false), findsWidgets);
     expect(find.textContaining('চেষ্টা 1', skipOffstage: false), findsWidgets);
-    expect(find.text('নতুন প্রতিশ্রুতি (ফলো-আপ)', skipOffstage: false), findsNothing);
+    expect(find.text('নতুন promise (ফলো-আপ)', skipOffstage: false), findsNothing);
     await t.pump(const Duration(seconds: 10)); // the "saved" message goes away
     // Leave the customer page inside the test: its drift streams close with a zero timer.
     h.read(routerProvider).go('/');
