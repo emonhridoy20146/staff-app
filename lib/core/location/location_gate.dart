@@ -11,13 +11,14 @@ import 'action_location.dart';
 import 'gps_status.dart';
 
 /// What must still be done before the app (and duty) can be used (FR-M-090). Duty needs location permission
-/// "Allow all the time" (so the native service keeps sending while the screen is off or the app is closed) and
-/// the location switch on.
-enum LocationGateStep { permission, always, gps }
+/// "Allow all the time" (so the native service keeps sending while the screen is off or the app is closed), precise
+/// location (FR-M-144: with "approximate" every point is off by up to a few kilometres, so pins and distances are
+/// useless) and the location switch on.
+enum LocationGateStep { permission, precise, always, gps }
 
 /// The phone's location state as the gate sees it; null = unknown (no platform channel, e.g. tests): unknown
-/// never blocks.
-typedef LocationGateProbe = ({LocationPermission? permission, bool? gpsOn});
+/// never blocks. [precise] false = the user allowed only approximate location (Android 12+).
+typedef LocationGateProbe = ({LocationPermission? permission, bool? gpsOn, bool? precise});
 
 /// Pure rule (unit-tested): the steps still missing, in the order the staff member does them.
 List<LocationGateStep> missingGateSteps(LocationGateProbe p) => [
@@ -25,6 +26,7 @@ List<LocationGateStep> missingGateSteps(LocationGateProbe p) => [
           p.permission == LocationPermission.deniedForever ||
           p.permission == LocationPermission.unableToDetermine)
         LocationGateStep.permission,
+      if (p.precise == false) LocationGateStep.precise,
       if (p.permission != null && p.permission != LocationPermission.always) LocationGateStep.always,
       if (p.gpsOn == false) LocationGateStep.gps,
     ];
@@ -33,13 +35,20 @@ List<LocationGateStep> missingGateSteps(LocationGateProbe p) => [
 final locationGateProbeProvider = Provider<Future<LocationGateProbe> Function()>((ref) => () async {
       LocationPermission? perm;
       bool? gps;
+      bool? precise;
       try {
         perm = await Geolocator.checkPermission();
       } catch (_) {}
       try {
         gps = await Geolocator.isLocationServiceEnabled();
       } catch (_) {}
-      return (permission: perm, gpsOn: gps);
+      // Only asked once some location is allowed; with none, step 1 comes first anyway.
+      if (perm == LocationPermission.whileInUse || perm == LocationPermission.always) {
+        try {
+          precise = await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.precise;
+        } catch (_) {}
+      }
+      return (permission: perm, gpsOn: gps, precise: precise);
     });
 
 /// Blocks the entire app until location permission is "Allow all the time" and GPS is on (FR-M-090), with guided
@@ -62,6 +71,7 @@ class _LocationGateScreenState extends ConsumerState<LocationGateScreen> with Wi
   List<LocationGateStep> _missing = const [];
   bool _checking = false;
   int _alwaysTries = 0;
+  int _preciseTries = 0;
 
   @override
   void initState() {
@@ -116,6 +126,18 @@ class _LocationGateScreenState extends ConsumerState<LocationGateScreen> with Wi
     await _check();
   }
 
+  /// FR-M-144: Android 12+ offers "precise" again when the app asks while only "approximate" is allowed; when it
+  /// does not (asked before, or "Don't ask again"), the app's settings open, where the guide says what to switch on.
+  Future<void> _allowPrecise() async {
+    _preciseTries++;
+    try {
+      if (_preciseTries == 1) await Geolocator.requestPermission();
+      final now = await Geolocator.getLocationAccuracy();
+      if (now != LocationAccuracyStatus.precise) await Geolocator.openAppSettings();
+    } catch (_) {}
+    await _check();
+  }
+
   Future<void> _turnOnGps() async {
     await turnOnGps();
     await _check();
@@ -152,6 +174,16 @@ class _LocationGateScreenState extends ConsumerState<LocationGateScreen> with Wi
               done: !_missing.contains(LocationGateStep.permission),
               action: next == LocationGateStep.permission ? (label: l.locationGatePermission, icon: Icons.location_on_rounded, onPressed: _allowLocation) : null,
             ),
+            // FR-M-144: shown only while approximate location is all that is allowed, so the numbered steps stay as
+            // the staff know them.
+            if (_missing.contains(LocationGateStep.precise))
+              _GateStepTile(
+                key: const Key('gate-step-precise'),
+                title: l.locationGateStepPrecise,
+                hint: l.locationGateStepPreciseHint,
+                done: false,
+                action: next == LocationGateStep.precise ? (label: l.locationGateAllowPrecise, icon: Icons.my_location_rounded, onPressed: _allowPrecise) : null,
+              ),
             _GateStepTile(
               key: const Key('gate-step-always'),
               title: l.locationGateStepAlways,

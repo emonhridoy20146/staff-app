@@ -8739,4 +8739,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get distanceOffDutyHint => 'ডিউটি শুরু করলে দূরত্ব দেখাবে';
+
+  @override
+  String get locationGateStepPrecise => 'সঠিক লোকেশন (Precise) চালু করুন';
+
+  @override
+  String get locationGateStepPreciseHint => 'এখন ফোন শুধু আনুমানিক লোকেশন দিচ্ছে, তাই আপনার অবস্থান কয়েক কিলোমিটার ভুল হতে পারে। বোতাম চাপুন এবং "সঠিক" (Precise) বেছে নিন। সেটিংস খুললে: অনুমতি → লোকেশন → "সঠিক লোকেশন ব্যবহার করুন" চালু করুন, তারপর অ্যাপে ফিরে আসুন।';
+
+  @override
+  String get locationGateAllowPrecise => 'সঠিক লোকেশন চালু করুন';
 }

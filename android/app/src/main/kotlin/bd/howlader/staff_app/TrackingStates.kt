@@ -41,6 +41,8 @@ object TrackingStates {
         val at: String,
         val kind: String,
         val permission: String? = null,
+        /** Contract 1.96.0 (FR-M-144): false = the user allowed only approximate location; null = not reported. */
+        val precise: Boolean? = null,
         val gpsOn: Boolean? = null,
         val batteryOptimized: Boolean? = null,
         val reason: String? = null,
@@ -50,6 +52,7 @@ object TrackingStates {
         fun toJsonLine(): String {
             val parts = mutableListOf("\"at\":${quote(at)}", "\"kind\":${quote(kind)}")
             if (permission != null) parts += "\"permission\":${quote(permission)}"
+            if (precise != null) parts += "\"precise\":$precise"
             if (gpsOn != null) parts += "\"gpsOn\":$gpsOn"
             if (batteryOptimized != null) parts += "\"batteryOptimized\":$batteryOptimized"
             if (reason != null) parts += "\"reason\":${quote(reason.take(200))}"
@@ -89,6 +92,19 @@ object TrackingStates {
         sdkInt < 29 || background -> PERMISSION_ALWAYS
         else -> PERMISSION_WHILE_IN_USE
     }
+
+    /**
+     * FR-M-144 (contract 1.96.0 `LocationStateEvent.precise`): precise location is allowed when "fine" is granted.
+     * Android 12+ lets the user pick "approximate", which grants only "coarse"; null when no location is allowed.
+     */
+    fun preciseWire(fine: Boolean, coarse: Boolean): Boolean? = if (!fine && !coarse) null else fine
+
+    /**
+     * What is compared to see a permission change: the contract's permission word, with ":approximate" when only
+     * approximate location is allowed. A value stored by older builds (the word alone) equals the new key for
+     * precise location, so an update reports nothing by itself.
+     */
+    fun permissionKey(permission: String, precise: Boolean?): String = if (precise == false) "$permission:approximate" else permission
 
     /** A permission change worth reporting: only a real change from a known earlier value. */
     fun permissionChanged(previous: String?, now: String): Boolean = previous != null && previous != now

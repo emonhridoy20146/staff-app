@@ -4064,5 +4064,8 @@
   "@farBodyUnknown": {"placeholders": {"distance": {"type": "String"}}},
   "adminVisitUncertain": "{distance} from the pin, location ±{accuracy}: not sure",
   "@adminVisitUncertain": {"placeholders": {"distance": {"type": "String"}, "accuracy": {"type": "String"}}},
-  "distanceOffDutyHint": "Distances show once you start duty"
+  "distanceOffDutyHint": "Distances show once you start duty",
+  "locationGateStepPrecise": "Turn on precise location",
+  "locationGateStepPreciseHint": "The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose \"Precise\". If settings open: Permissions → Location → turn on \"Use precise location\", then come back to the app.",
+  "locationGateAllowPrecise": "Turn on precise location"
 }

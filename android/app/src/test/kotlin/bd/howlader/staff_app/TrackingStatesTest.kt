@@ -34,6 +34,24 @@ class TrackingStatesTest {
     }
 
     @Test
+    fun preciseWire_falseOnlyForApproximate() {
+        assertEquals(true, TrackingStates.preciseWire(fine = true, coarse = true))
+        assertEquals(false, TrackingStates.preciseWire(fine = false, coarse = true))
+        assertNull(TrackingStates.preciseWire(fine = false, coarse = false))
+    }
+
+    @Test
+    fun permissionKey_switchToApproximateIsAChange() {
+        // A value stored by an older build is the permission word alone: precise location keeps it equal.
+        assertEquals("always", TrackingStates.permissionKey("always", true))
+        assertEquals("denied", TrackingStates.permissionKey("denied", null))
+        assertEquals("while_in_use:approximate", TrackingStates.permissionKey("while_in_use", false))
+        assertFalse(TrackingStates.permissionChanged("always", TrackingStates.permissionKey("always", true)))
+        assertTrue(TrackingStates.permissionChanged("always", TrackingStates.permissionKey("always", false)))
+        assertTrue(TrackingStates.permissionChanged("always:approximate", TrackingStates.permissionKey("always", true)))
+    }
+
+    @Test
     fun permissionChanged_needsAKnownEarlierValue() {
         assertFalse(TrackingStates.permissionChanged(null, "always"))
         assertFalse(TrackingStates.permissionChanged("always", "always"))
@@ -86,11 +104,11 @@ class TrackingStatesTest {
         val e = TrackingStates.StateEvent(at = "2026-11-30T05:10:00.000Z", kind = "gps_off", gpsOn = false)
         assertEquals("{\"at\":\"2026-11-30T05:10:00.000Z\",\"kind\":\"gps_off\",\"gpsOn\":false}", e.toJsonLine())
         val full = TrackingStates.StateEvent(
-            at = "2026-11-30T05:12:00.000Z", kind = "permission_changed", permission = "while_in_use",
+            at = "2026-11-30T05:12:00.000Z", kind = "permission_changed", permission = "while_in_use", precise = false,
             gpsOn = true, batteryOptimized = false, reason = "user",
         )
         assertEquals(
-            "{\"at\":\"2026-11-30T05:12:00.000Z\",\"kind\":\"permission_changed\",\"permission\":\"while_in_use\"," +
+            "{\"at\":\"2026-11-30T05:12:00.000Z\",\"kind\":\"permission_changed\",\"permission\":\"while_in_use\",\"precise\":false," +
                 "\"gpsOn\":true,\"batteryOptimized\":false,\"reason\":\"user\"}",
             full.toJsonLine(),
         )

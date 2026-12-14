@@ -8860,4 +8860,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get distanceOffDutyHint => 'Distances show once you start duty';
+
+  @override
+  String get locationGateStepPrecise => 'Turn on precise location';
+
+  @override
+  String get locationGateStepPreciseHint => 'The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose "Precise". If settings open: Permissions → Location → turn on "Use precise location", then come back to the app.';
+
+  @override
+  String get locationGateAllowPrecise => 'Turn on precise location';
 }
