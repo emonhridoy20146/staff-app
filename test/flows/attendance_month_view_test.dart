@@ -118,8 +118,8 @@ void main() {
       expect(find.byKey(Key('month-day-2026-12-${d.toString().padLeft(2, '0')}')), findsOneWidget);
     }
     expect(inDay('2026-12-01', find.byKey(const Key('month-mark-present'))), findsOneWidget);
-    expect(inDay('2026-12-01', find.text('9:05 AM')), findsOneWidget);
-    expect(inDay('2026-12-01', find.text('6:10 PM')), findsOneWidget);
+    expect(inDay('2026-12-01', find.text('সকাল 9:05')), findsOneWidget);
+    expect(inDay('2026-12-01', find.text('সন্ধ্যা 6:10')), findsOneWidget);
     expect(inDay('2026-12-01', find.text('45 মি (2টি)')), findsOneWidget, reason: 'two breaks, 45 minutes together');
     expect(inDay('2026-12-02', find.byKey(const Key('month-mark-late'))), findsOneWidget);
     expect(inDay('2026-12-02', find.text('40 মিনিট late')), findsOneWidget);

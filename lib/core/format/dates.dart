@@ -31,18 +31,32 @@ String formatMonth(String ym, String lang) {
   return lang == 'bn' ? toBanglaDigits('${_bnMonths[p[1] - 1]} ${p[0]}') : '${_enMonths[p[1] - 1]} ${p[0]}';
 }
 
-/// `9:08 AM` (12 h, Dhaka) from a UTC instant.
-String formatTimeDhaka(DateTime utc, DigitStyle digits) {
+/// `9:08 AM` (12 h, Dhaka) from a UTC instant; in Bangla (UX audit item 9, FR-M-150) the part of the day goes
+/// first, as people say it: `সকাল ৯:০৮`, `দুপুর ১:১৫`, `বিকেল ৪:৩০`, `সন্ধ্যা ৬:৪৫`, `রাত ১০:০০`.
+String formatTimeDhaka(DateTime utc, DigitStyle digits, {String lang = 'en'}) {
   final d = toDhaka(utc);
   final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
-  return '${localizeDigits('$h:${_two(d.minute)}', digits)} ${d.hour < 12 ? 'AM' : 'PM'}';
+  final clock = localizeDigits('$h:${_two(d.minute)}', digits);
+  if (lang == 'bn') return '${bnDayPart(d.hour)} $clock';
+  return '$clock ${d.hour < 12 ? 'AM' : 'PM'}';
 }
 
-/// `১৫ নভেম্বর, ১০:৪২` from a UTC instant.
+/// The Bangla part of the day for an hour 0–23 (Dhaka): রাত until 5, সকাল until noon, দুপুর until 3 pm, বিকেল until
+/// 6 pm, সন্ধ্যা until 8 pm, then রাত. Words only: the 12-hour clock beside it says the rest.
+String bnDayPart(int hour) => switch (hour) {
+      < 5 => 'রাত',
+      < 12 => 'সকাল',
+      < 15 => 'দুপুর',
+      < 18 => 'বিকেল',
+      < 20 => 'সন্ধ্যা',
+      _ => 'রাত',
+    };
+
+/// `১৫ নভেম্বর, সকাল ১০:৪২` from a UTC instant.
 String formatDateTimeDhaka(DateTime utc, String lang, DigitStyle digits) {
   final d = toDhaka(utc);
   final day = _formatDay(d, lang);
-  return '$day, ${formatTimeDhaka(utc, digits)}';
+  return '$day, ${formatTimeDhaka(utc, digits, lang: lang)}';
 }
 
 /// Duration in words like `২ ঘণ্টা ১০ মিনিট` / `2 h 10 min`; whole hours drop the minutes (`২ ঘণ্টা`).

@@ -85,7 +85,7 @@ class Fmt {
     return digits == DigitStyle.latin ? toLatinDigits(s) : s;
   }
 
-  String time(DateTime utc) => formatTimeDhaka(utc, digits);
+  String time(DateTime utc) => formatTimeDhaka(utc, digits, lang: lang);
   String dateTime(DateTime utc) {
     final s = formatDateTimeDhaka(utc, lang, digits);
     return digits == DigitStyle.latin ? toLatinDigits(s) : s;

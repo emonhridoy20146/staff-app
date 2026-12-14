@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (UX audit item 9: Bangla times without AM/PM; FR-M-150)
+- In Bangla every time now reads as people say it: "সকাল ৯:০৮", "দুপুর ১:১৫", "বিকেল ৪:৩০", "সন্ধ্যা ৬:৪৫", "রাত ১০:০০" (also on the receipt and in "date, time"). English keeps "9:08 AM". A staff member's phone in the office people screen follows the chosen digits.
+- Test expectations that held the old Bangla "AM" wording were updated to the new words (`login_errors_test`, `attendance_month_view_test`, `admin_flow_test`); the English ones are unchanged. New `test/core/time_format_test.dart` (every boundary, Dhaka midnight).
+
 ### Fixed (UX audit item 13: cash in hand names and receipts; FR-M-149; display only)
 - Cash in hand showed the server's placeholder ("গ্রাহক c-1001") and receipt numbers cut with "…". A line now shows the customer's name as this phone holds it (the server's only for a customer not on the phone) and the whole receipt number, on two lines if it must. Test: `cash_in_hand_offline_test.dart` (360 dp at text 1.3).
 

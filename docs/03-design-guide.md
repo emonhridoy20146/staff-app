@@ -78,6 +78,7 @@ Status colours are a `ThemeExtension<StatusColors>` (fg, bg, icon per status) �
 - Latin and numbers: **Inter** (bundled, 400/500/600/700) with `FontFeature.tabularFigures()` for money and times.
 - `fontFamily: 'Inter'`, `fontFamilyFallback: ['NotoSansBengali']` — Flutter shapes Bangla with HarfBuzz; verify conjuncts on device.
 - Bangla `height` multiplier 1.35–1.45 to prevent matra clipping.
+- **Times (FR-M-150, 2026-12-14):** always `Fmt.time` / `Fmt.dateTime` (Dhaka, 12-hour). Bangla puts the part of the day first and never says AM/PM: `সকাল ৯:০৮` (5–12), `দুপুর ১:১৫` (12–15), `বিকেল ৪:৩০` (15–18), `সন্ধ্যা ৬:৪৫` (18–20), `রাত ১০:০০` (20–5); English keeps `9:08 AM`. The receipt follows the same rule. Phone numbers from the server use the chosen digits (`Fmt.num`).
 
 | M3 style | Size (sp) | Line height | Weight | Use |
 |---|---|---|---|---|
