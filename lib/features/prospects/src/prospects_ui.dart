@@ -12,6 +12,7 @@ import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/fix_quality_view.dart';
 import '../../../core/ui/refreshable.dart';
 import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
@@ -198,10 +199,10 @@ class _ProspectFormState extends ConsumerState<ProspectFormScreen> {
       _busy = true;
       _error = null;
     });
+    GeoFix? fix;
     try {
       final svc = ref.read(prospectServiceProvider);
       if (widget.clientId == null) {
-        GeoFix? fix;
         String? reason;
         final onDuty = ref.read(prospectLocationAllowedProvider);
         // FR-M-090: tracking.requireLocationForActions — on duty a new prospect always carries a location.
@@ -220,7 +221,8 @@ class _ProspectFormState extends ConsumerState<ProspectFormScreen> {
         await svc.update(widget.clientId!, _draft);
       }
       if (!mounted) return;
-      showAppSnack(context, l.prospectSaved);
+      // FR-M-143: with the fix's grade and ±m when one was taken.
+      showAppSnack(context, savedWithFix(l, ref.read(fmtProvider), l.prospectSaved, fix));
       context.pop();
     } on ProspectInvalid catch (e) {
       setState(() {

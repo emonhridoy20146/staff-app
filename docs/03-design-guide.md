@@ -216,7 +216,7 @@ Large header (surfaceContainer): name bn (titleLarge) + en (bodyMedium), code, p
 ### 5.4 Collect flow (full-screen, 3 steps, ≤ 15 s for a regular collection)
 1. **Amount:** customer + plan selector (if > 1 plan) at top; quick chips: "কিস্তি ৳৯,৬৬৭", "বকেয়া ৳৮,৫০০", "প্রতিশ্রুতি ৳৩,৫০০"; large keypad (digits in Bangla or Latin per setting), amount in `displaySmall`; warning if amount > outstanding (allowed, flagged); warning `InfoBanner` (event-repeat icon) when the chosen installment invoice already has a payment today (0.10.0, OD-27), also repeated on the review step. Only collectable invoices are offered, named "INV-… · product".
 2. **Method:** segmented large tiles: নগদ · বিকাশ · নগদ (Nagad) · রকেট · ব্যাংক · অন্যান্য, each with brand-neutral icon (no third-party logos unless licensed); transaction ID field (auto-uppercase, validated) for non-cash; optional physical receipt no., payer name, note; optional photo.
-3. **Review:** summary card (customer, plan, amount in words in Bangla — "পাঁচ হাজার টাকা", method, txn, receipt no.), GPS status ("অবস্থান ১২ মি নির্ভুল"), slide-to-confirm or hold-to-confirm button (prevents accidental taps).
+3. **Review:** summary card (customer, plan, amount in words in Bangla — "পাঁচ হাজার টাকা", method, txn, receipt no.), GPS status as `FixBanner` (FR-M-143: grade in words with ±m, colour and icon — good "অবস্থান নির্ভুল ±১২ মি" success / weak "মোটামুটি" and poor "অস্পষ্ট" warning / "নির্ভুলতা অজানা" warning, never "±১০০০ মি" — plus "গ্রাহকের পিনের কাছে", the far distance, or "পিনের কাছে কি না নিশ্চিত নয়"; a poor or unknown fix adds "তবুও সেভ করা যাবে"; never blocks), slide-to-confirm or hold-to-confirm button (prevents accidental taps).
 **Success:** check animation (respect reduced motion), amount, receipt no. (mono), "ফোনে সংরক্ষিত · সিঙ্ক হবে" or "সার্ভারে পৌঁছেছে", buttons: রসিদ শেয়ার (image), নতুন প্রতিশ্রুতি, শেষ. **শেষ opens the customer's page** (FR-M-105): it pops back to it when the collection started there, otherwise it replaces the receipt, so there is never a second copy and Android back returns where the collection started.
 
 ### 5.5 Visit check-in
@@ -310,6 +310,8 @@ Full-screen card: date, shift, GPS status, optional selfie (front camera), big b
 | Tracking health line | `InfoBanner` first on Today while on duty and tracking is unhealthy: danger "not running", warning "reconnecting" / "battery saver"; tap → background set-up (FR-M-078) |
 | `RefreshIndicator` | every screen that shows synced or server data; scrollable uses `AlwaysScrollableScrollPhysics` (pull works on short and empty pages); triggers `syncNow` or the screen's online fetch (ADR-M42) |
 | `AmountKeypad` | 3×4 grid, keys 72 dp, haptic on press, backspace long-press clears |
+| `FixBanner` / `FixQualityLine` | the fix's grade with its ±m wherever a fix is used (FR-M-143): `InfoBanner` (collect, visit) or one 18 dp icon + bodyMedium line (promise sheet); success only for good, warning otherwise, danger for mock; words always, never colour alone; snacks add the same words (`savedWithFix`) |
+| `DistanceOffDutyHint` | one onSurfaceVariant line with `location_off` icon under the list title (Today, Customers) while off duty: "ডিউটি শুরু করলে দূরত্ব দেখাবে" (ADR-M66) |
 | `HoldToConfirmButton` | 56 dp, fills over 800 ms, cancel on release; accessible alternative: double-tap with TalkBack |
 | `BottomSheet` | M3 modal; radius 28; drag handle; max 90 % height |
 | `ReasonSheet` | reason chips + text (min 10 chars) for tag, cancel promise |

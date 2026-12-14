@@ -8801,4 +8801,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineMapNotAllowed =>
       'This map service does not allow saving areas; only what you have viewed is kept';
+
+  @override
+  String fixGood(String accuracy) {
+    return 'Location accurate ±$accuracy';
+  }
+
+  @override
+  String fixWeak(String accuracy) {
+    return 'Location rough ±$accuracy';
+  }
+
+  @override
+  String fixPoor(String accuracy) {
+    return 'Location poor ±$accuracy';
+  }
+
+  @override
+  String get fixAccuracyUnknown => 'Accuracy unknown';
+
+  @override
+  String get fixStillSaves => 'You can still save';
+
+  @override
+  String get pinCheckNear => 'At the customer\'s pin';
+
+  @override
+  String get pinCheckFar => 'Far from the pin';
+
+  @override
+  String get pinCheckUncertain => 'Can\'t tell if at the pin';
+
+  @override
+  String get pinCheckNoPin => 'The customer has no pin';
+
+  @override
+  String get pinCheckNoLocation => 'No location';
+
+  @override
+  String pinUncertainNear(String distance) {
+    return 'Can\'t tell if at the pin (about $distance from it)';
+  }
+
+  @override
+  String farBodyRough(String distance, String accuracy) {
+    return 'You are about $distance from the customer\'s pin (location ±$accuracy). You can still record it; the office will see the distance.';
+  }
+
+  @override
+  String farBodyUnknown(String distance) {
+    return 'You are about $distance from the customer\'s pin (accuracy unknown). You can still record it; the office will see the distance.';
+  }
+
+  @override
+  String adminVisitUncertain(String distance, String accuracy) {
+    return '$distance from the pin, location ±$accuracy: not sure';
+  }
+
+  @override
+  String get distanceOffDutyHint => 'Distances show once you start duty';
 }

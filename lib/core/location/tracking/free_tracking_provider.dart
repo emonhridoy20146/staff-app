@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../fix_quality.dart';
 import 'native_tracking_service.dart';
 import 'sampling.dart';
 import 'tracking_provider.dart';
@@ -45,7 +46,8 @@ class FreeTrackingProvider implements TrackingProvider {
         t: p.timestamp.toUtc(),
         lat: p.latitude,
         lng: p.longitude,
-        acc: p.accuracy,
+        // FR-M-143: no accuracy (Android reports 0.0) is rough, never "perfect" (ADR-M64).
+        acc: isUnknownAccuracy(p.accuracy) ? unknownAccuracyM : p.accuracy,
         spd: p.speed < 0 ? null : p.speed,
         hdg: p.heading < 0 ? null : p.heading,
         alt: p.altitude,

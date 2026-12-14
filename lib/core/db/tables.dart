@@ -248,6 +248,10 @@ class Collections extends Table {
   /// When the ERP removed the payment (v29); null otherwise.
   DateTimeColumn get erpReversedAt => dateTime().nullable()();
 
+  /// The server's answer to "recorded at the customer's pin?" (v30, contract 1.96.0, FR-M-143): `near`, `far`,
+  /// `uncertain`, `no_pin` or `no_location`. Null until the server sends it (not synced yet, an older server).
+  TextColumn get pinCheck => text().nullable()();
+
   /// The amount before the first edit (v12, contract 1.33.0); null = never edited.
   IntColumn get previousAmountPoisha => integer().nullable()();
 
@@ -366,6 +370,9 @@ class Visits extends Table {
   RealColumn get accuracyM => real().nullable()();
   BoolColumn get mock => boolean().withDefault(const Constant(false))();
   IntColumn get distanceToPinM => integer().nullable()();
+
+  /// The server's `pinCheck` (v30, contract 1.96.0, FR-M-143); null until the server sends it.
+  TextColumn get pinCheck => text().nullable()();
   TextColumn get photoMediaClientIdsJson => text().withDefault(const Constant('[]'))();
   TextColumn get note => text().nullable()();
   TextColumn get source => text().withDefault(const Constant('manual'))();

@@ -19,6 +19,7 @@ import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/busy.dart';
 import '../../../../core/ui/common.dart';
+import '../../../../core/ui/fix_quality_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../customer_providers.dart';
 import '../domain/customer.dart';
@@ -235,7 +236,8 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                               ? l.collectGpsSearching
                               : check.phoneDistanceM == null
                               ? l.pinPhoneUnknown
-                              : (check.farFromPhone ? l.pinPhoneFar(f.distance(check.phoneDistanceM!)) : l.pinPhoneDistance(f.distance(check.phoneDistanceM!))),
+                              // FR-M-143: with the phone fix's grade and ±m (never "±1 000 m" for an unknown accuracy).
+                              : '${check.farFromPhone ? l.pinPhoneFar(f.distance(check.phoneDistanceM!)) : l.pinPhoneDistance(f.distance(check.phoneDistanceM!))} · ${fixQualityText(l, f, _phone!)}',
                           style: t.bodySmall!.copyWith(color: check.farFromPhone ? context.semanticColors.warning.fg : cs.onSurfaceVariant),
                         ),
                         const SizedBox(height: Space.s8),

@@ -287,6 +287,18 @@ final attendanceShownProvider = Provider<bool>((ref) {
   return access.flag('module.attendance') && access.can(Perm.attendanceRecord) && ref.watch(attendanceRequiredProvider);
 });
 
+/// CLAUDE.md §2.6 (FR-M-141, FR-M-143, ADR-M66): whether the phone may read its location now. On duty yes; on a
+/// break only when the office set `location.trackDuringBreak` (default off); otherwise never, also for a user who
+/// gives no attendance (a super admin is never "on duty"). The one rule for tracking and for distances.
+bool locationAllowedFor(DayStatus? status, {required bool trackDuringBreak}) =>
+    status == DayStatus.onDuty || (status == DayStatus.onBreak && trackDuringBreak);
+
+/// [locationAllowedFor] today, from the phone's own attendance (works offline).
+final locationAllowedNowProvider = Provider<bool>((ref) => locationAllowedFor(
+      ref.watch(todayAttendanceProvider.select((a) => a.value?.status)),
+      trackDuringBreak: ref.watch(serverSettingsProvider.select((s) => s['location.trackDuringBreak'] == true)),
+    ));
+
 final todayAttendanceProvider = StreamProvider<AttendanceDay>((ref) {
   final s = ref.watch(attendanceServiceProvider);
   // FR-M-113: a new Dhaka day starts a new attendance day, even while the app stays open overnight.

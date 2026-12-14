@@ -14,7 +14,9 @@ import '../../../core/sync/sync_handlers.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tag_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/settings/ui_prefs.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/fix_quality_view.dart';
 import '../../../core/ui/tag_mark.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth.dart';
@@ -57,8 +59,8 @@ class TagPushHandler implements PushResultHandler {
 
 /// Sets or clears a tag offline-first. A staff tag applies locally at once
 /// (safer: the customer shows as tagged); removing a tag waits for the
-/// manager's review, so the local state stays tagged until the next pull.
-Future<void> setTag(
+/// manager's review, so the local state stays tagged until the next pull. Returns the fix it took (FR-M-143).
+Future<GeoFix?> setTag(
   WidgetRef ref, {
   required String customerId,
   required bool tag,
@@ -103,6 +105,7 @@ Future<void> setTag(
     });
   });
   unawaited(ref.read(syncEngineProvider).kick(reason: 'tag'));
+  return fix;
 }
 
 Future<void> showTagSheet(BuildContext context, String customerId) => showModalBottomSheet<void>(
@@ -205,10 +208,11 @@ class _TagSheetState extends ConsumerState<_TagSheet> {
                 ? null
                 : () async {
                     setState(() => _busy = true);
-                    await setTag(ref, customerId: widget.customerId, tag: !untag, reasonCode: _code!, reason: _reason.text.trim(), severity: _severity);
+                    final fix = await setTag(ref, customerId: widget.customerId, tag: !untag, reasonCode: _code!, reason: _reason.text.trim(), severity: _severity);
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
-                    showAppSnack(context, untag ? l.untagSaved : l.tagSaved, icon: Icons.flag_rounded);
+                    // FR-M-143: with the fix's grade and ±m when one was taken.
+                    showAppSnack(context, savedWithFix(l, ref.read(fmtProvider), untag ? l.untagSaved : l.tagSaved, fix), icon: Icons.flag_rounded);
                   },
             child: Text(untag ? l.actionUntag : l.actionTag),
           ),

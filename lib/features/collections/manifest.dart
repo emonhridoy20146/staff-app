@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/colleague_activity.dart';
 import '../../core/feature/feature_manifest.dart';
+import '../../core/location/fix_quality.dart';
 import '../../core/permissions/permission_service.dart';
 import '../../core/notifications/push_sync.dart' show pushSyncTriggerProvider;
 import '../../core/providers.dart' show databaseProvider;
@@ -12,6 +13,7 @@ import '../auth/auth.dart' show sessionProvider;
 import '../../core/theme/status_colors.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/ui/common.dart';
+import '../../core/ui/fix_quality_view.dart';
 import '../../l10n/app_localizations.dart';
 import 'src/collection_providers.dart';
 import 'src/data/collection_repository.dart';
@@ -99,7 +101,7 @@ final collectionsManifest = FeatureManifest(
                 at: r.recordedAt,
                 icon: Icons.payments_rounded,
                 title: l.timelineCollection(f.money(r.amountPoisha)),
-                subtitle: [f.dateTime(r.recordedAt), r.receiptNo, if (myName != null) l.timelineCollector(myName), if (r.previousAmountPoisha != null) l.collectionEditedWas(f.money(r.previousAmountPoisha!)), if (r.voidedKind == 'admin' && r.voidedByName != null) l.collectionVoidedBy(r.voidedByName!), if (r.voidedReason != null && r.voidedReason!.isNotEmpty) r.voidedReason!].join(' · '),
+                subtitle: [f.dateTime(r.recordedAt), r.receiptNo, if (myName != null) l.timelineCollector(myName), if (r.previousAmountPoisha != null) l.collectionEditedWas(f.money(r.previousAmountPoisha!)), if (r.voidedKind == 'admin' && r.voidedByName != null) l.collectionVoidedBy(r.voidedByName!), if (r.voidedReason != null && r.voidedReason!.isNotEmpty) r.voidedReason!, if (PinCheck.fromWire(r.pinCheck) case final p?) pinCheckLabel(l, p)].join(' · '),
                 struck: !countsAsMoney(status: r.status, notCountedReason: r.notCountedReason),
                 statusChip: Builder(builder: (c) => collectionStatusChip(c, r.status, r.syncState, voidedKind: r.voidedKind, depositId: r.depositId, notCountedReason: r.notCountedReason)),
                 // FR-M-050: the receipt of this collection, to show, send or print again

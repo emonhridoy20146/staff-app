@@ -4,13 +4,14 @@ library;
 
 export 'manifest.dart';
 export 'src/customer_providers.dart'
-    show customerRepositoryProvider, customerFilterProvider, customerKindFilterProvider, promiseMakersProvider, myCustomerUserIdProvider, homeScopeUserIdProvider, multiBranchProvider, allCustomersProvider, branchCustomersProvider, customerProvider, customerPlansProvider, plansPaidTodayProvider, todayPrioritiesProvider, todayProvider, currentFixProvider, selectedBranchIdProvider, branchListProvider, promiseScopeCustomersProvider, brokenPromiseCustomersProvider, brokenPromiseCountProvider, workMarksFor;
+    show customerRepositoryProvider, customerFilterProvider, customerKindFilterProvider, promiseMakersProvider, myCustomerUserIdProvider, homeScopeUserIdProvider, multiBranchProvider, allCustomersProvider, branchCustomersProvider, customerProvider, customerPlansProvider, plansPaidTodayProvider, todayPrioritiesProvider, todayProvider, currentFixProvider, distancesAllowedProvider, selectedBranchIdProvider, branchListProvider, promiseScopeCustomersProvider, brokenPromiseCustomersProvider, brokenPromiseCountProvider, workMarksFor;
 export 'src/data/customer_repository.dart' show CustomerRepository, PlanWithSchedule, finishLeavingCustomers;
 export 'src/domain/bad_tag.dart' show BadTag, BadTagSource, tagKindOf, tagKindForChoice, tagKindForReason, badTagOf, runawayStands;
 export 'src/domain/customer.dart' show Customer, TodayPriorities, CustomerFilter, InvoiceKind, InvoiceKinds, prioritize, matchesFilter, matchesKind, inBranch, SearchQuery;
 export 'src/presentation/customer_detail_screen.dart' show CustomerDetailScreen, launchNavigate, launchCall;
 export 'src/presentation/customer_list_screen.dart' show CustomerListScreen, filterLabel;
 export 'src/presentation/customer_tile.dart' show CustomerTile;
+export 'src/presentation/distance_hint.dart' show DistanceOffDutyHint;
 export 'src/presentation/customer_work_row.dart' show CustomerWorkRow, OpenDetailsArrow;
 export 'src/presentation/invoice_kind_label.dart' show InvoiceKindLabel;
 export 'src/pin_correction.dart' show openPinCorrection, submitLocationProposal;

@@ -603,8 +603,8 @@ Map<String, String> dutyNoticeLabels(AppLocalizations l, DigitStyle digits) => {
 /// FR-M-141 (GPS audit 2026-12-13, CLAUDE.md §2.6): whether location may be collected now. On duty yes; on a break
 /// only when the office set `location.trackDuringBreak` (default off); otherwise never. Before, a break counted as
 /// duty and the phone kept collecting GPS at lunch.
-bool trackingWanted(DayStatus? status, {required bool trackDuringBreak}) =>
-    status == DayStatus.onDuty || (status == DayStatus.onBreak && trackDuringBreak);
+/// FR-M-143: the same rule as the distances on Today and the customer list ([locationAllowedFor], attendance).
+bool trackingWanted(DayStatus? status, {required bool trackDuringBreak}) => locationAllowedFor(status, trackDuringBreak: trackDuringBreak);
 
 /// Whether the current break pauses tracking (the Me card says so instead of "off").
 bool pausedForBreak(DayStatus? status, {required bool trackDuringBreak}) => status == DayStatus.onBreak && !trackDuringBreak;

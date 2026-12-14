@@ -16,6 +16,7 @@ import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/fix_quality_view.dart';
 import '../../../core/ui/money_text.dart';
 import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
@@ -368,13 +369,15 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     final reference = _ref.text.trim().isEmpty ? null : _ref.text.trim();
-    final r = await ref.read(recordDepositProvider).call(shown: plan, destination: _dest, reference: reference, slipPhoto: slip);
+    final deposit = ref.read(recordDepositProvider);
+    final r = await deposit.call(shown: plan, destination: _dest, reference: reference, slipPhoto: slip);
     if (!mounted) return;
     setState(() => _busy = false);
     switch (r) {
       case DepositSaveResult.saved:
         Navigator.of(context).pop();
-        showAppSnack(context, l.cashDepositSaved, icon: Icons.check_circle_rounded);
+        // FR-M-143: with the fix's grade and ±m when one was taken.
+        showAppSnack(context, savedWithFix(l, ref.read(fmtProvider), l.cashDepositSaved, deposit.lastFix), icon: Icons.check_circle_rounded);
       case DepositSaveResult.changed:
         showAppSnack(context, l.cashDepositChanged, icon: Icons.error_outline_rounded);
       case DepositSaveResult.nothing:

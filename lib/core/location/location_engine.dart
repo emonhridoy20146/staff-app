@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:geolocator/geolocator.dart';
 
 import '../time/clock.dart';
+import 'fix_quality.dart';
 
 /// One GPS fix (`GeoFix` in the contract).
 class GeoFix {
@@ -14,7 +15,13 @@ class GeoFix {
   final bool mock;
   final DateTime fixAt;
 
-  bool get isGood => accuracyM <= 50;
+  /// FR-M-143: good ≤ 50 m, weak ≤ 150 m, poor, or unknown (no accuracy; never shown as ±1 000 m).
+  FixGrade get grade => fixGradeOf(accuracyM);
+
+  bool get isGood => grade == FixGrade.good;
+
+  /// The accuracy in metres when the phone gave a real one; null when it is unknown.
+  double? get knownAccuracy => knownAccuracyM(accuracyM);
 
   Map<String, dynamic> toJson() => {
         'lat': lat,
@@ -79,11 +86,15 @@ class GeolocatorLocationEngine implements LocationEngine {
         lastFailureReason = 'permission_denied';
         return null;
       }
-      final p = await Geolocator.getCurrentPosition(
-        locationSettings: LocationSettings(accuracy: LocationAccuracy.high, timeLimit: timeout),
-      );
-      return _fromPosition(p);
-    } on TimeoutException {
+      // FR-M-143: the first fix is taken at once when it is good; a weak, poor or unknown one is kept while the
+      // phone keeps listening, up to the same [timeout] as before, and the best one heard is returned.
+      GeoFix? best;
+      try {
+        best = await bestFixWithin(_fixes(timeout), timeout);
+      } on TimeoutException {
+        best = null;
+      }
+      if (best != null) return best;
       // No fix in time (indoors, a cheap GPS): the phone's last known position only when it is recent. An old one
       // put a visit, a collection or a work-in where the phone was hours ago, shown as "GPS accurate" (study
       // 2026-12-12, FR-M-119).
@@ -109,8 +120,59 @@ class GeolocatorLocationEngine implements LocationEngine {
     }
   }
 
-  GeoFix _fromPosition(Position p) =>
-      GeoFix(lat: p.latitude, lng: p.longitude, accuracyM: p.accuracy, mock: p.isMocked, fixAt: p.timestamp.toUtc());
+  /// One fresh fix after another (a single request each, as before; not the position stream, which the plugin
+  /// shares with tracking and its slower settings), a second apart; [bestFixWithin] stops listening.
+  Stream<GeoFix> _fixes(Duration timeout) async* {
+    while (true) {
+      final p = await Geolocator.getCurrentPosition(locationSettings: LocationSettings(accuracy: LocationAccuracy.high, timeLimit: timeout));
+      yield _fromPosition(p);
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+  }
+
+  /// FR-M-143: Android reports 0.0 when a fix has no accuracy; it becomes [unknownAccuracyM] (rough, never "perfect"),
+  /// so the grade says "accuracy unknown" and the server never reads it as an exact point.
+  GeoFix _fromPosition(Position p) => GeoFix(
+        lat: p.latitude,
+        lng: p.longitude,
+        accuracyM: isUnknownAccuracy(p.accuracy) ? unknownAccuracyM : p.accuracy,
+        mock: p.isMocked,
+        fixAt: p.timestamp.toUtc(),
+      );
+}
+
+/// FR-M-143: the better of two fixes for a record: the one with the better accuracy ([betterAccuracy]); [a] on a tie.
+GeoFix betterFix(GeoFix? a, GeoFix b) => a == null || betterAccuracy(b.accuracyM, a.accuracyM) ? b : a;
+
+/// FR-M-143: listens to [fixes] for at most [timeout]. A good fix ends the wait at once; otherwise the best fix heard
+/// by then is returned (never a later answer than [timeout]); null when none came. An error before any fix is
+/// passed on; after one, the best so far is returned.
+Future<GeoFix?> bestFixWithin(Stream<GeoFix> fixes, Duration timeout) {
+  final done = Completer<GeoFix?>();
+  GeoFix? best;
+  StreamSubscription<GeoFix>? sub;
+  Timer? timer;
+  void finish([Object? error]) {
+    if (done.isCompleted) return;
+    timer?.cancel();
+    unawaited(sub?.cancel());
+    if (error != null && best == null) {
+      done.completeError(error);
+    } else {
+      done.complete(best);
+    }
+  }
+
+  timer = Timer(timeout, finish);
+  sub = fixes.listen(
+    (f) {
+      best = betterFix(best, f);
+      if (best!.grade == FixGrade.good) finish();
+    },
+    onError: (Object e) => finish(e),
+    onDone: finish,
+  );
+  return done.future;
 }
 
 /// Fixed position engine for demo and tests (Nathullabad, Barishal).

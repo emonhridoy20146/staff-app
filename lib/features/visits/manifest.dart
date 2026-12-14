@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/colleague_activity.dart';
 import '../../core/feature/feature_manifest.dart';
+import '../../core/location/fix_quality.dart';
 import '../../core/permissions/permission_service.dart';
 import '../../core/providers.dart' show databaseProvider;
 import '../../core/settings/ui_prefs.dart';
+import '../../core/ui/fix_quality_view.dart';
 import '../auth/auth.dart' show sessionProvider;
 import '../cowork/cowork.dart';
 import '../../l10n/app_localizations.dart';
@@ -55,6 +57,8 @@ final visitsManifest = FeatureManifest(
                   if (v.userId != null && v.userId != me && names[v.userId] != null) l.timelineRecordedBy(names[v.userId]!),
                   if (v.coWorkSessionId != null) ?coworkWithText(l, v, names, me),
                   if (v.distanceToPinM != null) f.distance(v.distanceToPinM!),
+                  // FR-M-143: the server's accuracy-aware answer once synced (contract 1.96.0).
+                  if (PinCheck.fromWire(v.pinCheck) case final p?) pinCheckLabel(l, p),
                 ].join(' · '),
                 statusChip: v.coWorkSessionId != null ? const CoworkChip() : null,
               ),

@@ -15090,6 +15090,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This map service does not allow saving areas; only what you have viewed is kept'**
   String get offlineMapNotAllowed;
+
+  /// No description provided for @fixGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Location accurate ±{accuracy}'**
+  String fixGood(String accuracy);
+
+  /// No description provided for @fixWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Location rough ±{accuracy}'**
+  String fixWeak(String accuracy);
+
+  /// No description provided for @fixPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Location poor ±{accuracy}'**
+  String fixPoor(String accuracy);
+
+  /// No description provided for @fixAccuracyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy unknown'**
+  String get fixAccuracyUnknown;
+
+  /// No description provided for @fixStillSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still save'**
+  String get fixStillSaves;
+
+  /// No description provided for @pinCheckNear.
+  ///
+  /// In en, this message translates to:
+  /// **'At the customer\'s pin'**
+  String get pinCheckNear;
+
+  /// No description provided for @pinCheckFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Far from the pin'**
+  String get pinCheckFar;
+
+  /// No description provided for @pinCheckUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t tell if at the pin'**
+  String get pinCheckUncertain;
+
+  /// No description provided for @pinCheckNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer has no pin'**
+  String get pinCheckNoPin;
+
+  /// No description provided for @pinCheckNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get pinCheckNoLocation;
+
+  /// No description provided for @pinUncertainNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Can't tell if at the pin (about {distance} from it)'**
+  String pinUncertainNear(String distance);
+
+  /// No description provided for @farBodyRough.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about {distance} from the customer's pin (location ±{accuracy}). You can still record it; the office will see the distance.'**
+  String farBodyRough(String distance, String accuracy);
+
+  /// No description provided for @farBodyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about {distance} from the customer's pin (accuracy unknown). You can still record it; the office will see the distance.'**
+  String farBodyUnknown(String distance);
+
+  /// No description provided for @adminVisitUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} from the pin, location ±{accuracy}: not sure'**
+  String adminVisitUncertain(String distance, String accuracy);
+
+  /// No description provided for @distanceOffDutyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Distances show once you start duty'**
+  String get distanceOffDutyHint;
 }
 
 class _AppLocalizationsDelegate

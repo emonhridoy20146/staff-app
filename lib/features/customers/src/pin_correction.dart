@@ -110,7 +110,7 @@ Json locationProposalPayload(LocationProposalRow p, List<String> mediaIds) {
       'method': 'map',
       'deviceGeo': device == null
           ? null
-          : {'lat': device['lat'], 'lng': device['lng'], 'accuracyM': device['accuracyM'], 'mock': device['mock'] ?? false, if (device['fixAt'] != null) 'capturedAt': device['fixAt']},
+          : {'lat': device['lat'], 'lng': device['lng'], 'accuracyM': device['accuracyM'], 'mock': device['mock'] ?? false, if (device['fixAt'] != null) 'fixAt': device['fixAt']},
     },
     if (mediaIds.isNotEmpty) 'photoMediaId': mediaIds.first,
     'note': ?p.note,

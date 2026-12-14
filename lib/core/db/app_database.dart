@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 29;
+  int get schemaVersion => 30;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -293,6 +293,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 29) {
             await _ensureColumn(m, collections, collections.notCountedReason);
             await _ensureColumn(m, collections, collections.erpReversedAt);
+          }
+          // v30 (contract 1.96.0, FR-M-143): the server's accuracy-aware `pinCheck` of a visit and of a collection.
+          // Two nullable columns; the next pull fills them. Nothing unsynced is touched.
+          if (from < 30) {
+            await _ensureColumn(m, visits, visits.pinCheck);
+            await _ensureColumn(m, collections, collections.pinCheck);
           }
         },
         beforeOpen: (details) async {

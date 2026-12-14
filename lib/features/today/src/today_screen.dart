@@ -496,6 +496,8 @@ class _WorkListTitle extends StatelessWidget {
         Semantics(header: true, child: Text(l.homeWorkListTitle, style: t.titleLarge)),
         const SizedBox(height: Space.s2),
         Text(l.homeWorkListBody, style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant)),
+        // FR-M-143: off duty no location is read, so the rows show no distance; say why.
+        const DistanceOffDutyHint(padding: EdgeInsets.only(top: Space.s4)),
       ]),
     );
   }

@@ -1,4 +1,5 @@
 import '../../../core/api/api_models.dart';
+import '../../../core/location/fix_quality.dart';
 import '../../../core/location/location_engine.dart' show distanceMeters;
 
 /// Admin phase 2, operations (FR-M-099): the server's rows as the office screens read them. Money stays in
@@ -637,7 +638,8 @@ class TargetRow {
 }
 
 /// Where a visit was recorded, as the office reads it (FR-VIS-007, FR-M-108): worst first.
-enum VisitPlaceKind { mock, offDuty, none, far, near }
+/// [uncertain] and [noPin] come from the server's `pinCheck` (1.96.0, FR-M-143); an older server sends none.
+enum VisitPlaceKind { mock, offDuty, none, far, uncertain, noPin, near }
 
 /// One row of `GET /visits` (contract 1.81.0): the point the phone took, the customer pin it was measured to and the
 /// distance between them. A point taken off duty is never stored (`geoUnavailableReason: off_duty`).
@@ -661,6 +663,7 @@ class AdminVisit {
     this.serverDistanceM,
     this.geoUnavailableReason,
     this.flags = const [],
+    this.pinCheck,
   });
 
   factory AdminVisit.fromJson(Json j, String lang) {
@@ -688,6 +691,7 @@ class AdminVisit {
       serverDistanceM: _intOrNull(j['distanceToPinM']),
       geoUnavailableReason: j['geoUnavailableReason'] as String?,
       flags: [for (final f in (j['flags'] as List?) ?? const []) if (f is String) f],
+      pinCheck: PinCheck.fromWire(j['pinCheck']),
     );
   }
 
@@ -710,6 +714,9 @@ class AdminVisit {
   final String? geoUnavailableReason;
   final List<String> flags;
 
+  /// The server's accuracy-aware answer (contract 1.96.0); null from an older server.
+  final PinCheck? pinCheck;
+
   bool get hasPoint => lat != null && lng != null;
   bool get hasPin => pinLat != null && pinLng != null;
 
@@ -719,6 +726,21 @@ class AdminVisit {
   VisitPlaceKind kind({int farM = 300}) {
     if (mock || flags.contains('mock_location')) return VisitPlaceKind.mock;
     if (!hasPoint) return geoUnavailableReason == 'off_duty' || flags.contains('off_duty') ? VisitPlaceKind.offDuty : VisitPlaceKind.none;
+    // FR-M-143: the server's pinCheck when it sent one ("no far_from_pin flag" is not "near": no pin, or ±800 m).
+    switch (pinCheck) {
+      case PinCheck.near:
+        return VisitPlaceKind.near;
+      case PinCheck.far:
+        return VisitPlaceKind.far;
+      case PinCheck.uncertain:
+        return VisitPlaceKind.uncertain;
+      case PinCheck.noPin:
+        return VisitPlaceKind.noPin;
+      case PinCheck.noLocation:
+        return VisitPlaceKind.none;
+      case null:
+        break;
+    }
     final d = distanceM;
     if (flags.contains('far_from_pin') || (d != null && d > farM)) return VisitPlaceKind.far;
     return VisitPlaceKind.near;
