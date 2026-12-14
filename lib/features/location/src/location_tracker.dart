@@ -17,6 +17,7 @@ import '../../../core/location/tracking/sampling.dart';
 import '../../../core/location/tracking/tracking_provider.dart';
 import '../../../core/location/tracking/tracking_token.dart';
 import '../../../core/permissions/permission_service.dart';
+import '../../../core/api/field_api.dart' show ApiException;
 import '../../../core/providers.dart';
 import '../../../core/format/digits.dart' show DigitStyle;
 import '../../../core/settings/duty_settings.dart';
@@ -275,7 +276,13 @@ class LocationTracker {
       final deviceId = _ref.read(deviceIdentityProvider).deviceId;
       while (_pendingStates.isNotEmpty) {
         final batch = _pendingStates.take(100).toList();
-        await api.reportLocationState(deviceId: deviceId, events: batch);
+        try {
+          await api.reportLocationState(deviceId: deviceId, events: batch);
+        } on ApiException catch (e) {
+          // A 400 means the server cannot take this batch as it is: sending it again would fail for ever and hold
+          // back every later event, so it is let go (as the native service does). Duty and points never depend on it.
+          if (e.statusCode != 400) rethrow;
+        }
         _pendingStates.removeRange(0, batch.length);
       }
     } catch (_) {

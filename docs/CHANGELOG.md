@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (tracking state events: a refused batch no longer blocks the rest; FR-M-090)
+- When the server answers 400 to a batch of location state events (`POST /location/state`), the app lets that batch go instead of trying it again for ever and holding back every later event; the native service already did the same. Duty and points never depend on state events. The fake server accepts `precise` (contract 1.96.0). Test: `tracking_watchdog_flow_test.dart`.
+
 ### Added (UX audit items 1–3: Home v3.1; FR-M-145..147, ADR-M68; no schema change, no contract change)
 - **Done today folds away (item 1).** A customer of the promised / due / overdue groups with a collection, visit or promise saved today on this phone moves into "হয়ে গেছে (N)" at the end of the list: one tap shows the same rows with Collect; the counts and chips say what is left; a voided collection does not count; the bad-tag and broken-promise lenses stay whole. New extension point `WorkLogSourceDef.handledCustomers` (collections, visits, promises), merged by `homeDoneIdsProvider`.
 - **Day line and ERP split (item 2).** The work-counts card says "আজ X/Y জন গ্রাহক হয়ে গেছে" with a bar once something is done; the Collected panel shows "Posted in ERP" and "Pending in ERP" as two separate numbers, never summed.

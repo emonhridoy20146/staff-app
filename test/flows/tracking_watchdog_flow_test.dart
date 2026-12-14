@@ -174,6 +174,23 @@ void main() {
       expect(h.api.locationStates.map((e) => e['kind']), ['battery_saver_on']);
     });
 
+    test('a batch the server refuses with 400 is let go, so later events still arrive; precise (1.96.0) is accepted', () async {
+      await h.signIn();
+      await workIn();
+      h.api.locationStates.clear();
+      nativeStates = jsonEncode([
+        {'at': '2026-11-15T04:30:00.000Z', 'kind': 'gps_off', 'gpsOn': false, 'unknownField': 1},
+      ]);
+      await tracker().sendBufferedStates();
+      expect(h.api.locationStates, isEmpty, reason: 'refused with 400');
+      nativeStates = jsonEncode([
+        {'at': '2026-11-15T04:31:00.000Z', 'kind': 'permission_changed', 'permission': 'while_in_use', 'precise': false},
+      ]);
+      await tracker().sendBufferedStates();
+      expect(h.api.locationStates.map((e) => e['kind']), ['permission_changed'], reason: 'the refused batch no longer holds the next one back');
+      expect(h.api.locationStates.single['precise'], false);
+    });
+
     test('tracking.wake on duty: the service is (re)started with reason wake and the state is reported', () async {
       await h.signIn();
       await workIn();
