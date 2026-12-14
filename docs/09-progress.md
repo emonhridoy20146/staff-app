@@ -60,6 +60,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Cash in hand: own customer names and whole receipt numbers (FR-M-149) | ✅ 2026-12-14 flow test |
 | Bangla times without AM/PM (সকাল/দুপুর/বিকেল/সন্ধ্যা/রাত); server phones in the chosen digits (FR-M-150) | ✅ 2026-12-14 unit + flow tests; ☐ screenshot goldens regenerate in CI |
 | One sync chip: offline with "ফোনে N", problems with an offline icon, 48 dp target (FR-M-151) | ✅ 2026-12-14 flow test |
+| Bangla UI glossary + check (no new English in Bangla strings); HR words untouched (FR-M-152) | ✅ 2026-12-14 tool + unit test; ☐ owner: promise / প্রতিশ্রুতি and হাজিরা / উপস্থিতি |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

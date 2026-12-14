@@ -4873,7 +4873,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get promiseHistoryNotFound =>
-      'সার্ভারে এই customer আপনার তালিকায় নেই। এই ফোনে যা আছে তা দেখানো হচ্ছে।';
+      'সার্ভারে এই গ্রাহক আপনার তালিকায় নেই। এই ফোনে যা আছে তা দেখানো হচ্ছে।';
 
   @override
   String get promiseHistoryFailed =>

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (UX audit item 8: a glossary for the Bangla UI; FR-M-152)
+- `docs/10-glossary.md` and `tool/l10n_glossary.dart`: which Bangla word to use per idea, which English names stay, and the owner's own words (Promise, "ফেরত পণ্যের customer", and the HR words that wait for the owner: unchanged). `dart run tool/check_l10n.dart` (CI) and `test/tool/l10n_glossary_test.dart` now fail on any other English word in a Bangla string. One stray word fixed: "সার্ভারে এই customer…" → "সার্ভারে এই গ্রাহক…". Two open questions for the owner are written there (promise / প্রতিশ্রুতি; হাজিরা / উপস্থিতি).
+
 ### Changed (UX audit item 6: one clear sync chip; FR-M-151)
 - Offline, the chip says what waits on this phone ("অফলাইন · ফোনে ৩টি"). A problem while offline still shows the problem count, with a small offline icon; TalkBack reads both. A tappable chip is now a 48 dp target (it was 36 dp) and keeps its look. The Today problems banner is kept, so nothing that worked before goes away. Test: `test/flows/sync_chip_test.dart` (360 dp at text 1.3).
 

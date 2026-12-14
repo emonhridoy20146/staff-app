@@ -1445,7 +1445,7 @@
   "promiseHistoryMadeOn": "নেওয়া {date}",
   "promiseHistoryPaidTowards": "দিয়েছেন {total}-এর {paid}",
   "promiseHistoryOffline": "ইন্টারনেট নেই: এই ফোনে যা আছে তা দেখানো হচ্ছে। পুরো ইতিহাস আনতে নিচে টানুন।",
-  "promiseHistoryNotFound": "সার্ভারে এই customer আপনার তালিকায় নেই। এই ফোনে যা আছে তা দেখানো হচ্ছে।",
+  "promiseHistoryNotFound": "সার্ভারে এই গ্রাহক আপনার তালিকায় নেই। এই ফোনে যা আছে তা দেখানো হচ্ছে।",
   "promiseHistoryFailed": "পুরো ইতিহাস আনা যায়নি। এই ফোনে যা আছে তা দেখানো হচ্ছে।",
   "promiseHistoryMore": "আরও দেখুন",
   "promiseMonthNone": "এই মাসে কোনো promise নেই",
