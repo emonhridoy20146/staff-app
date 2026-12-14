@@ -91,6 +91,7 @@ Devices (minimum set): **Xiaomi Redmi (MIUI/HyperOS, 2–3 GB)**, **Samsung Gala
 - [ ] Admin gives a task: it shows on Today and Me → আমার কাজ after the next sync; "কাজ হয়েছে" in flight mode says "will be sent", goes out when online, and the admin sees the request; sent back with a reason shows the reason
 **Tracking that does not stop silently (2026-11-30, FR-M-090, contract 1.58.0)**
 - [ ] Location permission "While using the app": the gate blocks with steps 1 ✓, 2, 3; "Allow all the time" opens the app's permission screen (Android 11+), choosing it and coming back opens the app by itself
+- [ ] Android 12+, location allowed as "Approximate" (FR-M-144): off duty the app opens; after work-in the gate shows "সঠিক লোকেশন (Precise) চালু করুন"; the button shows Android's "Precise" dialog (first time) or the app's settings; after switching on "Use precise location" and coming back the gate opens by itself; the office tracking day shows a permission change with `precise: false` then `true`.
 - [ ] On duty, app closed: switch GPS off → within seconds a loud "GPS বন্ধ — এখনই চালু করুন" alert; it sounds again after 3 min; a tap opens the one-tap "turn on location" box; OK → alert gone, admin's tracking status shows gps_on, the GPS-off gap ends
 - [ ] Phone without Google Play services (Huawei): the alert's tap opens the location settings screen instead
 - [ ] On duty, phone lying still for 20 min with the app closed: points keep arriving about every 5 min (no `tracking_lost` incident)

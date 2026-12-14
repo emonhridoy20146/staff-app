@@ -401,6 +401,18 @@ class LocationTrackingService : Service() {
             )
         }
 
+        /** FR-M-144: false when only approximate location is allowed (Android 12+); null when none is allowed. */
+        fun preciseWire(context: Context): Boolean? {
+            fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
+            return TrackingStates.preciseWire(
+                fine = granted(android.Manifest.permission.ACCESS_FINE_LOCATION),
+                coarse = granted(android.Manifest.permission.ACCESS_COARSE_LOCATION),
+            )
+        }
+
+        /** The value compared for `permission_changed`: the permission word plus approximate-only (FR-M-144). */
+        fun permissionKey(context: Context): String = TrackingStates.permissionKey(permissionWire(context), preciseWire(context))
+
         fun isGpsOn(context: Context): Boolean = try {
             (context.getSystemService(LOCATION_SERVICE) as LocationManager).isProviderEnabled(LocationManager.GPS_PROVIDER)
         } catch (_: Exception) { true }
@@ -417,6 +429,7 @@ class LocationTrackingService : Service() {
             at = nowIso(),
             kind = kind,
             permission = permissionWire(context),
+            precise = preciseWire(context),
             gpsOn = isGpsOn(context),
             batteryOptimized = isBatteryOptimized(context),
             reason = reason,
@@ -587,7 +600,7 @@ class LocationTrackingService : Service() {
             TrackingStates.gpsChange(null, gpsOn)?.let { recordState(this, currentStateEvent(this, it)) }
             gpsWasOn = gpsOn
             val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val permission = permissionWire(this)
+            val permission = permissionKey(this)
             // A permission changed while the service was down (Android kills the app when it is taken away).
             if (TrackingStates.permissionChanged(prefs.getString(PREF_PERMISSION, null), permission)) {
                 recordState(this, currentStateEvent(this, TrackingStates.PERMISSION_CHANGED))
@@ -652,7 +665,7 @@ class LocationTrackingService : Service() {
     }
 
     private fun checkPermission() {
-        val now = permissionWire(this)
+        val now = permissionKey(this)
         if (!TrackingStates.permissionChanged(lastPermission, now)) {
             lastPermission = now
             return
@@ -660,7 +673,7 @@ class LocationTrackingService : Service() {
         lastPermission = now
         getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(PREF_PERMISSION, now).apply()
         recordState(this, currentStateEvent(this, TrackingStates.PERMISSION_CHANGED))
-        if (now != TrackingStates.PERMISSION_DENIED) startLocationUpdates()
+        if (permissionWire(this) != TrackingStates.PERMISSION_DENIED) startLocationUpdates()
     }
 
     /** Tap target of the GPS alerts: the app, asked to show the one-tap "turn on location" dialog. */

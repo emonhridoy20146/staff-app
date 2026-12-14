@@ -15180,6 +15180,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Distances show once you start duty'**
   String get distanceOffDutyHint;
+
+  /// No description provided for @locationGateStepPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on precise location'**
+  String get locationGateStepPrecise;
+
+  /// No description provided for @locationGateStepPreciseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose "Precise". If settings open: Permissions → Location → turn on "Use precise location", then come back to the app.'**
+  String get locationGateStepPreciseHint;
+
+  /// No description provided for @locationGateAllowPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on precise location'**
+  String get locationGateAllowPrecise;
 }
 
 class _AppLocalizationsDelegate
