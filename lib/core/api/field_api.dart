@@ -117,6 +117,13 @@ class FieldApi {
 
   /// The map this app should draw (contract 1.95.0, FR-SET-005, FR-M-142): raw `MapConfig` JSON, parsed by
   /// `core/map/map_config.dart` (which keeps the last good answer when this one cannot be used).
+  /// Contract 1.105.0 (FR-COL-019, FR-M-153): the managers of the caller's own branch to call about a collection
+  /// problem (collection.record). Online only (a lookup, ADR-M08); an older server answers 404.
+  Future<List<CollectionContact>> collectionContacts() => _call(
+        () => _dio.get<dynamic>('/collections/contacts'),
+        (d) => [for (final x in (((d as Json)['items'] as List?) ?? const [])) CollectionContact.fromJson(x as Json)],
+      );
+
   Future<Json> mapsConfig() =>
       _call(() => _dio.get<dynamic>('/maps/config', queryParameters: {'client': 'app'}), (d) => d as Json);
 

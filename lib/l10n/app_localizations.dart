@@ -15269,6 +15269,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today the server refused {n} status reports (GPS, permission) — they are kept aside on the phone'**
   String trackBufStatesSetAside(String n);
+
+  /// No description provided for @syncConflictCallManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Call your manager ({name})'**
+  String syncConflictCallManager(String name);
+
+  /// No description provided for @syncConflictAskManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your manager ({name})'**
+  String syncConflictAskManager(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -57,6 +57,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Precise location step in the duty gate; native `precise` on state events, precise/approximate switch reported (FR-M-144) | ✅ 2026-12-14 unit + widget tests, Kotlin unit tests; ☐ Android 12+ phone: choose "Approximate", work in, see the step, fix it from the dialog and from settings |
 | Home v3.1: done today folded "হয়ে গেছে (N)", day line, posted/pending apart, next customer on duty (FR-M-145..147) | ✅ 2026-12-14 unit + flow tests; ☐ phone: a real day (collect, visit, promise) and the next card while walking |
 | Problem cards: what happens next (`resolutionHint`), office alerted at (`notifiedAt`), keep the receipt (FR-M-148, schema 31) | ✅ 2026-12-14 unit + flow + migration tests |
+| Problem cards: call the manager (phone shared) or ask in the app (FR-M-153, contract 1.105.0) | ✅ 2026-12-14 flow tests; ☐ phone: the call opens the dialler |
 | Cash in hand: own customer names and whole receipt numbers (FR-M-149) | ✅ 2026-12-14 flow test |
 | Bangla times without AM/PM (সকাল/দুপুর/বিকেল/সন্ধ্যা/রাত); server phones in the chosen digits (FR-M-150) | ✅ 2026-12-14 unit + flow tests; ☐ screenshot goldens regenerate in CI |
 | One sync chip: offline with "ফোনে N", problems with an offline icon, 48 dp target (FR-M-151) | ✅ 2026-12-14 flow test |

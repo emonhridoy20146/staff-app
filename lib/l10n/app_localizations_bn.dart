@@ -8794,4 +8794,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String syncOnPhone(String count) {
     return 'ফোনে $countটি';
   }
+
+  @override
+  String syncConflictCallManager(String name) {
+    return 'ম্যানেজারকে কল করুন ($name)';
+  }
+
+  @override
+  String syncConflictAskManager(String name) {
+    return 'ম্যানেজারকে জানান ($name)';
+  }
 }

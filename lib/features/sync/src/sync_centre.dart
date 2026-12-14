@@ -2,11 +2,14 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_models.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/media/media.dart';
+import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/sync/outbox.dart' show moneyMutationEntities;
@@ -263,7 +266,62 @@ class _ConflictNext extends ConsumerWidget {
         line(Icons.support_agent_rounded, next, key: const Key('conflict-next'), style: t.bodyMedium),
       if (row.conflictNotifiedAt case final at?) line(Icons.notifications_active_outlined, l.syncConflictNotifiedAt(f.dateTime(at)), key: const Key('conflict-notified')),
       line(Icons.receipt_long_rounded, l.syncConflictKeepReceipt, key: const Key('conflict-keep-receipt'), style: t.bodyMedium!.copyWith(fontWeight: FontWeight.w600)),
+      _ConflictContact(row: row),
     ]);
+  }
+}
+
+/// FR-M-153 (contract 1.105.0 `GET /collections/contacts`): the manager(s) of the caller's own branch; null when
+/// they cannot be had (no `collection.record`, offline, an older server answering 404, any error). Online only: a
+/// lookup, nothing is saved (ADR-M08).
+final collectionContactsProvider = FutureProvider.autoDispose<List<CollectionContact>?>((ref) async {
+  if (!ref.watch(accessProvider).can(Perm.collectionRecord)) return null;
+  try {
+    return await ref.watch(fieldApiProvider).collectionContacts();
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Under a conflict: call the branch manager when the server shares the phone; otherwise, when requests are on for
+/// this user, open a request to the manager about this customer. Nothing when the manager cannot be looked up
+/// (offline, older server): the hint above stays.
+class _ConflictContact extends ConsumerWidget {
+  const _ConflictContact({required this.row});
+  final CollectionRow row;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final contacts = ref.watch(collectionContactsProvider).value;
+    if (contacts == null || contacts.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final access = ref.watch(accessProvider);
+    // The server lists branch managers first; the first one with a phone, else the first.
+    final who = contacts.firstWhere((c) => c.phone != null, orElse: () => contacts.first);
+    final name = who.name.of(lang);
+    final Widget? button;
+    if (who.phone case final phone?) {
+      button = FilledButton.tonalIcon(
+        key: const Key('conflict-call-manager'),
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.minTarget)),
+        onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)),
+        icon: const Icon(Icons.call_rounded),
+        label: Text(l.syncConflictCallManager(name), maxLines: 2, textAlign: TextAlign.center),
+      );
+    } else if (access.flag('module.requests') && access.can(Perm.requestCreate)) {
+      button = OutlinedButton.icon(
+        key: const Key('conflict-ask-manager'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.minTarget)),
+        onPressed: () => context.push(Uri(path: '/requests/new', queryParameters: {'customerId': row.customerId, 'customerName': row.customerName}).toString()),
+        icon: const Icon(Icons.forum_rounded),
+        label: Text(l.syncConflictAskManager(name), maxLines: 2, textAlign: TextAlign.center),
+      );
+    } else {
+      button = null;
+    }
+    if (button == null) return const SizedBox.shrink();
+    return Padding(padding: const EdgeInsets.only(top: Space.s12), child: button);
   }
 }
 
