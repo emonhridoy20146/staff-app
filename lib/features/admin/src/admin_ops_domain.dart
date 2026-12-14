@@ -481,7 +481,7 @@ class PinProposal {
 
 /// A leave request (`LeaveRequest`, attendance.manage).
 class LeaveRow {
-  const LeaveRow({required this.id, this.userId, required this.userName, required this.type, required this.from, required this.to, required this.days, this.reason});
+  const LeaveRow({required this.id, this.userId, required this.userName, required this.type, required this.from, required this.to, required this.days, this.reason, this.overlaps = const [], this.takenDaysThisYear});
   factory LeaveRow.fromJson(Json j) => LeaveRow(
         id: _str(j['id']),
         userId: j['userId'] as String?,
@@ -491,7 +491,19 @@ class LeaveRow {
         to: _str(j['to']),
         days: _int(j['days']),
         reason: j['reason'] as String?,
+        overlaps: [
+          for (final o in (j['overlapsWith'] as List?) ?? const [])
+            if (o is Map) (userId: o['userId'] as String?, userName: _str(o['userName']), from: _str(o['from']), to: _str(o['to']), status: _str(o['status'])),
+        ],
+        takenDaysThisYear: (j['takenDaysThisYear'] as num?)?.toInt(),
       );
+
+  /// Contract 1.100.0 (FR-M-156): other pending or approved leave in the same branch on overlapping dates.
+  final List<({String? userId, String userName, String from, String to, String status})> overlaps;
+
+  /// Contract 1.100.0: calendar days of the person's other approved leave this year; a count, not a balance (FOS has
+  /// no allowance). Null from an older server.
+  final int? takenDaysThisYear;
   final String id;
   final String? userId;
   final String userName;

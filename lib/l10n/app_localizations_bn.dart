@@ -8824,4 +8824,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminWaitingFor(String time) {
     return '$time ধরে অপেক্ষায়';
   }
+
+  @override
+  String adminLeaveTakenThisYear(String n) {
+    return 'এ বছর আগে $n দিন ছুটি নিয়েছেন';
+  }
+
+  @override
+  String adminLeaveOverlap(String name, String from, String to, String state) {
+    return 'একই সময়ে ছুটিতে: $name ($from–$to, $state)';
+  }
+
+  @override
+  String get adminLeaveOverlapApproved => 'মঞ্জুর';
+
+  @override
+  String get adminLeaveOverlapPending => 'অপেক্ষায়';
 }

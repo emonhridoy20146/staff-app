@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (UX audit item 20: approvals without empty parts, leave with context; FR-M-156; contract 1.100.0 leave fields wired)
+- The approvals screen no longer shows a part with nothing in it; when nothing waits anywhere one line says so. A leave request now says "এ বছর আগে N দিন ছুটি নিয়েছেন" and, for each overlap, "একই সময়ে ছুটিতে: name (dates, মঞ্জুর/অপেক্ষায়)". The test that counted four "nothing waiting" lines now checks the same facts in the new form (the empty parts are gone, lp-2 still waits). Tests: `admin_ops_flow_test.dart`.
+
 ### Changed (UX audit item 19: live staff, one row per person; FR-M-155)
 - The office live staff screen had two lists (tracking health, then last locations) that named the same people twice. Now each person is one row with both, tracking problems first, then the healthy, then anyone the server located without a tracking row. A call button sits on the row only for someone on duty and only for a holder of `user.view`; a tap still opens the staff sheet with everything it had. Fake server: the staff list carries `phone` as the contract's `User` does. Test: `admin_live_test.dart`.
 

@@ -492,7 +492,10 @@ class FakeAdmin {
   ];
 
   final leave = <Json>[
-    {'id': 'lv-1', 'userId': 'u-fs-022', 'userName': 'মিতু আক্তার', 'type': 'sick', 'from': '2026-11-17', 'to': '2026-11-18', 'days': 2, 'reason': 'জ্বর', 'status': 'pending'},
+    {'id': 'lv-1', 'userId': 'u-fs-022', 'userName': 'মিতু আক্তার', 'type': 'sick', 'from': '2026-11-17', 'to': '2026-11-18', 'days': 2, 'reason': 'জ্বর', 'status': 'pending',
+      // 1.100.0 (FR-ATT-020): for approvers, other leave in the branch on those dates and this year's approved days.
+      'overlapsWith': [{'id': 'lv-0', 'userId': 'u-fs-021', 'userName': 'সজীব আহমেদ', 'from': '2026-11-18', 'to': '2026-11-19', 'status': 'approved'}],
+      'takenDaysThisYear': 6},
   ];
   final pins = <Json>[
     {'id': 'lp-1', 'customer': {'id': 'c-1005', 'name': {'bn': 'নুরুল ইসলাম', 'en': 'Nurul Islam'}, 'code': 'C-1005', 'current': {'lat': 22.1612, 'lng': 90.4231}}, 'lat': 22.1626, 'lng': 90.4249, 'accuracyM': 12, 'photoMediaId': 'md-pin-1', 'note': 'দোকানের পেছনের গলি', 'proposer': {'id': 'u-fs-021', 'name': 'সজীব আহমেদ'}, 'status': 'pending', 'method': 'gps', 'deviceMock': false, 'createdAt': '2026-11-15T02:00:00Z'},

@@ -4096,5 +4096,11 @@
   "adminGroupProblems": "{n} problems",
   "@adminGroupProblems": {"placeholders": {"n": {"type": "String"}}},
   "adminWaitingFor": "waiting {time}",
-  "@adminWaitingFor": {"placeholders": {"time": {"type": "String"}}}
+  "@adminWaitingFor": {"placeholders": {"time": {"type": "String"}}},
+  "adminLeaveTakenThisYear": "Took {n} days of leave earlier this year",
+  "@adminLeaveTakenThisYear": {"placeholders": {"n": {"type": "String"}}},
+  "adminLeaveOverlap": "Also on leave then: {name} ({from}–{to}, {state})",
+  "@adminLeaveOverlap": {"placeholders": {"name": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "state": {"type": "String"}}},
+  "adminLeaveOverlapApproved": "approved",
+  "adminLeaveOverlapPending": "waiting"
 }

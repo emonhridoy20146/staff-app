@@ -8945,4 +8945,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminWaitingFor(String time) {
     return 'waiting $time';
   }
+
+  @override
+  String adminLeaveTakenThisYear(String n) {
+    return 'Took $n days of leave earlier this year';
+  }
+
+  @override
+  String adminLeaveOverlap(String name, String from, String to, String state) {
+    return 'Also on leave then: $name ($from–$to, $state)';
+  }
+
+  @override
+  String get adminLeaveOverlapApproved => 'approved';
+
+  @override
+  String get adminLeaveOverlapPending => 'waiting';
 }

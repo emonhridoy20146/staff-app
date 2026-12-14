@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
+import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
 import '../../../core/ui/refreshable.dart';
@@ -136,6 +137,8 @@ class AdminApprovalsScreen extends ConsumerWidget {
             if (a.can(Perm.tagApprove)) const _TagsPart(),
             if (a.can(Perm.customerAddressApprove)) const _AddressPart(),
             if (a.can(Perm.deviceManage)) const _DevicesPart(),
+            // FR-M-156 (UX audit item 20): empty parts are not shown; when nothing is waiting anywhere, one line says so.
+            if (_allEmpty(ref, a)) emptyLine(l.adminNothingWaiting, key: const Key('admin-approvals-all-done')),
           ],
         ),
       ),
@@ -143,7 +146,26 @@ class AdminApprovalsScreen extends ConsumerWidget {
   }
 }
 
-/// One part of the approvals screen: header with count, then rows, an error line, or "nothing waiting".
+/// Every part this user can see has answered and holds nothing.
+bool _allEmpty(WidgetRef ref, AccessSnapshot a) {
+  int? n<T>(AsyncValue<AdminResult<T>> v, int Function(T) count) {
+    final r = v.value;
+    final d = r?.data;
+    return d == null || r!.failure != null ? null : count(d);
+  }
+
+  final counts = [
+    if (a.can(Perm.attendanceManage)) n(ref.watch(adminLeaveProvider), (List<LeaveRow> r) => r.length),
+    if (a.can(Perm.customerLocationApprove)) n(ref.watch(adminPinsProvider), (List<PinProposal> r) => r.length),
+    if (a.can(Perm.tagApprove)) n(ref.watch(adminTagReviewProvider), (List<TagReview> r) => r.length),
+    if (a.can(Perm.customerAddressApprove)) n(ref.watch(adminAddressRequestsProvider), (r) => r.length),
+    if (a.can(Perm.deviceManage)) n(ref.watch(adminDevicesProvider), (d) => d.pending.length),
+  ];
+  return counts.every((c) => c == 0);
+}
+
+/// One part of the approvals screen: header with count, then rows or an error line. A part with nothing waiting is
+/// not shown (FR-M-156); the screen says "nothing waiting" once when every part is empty.
 class _Part<T extends Object> extends ConsumerWidget {
   const _Part({required this.title, required this.value, required this.onRetry, required this.count, required this.rows});
   final String title;
@@ -158,6 +180,7 @@ class _Part<T extends Object> extends ConsumerWidget {
     final f = ref.watch(fmtProvider);
     final r = value.value;
     final data = r?.data;
+    if (data != null && r!.failure == null && count(data) == 0) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(title, count: data == null ? null : f.num(count(data))),
       // Nothing cached yet and the first answer still on its way (`AdminService.watch` first says "refreshing"
@@ -169,7 +192,7 @@ class _Part<T extends Object> extends ConsumerWidget {
         InfoBanner(icon: adminErrorIcon(r.failure!.error), tone: BannerTone.warning, text: adminErrorText(l, r.failure!), onTap: onRetry)
       else ...[
         if (r.failure != null) AdminStateLine(result: r),
-        if (count(data) == 0) emptyLine(l.adminNothingWaiting) else RowsCard(children: rows(data)),
+        if (count(data) > 0) RowsCard(children: rows(data)),
       ],
     ]);
   }
@@ -193,7 +216,17 @@ class _LeavePart extends ConsumerWidget {
           Column(key: Key('admin-leave-${r.id}'), children: [
             ListTile(
               title: Text(ref.watch(adminStaffLabelProvider)(r.userId, r.userName)),
-              subtitle: Text([l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days)), leaveTypeLabel(l, r.type), if (r.reason != null && r.reason!.isNotEmpty) r.reason!].join(' · ')),
+              subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text([l.adminLeaveDates(f.date(r.from), f.date(r.to), f.num(r.days)), leaveTypeLabel(l, r.type), if (r.reason != null && r.reason!.isNotEmpty) r.reason!].join(' · ')),
+                // FR-M-156 (UX audit item 20, contract 1.100.0): what the approver weighs, said plainly.
+                if (r.takenDaysThisYear case final n?) Text(l.adminLeaveTakenThisYear(f.num(n)), key: Key('admin-leave-taken-${r.id}')),
+                for (final o in r.overlaps)
+                  Text(
+                    l.adminLeaveOverlap(ref.watch(adminStaffLabelProvider)(o.userId, o.userName), f.date(o.from), f.date(o.to), o.status == 'approved' ? l.adminLeaveOverlapApproved : l.adminLeaveOverlapPending),
+                    key: Key('admin-leave-overlap-${r.id}-${o.userId ?? o.userName}'),
+                    style: TextStyle(color: context.semanticColors.warning.fg),
+                  ),
+              ]),
             ),
             AdminDecideButtons(
                 id: r.id,
