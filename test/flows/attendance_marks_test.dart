@@ -69,7 +69,7 @@ void main() {
     await settle(t);
 
     // Digits stay Latin (the test profile's default); the history sits under the duty card, so scroll to it.
-    await t.dragUntilVisible(find.text('উপস্থিতির ইতিহাস'), find.byType(FieldApp), const Offset(0, -200));
+    await t.dragUntilVisible(find.text('হাজিরার ইতিহাস'), find.byType(FieldApp), const Offset(0, -200));
     await settle(t);
     await t.dragUntilVisible(find.text('ছুটির দিনে কাজ: 3 ঘ 0 মি'), find.byType(FieldApp), const Offset(0, -200));
     await settle(t);

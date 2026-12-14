@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (owner wording decision 2026-12-14: "promise" and "হাজিরা"; FR-M-152)
+- Every Bangla "প্রতিশ্রুতি" is now "promise" ("Promise" at the start of a text, suffixes after a hyphen: "promise-এর"), and every "উপস্থিতি" is now "হাজিরা" (the attendance screen's title and button, its history, the leaderboard note). Glossary updated; tests that held the old words now hold the new ones. Screenshot goldens with these words change in CI.
+
 ### Added (UX audit item 7, part 2: call or ask the manager from a problem card; FR-M-153; contract 1.105.0 pinned)
 - Under a collection conflict, the branch manager from `GET /collections/contacts` (contract 1.105.0): "ম্যানেজারকে কল করুন (করিম উদ্দিন)" when the owner lets the server share the phone (`collections.shareManagerPhone`, off by default); otherwise "ম্যানেজারকে জানান (…)" opens the in-app request about that customer (only while requests are on for the user). Offline, on an older server or on any error there is no button; the hint and "keep the receipt" stay. An online lookup only; nothing is stored. Fake server: the contacts route with test hooks. Tests: `conflict_card_test.dart` (shared phone, default, 404, offline).
 

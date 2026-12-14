@@ -28,12 +28,11 @@ The battery and background guides (`oemGuide*`) quote each phone's English setti
 
 | Word | Where | Source |
 |---|---|---|
-| Promise / promise | The Promise screen, its shortcut and the promise marks | owner request FR-M-086 (2026-11-30) |
+| Promise / promise | Every promise to pay (screen, shortcut, marks, counts, sentences) | owner request FR-M-086; owner decision 2026-12-14 |
 | customer | "ফেরত পণ্যের customer" marker | owner request FR-M-085 (2026-11-26) |
 | late, duty, overtime, weekly off, off-day, target, employee, office, rate, net, gross, performance bonus | HR screens and attendance late lines | HR wording **waits for the owner's decision** (coordinator, 2026-12-13); unchanged until then |
 
-Open questions for the owner (nothing is changed until they choose):
-- Counts and sentences say "প্রতিশ্রুতি" (52 strings) while the Promise screen and its marks say "promise"
-  (17 strings).
-- Attendance is "হাজিরা" in 33 strings (giving attendance, HR) and "উপস্থিতি" on the attendance screen's title, its
-  button and the leaderboard note.
+Owner decisions (2026-12-14):
+- **promise** everywhere for a promise to pay: written in Latin letters as "promise" ("Promise" at the start of a
+  text), with Bangla suffixes after a hyphen ("promise-এর", "promise-এ"). "প্রতিশ্রুতি" is no longer used.
+- **হাজিরা** everywhere for attendance (the screen's title and button too). "উপস্থিতি" is no longer used.
