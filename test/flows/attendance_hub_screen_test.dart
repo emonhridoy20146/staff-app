@@ -37,10 +37,10 @@ void main() {
 
   testWidgets('before work-in the hub says the day has not started and has a history section', (t) async {
     final h = await open(t);
-    expect(find.text('উপস্থিতি'), findsWidgets);
+    expect(find.text('হাজিরা'), findsWidgets);
     expect(find.text('শুরু হয়নি'), findsWidgets);
     expect(find.text('কর্মরত'), findsNothing);
-    expect(find.text('উপস্থিতির ইতিহাস'), findsOneWidget);
+    expect(find.text('হাজিরার ইতিহাস'), findsOneWidget);
     expect(t.takeException(), isNull);
     await close(t, h);
   });

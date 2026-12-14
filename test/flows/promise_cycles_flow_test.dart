@@ -76,7 +76,7 @@ void main() {
 
     // Owner request 2026-12-09: no broken list (and no follow-up buttons) on Home; the Promise button opens them.
     expect(find.byType(PromiseFollowUpButton), findsNothing);
-    expect(find.text('ভাঙা প্রতিশ্রুতি: ফলো-আপ করুন'), findsNothing);
+    expect(find.text('ভাঙা promise: ফলো-আপ করুন'), findsNothing);
     // The count brought the list up; back to the top for the shortcuts.
     t.state<ScrollableState>(find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first).position.jumpTo(0);
     await settle(t);

@@ -74,9 +74,9 @@ final promiseListsProvider = Provider<AsyncValue<PromiseLists>>((ref) {
 /// The Promise screen (FR-M-086, owner request 2026-11-30), opened from the Home quick action: ভাঙা (broken and
 /// partly kept, newest break first, with days since, ×N, who took the promise and paid of promised) · আজ · আসছে ·
 /// সব, each with its count. A row opens the customer. Everything from the phone, offline; pull down syncs.
-/// Owner request 2026-12-09: the screen carries the promise actions that left Home — "নতুন প্রতিশ্রুতি" (pick a
+/// Owner request 2026-12-09: the screen carries the promise actions that left Home — "নতুন promise" (pick a
 /// customer, then the promise sheet; a broken customer's new promise is its follow-up) and, on each broken row,
-/// "নতুন প্রতিশ্রুতি (ফলো-আপ)".
+/// "নতুন promise (ফলো-আপ)".
 class PromisesScreen extends ConsumerWidget {
   const PromisesScreen({super.key, this.initialTab = PromiseTab.broken});
   final PromiseTab initialTab;
@@ -272,7 +272,7 @@ class PromiseCustomerRow extends ConsumerWidget {
   }
 }
 
-/// "নতুন প্রতিশ্রুতি" (owner request 2026-12-09): pick the customer (today's promised, due and overdue first, then the
+/// "নতুন promise" (owner request 2026-12-09): pick the customer (today's promised, due and overdue first, then the
 /// rest of the work scope; search by name, code or phone). It pops with the customer's id; the Promise screen then
 /// opens the promise sheet.
 /// From the phone's own database, offline.
