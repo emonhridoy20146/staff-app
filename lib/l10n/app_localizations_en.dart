@@ -8904,7 +8904,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String syncConflictNotifiedAt(String time) {
     return 'Office alerted: $time';
+  }
+
+  @override
   String trackBufStatesSetAside(String n) {
     return 'Today the server refused $n status reports (GPS, permission) — they are kept aside on the phone';
+  }
+
+  @override
+  String syncOnPhone(String count) {
+    return '$count on this phone';
   }
 }

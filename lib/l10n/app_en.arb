@@ -4082,5 +4082,7 @@
   "syncConflictHintSentForApproval": "Your change is waiting for a manager to approve it.",
   "syncConflictKeepReceipt": "Keep the receipt. Do not collect this money again.",
   "syncConflictNotifiedAt": "Office alerted: {time}",
-  "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}}
+  "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}},
+  "syncOnPhone": "{count} on this phone",
+  "@syncOnPhone": {"placeholders": {"count": {"type": "String"}}}
 }

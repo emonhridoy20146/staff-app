@@ -2770,5 +2770,7 @@
   "syncConflictHintSentForApproval": "আপনার পরিবর্তন ম্যানেজারের অনুমোদনের অপেক্ষায়।",
   "syncConflictKeepReceipt": "রসিদ রেখে দিন। আবার টাকা নেবেন না।",
   "syncConflictNotifiedAt": "অফিসকে জানানো হয়েছে: {time}",
-  "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}}
+  "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}},
+  "syncOnPhone": "ফোনে {count}টি",
+  "@syncOnPhone": {"placeholders": {"count": {"type": "String"}}}
 }

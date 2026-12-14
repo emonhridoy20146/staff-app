@@ -15258,6 +15258,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Office alerted: {time}'**
   String syncConflictNotifiedAt(String time);
+
+  /// No description provided for @syncOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on this phone'**
+  String syncOnPhone(String count);
   /// No description provided for @trackBufStatesSetAside.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (UX audit item 6: one clear sync chip; FR-M-151)
+- Offline, the chip says what waits on this phone ("অফলাইন · ফোনে ৩টি"). A problem while offline still shows the problem count, with a small offline icon; TalkBack reads both. A tappable chip is now a 48 dp target (it was 36 dp) and keeps its look. The Today problems banner is kept, so nothing that worked before goes away. Test: `test/flows/sync_chip_test.dart` (360 dp at text 1.3).
+
 ### Changed (UX audit item 9: Bangla times without AM/PM; FR-M-150)
 - In Bangla every time now reads as people say it: "সকাল ৯:০৮", "দুপুর ১:১৫", "বিকেল ৪:৩০", "সন্ধ্যা ৬:৪৫", "রাত ১০:০০" (also on the receipt and in "date, time"). English keeps "9:08 AM". A staff member's phone in the office people screen follows the chosen digits.
 - Test expectations that held the old Bangla "AM" wording were updated to the new words (`login_errors_test`, `attendance_month_view_test`, `admin_flow_test`); the English ones are unchanged. New `test/core/time_format_test.dart` (every boundary, Dhaka midnight).

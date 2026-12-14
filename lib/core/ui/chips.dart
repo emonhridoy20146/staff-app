@@ -9,7 +9,12 @@ import '../theme/tokens.dart';
 
 /// Quiet pill used by SyncChip and DutyChip.
 class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.label, required this.fg, required this.bg, this.onTap, this.spinning = false, this.dot});
+  const _Pill({required this.icon, required this.label, required this.fg, required this.bg, this.onTap, this.spinning = false, this.dot, this.pillKey, this.text, this.trailing});
+  final Key? pillKey;
+
+  /// What the pill shows when it differs from [label] (which TalkBack reads); [trailing] is a small icon after it.
+  final String? text;
+  final IconData? trailing;
   final IconData icon;
   final String label;
   final Color fg;
@@ -21,11 +26,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme.labelMedium!.copyWith(color: fg);
-    return Semantics(
-      button: onTap != null,
-      label: label,
-      excludeSemantics: true,
-      child: Material(
+    final pill = Material(
         color: bg,
         shape: const StadiumBorder(),
         child: InkWell(
@@ -50,13 +51,28 @@ class _Pill extends StatelessWidget {
                   else
                     Icon(icon, size: 16, color: fg),
                   if (dot == null) const SizedBox(width: Space.s4 + 2),
-                  Text(label, style: t),
+                  Text(text ?? label, style: t),
+                  if (trailing != null) ...[const SizedBox(width: Space.s4), Icon(trailing, size: 16, color: fg)],
                 ],
               ),
             ),
           ),
         ),
-      ),
+      );
+    return Semantics(
+      button: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      // UX audit item 6 (FR-M-151): the pill keeps its 36 dp look, but a tappable one is a 48 dp target (the area
+      // above and below it takes the tap too).
+      child: onTap == null
+          ? KeyedSubtree(key: pillKey, child: pill)
+          : GestureDetector(
+              key: pillKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: Sizes.minTarget), child: Center(widthFactor: 1, child: pill)),
+            ),
     );
   }
 }
@@ -76,19 +92,32 @@ class SyncChip extends ConsumerWidget {
     final pending = ref.watch(pendingCountProvider).value ?? 0;
     final failed = (ref.watch(failedCountProvider).value ?? 0) + (ref.watch(openConflictCountProvider).value ?? 0);
 
+    // FR-M-151 (UX audit item 6): one chip says the whole state. A problem wins, but being offline is still said.
+    // Offline is shown as a small cloud icon here (the top bar says "অফলাইন" in words); TalkBack reads both.
     if (failed > 0) {
-      return _Pill(icon: Icons.error_rounded, label: l.syncProblems(f.num(failed)), fg: cs.error, bg: cs.errorContainer, onTap: onTap);
+      final problems = l.syncProblems(f.num(failed));
+      return _Pill(
+        pillKey: const Key('sync-chip'),
+        icon: Icons.error_rounded,
+        label: status.online ? problems : '$problems · ${l.syncOffline}',
+        text: problems,
+        trailing: status.online ? null : Icons.cloud_off_rounded,
+        fg: cs.error,
+        bg: cs.errorContainer,
+        onTap: onTap,
+      );
     }
     if (status.running) {
-      return _Pill(icon: Icons.sync_rounded, label: l.syncSyncing, fg: cs.onSurfaceVariant, bg: cs.surfaceContainerHigh, onTap: onTap, spinning: true);
+      return _Pill(pillKey: const Key('sync-chip'), icon: Icons.sync_rounded, label: l.syncSyncing, fg: cs.onSurfaceVariant, bg: cs.surfaceContainerHigh, onTap: onTap, spinning: true);
     }
     if (!status.online) {
-      return _Pill(icon: Icons.cloud_off_rounded, label: pending > 0 ? '${l.syncOffline} · ${f.num(pending)}' : l.syncOffline, fg: st.of(AppStatus.pending).fg, bg: st.of(AppStatus.pending).bg, onTap: onTap);
+      // "অফলাইন · ফোনে ৩টি": what waits is on this phone, safe, and goes when the network is back.
+      return _Pill(pillKey: const Key('sync-chip'), icon: Icons.cloud_off_rounded, label: pending > 0 ? '${l.syncOffline} · ${l.syncOnPhone(f.num(pending))}' : l.syncOffline, fg: st.of(AppStatus.pending).fg, bg: st.of(AppStatus.pending).bg, onTap: onTap);
     }
     if (pending > 0) {
-      return _Pill(icon: Icons.cloud_upload_rounded, label: l.syncQueued(f.num(pending)), fg: st.of(AppStatus.pending).fg, bg: st.of(AppStatus.pending).bg, onTap: onTap);
+      return _Pill(pillKey: const Key('sync-chip'), icon: Icons.cloud_upload_rounded, label: l.syncQueued(f.num(pending)), fg: st.of(AppStatus.pending).fg, bg: st.of(AppStatus.pending).bg, onTap: onTap);
     }
-    return _Pill(icon: Icons.cloud_done_rounded, label: l.syncSynced, fg: cs.onSurfaceVariant, bg: cs.surfaceContainerHigh, onTap: onTap);
+    return _Pill(pillKey: const Key('sync-chip'), icon: Icons.cloud_done_rounded, label: l.syncSynced, fg: cs.onSurfaceVariant, bg: cs.surfaceContainerHigh, onTap: onTap);
   }
 }
 

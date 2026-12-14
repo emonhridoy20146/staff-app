@@ -8783,7 +8783,15 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String syncConflictNotifiedAt(String time) {
     return 'অফিসকে জানানো হয়েছে: $time';
+  }
+
+  @override
   String trackBufStatesSetAside(String n) {
     return 'আজ সার্ভার $nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে';
+  }
+
+  @override
+  String syncOnPhone(String count) {
+    return 'ফোনে $countটি';
   }
 }
