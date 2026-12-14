@@ -17,16 +17,19 @@ import 'domain/work_marks.dart';
 
 final customerRepositoryProvider = Provider<CustomerRepository>((ref) => CustomerRepository(ref.watch(databaseProvider)));
 
-/// Where the phone is, for distances (sorting, Today, map). The phone's last known position first; while the
-/// user is on duty (CLAUDE.md §2.6) a fresh foreground fix, then again every [fixRefresh]. Only shown on this
-/// phone, never stored or sent. Before 0.12.4 it was read once from the last known position, which Android
-/// often does not have, so Today showed no distance (FR-M-005).
+/// Where the phone is, for distances (sorting, Today, map). Only shown on this phone, never stored or sent. Before
+/// 0.12.4 it was read once from the last known position, which Android often does not have, so Today showed no
+/// distance (FR-M-005).
+///
+/// FR-M-143 (ADR-M66, CLAUDE.md §2.6): only while location may be read ([locationAllowedNowProvider]: on duty, a
+/// break only with `location.trackDuringBreak`). Off duty, and for a user who gives no attendance, nothing is read
+/// and the lists show no distance with a hint ([DistanceOffDutyHint]); everything else works as before. On duty the
+/// phone's last known position stands in only when it is recent ([isRecentFixNow], server-corrected clock), then a
+/// fresh foreground fix, then again every [fixRefresh].
 final currentFixProvider = StreamProvider<GeoFix?>((ref) {
+  if (!ref.watch(locationAllowedNowProvider)) return Stream.value(null);
   final engine = ref.watch(locationEngineProvider);
-  final onDuty = ref.watch(todayAttendanceProvider.select((a) {
-    final s = a.value?.status;
-    return s == DayStatus.onDuty || s == DayStatus.onBreak;
-  }));
+  final clock = ref.watch(clockProvider);
   final out = StreamController<GeoFix?>();
   Timer? timer;
   var alive = true;
@@ -42,13 +45,16 @@ final currentFixProvider = StreamProvider<GeoFix?>((ref) {
   });
   engine.lastKnown().then((f) {
     if (!alive) return;
-    out.add(f);
-    if (!onDuty) return;
+    // An old last known position put the distances where the phone was hours ago (audit L2).
+    out.add(f != null && isRecentFixNow(f.fixAt, clock) ? f : null);
     fresh();
     timer = Timer.periodic(fixRefresh, (_) => fresh());
   });
   return out.stream;
 });
+
+/// FR-M-143: whether the lists can show distances now (the same rule as [currentFixProvider]).
+final distancesAllowedProvider = Provider<bool>((ref) => ref.watch(locationAllowedNowProvider));
 
 /// Owner 2026-11-23: a new fix re-sorts the near-me lists, which looked like the page reloading; at most every
 /// 15 minutes. Opening a list or pulling it down still reads a fresh position.

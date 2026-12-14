@@ -8680,4 +8680,63 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get offlineMapNotAllowed =>
       'এই মানচিত্র সেবা অফলাইনে রাখার অনুমতি দেয় না; দেখা মানচিত্রটুকুই ফোনে থাকে';
+
+  @override
+  String fixGood(String accuracy) {
+    return 'অবস্থান নির্ভুল ±$accuracy';
+  }
+
+  @override
+  String fixWeak(String accuracy) {
+    return 'অবস্থান মোটামুটি ±$accuracy';
+  }
+
+  @override
+  String fixPoor(String accuracy) {
+    return 'অবস্থান অস্পষ্ট ±$accuracy';
+  }
+
+  @override
+  String get fixAccuracyUnknown => 'নির্ভুলতা অজানা';
+
+  @override
+  String get fixStillSaves => 'তবুও সেভ করা যাবে';
+
+  @override
+  String get pinCheckNear => 'গ্রাহকের পিনের কাছে';
+
+  @override
+  String get pinCheckFar => 'পিন থেকে দূরে';
+
+  @override
+  String get pinCheckUncertain => 'পিনের কাছে কি না নিশ্চিত নয়';
+
+  @override
+  String get pinCheckNoPin => 'গ্রাহকের পিন নেই';
+
+  @override
+  String get pinCheckNoLocation => 'অবস্থান নেই';
+
+  @override
+  String pinUncertainNear(String distance) {
+    return 'পিনের কাছে কি না নিশ্চিত নয় (পিন থেকে প্রায় $distance)';
+  }
+
+  @override
+  String farBodyRough(String distance, String accuracy) {
+    return 'আপনি গ্রাহকের পিন থেকে প্রায় $distance দূরে আছেন (অবস্থান ±$accuracy)। তবুও রেকর্ড করা যাবে; অফিস দূরত্বটি দেখতে পাবে।';
+  }
+
+  @override
+  String farBodyUnknown(String distance) {
+    return 'আপনি গ্রাহকের পিন থেকে প্রায় $distance দূরে আছেন (নির্ভুলতা অজানা)। তবুও রেকর্ড করা যাবে; অফিস দূরত্বটি দেখতে পাবে।';
+  }
+
+  @override
+  String adminVisitUncertain(String distance, String accuracy) {
+    return 'দূরত্ব $distance, অবস্থান ±$accuracy: নিশ্চিত নয়';
+  }
+
+  @override
+  String get distanceOffDutyHint => 'ডিউটি শুরু করলে দূরত্ব দেখাবে';
 }

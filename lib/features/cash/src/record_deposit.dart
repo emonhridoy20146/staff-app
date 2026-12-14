@@ -40,6 +40,9 @@ class RecordDeposit {
 
   AppDatabase get _db => _ref.read(databaseProvider);
 
+  /// The fix the last [call] took (null = none), so the screen can say its grade (FR-M-143).
+  GeoFix? lastFix;
+
   /// What a deposit would take right now.
   Future<DepositPlan> plan() async {
     final cash = await readCashOnHand(_db, _ref.read(serverCashProvider)?.onHandPoisha ?? 0);
@@ -56,6 +59,7 @@ class RecordDeposit {
     final id = const Uuid().v7();
     final at = clock.nowUtc();
     final fix = await _ref.read(locationEngineProvider).currentFix(timeout: const Duration(seconds: 8));
+    lastFix = fix;
     final slip = needsSlip ? await processPhoto(slipPhoto!, watermark: await _watermark(at, fix)) : null;
     var result = DepositSaveResult.saved;
     try {

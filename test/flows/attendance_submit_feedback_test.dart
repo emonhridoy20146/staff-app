@@ -44,8 +44,8 @@ void main() {
     expect(find.text('ফোনে সেভ হয়েছে'), findsOneWidget);
     await settle(12);
     expect(find.byType(AlertDialog), findsNothing);
-    // 10:00 Dhaka, shift 09:00: saved and late in one snack.
-    expect(find.text('কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে। আজ 1 ঘণ্টা late'), findsOneWidget);
+    // 10:00 Dhaka, shift 09:00: saved and late in one snack, then the fix's grade and ±m (FR-M-143).
+    expect(find.text('কাজ শুরু হয়েছে। নেট এলে অফিসে যাবে। আজ 1 ঘণ্টা late · অবস্থান নির্ভুল ±12 মি'), findsOneWidget);
     final db = h.read(databaseProvider);
     expect(await t.runAsync(() => db.select(db.attendanceEvents).get()), hasLength(1));
     expect(t.takeException(), isNull);

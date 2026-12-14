@@ -7269,6 +7269,17 @@ class $CollectionsTable extends Collections
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _pinCheckMeta = const VerificationMeta(
+    'pinCheck',
+  );
+  @override
+  late final GeneratedColumn<String> pinCheck = GeneratedColumn<String>(
+    'pin_check',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _previousAmountPoishaMeta =
       const VerificationMeta('previousAmountPoisha');
   @override
@@ -7451,6 +7462,7 @@ class $CollectionsTable extends Collections
     erpReceiptNo,
     notCountedReason,
     erpReversedAt,
+    pinCheck,
     previousAmountPoisha,
     voidedKind,
     voidedByName,
@@ -7687,6 +7699,12 @@ class $CollectionsTable extends Collections
         ),
       );
     }
+    if (data.containsKey('pin_check')) {
+      context.handle(
+        _pinCheckMeta,
+        pinCheck.isAcceptableOrUnknown(data['pin_check']!, _pinCheckMeta),
+      );
+    }
     if (data.containsKey('previous_amount_poisha')) {
       context.handle(
         _previousAmountPoishaMeta,
@@ -7914,6 +7932,10 @@ class $CollectionsTable extends Collections
         DriftSqlType.dateTime,
         data['${effectivePrefix}erp_reversed_at'],
       ),
+      pinCheck: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_check'],
+      ),
       previousAmountPoisha: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}previous_amount_poisha'],
@@ -8016,6 +8038,10 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
   /// When the ERP removed the payment (v29); null otherwise.
   final DateTime? erpReversedAt;
 
+  /// The server's answer to "recorded at the customer's pin?" (v30, contract 1.96.0, FR-M-143): `near`, `far`,
+  /// `uncertain`, `no_pin` or `no_location`. Null until the server sends it (not synced yet, an older server).
+  final String? pinCheck;
+
   /// The amount before the first edit (v12, contract 1.33.0); null = never edited.
   final int? previousAmountPoisha;
 
@@ -8071,6 +8097,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     this.erpReceiptNo,
     this.notCountedReason,
     this.erpReversedAt,
+    this.pinCheck,
     this.previousAmountPoisha,
     this.voidedKind,
     this.voidedByName,
@@ -8142,6 +8169,9 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     }
     if (!nullToAbsent || erpReversedAt != null) {
       map['erp_reversed_at'] = Variable<DateTime>(erpReversedAt);
+    }
+    if (!nullToAbsent || pinCheck != null) {
+      map['pin_check'] = Variable<String>(pinCheck);
     }
     if (!nullToAbsent || previousAmountPoisha != null) {
       map['previous_amount_poisha'] = Variable<int>(previousAmountPoisha);
@@ -8234,6 +8264,9 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       erpReversedAt: erpReversedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(erpReversedAt),
+      pinCheck: pinCheck == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinCheck),
       previousAmountPoisha: previousAmountPoisha == null && nullToAbsent
           ? const Value.absent()
           : Value(previousAmountPoisha),
@@ -8311,6 +8344,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       erpReceiptNo: serializer.fromJson<String?>(json['erpReceiptNo']),
       notCountedReason: serializer.fromJson<String?>(json['notCountedReason']),
       erpReversedAt: serializer.fromJson<DateTime?>(json['erpReversedAt']),
+      pinCheck: serializer.fromJson<String?>(json['pinCheck']),
       previousAmountPoisha: serializer.fromJson<int?>(
         json['previousAmountPoisha'],
       ),
@@ -8361,6 +8395,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       'erpReceiptNo': serializer.toJson<String?>(erpReceiptNo),
       'notCountedReason': serializer.toJson<String?>(notCountedReason),
       'erpReversedAt': serializer.toJson<DateTime?>(erpReversedAt),
+      'pinCheck': serializer.toJson<String?>(pinCheck),
       'previousAmountPoisha': serializer.toJson<int?>(previousAmountPoisha),
       'voidedKind': serializer.toJson<String?>(voidedKind),
       'voidedByName': serializer.toJson<String?>(voidedByName),
@@ -8405,6 +8440,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     Value<String?> erpReceiptNo = const Value.absent(),
     Value<String?> notCountedReason = const Value.absent(),
     Value<DateTime?> erpReversedAt = const Value.absent(),
+    Value<String?> pinCheck = const Value.absent(),
     Value<int?> previousAmountPoisha = const Value.absent(),
     Value<String?> voidedKind = const Value.absent(),
     Value<String?> voidedByName = const Value.absent(),
@@ -8458,6 +8494,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     erpReversedAt: erpReversedAt.present
         ? erpReversedAt.value
         : this.erpReversedAt,
+    pinCheck: pinCheck.present ? pinCheck.value : this.pinCheck,
     previousAmountPoisha: previousAmountPoisha.present
         ? previousAmountPoisha.value
         : this.previousAmountPoisha,
@@ -8541,6 +8578,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       erpReversedAt: data.erpReversedAt.present
           ? data.erpReversedAt.value
           : this.erpReversedAt,
+      pinCheck: data.pinCheck.present ? data.pinCheck.value : this.pinCheck,
       previousAmountPoisha: data.previousAmountPoisha.present
           ? data.previousAmountPoisha.value
           : this.previousAmountPoisha,
@@ -8609,6 +8647,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           ..write('erpReceiptNo: $erpReceiptNo, ')
           ..write('notCountedReason: $notCountedReason, ')
           ..write('erpReversedAt: $erpReversedAt, ')
+          ..write('pinCheck: $pinCheck, ')
           ..write('previousAmountPoisha: $previousAmountPoisha, ')
           ..write('voidedKind: $voidedKind, ')
           ..write('voidedByName: $voidedByName, ')
@@ -8655,6 +8694,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     erpReceiptNo,
     notCountedReason,
     erpReversedAt,
+    pinCheck,
     previousAmountPoisha,
     voidedKind,
     voidedByName,
@@ -8700,6 +8740,7 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           other.erpReceiptNo == this.erpReceiptNo &&
           other.notCountedReason == this.notCountedReason &&
           other.erpReversedAt == this.erpReversedAt &&
+          other.pinCheck == this.pinCheck &&
           other.previousAmountPoisha == this.previousAmountPoisha &&
           other.voidedKind == this.voidedKind &&
           other.voidedByName == this.voidedByName &&
@@ -8743,6 +8784,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
   final Value<String?> erpReceiptNo;
   final Value<String?> notCountedReason;
   final Value<DateTime?> erpReversedAt;
+  final Value<String?> pinCheck;
   final Value<int?> previousAmountPoisha;
   final Value<String?> voidedKind;
   final Value<String?> voidedByName;
@@ -8785,6 +8827,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.erpReceiptNo = const Value.absent(),
     this.notCountedReason = const Value.absent(),
     this.erpReversedAt = const Value.absent(),
+    this.pinCheck = const Value.absent(),
     this.previousAmountPoisha = const Value.absent(),
     this.voidedKind = const Value.absent(),
     this.voidedByName = const Value.absent(),
@@ -8828,6 +8871,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.erpReceiptNo = const Value.absent(),
     this.notCountedReason = const Value.absent(),
     this.erpReversedAt = const Value.absent(),
+    this.pinCheck = const Value.absent(),
     this.previousAmountPoisha = const Value.absent(),
     this.voidedKind = const Value.absent(),
     this.voidedByName = const Value.absent(),
@@ -8880,6 +8924,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Expression<String>? erpReceiptNo,
     Expression<String>? notCountedReason,
     Expression<DateTime>? erpReversedAt,
+    Expression<String>? pinCheck,
     Expression<int>? previousAmountPoisha,
     Expression<String>? voidedKind,
     Expression<String>? voidedByName,
@@ -8924,6 +8969,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
       if (erpReceiptNo != null) 'erp_receipt_no': erpReceiptNo,
       if (notCountedReason != null) 'not_counted_reason': notCountedReason,
       if (erpReversedAt != null) 'erp_reversed_at': erpReversedAt,
+      if (pinCheck != null) 'pin_check': pinCheck,
       if (previousAmountPoisha != null)
         'previous_amount_poisha': previousAmountPoisha,
       if (voidedKind != null) 'voided_kind': voidedKind,
@@ -8971,6 +9017,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Value<String?>? erpReceiptNo,
     Value<String?>? notCountedReason,
     Value<DateTime?>? erpReversedAt,
+    Value<String?>? pinCheck,
     Value<int?>? previousAmountPoisha,
     Value<String?>? voidedKind,
     Value<String?>? voidedByName,
@@ -9014,6 +9061,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
       erpReceiptNo: erpReceiptNo ?? this.erpReceiptNo,
       notCountedReason: notCountedReason ?? this.notCountedReason,
       erpReversedAt: erpReversedAt ?? this.erpReversedAt,
+      pinCheck: pinCheck ?? this.pinCheck,
       previousAmountPoisha: previousAmountPoisha ?? this.previousAmountPoisha,
       voidedKind: voidedKind ?? this.voidedKind,
       voidedByName: voidedByName ?? this.voidedByName,
@@ -9113,6 +9161,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     if (erpReversedAt.present) {
       map['erp_reversed_at'] = Variable<DateTime>(erpReversedAt.value);
     }
+    if (pinCheck.present) {
+      map['pin_check'] = Variable<String>(pinCheck.value);
+    }
     if (previousAmountPoisha.present) {
       map['previous_amount_poisha'] = Variable<int>(previousAmountPoisha.value);
     }
@@ -9190,6 +9241,7 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
           ..write('erpReceiptNo: $erpReceiptNo, ')
           ..write('notCountedReason: $notCountedReason, ')
           ..write('erpReversedAt: $erpReversedAt, ')
+          ..write('pinCheck: $pinCheck, ')
           ..write('previousAmountPoisha: $previousAmountPoisha, ')
           ..write('voidedKind: $voidedKind, ')
           ..write('voidedByName: $voidedByName, ')
@@ -11529,6 +11581,17 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, VisitRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pinCheckMeta = const VerificationMeta(
+    'pinCheck',
+  );
+  @override
+  late final GeneratedColumn<String> pinCheck = GeneratedColumn<String>(
+    'pin_check',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _photoMediaClientIdsJsonMeta =
       const VerificationMeta('photoMediaClientIdsJson');
   @override
@@ -11617,6 +11680,7 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, VisitRow> {
     accuracyM,
     mock,
     distanceToPinM,
+    pinCheck,
     photoMediaClientIdsJson,
     note,
     source,
@@ -11721,6 +11785,12 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, VisitRow> {
           data['distance_to_pin_m']!,
           _distanceToPinMMeta,
         ),
+      );
+    }
+    if (data.containsKey('pin_check')) {
+      context.handle(
+        _pinCheckMeta,
+        pinCheck.isAcceptableOrUnknown(data['pin_check']!, _pinCheckMeta),
       );
     }
     if (data.containsKey('photo_media_client_ids_json')) {
@@ -11831,6 +11901,10 @@ class $VisitsTable extends Visits with TableInfo<$VisitsTable, VisitRow> {
         DriftSqlType.int,
         data['${effectivePrefix}distance_to_pin_m'],
       ),
+      pinCheck: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_check'],
+      ),
       photoMediaClientIdsJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}photo_media_client_ids_json'],
@@ -11881,6 +11955,9 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
   final double? accuracyM;
   final bool mock;
   final int? distanceToPinM;
+
+  /// The server's `pinCheck` (v30, contract 1.96.0, FR-M-143); null until the server sends it.
+  final String? pinCheck;
   final String photoMediaClientIdsJson;
   final String? note;
   final String source;
@@ -11910,6 +11987,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     this.accuracyM,
     required this.mock,
     this.distanceToPinM,
+    this.pinCheck,
     required this.photoMediaClientIdsJson,
     this.note,
     required this.source,
@@ -11946,6 +12024,9 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     map['mock'] = Variable<bool>(mock);
     if (!nullToAbsent || distanceToPinM != null) {
       map['distance_to_pin_m'] = Variable<int>(distanceToPinM);
+    }
+    if (!nullToAbsent || pinCheck != null) {
+      map['pin_check'] = Variable<String>(pinCheck);
     }
     map['photo_media_client_ids_json'] = Variable<String>(
       photoMediaClientIdsJson,
@@ -11993,6 +12074,9 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
       distanceToPinM: distanceToPinM == null && nullToAbsent
           ? const Value.absent()
           : Value(distanceToPinM),
+      pinCheck: pinCheck == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinCheck),
       photoMediaClientIdsJson: Value(photoMediaClientIdsJson),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       source: Value(source),
@@ -12027,6 +12111,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
       accuracyM: serializer.fromJson<double?>(json['accuracyM']),
       mock: serializer.fromJson<bool>(json['mock']),
       distanceToPinM: serializer.fromJson<int?>(json['distanceToPinM']),
+      pinCheck: serializer.fromJson<String?>(json['pinCheck']),
       photoMediaClientIdsJson: serializer.fromJson<String>(
         json['photoMediaClientIdsJson'],
       ),
@@ -12056,6 +12141,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
       'accuracyM': serializer.toJson<double?>(accuracyM),
       'mock': serializer.toJson<bool>(mock),
       'distanceToPinM': serializer.toJson<int?>(distanceToPinM),
+      'pinCheck': serializer.toJson<String?>(pinCheck),
       'photoMediaClientIdsJson': serializer.toJson<String>(
         photoMediaClientIdsJson,
       ),
@@ -12083,6 +12169,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     Value<double?> accuracyM = const Value.absent(),
     bool? mock,
     Value<int?> distanceToPinM = const Value.absent(),
+    Value<String?> pinCheck = const Value.absent(),
     String? photoMediaClientIdsJson,
     Value<String?> note = const Value.absent(),
     String? source,
@@ -12105,6 +12192,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     distanceToPinM: distanceToPinM.present
         ? distanceToPinM.value
         : this.distanceToPinM,
+    pinCheck: pinCheck.present ? pinCheck.value : this.pinCheck,
     photoMediaClientIdsJson:
         photoMediaClientIdsJson ?? this.photoMediaClientIdsJson,
     note: note.present ? note.value : this.note,
@@ -12138,6 +12226,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
       distanceToPinM: data.distanceToPinM.present
           ? data.distanceToPinM.value
           : this.distanceToPinM,
+      pinCheck: data.pinCheck.present ? data.pinCheck.value : this.pinCheck,
       photoMediaClientIdsJson: data.photoMediaClientIdsJson.present
           ? data.photoMediaClientIdsJson.value
           : this.photoMediaClientIdsJson,
@@ -12169,6 +12258,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
           ..write('accuracyM: $accuracyM, ')
           ..write('mock: $mock, ')
           ..write('distanceToPinM: $distanceToPinM, ')
+          ..write('pinCheck: $pinCheck, ')
           ..write('photoMediaClientIdsJson: $photoMediaClientIdsJson, ')
           ..write('note: $note, ')
           ..write('source: $source, ')
@@ -12194,6 +12284,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     accuracyM,
     mock,
     distanceToPinM,
+    pinCheck,
     photoMediaClientIdsJson,
     note,
     source,
@@ -12218,6 +12309,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
           other.accuracyM == this.accuracyM &&
           other.mock == this.mock &&
           other.distanceToPinM == this.distanceToPinM &&
+          other.pinCheck == this.pinCheck &&
           other.photoMediaClientIdsJson == this.photoMediaClientIdsJson &&
           other.note == this.note &&
           other.source == this.source &&
@@ -12240,6 +12332,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
   final Value<double?> accuracyM;
   final Value<bool> mock;
   final Value<int?> distanceToPinM;
+  final Value<String?> pinCheck;
   final Value<String> photoMediaClientIdsJson;
   final Value<String?> note;
   final Value<String> source;
@@ -12261,6 +12354,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
     this.accuracyM = const Value.absent(),
     this.mock = const Value.absent(),
     this.distanceToPinM = const Value.absent(),
+    this.pinCheck = const Value.absent(),
     this.photoMediaClientIdsJson = const Value.absent(),
     this.note = const Value.absent(),
     this.source = const Value.absent(),
@@ -12283,6 +12377,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
     this.accuracyM = const Value.absent(),
     this.mock = const Value.absent(),
     this.distanceToPinM = const Value.absent(),
+    this.pinCheck = const Value.absent(),
     this.photoMediaClientIdsJson = const Value.absent(),
     this.note = const Value.absent(),
     this.source = const Value.absent(),
@@ -12308,6 +12403,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
     Expression<double>? accuracyM,
     Expression<bool>? mock,
     Expression<int>? distanceToPinM,
+    Expression<String>? pinCheck,
     Expression<String>? photoMediaClientIdsJson,
     Expression<String>? note,
     Expression<String>? source,
@@ -12330,6 +12426,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
       if (accuracyM != null) 'accuracy_m': accuracyM,
       if (mock != null) 'mock': mock,
       if (distanceToPinM != null) 'distance_to_pin_m': distanceToPinM,
+      if (pinCheck != null) 'pin_check': pinCheck,
       if (photoMediaClientIdsJson != null)
         'photo_media_client_ids_json': photoMediaClientIdsJson,
       if (note != null) 'note': note,
@@ -12356,6 +12453,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
     Value<double?>? accuracyM,
     Value<bool>? mock,
     Value<int?>? distanceToPinM,
+    Value<String?>? pinCheck,
     Value<String>? photoMediaClientIdsJson,
     Value<String?>? note,
     Value<String>? source,
@@ -12378,6 +12476,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
       accuracyM: accuracyM ?? this.accuracyM,
       mock: mock ?? this.mock,
       distanceToPinM: distanceToPinM ?? this.distanceToPinM,
+      pinCheck: pinCheck ?? this.pinCheck,
       photoMediaClientIdsJson:
           photoMediaClientIdsJson ?? this.photoMediaClientIdsJson,
       note: note ?? this.note,
@@ -12430,6 +12529,9 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
     if (distanceToPinM.present) {
       map['distance_to_pin_m'] = Variable<int>(distanceToPinM.value);
     }
+    if (pinCheck.present) {
+      map['pin_check'] = Variable<String>(pinCheck.value);
+    }
     if (photoMediaClientIdsJson.present) {
       map['photo_media_client_ids_json'] = Variable<String>(
         photoMediaClientIdsJson.value,
@@ -12476,6 +12578,7 @@ class VisitsCompanion extends UpdateCompanion<VisitRow> {
           ..write('accuracyM: $accuracyM, ')
           ..write('mock: $mock, ')
           ..write('distanceToPinM: $distanceToPinM, ')
+          ..write('pinCheck: $pinCheck, ')
           ..write('photoMediaClientIdsJson: $photoMediaClientIdsJson, ')
           ..write('note: $note, ')
           ..write('source: $source, ')
@@ -31501,6 +31604,7 @@ typedef $$CollectionsTableCreateCompanionBuilder =
       Value<String?> erpReceiptNo,
       Value<String?> notCountedReason,
       Value<DateTime?> erpReversedAt,
+      Value<String?> pinCheck,
       Value<int?> previousAmountPoisha,
       Value<String?> voidedKind,
       Value<String?> voidedByName,
@@ -31545,6 +31649,7 @@ typedef $$CollectionsTableUpdateCompanionBuilder =
       Value<String?> erpReceiptNo,
       Value<String?> notCountedReason,
       Value<DateTime?> erpReversedAt,
+      Value<String?> pinCheck,
       Value<int?> previousAmountPoisha,
       Value<String?> voidedKind,
       Value<String?> voidedByName,
@@ -31698,6 +31803,11 @@ class $$CollectionsTableFilterComposer
 
   ColumnFilters<DateTime> get erpReversedAt => $composableBuilder(
     column: $table.erpReversedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinCheck => $composableBuilder(
+    column: $table.pinCheck,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31911,6 +32021,11 @@ class $$CollectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pinCheck => $composableBuilder(
+    column: $table.pinCheck,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get previousAmountPoisha => $composableBuilder(
     column: $table.previousAmountPoisha,
     builder: (column) => ColumnOrderings(column),
@@ -32097,6 +32212,9 @@ class $$CollectionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get pinCheck =>
+      $composableBuilder(column: $table.pinCheck, builder: (column) => column);
+
   GeneratedColumn<int> get previousAmountPoisha => $composableBuilder(
     column: $table.previousAmountPoisha,
     builder: (column) => column,
@@ -32219,6 +32337,7 @@ class $$CollectionsTableTableManager
                 Value<String?> erpReceiptNo = const Value.absent(),
                 Value<String?> notCountedReason = const Value.absent(),
                 Value<DateTime?> erpReversedAt = const Value.absent(),
+                Value<String?> pinCheck = const Value.absent(),
                 Value<int?> previousAmountPoisha = const Value.absent(),
                 Value<String?> voidedKind = const Value.absent(),
                 Value<String?> voidedByName = const Value.absent(),
@@ -32261,6 +32380,7 @@ class $$CollectionsTableTableManager
                 erpReceiptNo: erpReceiptNo,
                 notCountedReason: notCountedReason,
                 erpReversedAt: erpReversedAt,
+                pinCheck: pinCheck,
                 previousAmountPoisha: previousAmountPoisha,
                 voidedKind: voidedKind,
                 voidedByName: voidedByName,
@@ -32305,6 +32425,7 @@ class $$CollectionsTableTableManager
                 Value<String?> erpReceiptNo = const Value.absent(),
                 Value<String?> notCountedReason = const Value.absent(),
                 Value<DateTime?> erpReversedAt = const Value.absent(),
+                Value<String?> pinCheck = const Value.absent(),
                 Value<int?> previousAmountPoisha = const Value.absent(),
                 Value<String?> voidedKind = const Value.absent(),
                 Value<String?> voidedByName = const Value.absent(),
@@ -32347,6 +32468,7 @@ class $$CollectionsTableTableManager
                 erpReceiptNo: erpReceiptNo,
                 notCountedReason: notCountedReason,
                 erpReversedAt: erpReversedAt,
+                pinCheck: pinCheck,
                 previousAmountPoisha: previousAmountPoisha,
                 voidedKind: voidedKind,
                 voidedByName: voidedByName,
@@ -33514,6 +33636,7 @@ typedef $$VisitsTableCreateCompanionBuilder = VisitsCompanion Function({
   Value<double?> accuracyM,
   Value<bool> mock,
   Value<int?> distanceToPinM,
+  Value<String?> pinCheck,
   Value<String> photoMediaClientIdsJson,
   Value<String?> note,
   Value<String> source,
@@ -33536,6 +33659,7 @@ typedef $$VisitsTableUpdateCompanionBuilder = VisitsCompanion Function({
   Value<double?> accuracyM,
   Value<bool> mock,
   Value<int?> distanceToPinM,
+  Value<String?> pinCheck,
   Value<String> photoMediaClientIdsJson,
   Value<String?> note,
   Value<String> source,
@@ -33612,6 +33736,11 @@ class $$VisitsTableFilterComposer
 
   ColumnFilters<int> get distanceToPinM => $composableBuilder(
     column: $table.distanceToPinM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinCheck => $composableBuilder(
+    column: $table.pinCheck,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -33720,6 +33849,11 @@ class $$VisitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pinCheck => $composableBuilder(
+    column: $table.pinCheck,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get photoMediaClientIdsJson => $composableBuilder(
     column: $table.photoMediaClientIdsJson,
     builder: (column) => ColumnOrderings(column),
@@ -33807,6 +33941,9 @@ class $$VisitsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get pinCheck =>
+      $composableBuilder(column: $table.pinCheck, builder: (column) => column);
+
   GeneratedColumn<String> get photoMediaClientIdsJson => $composableBuilder(
     column: $table.photoMediaClientIdsJson,
     builder: (column) => column,
@@ -33875,6 +34012,7 @@ class $$VisitsTableTableManager
                 Value<double?> accuracyM = const Value.absent(),
                 Value<bool> mock = const Value.absent(),
                 Value<int?> distanceToPinM = const Value.absent(),
+                Value<String?> pinCheck = const Value.absent(),
                 Value<String> photoMediaClientIdsJson = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> source = const Value.absent(),
@@ -33896,6 +34034,7 @@ class $$VisitsTableTableManager
                 accuracyM: accuracyM,
                 mock: mock,
                 distanceToPinM: distanceToPinM,
+                pinCheck: pinCheck,
                 photoMediaClientIdsJson: photoMediaClientIdsJson,
                 note: note,
                 source: source,
@@ -33919,6 +34058,7 @@ class $$VisitsTableTableManager
                 Value<double?> accuracyM = const Value.absent(),
                 Value<bool> mock = const Value.absent(),
                 Value<int?> distanceToPinM = const Value.absent(),
+                Value<String?> pinCheck = const Value.absent(),
                 Value<String> photoMediaClientIdsJson = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> source = const Value.absent(),
@@ -33940,6 +34080,7 @@ class $$VisitsTableTableManager
                 accuracyM: accuracyM,
                 mock: mock,
                 distanceToPinM: distanceToPinM,
+                pinCheck: pinCheck,
                 photoMediaClientIdsJson: photoMediaClientIdsJson,
                 note: note,
                 source: source,

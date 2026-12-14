@@ -6,6 +6,7 @@ import '../../../../core/api/api_models.dart';
 import '../../../../core/api/field_api.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/colleague_activity.dart';
+import '../../../../core/location/fix_quality.dart';
 import '../../../../core/sync/sync_handlers.dart';
 import '../../../../core/time/clock.dart';
 import '../domain/collection_rules.dart';
@@ -160,6 +161,8 @@ class CollectionPullHandler implements PullHandler {
         conflictMessage: Value(conflict == null ? null : jsonEncode(conflict['message'])),
         resolutionText: Value(resolution == null ? null : '${resolution['action']}: ${resolution['reason'] ?? ''}'),
         flagsJson: Value(jsonEncode(d['flags'] ?? const [])),
+        // FR-M-143 (contract 1.96.0): the server's accuracy-aware answer; an older server sends none.
+        pinCheck: Value(PinCheck.fromWire(d['pinCheck'])?.wire),
         syncState: const Value('synced'),
       ),
     );

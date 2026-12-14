@@ -13,11 +13,11 @@ import '../../../../core/providers.dart';
 import '../../../../core/settings/duty_settings.dart';
 import '../../../../core/settings/ui_prefs.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/status_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/amount_keypad.dart';
 import '../../../../core/ui/common.dart';
 import '../../../../core/ui/far_confirm.dart';
+import '../../../../core/ui/fix_quality_view.dart';
 import '../../../../core/ui/hold_to_confirm.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../customers/customers.dart';
@@ -80,10 +80,12 @@ class _CollectFlowScreenState extends ConsumerState<CollectFlowScreen> {
       return;
     }
     // FR-M-043: far from the customer's pin → ask once, never block (money taken at the shop must still be recorded).
-    final far = farFromPinM(fix: fix, pinLat: c.hasPin ? c.row.lat : null, pinLng: c.hasPin ? c.row.lng : null, radiusM: geofenceRadiusM(ref.read(serverSettingsProvider)));
+    // FR-M-143: asked in the same cases as before; a rough fix says "about … ±m".
+    final radius = geofenceRadiusM(ref.read(serverSettingsProvider));
+    final far = farFromPinM(fix: fix, pinLat: c.hasPin ? c.row.lat : null, pinLng: c.hasPin ? c.row.lng : null, radiusM: radius);
     if (far != null) {
       if (!mounted) return;
-      if (!await confirmFarFromPin(context, distance: ref.read(fmtProvider).distance(far))) {
+      if (!await confirmFarFromPinFor(context, ref.read(fmtProvider), fix: fix!, distanceM: far, radiusM: radius)) {
         if (mounted) setState(() => _saving = false);
         return;
       }
@@ -652,7 +654,6 @@ class _ReviewStep extends ConsumerWidget {
               FutureBuilder<GeoFix?>(
                 future: fix,
                 builder: (context, snap) {
-                  final sem = context.semanticColors;
                   if (snap.connectionState != ConnectionState.done) {
                     return InfoBanner(
                       icon: Icons.my_location_rounded,
@@ -662,20 +663,13 @@ class _ReviewStep extends ConsumerWidget {
                   }
                   final g = snap.data;
                   if (g == null) return InfoBanner(icon: Icons.location_disabled_rounded, text: l.collectGpsNone, tone: BannerTone.warning);
-                  if (g.mock) return InfoBanner(icon: Icons.gpp_maybe_rounded, text: l.collectGpsMock, tone: BannerTone.danger);
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s12),
-                    decoration: BoxDecoration(color: sem.success.bg, borderRadius: Radii.brLg),
-                    child: Row(
-                      children: [
-                        Icon(Icons.gps_fixed_rounded, color: sem.success.fg),
-                        const SizedBox(width: Space.s12),
-                        Text(
-                          l.collectGpsAccurate(f.num(g.accuracyM.round())),
-                          style: t.bodyMedium!.copyWith(color: sem.success.fg, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
+                  // FR-M-143: the grade with its ±m and whether it is at the pin; it used to say "accurate" in green
+                  // for any fix, ±1 500 m too. Never holds the collection back.
+                  return FixBanner(
+                    fix: g,
+                    pinLat: customer.hasPin ? customer.row.lat : null,
+                    pinLng: customer.hasPin ? customer.row.lng : null,
+                    radiusM: geofenceRadiusM(settings),
                   );
                 },
               ),

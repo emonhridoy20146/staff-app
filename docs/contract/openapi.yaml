@@ -1,11 +1,28 @@
 openapi: 3.1.0
 info:
   title: Howlader Field Operations API
-  version: 1.95.0
+  version: 1.101.0
   description: |
     Contract owned by field-api. Consumers (admin-web, staff-app) generate types from this file.
     Conventions (auth, pagination, idempotency, errors) are described in docs/05-api-contract.md.
     Money is integer poisha. Times are UTC ISO-8601; business dates are YYYY-MM-DD in Asia/Dhaka.
+    1.101.0 (additive; FR-SET-005, FR-LOC-020): `MapConfig.offline` adds `downloadUrl`, `maxTiles`, `maxRequestsPerSecond`, `refreshDays`, `termsNote`;
+    new `GET /staff/{id}/day` (one person's day as one ordered list).
+    1.100.0 (additive; FR-SYNC-007, FR-ATT-020): sync push `conflict` and `Collection.conflict` add `resolutionHint` and `notifiedAt`;
+    GET /leave-requests adds `overlapsWith[]` and `takenDaysThisYear` for approvers. (1.97–1.99 are #164–#166.)
+    1.100.0 (additive; FR-SYNC-007, FR-ATT-020): sync push `conflict` and `Collection.conflict` add `resolutionHint` and `notifiedAt`;
+    GET /leave-requests adds `overlapsWith[]` and `takenDaysThisYear` for approvers. (1.97–1.99 are #164–#166.)
+    1.99.0 (additive; FR-HR-013): `GET /hr/payroll?month&branchId` (payroll.view): everyone's payslips and advances in one call.
+    (1.97.0 = GET /geocode/reverse, #164; 1.98.0 = GET /collections totalsByStage, #165.)
+    1.98.0 (additive; FR-COL-018): GET /collections adds `totalsByStage` {posted, waiting, problem} ({poisha, count}) over the
+    counted collections of the same filter. (1.97.0 is GET /geocode/reverse, PR #164.)
+    1.97.0 (additive; FR-SET-006, ADR-088): `GET /geocode/reverse?lat&lng` (customer.location.propose) suggests the address at
+    a point through Barikoi with the owner's key (never returned); setting `map.reverseGeocode` (default true; off without a key).
+    1.96.0 (additive; FR-VIS-008, FR-CUS-027, FR-LOC-019, ADR-086): `pinCheck` (near | far | uncertain | no_pin |
+    no_location, accuracy-aware) on visits and collections; fake-GPS points no longer count in the day summary or stops;
+    a staff map pin applied from > 300 m away (or with no phone location) raises inbox item `customer.pin_far`, and
+    setting `customers.mapPinAutoApplyMaxDistanceM` (default 0 = no limit) can make such pins wait; `LocationStateEvent`
+    and `TrackingStatusRow` add `precise`; POST /location/points rejected items may carry `retry: true`.
     1.81.0 (additive; FR-VIS-007, owner request 2026-12-09): visits say where the staff member was. `Visit` adds
     `customerPin` (the pin `distanceToPinM` was measured to), `geo.fixAt`, and `geoUnavailableReason` on responses when geo
     is null. New `VisitGeoUnavailableReason` adds `off_duty`: a point taken outside duty hours is never stored (the visit is
@@ -382,6 +399,50 @@ paths:
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+  /geocode/reverse:
+    get:
+      tags: [system]
+      operationId: reverseGeocode
+      summary: The address at a point, for pin suggestions (1.97.0)
+      description: |
+        customer.location.propose (FR-SET-006, ADR-088). Asks Barikoi server-side with the owner's key (`map.keys.barikoi`),
+        which is never returned. `available: false` (problem KEY_MISSING or TURNED_OFF) when there is no Barikoi key or the
+        owner turned `map.reverseGeocode` off: show no suggestion. A provider failure answers 200 with `address: null` and a
+        `problem` (KEY_REFUSED, PROVIDER_ERROR, UNREACHABLE). Answers are cached by the point rounded to 4 decimals
+        (~11 m) for 30 days (`cached: true`). The address is a suggestion only: nothing is stored on a customer. 30 requests
+        per minute per user (429). A point outside Bangladesh is 400 (`details.rule: OUTSIDE_BANGLADESH`).
+      parameters:
+        - { name: lat, in: query, required: true, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: lng, in: query, required: true, schema: { type: number, minimum: -180, maximum: 180 } }
+      responses:
+        '200':
+          description: The suggestion, or why there is none
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [available, provider, address, cached, problem]
+                properties:
+                  available: { type: boolean, description: 'false = address suggestions are off (no key or turned off); hide the feature' }
+                  provider: { type: [string, 'null'], enum: [barikoi, null] }
+                  address:
+                    oneOf:
+                      - type: object
+                        required: [line, lineBn, area, city, district, postCode]
+                        properties:
+                          line: { type: [string, 'null'], description: 'Full address line (English / Latin)' }
+                          lineBn: { type: [string, 'null'], description: 'Full address line in Bangla, when the provider has it' }
+                          area: { type: [string, 'null'] }
+                          city: { type: [string, 'null'] }
+                          district: { type: [string, 'null'] }
+                          postCode: { type: [string, 'null'] }
+                      - { type: 'null' }
+                  cached: { type: boolean }
+                  problem: { type: [string, 'null'], enum: [KEY_MISSING, TURNED_OFF, KEY_REFUSED, PROVIDER_ERROR, UNREACHABLE, null], description: 'Clients must show an unknown value as its raw key' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
   /meta/app-config:
     get:
       tags: [system]
@@ -1003,6 +1064,10 @@ paths:
         pin: the answer is `status: approved, direct: true`, it is stored and audited like `POST /customers/{id}/location`
         (`customer.location.set`, decided by the caller) and no inbox item is raised. A map pin with a mock `deviceGeo` stays a pending
         proposal (flagged `deviceMock`) even then; a mock `gps` fix is refused as before. Field staff behave as before.
+        1.96.0 (FR-CUS-027): a map pin applied at once under `when_missing` with `deviceGeo` missing or more than 300 m from
+        `geo` still applies, and raises inbox item `customer.pin_far` for the branch. Branch setting
+        `customers.mapPinAutoApplyMaxDistanceM` (default 0 = no limit): above 0, a map pin whose `deviceGeo` is missing or
+        further than that stays `pending`.
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       requestBody:
         required: true
@@ -1373,6 +1438,14 @@ paths:
                   items: { type: array, items: { $ref: '#/components/schemas/Collection' } }
                   nextCursor: { type: [string, 'null'] }
                   totals: { type: object, additionalProperties: { type: integer }, description: poisha by method }
+                  totalsByStage:
+                    type: object
+                    description: 'Added in 1.98.0: counted collections of the whole filter (not only this page) by ERP stage, the same three as GET /reports/money-day: posted = in the ERP (posted, resolved_posted); waiting = on the way (received, posting); problem = stopped (conflict, posting_failed). Withdrawn, voided, refunded and removed-in-the-ERP collections are in none. These are field figures, never an ERP balance.'
+                    required: [posted, waiting, problem]
+                    properties:
+                      posted: { $ref: '#/components/schemas/MoneyAmount' }
+                      waiting: { $ref: '#/components/schemas/MoneyAmount' }
+                      problem: { $ref: '#/components/schemas/MoneyAmount' }
     post:
       tags: [collections]
       operationId: createCollection
@@ -2914,6 +2987,10 @@ paths:
         `deviceId` must be the token's device; the user must still be active, the session live and the device approved,
         else 401 UNAUTHENTICATED (`details.reason`: TRACKING_TOKEN_INVALID or TRACKING_TOKEN_EXPIRED; do not refresh,
         keep the points buffered until the app issues a new token). Duty-hours rules are unchanged (OFF_DUTY per point).
+        1.96.0: an OFF_DUTY point of a day with no work-in on the server yet carries `retry: true` (send it again after the
+        attendance sync). More than 500 points, or a body that is not valid, is 400 VALIDATION_FAILED for the whole upload
+        and nothing is stored: split the buffer into batches of at most 500 (`details.fields[].path` names the bad field,
+        e.g. `points` or `points.12.lat`).
       security:
         - bearerAuth: []
         - trackingToken: []
@@ -2933,7 +3010,8 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { type: object, properties: { accepted: { type: integer }, rejected: { type: array, items: { type: object, properties: { index: { type: integer }, reason: { type: string, enum: [LOW_ACCURACY, IMPOSSIBLE_SPEED, FUTURE_TIME, DUPLICATE, OFF_DUTY] } } } }, nextSampling: { $ref: '#/components/schemas/SamplingConfig' }, states: { allOf: [ { $ref: '#/components/schemas/LocationStateResult' } ], description: 'Added in 1.58.0. Only when the request had `states`' } } }
+              schema: { type: object, properties: { accepted: { type: integer }, rejected: { type: array, items: { type: object, properties: { index: { type: integer }, reason: { type: string, enum: [LOW_ACCURACY, IMPOSSIBLE_SPEED, FUTURE_TIME, DUPLICATE, OFF_DUTY] }, retry: { type: boolean, description: 'Added in 1.96.0: present (true) only on an OFF_DUTY point of today or yesterday when that day has no work-in on the server yet. Keep the point and send it again after the attendance sync; every other refusal is final.' } } } }, nextSampling: { $ref: '#/components/schemas/SamplingConfig' }, states: { allOf: [ { $ref: '#/components/schemas/LocationStateResult' } ], description: 'Added in 1.58.0. Only when the request had `states`' } } }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
   /location/heartbeat:
@@ -2954,6 +3032,50 @@ paths:
       parameters: [ { $ref: '#/components/parameters/BranchId' } ]
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/LatestLocation' } } } } }
+  /staff/{id}/day:
+    get:
+      tags: [location]
+      operationId: staffDay
+      summary: One person's day as one ordered list (1.101.0)
+      description: |
+        location.history.view (FR-LOC-020); out of scope → 404. Merges, in time order, what the separate reads give:
+        attendance punches (kind `attendance`, only with attendance.view; replaced punches left out), visits and
+        collections (as GET /location/history `events`, each only with its view permission), stops (kind `stop`, with
+        `end`) and tracking gaps (kind `gps_off` / `silent`, with `end`, as GET /tracking/gaps). `summary` is the day
+        summary of GET /location/history. Clients must ignore an unknown `kind`.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, date, summary, gpsOffMin, silentMin, items]
+                properties:
+                  userId: { type: string }
+                  date: { type: string, format: date }
+                  summary: { type: [object, 'null'], additionalProperties: true, description: 'As GET /location/history `summary`' }
+                  gpsOffMin: { type: integer }
+                  silentMin: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [kind, at, end, summary, refId, data]
+                      properties:
+                        kind: { type: string, enum: [attendance, visit, collection, stop, gps_off, silent], description: 'Clients must ignore an unknown value' }
+                        at: { type: string, format: date-time }
+                        end: { type: [string, 'null'], format: date-time, description: 'stop and gap items only' }
+                        summary: { $ref: '#/components/schemas/I18nText' }
+                        refId: { type: [string, 'null'], description: 'Attendance event, visit or collection id' }
+                        data: { type: object, additionalProperties: true, description: 'attendance: {type, hasLocation, selfieState, source}; visit / collection: as /location/history events; stop: {dwellMin, lat, lng, customerId, distanceToPinM}; gap: {minutes, open, reason}' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /location/history:
     get:
       tags: [location]
@@ -3793,6 +3915,32 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /hr/payroll:
+    get:
+      tags: [hr]
+      operationId: hrTeamPayroll
+      description: |
+        Added in 1.99.0 (FR-HR-013). payroll.view; branch scope (a `branchId` outside it → 404). The payslips and advances
+        of every field staff, branch and area manager in scope for one month, in one call; each item is GET
+        /users/{id}/payslips plus `user`. The ERP answers payslips per employee, so the server reads each linked person
+        through the same cache (5 at a time); a person the ERP cannot answer comes back with what is cached (or empty)
+        and `stale: true`, the others still arrive. `linked: false` = no ERP employee. Amounts are the ERP's; nothing is
+        summed. ETag / 304. 403 FEATURE_DISABLED while `erp.hrSync` is off.
+      parameters:
+        - $ref: '#/components/parameters/BranchId'
+        - $ref: '#/components/parameters/Month'
+        - { name: If-None-Match, in: header, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          headers: { ETag: { schema: { type: string } } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/HrTeamPayroll' } } }
+        '304': { description: Not modified (If-None-Match matched) }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Problem' }
   /hr/performance:
     get:
@@ -8557,6 +8705,25 @@ components:
             recoveredPoisha: { type: integer }
             plannedNextDeductionPoisha: { type: integer }
             items: { type: array, items: { type: object, required: [id, date, amountPoisha, plannedMonthlyDeductionPoisha, notes], properties: { id: { type: string }, date: { type: string, format: date }, amountPoisha: { type: integer }, plannedMonthlyDeductionPoisha: { type: integer }, notes: { type: [string, 'null'] } } } }
+    HrTeamPayroll:
+      type: object
+      description: 'GET /hr/payroll (1.99.0, FR-HR-013)'
+      required: [month, branchId, erpFetchedAt, stale, linked, items]
+      properties:
+        month: { type: string }
+        branchId: { type: [string, 'null'] }
+        erpFetchedAt: { type: [string, 'null'], format: date-time, description: 'Oldest ERP answer among the items' }
+        stale: { type: boolean, description: 'At least one person could not be read from the ERP now; their last answer (or nothing) is shown' }
+        linked: { type: integer }
+        items:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/HrPayslips'
+              - type: object
+                required: [user]
+                properties:
+                  user: { type: object, required: [id, name, employeeCode, role, branchCode], properties: { id: { type: string }, name: { $ref: '#/components/schemas/I18nText' }, employeeCode: { type: string }, role: { type: string }, branchCode: { type: [string, 'null'] } } }
     HrTeamPerformance:
       type: object
       description: 'GET /hr/performance (1.62.0, FR-HR-012)'
@@ -9541,7 +9708,7 @@ components:
             since 1.79.0, RECORDED_WHILE_DISABLED (recorded while the collector's account was deactivated or the phone
             removed; set when it arrives, held for a manager, not sent to the ERP until resolved).
             Show `message` (bn/en); unknown codes are possible.
-          properties: { code: { type: string }, message: { $ref: '#/components/schemas/I18nText' }, raisedAt: { type: string } }
+          properties: { code: { type: string }, message: { $ref: '#/components/schemas/I18nText' }, raisedAt: { type: string }, resolutionHint: { type: string, enum: [manager_review, office_fix, sent_for_approval], description: 'Added in 1.100.0 (FR-SYNC-007). What to expect, a stable code the app translates: manager_review = the manager decides after checking with the customer; office_fix = an ERP setup or ERP-side problem the office fixes; sent_for_approval = your change waits for a manager. In every case keep the receipt and do not collect again. Show an unknown value as its raw key.' }, notifiedAt: { type: [string, 'null'], format: date-time, description: 'Added in 1.100.0. When the office was alerted (its inbox item is raised with the conflict)' } }
         resolution: { type: [object, 'null'], properties: { action: { type: string }, by: { type: string }, at: { type: string }, reason: { type: string } } }
         voided:
           type: object
@@ -9563,6 +9730,7 @@ components:
             previousAmountPoisha: { type: integer }
         flags: { type: array, items: { type: string, enum: [far_from_pin, mock_location, clock_skew, late_sync, duplicate_txn_ref, not_in_scope_at_record_time, no_location] } }
         distanceToPinM: { type: [integer, 'null'] }
+        pinCheck: { type: string, enum: [no_location, no_pin, near, far, uncertain], description: '1.96.0: the one answer to "recorded at the customer''s pin?": no_location (no point), no_pin (the customer had no pin), near (within the far-from-pin distance AND the fix accurate enough), far (even distance minus accuracy is outside), uncertain (the fix is too rough). Use it instead of reading a missing far_from_pin flag as near.' }
         counted: { type: boolean, description: 'Added in 1.82.0. THE rule for "this collection counts as money": false when it was withdrawn, voided, refunded, or the payment was removed in the ERP after posting (`erpReversed`). Cash in hand, deposits due, `totals` of GET /collections, dashboard, reports, boards and targets all count exactly the collections with `counted: true`. Clients must use this field, not a list of statuses.' }
         notCountedReason: { type: [string, 'null'], enum: [withdrawn, voided, refunded, reversed_in_erp, null], description: 'Added in 1.82.0. Why `counted` is false (null when it counts): `withdrawn` (the collector deleted it before deposit), `voided` (the office voided it, or resolved a conflict as void), `refunded` (conflict resolved as refund), `reversed_in_erp` (the office removed the payment in the ERP after it was posted; `status` stays `posted` / `resolved_posted`). The record is never removed.' }
         erpReversed: { type: boolean, description: 'Documented in 1.82.0 (sent since 1.0). Present and true when the ERP no longer has the payment (removed by the office after posting).' }
@@ -9713,7 +9881,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/VisitCreate'
         - type: object
-          properties: { id: { type: string }, userId: { type: string }, userName: { type: string, description: 'Display name of userId, so any staff of the branch can say who visited (1.31.0, FR-ACT-002)' }, checkOutAt: { type: [string, 'null'] }, distanceToPinM: { type: [integer, 'null'], description: 'Metres from the customer pin to the visit point, worked out when the visit was received; null when either is missing' }, customerPin: { oneOf: [ { $ref: '#/components/schemas/LatLngPoint' }, { type: 'null' } ], description: 'Added in 1.81.0 (FR-VIS-007). The customer pin distanceToPinM was measured to (visits received before 1.81.0: the current pin); null when the customer has no pin. Draw it with the visit point' }, flags: { type: array, items: { type: string }, description: 'e.g. far_from_pin, mock_location, no_location, not_in_scope_at_record_time, cowork_invalid; `off_duty` (1.81.0): the point was taken outside duty hours and dropped (geo null, geoUnavailableReason off_duty)' }, coWork: { oneOf: [ { $ref: '#/components/schemas/VisitCoWork' }, { type: 'null' } ], description: 'null for a single visit (1.9.0)' } }
+          properties: { id: { type: string }, userId: { type: string }, userName: { type: string, description: 'Display name of userId, so any staff of the branch can say who visited (1.31.0, FR-ACT-002)' }, checkOutAt: { type: [string, 'null'] }, pinCheck: { type: string, enum: [no_location, no_pin, near, far, uncertain], description: '1.96.0: the one answer to "recorded at the customer''s pin?": no_location (no point), no_pin (the customer had no pin), near (within the far-from-pin distance AND the fix accurate enough), far (even distance minus accuracy is outside), uncertain (the fix is too rough). Use it instead of reading a missing far_from_pin flag as near.' }, distanceToPinM: { type: [integer, 'null'], description: 'Metres from the customer pin to the visit point, worked out when the visit was received; null when either is missing' }, customerPin: { oneOf: [ { $ref: '#/components/schemas/LatLngPoint' }, { type: 'null' } ], description: 'Added in 1.81.0 (FR-VIS-007). The customer pin distanceToPinM was measured to (visits received before 1.81.0: the current pin); null when the customer has no pin. Draw it with the visit point' }, flags: { type: array, items: { type: string }, description: 'e.g. far_from_pin, mock_location, no_location, not_in_scope_at_record_time, cowork_invalid; `off_duty` (1.81.0): the point was taken outside duty hours and dropped (geo null, geoUnavailableReason off_duty)' }, coWork: { oneOf: [ { $ref: '#/components/schemas/VisitCoWork' }, { type: 'null' } ], description: 'null for a single visit (1.9.0)' } }
     VisitCoWork:
       type: object
       description: 'Who else took part in a co-work visit: the session members accepted at checkInAt, without the recorder (1.9.0)'
@@ -10468,7 +10636,7 @@ components:
     LeaveRequest:
       type: object
       description: '1.12.0 adds `branchId`, `days`, `decisionReason`, `cancelledAt` and status `cancelled`.'
-      properties: { id: { type: string }, userId: { type: string }, userName: { type: string }, branchId: { type: [string, 'null'] }, type: { type: string, enum: [casual, sick, other] }, from: { type: string, format: date }, to: { type: string, format: date }, days: { type: integer, description: 'Calendar days from..to, both included' }, reason: { type: string }, status: { type: string, enum: [pending, approved, rejected, cancelled] }, decidedBy: { type: string }, decidedAt: { type: string, format: date-time }, decisionReason: { type: string }, cancelledAt: { type: string, format: date-time }, createdAt: { type: string, format: date-time } }
+      properties: { id: { type: string }, userId: { type: string }, userName: { type: string }, branchId: { type: [string, 'null'] }, type: { type: string, enum: [casual, sick, other] }, from: { type: string, format: date }, to: { type: string, format: date }, days: { type: integer, description: 'Calendar days from..to, both included' }, reason: { type: string }, status: { type: string, enum: [pending, approved, rejected, cancelled] }, decidedBy: { type: string }, decidedAt: { type: string, format: date-time }, decisionReason: { type: string }, cancelledAt: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, overlapsWith: { type: array, description: 'Added in 1.100.0 (FR-ATT-020), only for attendance.manage callers: other pending or approved leave in the same branch on overlapping dates', items: { type: object, required: [id, userId, userName, from, to, status], properties: { id: { type: string }, userId: { type: string }, userName: { type: string }, from: { type: string, format: date }, to: { type: string, format: date }, status: { type: string, enum: [pending, approved] } } } }, takenDaysThisYear: { type: integer, minimum: 0, description: 'Added in 1.100.0 (FR-ATT-020), only for attendance.manage callers: calendar days of the person''s other approved leave in the calendar year of `from`. A count, not a balance: FOS has no leave allowance.' } }
     Notification:
       type: object
       description: 'Declared in 1.5.0. `data` holds ids for deep links only.'
@@ -10501,6 +10669,7 @@ components:
         at: { type: string, format: date-time, description: 'When the phone saw it' }
         kind: { $ref: '#/components/schemas/LocationStateKind' }
         permission: { type: string, enum: [always, while_in_use, denied], description: 'Location permission now (send with permission_changed)' }
+        precise: { type: boolean, description: 'Added in 1.96.0: false when the user allowed only approximate location (Android 12+ "approximate", iOS 14+ precise location off). Send it with permission_changed next to `permission`; older apps leave it out.' }
         gpsOn: { type: boolean, description: 'Location services on now' }
         batteryOptimized: { type: boolean, description: 'Battery optimisation / background restriction on for the app now' }
         reason: { type: string, maxLength: 200, description: 'Free text from the app, e.g. why the service stopped' }
@@ -10539,6 +10708,7 @@ components:
         lastLocation: { oneOf: [ { type: object, required: [lat, lng, accuracyM, recordedAt], properties: { lat: { type: number }, lng: { type: number }, accuracyM: { type: [number, 'null'] }, recordedAt: { type: string, format: date-time } } }, { type: 'null' } ] }
         gpsOn: { type: [boolean, 'null'] }
         permission: { type: [string, 'null'], enum: [always, while_in_use, denied, null] }
+        precise: { type: [boolean, 'null'], description: 'Added in 1.96.0: false = the phone reports only approximate location (points are coarse; pins and distances are unreliable); null = never reported' }
         batteryOptimized: { type: [boolean, 'null'] }
         appVersion: { type: [string, 'null'] }
         deviceStateAt: { type: [string, 'null'], format: date-time, description: 'When gps / permission / battery were last reported' }
@@ -10751,7 +10921,7 @@ components:
               result: { type: string, enum: [applied, replayed, conflict, rejected] }
               entityId: { type: string }
               status: { type: string }
-              conflict: { type: object, properties: { code: { type: string }, message: { $ref: '#/components/schemas/I18nText' } } }
+              conflict: { type: object, properties: { code: { type: string }, message: { $ref: '#/components/schemas/I18nText' }, resolutionHint: { type: string, enum: [manager_review, office_fix, sent_for_approval], description: 'Added in 1.100.0 (FR-SYNC-007). What to expect, a stable code the app translates: manager_review = the manager decides after checking with the customer; office_fix = an ERP setup or ERP-side problem the office fixes; sent_for_approval = your change waits for a manager. In every case keep the receipt and do not collect again. Show an unknown value as its raw key.' }, notifiedAt: { type: [string, 'null'], format: date-time, description: 'Added in 1.100.0. When the office was alerted (its inbox item is raised with the conflict)' } } }
               error: { $ref: '#/components/schemas/Problem' }
               retryable: { type: boolean, description: 'Only on rejected: true means a transient server failure, keep the item queued (1.5.0)' }
               receiptNo: { type: string }
@@ -11400,7 +11570,18 @@ components:
         minZoom: { type: integer }
         maxZoom: { type: integer }
         problem: { type: [string, 'null'], enum: [KEY_MISSING, PROVIDER_UNAVAILABLE, null] }
-        offline: { type: object, required: [allowed, maxAreaKm2, maxZoom], properties: { allowed: { type: boolean }, maxAreaKm2: { type: integer }, maxZoom: { type: integer } } }
+        offline:
+          type: object
+          required: [allowed, maxAreaKm2, maxZoom]
+          properties:
+            allowed: { type: boolean }
+            maxAreaKm2: { type: integer }
+            maxZoom: { type: integer }
+            downloadUrl: { type: [string, 'null'], description: 'Added in 1.101.0. The only URL that may be saved in bulk (the raster tile template, {z}/{x}/{y}); null when saving is not allowed or the provider has no raster tiles' }
+            maxTiles: { type: integer, description: 'Added in 1.101.0. Most tiles one saved area may hold (owner setting map.offline.maxTiles, default 20000)' }
+            maxRequestsPerSecond: { type: integer, description: 'Added in 1.101.0. Download rate limit while saving (default 2)' }
+            refreshDays: { type: integer, description: 'Added in 1.101.0. Re-download (or drop) a saved area older than this (default 30)' }
+            termsNote: { allOf: [ { $ref: '#/components/schemas/I18nText' } ], description: 'Added in 1.101.0. A short note on the drawn provider''s terms for offline use' }
         fallback:
           type: object
           description: 'OpenStreetMap: draw this when the provider cannot be used or its tiles fail'

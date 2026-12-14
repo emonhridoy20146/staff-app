@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/location/action_location.dart';
 import '../../../core/media/media.dart';
+import '../../../core/location/location_engine.dart';
 import '../../../core/providers.dart';
 import '../../../core/settings/ui_prefs.dart';
 import '../../../core/time/clock.dart';
@@ -17,6 +18,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/busy.dart';
 import '../../../core/ui/chips.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/fix_quality_view.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/money_text.dart';
 import '../../../l10n/app_localizations.dart';
@@ -41,7 +43,9 @@ const _noFixMarker = '\u0000no-fix';
 ///
 /// FR-M-096: a blocking overlay covers the wait after the camera; on success a snack says it was saved, unless
 /// [savedSnack] is false (the caller says it together with more, e.g. today's late).
-Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEventType type, {bool savedSnack = true}) async {
+///
+/// FR-M-143: the saved snack says the fix's grade and ±m; [onFix] hands the fix to a caller that says "saved" itself.
+Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEventType type, {bool savedSnack = true, void Function(GeoFix fix)? onFix}) async {
   unawaited(HapticFeedback.mediumImpact());
   final service = ref.read(attendanceServiceProvider);
   final l = AppLocalizations.of(context);
@@ -55,6 +59,7 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
 
   if (!context.mounted) return false;
   final fixFuture = ref.read(locationEngineProvider).currentFix(timeout: const Duration(seconds: 10));
+  GeoFix? used;
   Uint8List? selfie;
   if (service.needsSelfie(type)) {
     selfie = await ref.read(photoCapturerProvider).capture(context, front: true);
@@ -79,6 +84,7 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
       if (fix.mock) return (text: l.gpsMockWarning, icon: Icons.gps_off_rounded);
       try {
         await service.record(type, fix: fix, selfie: selfie);
+        used = fix;
         return null;
       } on InvalidAttendanceTransition {
         return (text: l.errorGeneric, icon: Icons.error_rounded);
@@ -100,7 +106,11 @@ Future<bool> recordAttendance(BuildContext context, WidgetRef ref, AttendanceEve
     showAppSnack(context, failure.text, icon: failure.icon);
     return false;
   }
-  if (savedSnack) showAppSnack(context, type == AttendanceEventType.workOut ? l.attendanceSavedOut : l.attendanceSavedIn, icon: Icons.check_circle_rounded);
+  if (used != null) onFix?.call(used!);
+  if (savedSnack) {
+    final saved = type == AttendanceEventType.workOut ? l.attendanceSavedOut : l.attendanceSavedIn;
+    showAppSnack(context, savedWithFix(l, ref.read(fmtProvider), saved, used), icon: Icons.check_circle_rounded);
+  }
   // FR-M-103: after work-out the user is told how the upload ended. Never awaited: check-out never waits for the network.
   final flush = service.lastFlush;
   if (type == AttendanceEventType.workOut && flush != null) unawaited(showCheckOutUploadResult(context, flush, service.flushNow, ref.read(fmtProvider).count));
@@ -644,7 +654,8 @@ class _WorkInScreenState extends ConsumerState<WorkInScreen> {
                       ? null
                       : () async {
                           setState(() => _busy = true);
-                          final ok = await recordAttendance(context, ref, AttendanceEventType.workIn, savedSnack: false);
+                          GeoFix? fix;
+                          final ok = await recordAttendance(context, ref, AttendanceEventType.workIn, savedSnack: false, onFix: (f) => fix = f);
                           if (!context.mounted) return;
                           if (ok) {
                             // FR-M-087: right after work-in, say how late it was and whether it is a half duty day,
@@ -652,9 +663,11 @@ class _WorkInScreenState extends ConsumerState<WorkInScreen> {
                             final day = await ref.read(todayAttendanceProvider.future);
                             if (!context.mounted) return;
                             final late = day.lateKind != LateKind.none;
+                            final saved = late ? '${l.attendanceSavedIn} ${lateText(l, ref.read(fmtProvider), lateMin: day.lateMin, kind: day.lateKind, today: true)}' : l.attendanceSavedIn;
                             showAppSnack(
                               context,
-                              late ? '${l.attendanceSavedIn} ${lateText(l, ref.read(fmtProvider), lateMin: day.lateMin, kind: day.lateKind, today: true)}' : l.attendanceSavedIn,
+                              // FR-M-143: then the fix's grade and ±m.
+                              savedWithFix(l, ref.read(fmtProvider), saved, fix),
                               icon: !late ? Icons.check_circle_rounded : (day.lateKind == LateKind.big ? Icons.timelapse_rounded : Icons.schedule_rounded),
                             );
                             context.pop();

@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import '../location_engine.dart';
 import 'tracking_provider.dart';
 
+// FR-M-143: [unknownAccuracyM] lives with the fix grading now; re-exported for the tracking code that used it here.
+export '../fix_quality.dart' show unknownAccuracyM;
+
 /// Why a point was dropped on the phone (mirrors server reject reasons).
 enum DropReason { lowAccuracy, impossibleSpeed, futureTime, duplicate }
 
@@ -11,10 +14,6 @@ enum DropReason { lowAccuracy, impossibleSpeed, futureTime, duplicate }
 /// (field-api ADR-041, ADR-M20): indoors a phone often reports 100–500 m.
 const hardMaxAccuracyM = 5000;
 
-/// FR-M-141 (M3): the accuracy of a native point that had none. The contract requires `acc`, so it is sent as this
-/// rough value (kept for the live map only, never "perfect" 0.0); the same value as the native side
-/// (`PointBuffer.UNKNOWN_ACCURACY_M`).
-const unknownAccuracyM = 1000.0;
 
 /// Point filters (04-architecture §5.5): accuracy ≤ [hardMaxAccuracyM],
 /// speed ≤ 120 km/h from the previous kept point (allowing for both fixes'

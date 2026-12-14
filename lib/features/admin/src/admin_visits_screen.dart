@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/location/fix_quality.dart' show knownAccuracyM;
 import '../../../core/location/geofence.dart' show geofenceRadiusM;
 import '../../../core/map/app_map.dart';
 import '../../../core/permissions/permission_service.dart';
@@ -94,6 +95,8 @@ class _AdminVisitsScreenState extends ConsumerState<AdminVisitsScreen> {
   return switch (k) {
     VisitPlaceKind.near => (icon: Icons.where_to_vote_rounded, color: sem.success.fg),
     VisitPlaceKind.far => (icon: Icons.wrong_location_rounded, color: sem.warning.fg),
+    VisitPlaceKind.uncertain => (icon: Icons.not_listed_location_rounded, color: sem.warning.fg),
+    VisitPlaceKind.noPin => (icon: Icons.location_on_outlined, color: cs.onSurfaceVariant),
     VisitPlaceKind.mock => (icon: Icons.gpp_maybe_rounded, color: sem.danger.fg),
     VisitPlaceKind.offDuty => (icon: Icons.work_off_rounded, color: cs.onSurfaceVariant),
     VisitPlaceKind.none => (icon: Icons.location_disabled_rounded, color: cs.onSurfaceVariant),
@@ -105,6 +108,11 @@ String visitPlaceText(AppLocalizations l, Fmt f, AdminVisit v, VisitPlaceKind k)
   VisitPlaceKind.mock => l.adminVisitMock,
   VisitPlaceKind.offDuty => l.adminVisitOffDuty,
   VisitPlaceKind.none => l.adminVisitNoPoint,
+  VisitPlaceKind.noPin => l.adminVisitNoPin,
+  // FR-M-143: the distance with the fix's ±m (or "accuracy unknown"), and that it cannot be told.
+  VisitPlaceKind.uncertain when v.distanceM != null && knownAccuracyM(v.accuracyM) != null =>
+    l.adminVisitUncertain(f.distance(v.distanceM!), f.distance(knownAccuracyM(v.accuracyM)!.round())),
+  VisitPlaceKind.uncertain => l.pinCheckUncertain,
   _ => v.distanceM != null ? l.adminVisitDistance(f.distance(v.distanceM!)) : l.adminVisitNoPin,
 };
 
@@ -178,7 +186,11 @@ class AdminVisitSheet extends ConsumerWidget {
             if (v.hasPoint) ...[
               const SizedBox(height: Space.s4),
               Text(
-                [l.adminVisitAccuracy(f.distance((v.accuracyM ?? 0).round())), if (v.fixAt != null) l.adminVisitFixAt(f.time(v.fixAt!))].join(' · '),
+                // FR-M-143: an unknown accuracy (none, or the 1 000 m marker) is said, never shown as a number.
+                [
+                  if (knownAccuracyM(v.accuracyM) case final a?) l.adminVisitAccuracy(f.distance(a.round())) else l.fixAccuracyUnknown,
+                  if (v.fixAt != null) l.adminVisitFixAt(f.time(v.fixAt!)),
+                ].join(' · '),
                 style: t.bodyMedium!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],

@@ -14,6 +14,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../customer_providers.dart';
 import '../domain/customer.dart';
 import 'customer_work_row.dart';
+import 'distance_hint.dart';
 
 String filterLabel(AppLocalizations l, CustomerFilter f) => switch (f) {
       CustomerFilter.all => l.filterAll,
@@ -208,6 +209,8 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
               ],
             ),
           ),
+          // FR-M-143: off duty no location is read, so the rows show no distance; say why.
+          const DistanceOffDutyHint(padding: EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.s8)),
           // While the branch is still downloading, say so above the rows that have arrived (owner request 2026-11-19).
           if (sync.phase == SyncPhase.bootstrapping && all.isNotEmpty) _StillLoading(count: f.num(all.length), progress: sync.bootstrapProgress),
           Expanded(

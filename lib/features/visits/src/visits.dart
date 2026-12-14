@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/location/geofence.dart';
 import '../../../core/ui/far_confirm.dart';
+import '../../../core/ui/fix_quality_view.dart';
 import '../../../core/api/api_models.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/colleague_activity.dart';
@@ -107,6 +108,8 @@ class VisitPullHandler implements PullHandler {
           lat: Value((geo['lat'] as num?)?.toDouble()),
           lng: Value((geo['lng'] as num?)?.toDouble()),
           distanceToPinM: Value((d['distanceToPinM'] as num?)?.toInt()),
+          // FR-M-143 (contract 1.96.0): the server's accuracy-aware answer; an unknown value is kept as absent.
+          pinCheck: Value(PinCheck.fromWire(d['pinCheck'])?.wire),
           syncState: const Value('synced'),
           userId: Value(d['userId'] as String?),
           coWorkSessionId: Value(coWork?['sessionId'] as String?),
@@ -409,11 +412,13 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
               final g = s.data;
               if (g == null && _offDuty) return InfoBanner(key: const Key('visit-off-duty'), icon: Icons.work_off_rounded, text: l.visitOffDutyNoGps);
               if (g == null) return InfoBanner(icon: Icons.location_disabled_rounded, text: l.collectGpsNone, tone: BannerTone.warning);
-              if (g.mock) return InfoBanner(icon: Icons.gpp_maybe_rounded, text: l.collectGpsMock, tone: BannerTone.danger);
-              final d = c.hasPin ? distanceMeters(g.lat, g.lng, c.row.lat!, c.row.lng!) : null;
-              final radius = geofenceRadiusM(ref.read(serverSettingsProvider));
-              if (d != null && d > radius) return InfoBanner(icon: Icons.wrong_location_rounded, text: l.visitFar(f.distance(d)), tone: BannerTone.warning);
-              return InfoBanner(icon: Icons.gps_fixed_rounded, text: l.collectGpsAccurate(f.num(g.accuracyM.round())), tone: BannerTone.success);
+              // FR-M-143: the grade with its ±m and, accuracy-aware, whether it is at the pin; never holds the visit back.
+              return FixBanner(
+                fix: g,
+                pinLat: c.hasPin ? c.row.lat : null,
+                pinLng: c.hasPin ? c.row.lng : null,
+                radiusM: geofenceRadiusM(ref.read(serverSettingsProvider)),
+              );
             },
           ),
           // FR-M-035: going back the same day is allowed (customer not home earlier) but said, so a second visit by mistake is noticed.
@@ -484,10 +489,12 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                       return;
                     }
                     // FR-M-043: far from the customer's pin → ask once, never block.
-                    final far = farFromPinM(fix: fix, pinLat: c.hasPin ? c.row.lat : null, pinLng: c.hasPin ? c.row.lng : null, radiusM: geofenceRadiusM(ref.read(serverSettingsProvider)));
+                    // FR-M-143: asked in the same cases as before; a rough fix says "about … ±m".
+                    final radius = geofenceRadiusM(ref.read(serverSettingsProvider));
+                    final far = farFromPinM(fix: fix, pinLat: c.hasPin ? c.row.lat : null, pinLng: c.hasPin ? c.row.lng : null, radiusM: radius);
                     if (far != null) {
                       if (!context.mounted) return;
-                      if (!await confirmFarFromPin(context, distance: f.distance(far))) {
+                      if (!await confirmFarFromPinFor(context, f, fix: fix!, distanceM: far, radiusM: radius)) {
                         if (mounted) setState(() => _busy = false);
                         return;
                       }

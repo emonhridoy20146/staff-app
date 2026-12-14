@@ -58,7 +58,9 @@ void main() {
     expect(sent['geo'], {'lat': 22.7055, 'lng': 90.3604, 'accuracyM': 0.0, 'mock': false});
     expect(sent['deviceGeo'], containsPair('accuracyM', 9.0));
     expect((sent['deviceGeo'] as Map)['mock'], false);
-    expect((sent['deviceGeo'] as Map)['capturedAt'], isNotNull);
+    // FR-M-143: the contract's GeoFix names the fix time `fixAt` (`capturedAt` was dropped by the server).
+    expect((sent['deviceGeo'] as Map)['fixAt'], isNotNull);
+    expect((sent['deviceGeo'] as Map).containsKey('capturedAt'), isFalse);
     expect(sent['photoMediaId'], isNotNull);
     expect(sent['note'], 'Blue gate');
 

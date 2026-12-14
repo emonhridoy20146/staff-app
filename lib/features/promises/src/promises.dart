@@ -20,6 +20,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/busy.dart';
 import '../../../core/ui/common.dart';
+import '../../../core/ui/fix_quality_view.dart';
 import '../../../core/ui/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../customers/customers.dart';
@@ -523,6 +524,9 @@ class _PromiseSheetState extends ConsumerState<_PromiseSheet> {
               text: l.promiseReplaces(f.money(customer!.row.openPromisePoisha ?? 0), f.date(customer.row.openPromiseDate!)),
             ),
           ],
+          // FR-M-143: the fix being taken for the promise, graded with its ±m; it never holds the promise back.
+          const SizedBox(height: Space.s12),
+          FixQualityLine(key: const Key('promise-fix'), fix: _fix),
           const SizedBox(height: Space.s12),
           Row(children: [
             Icon(Icons.notifications_active_rounded, size: 18, color: cs.onSurfaceVariant),
@@ -565,7 +569,7 @@ class _PromiseSheetState extends ConsumerState<_PromiseSheet> {
                     );
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
-                    showAppSnack(context, l.promiseSaved);
+                    showAppSnack(context, savedWithFix(l, f, l.promiseSaved, fix));
                   },
             // FR-M-096: a spinner while the promise waits for the location and is saved.
             child: BusyLabel(busy: _busy, label: l.actionSave),
