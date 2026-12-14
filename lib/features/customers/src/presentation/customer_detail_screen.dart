@@ -29,9 +29,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../contact_attempts.dart';
 import '../customer_refresh.dart';
 import '../pin_correction.dart';
+import '../../../collections/collections.dart' show collectionRepositoryProvider;
 import '../customer_providers.dart';
 import '../data/customer_repository.dart';
 import '../domain/bad_tag.dart';
+import '../domain/invoice_payments.dart';
 import '../domain/customer.dart';
 import '../domain/month_people.dart';
 import '../domain/phones.dart';
@@ -1009,12 +1011,14 @@ class _Plans extends ConsumerWidget {
                 ),
                 children: [
                   if (p.items.isNotEmpty || p.guarantor != null) _PlanFacts(plan: p),
-                  for (final s in p.visibleSchedule) _ScheduleRow(line: s),
+                  // FR-M-157: the next installment to pay is marked; every past and upcoming line is listed.
+                  for (final s in p.visibleSchedule) _ScheduleRow(line: s, next: s.dueDate == p.glance(ref.watch(businessDateProvider)).next?.dueDate && s.paidPoisha < s.amountPoisha),
                   if (p.rolledCount > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: Space.s4),
                       child: Text(l.planRolledHidden(f.num(p.rolledCount)), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
                     ),
+                  _InvoicePayments(plan: p, customerId: customerId),
                 ],
               ),
             ),
@@ -1189,8 +1193,11 @@ class _SummaryCell extends StatelessWidget {
 }
 
 class _ScheduleRow extends ConsumerWidget {
-  const _ScheduleRow({required this.line});
+  const _ScheduleRow({required this.line, this.next = false});
   final ScheduleLineRow line;
+
+  /// FR-M-157: the next installment to pay (highlighted).
+  final bool next;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -1215,7 +1222,7 @@ class _ScheduleRow extends ConsumerWidget {
       if (line.daysLate > 0) l.scheduleDaysLate(f.num(line.daysLate)),
       if (line.missed) l.scheduleMissed,
     ].join(' · ');
-    final row = Padding(
+    final inner = Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         SizedBox(width: 28, child: Text(f.num(line.seq), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant))),
@@ -1254,6 +1261,18 @@ class _ScheduleRow extends ConsumerWidget {
         ),
       ]),
     );
+    // FR-M-157: the next installment to pay stands out (primary tint and a word, not colour alone).
+    final row = !next
+        ? inner
+        : Container(
+            key: Key('schedule-next-${line.seq}'),
+            decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: Radii.brMd),
+            padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l.scheduleNextDue, style: t.labelSmall!.copyWith(color: cs.onPrimaryContainer, fontWeight: FontWeight.w700)),
+              inner,
+            ]),
+          );
     if (payments.isEmpty) return row;
     // Tap a line to see the ERP payments that went to it (date, receipt, amount).
     return InkWell(
@@ -1514,6 +1533,88 @@ class InvoiceNoChip extends StatelessWidget {
           Text(no, style: AppTheme.mono(t.titleSmall!).copyWith(color: cs.onPrimaryContainer, fontWeight: FontWeight.w700)),
         ]),
       ),
+    );
+  }
+}
+
+/// The customer's field collections on this phone (through the collections feature's barrel), for FR-M-157.
+final collectionsOfCustomerProvider = StreamProvider.family<List<CollectionRow>, String>(
+  (ref, id) => ref.watch(collectionRepositoryProvider).watchForCustomer(id),
+);
+
+/// FR-M-157 (owner request 2026-12-14): the money of one invoice. ERP payments (date, amount, receipt, who
+/// collected) with the installments the ERP put each one on; then field collections the ERP has not posted yet, apart
+/// and never added to the ERP figures (CLAUDE.md §2.4). From the phone's own data (offline).
+class _InvoicePayments extends ConsumerWidget {
+  const _InvoicePayments({required this.plan, required this.customerId});
+  final PlanWithSchedule plan;
+  final String customerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final sc = context.statusColors;
+    final id = plan.plan.erpPlanId;
+    final erp = invoiceErpPayments(ref.watch(customerPaymentsProvider(customerId)).value ?? const [], id);
+    final pending = [
+      for (final c in ref.watch(collectionsOfCustomerProvider(customerId)).value ?? const <CollectionRow>[])
+        if (c.erpPlanId == id && isPendingInErp(c)) c,
+    ];
+    if (erp.isEmpty && pending.isEmpty) return const SizedBox.shrink();
+    final shares = allocationByPayment(plan.schedule);
+    final muted = t.bodySmall!.copyWith(color: cs.onSurfaceVariant);
+    Widget row({required Key key, required String date, required int poisha, required List<String> lines, Color? tone}) => Padding(
+          key: key,
+          padding: const EdgeInsets.symmetric(vertical: Space.s4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(date, style: t.bodyMedium),
+                for (final x in lines) Text(x, style: muted),
+              ]),
+            ),
+            const SizedBox(width: Space.s8),
+            MoneyText(poisha, style: t.bodyMedium!.copyWith(color: tone)),
+          ]),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(header: true, child: Text(l.invoicePaymentsTitle, style: t.titleSmall)),
+        if (erp.isNotEmpty) ...[
+          const SizedBox(height: Space.s4),
+          Text(l.invoicePaymentsErp, style: t.labelMedium!.copyWith(color: context.semanticColors.success.fg)),
+          for (final p in erp)
+            row(
+              key: Key('invoice-pay-${p.erpPaymentId}'),
+              date: f.date(p.date, withYear: true),
+              poisha: p.amountPoisha,
+              tone: p.reversed || p.returned ? cs.onSurfaceVariant : null,
+              lines: [
+                [if (p.receiptNo != null) l.scheduleReceiptNo(p.receiptNo!), ?p.collectorName, if (p.reversed) l.invoicePaymentReversed].join(' · '),
+                switch (sharesOf(p, shares)) {
+                  final s when s.isEmpty => l.invoicePaymentNoAllocation,
+                  final s => l.invoicePaymentWentTo(s.map((x) => l.invoiceInstallmentShare(f.num(x.seq), f.money(x.amountPoisha))).join(', ')),
+                },
+              ],
+            ),
+        ],
+        if (pending.isNotEmpty) ...[
+          const SizedBox(height: Space.s8),
+          Text(l.invoicePaymentsPending, style: t.labelMedium!.copyWith(color: sc.of(AppStatus.pending).fg)),
+          for (final c in pending)
+            row(
+              key: Key('invoice-pending-${c.clientId}'),
+              date: f.dateTime(c.recordedAt),
+              poisha: c.amountPoisha,
+              tone: sc.of(AppStatus.pending).fg,
+              lines: [l.scheduleReceiptNo(c.receiptNo), l.invoicePendingAllocation],
+            ),
+        ],
+      ]),
     );
   }
 }

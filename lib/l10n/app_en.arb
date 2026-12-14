@@ -4102,5 +4102,16 @@
   "adminLeaveOverlap": "Also on leave then: {name} ({from}–{to}, {state})",
   "@adminLeaveOverlap": {"placeholders": {"name": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "state": {"type": "String"}}},
   "adminLeaveOverlapApproved": "approved",
-  "adminLeaveOverlapPending": "waiting"
+  "adminLeaveOverlapPending": "waiting",
+  "invoicePaymentsTitle": "Money on this invoice",
+  "invoicePaymentsErp": "Posted in ERP",
+  "invoicePaymentsPending": "Pending in ERP (taken in the field)",
+  "invoicePaymentReversed": "reversed in ERP",
+  "invoicePaymentNoAllocation": "The ERP did not say which installments",
+  "invoicePaymentWentTo": "Went to installments: {lines}",
+  "@invoicePaymentWentTo": {"placeholders": {"lines": {"type": "String"}}},
+  "invoiceInstallmentShare": "no. {seq} ({money})",
+  "@invoiceInstallmentShare": {"placeholders": {"seq": {"type": "String"}, "money": {"type": "String"}}},
+  "invoicePendingAllocation": "Which installments: known once posted in ERP",
+  "scheduleNextDue": "Next installment"
 }

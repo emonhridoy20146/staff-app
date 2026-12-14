@@ -15329,6 +15329,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'waiting'**
   String get adminLeaveOverlapPending;
+
+  /// No description provided for @invoicePaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Money on this invoice'**
+  String get invoicePaymentsTitle;
+
+  /// No description provided for @invoicePaymentsErp.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted in ERP'**
+  String get invoicePaymentsErp;
+
+  /// No description provided for @invoicePaymentsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending in ERP (taken in the field)'**
+  String get invoicePaymentsPending;
+
+  /// No description provided for @invoicePaymentReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'reversed in ERP'**
+  String get invoicePaymentReversed;
+
+  /// No description provided for @invoicePaymentNoAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'The ERP did not say which installments'**
+  String get invoicePaymentNoAllocation;
+
+  /// No description provided for @invoicePaymentWentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Went to installments: {lines}'**
+  String invoicePaymentWentTo(String lines);
+
+  /// No description provided for @invoiceInstallmentShare.
+  ///
+  /// In en, this message translates to:
+  /// **'no. {seq} ({money})'**
+  String invoiceInstallmentShare(String seq, String money);
+
+  /// No description provided for @invoicePendingAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Which installments: known once posted in ERP'**
+  String get invoicePendingAllocation;
+
+  /// No description provided for @scheduleNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next installment'**
+  String get scheduleNextDue;
 }
 
 class _AppLocalizationsDelegate

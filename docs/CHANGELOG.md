@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (owner request 2026-12-14: an invoice's payments, date by date; FR-M-157; no contract or schema change)
+- On a customer's invoice the next installment to pay is marked "পরের কিস্তি", and under the installments a new part "এই চালানের টাকা" lists the ERP payments of that invoice (date, amount, receipt, who collected) with the installments the ERP put each on, then the field collections the ERP has not posted yet, apart and never added together. Where the ERP did not say which installments a payment went to, the row says so; the app never works it out. Tests: `test/features/invoice_payments_test.dart`.
+
 ### Changed (UX audit item 20: approvals without empty parts, leave with context; FR-M-156; contract 1.100.0 leave fields wired)
 - The approvals screen no longer shows a part with nothing in it; when nothing waits anywhere one line says so. A leave request now says "এ বছর আগে N দিন ছুটি নিয়েছেন" and, for each overlap, "একই সময়ে ছুটিতে: name (dates, মঞ্জুর/অপেক্ষায়)". The test that counted four "nothing waiting" lines now checks the same facts in the new form (the empty parts are gone, lp-2 still waits). Tests: `admin_ops_flow_test.dart`.
 

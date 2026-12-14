@@ -8961,4 +8961,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminLeaveOverlapPending => 'waiting';
+
+  @override
+  String get invoicePaymentsTitle => 'Money on this invoice';
+
+  @override
+  String get invoicePaymentsErp => 'Posted in ERP';
+
+  @override
+  String get invoicePaymentsPending => 'Pending in ERP (taken in the field)';
+
+  @override
+  String get invoicePaymentReversed => 'reversed in ERP';
+
+  @override
+  String get invoicePaymentNoAllocation => 'The ERP did not say which installments';
+
+  @override
+  String invoicePaymentWentTo(String lines) {
+    return 'Went to installments: $lines';
+  }
+
+  @override
+  String invoiceInstallmentShare(String seq, String money) {
+    return 'no. $seq ($money)';
+  }
+
+  @override
+  String get invoicePendingAllocation => 'Which installments: known once posted in ERP';
+
+  @override
+  String get scheduleNextDue => 'Next installment';
 }
