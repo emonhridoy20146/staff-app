@@ -4067,5 +4067,12 @@
   "distanceOffDutyHint": "Distances show once you start duty",
   "locationGateStepPrecise": "Turn on precise location",
   "locationGateStepPreciseHint": "The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose \"Precise\". If settings open: Permissions → Location → turn on \"Use precise location\", then come back to the app.",
-  "locationGateAllowPrecise": "Turn on precise location"
+  "locationGateAllowPrecise": "Turn on precise location",
+  "todayDoneSection": "Done today ({n})",
+  "@todayDoneSection": {"placeholders": {"n": {"type": "String"}}},
+  "todayDoneShow": "Tap to show",
+  "todayDoneHide": "Tap to hide",
+  "homeDayProgress": "Today {done} of {total} customers done",
+  "@homeDayProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "homeNextCustomer": "Next customer (nearest)"
 }

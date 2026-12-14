@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/db/app_database.dart';
 import '../../../core/feature/feature_manifest.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/app_localizations.dart';
@@ -14,7 +15,7 @@ import 'domain/collection_rules.dart';
 Stream<List<WorkLogEntry>> watchCollectionWorkLog(BuildContext context, WidgetRef ref, String businessDate) {
   final l = AppLocalizations.of(context);
   final db = ref.read(databaseProvider);
-  return (db.select(db.collections)..where((t) => t.businessDate.equals(businessDate) & t.status.isNotIn(notCountedStatuses) & t.notCountedReason.isNull())).watch().map((rows) {
+  return _dayCollections(db, businessDate).watch().map((rows) {
     final f = ref.read(fmtProvider);
     return [
       for (final r in rows)
@@ -33,3 +34,11 @@ Stream<List<WorkLogEntry>> watchCollectionWorkLog(BuildContext context, WidgetRe
     ];
   });
 }
+
+/// The same collections as [watchCollectionWorkLog].
+SimpleSelectStatement<$CollectionsTable, CollectionRow> _dayCollections(AppDatabase db, String businessDate) =>
+    db.select(db.collections)..where((t) => t.businessDate.equals(businessDate) & t.status.isNotIn(notCountedStatuses) & t.notCountedReason.isNull());
+
+/// FR-M-145: the customers money was taken from on one business day (the same rows as the work log).
+Stream<Set<String>> watchCollectionHandledCustomers(Ref ref, String businessDate) =>
+    _dayCollections(ref.read(databaseProvider), businessDate).watch().map((rows) => {for (final r in rows) r.customerId});

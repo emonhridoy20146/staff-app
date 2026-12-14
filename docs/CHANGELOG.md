@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (UX audit items 1–3: Home v3.1; FR-M-145..147, ADR-M68; no schema change, no contract change)
+- **Done today folds away (item 1).** A customer of the promised / due / overdue groups with a collection, visit or promise saved today on this phone moves into "হয়ে গেছে (N)" at the end of the list: one tap shows the same rows with Collect; the counts and chips say what is left; a voided collection does not count; the bad-tag and broken-promise lenses stay whole. New extension point `WorkLogSourceDef.handledCustomers` (collections, visits, promises), merged by `homeDoneIdsProvider`.
+- **Day line and ERP split (item 2).** The work-counts card says "আজ X/Y জন গ্রাহক হয়ে গেছে" with a bar once something is done; the Collected panel shows "Posted in ERP" and "Pending in ERP" as two separate numbers, never summed.
+- **Next customer (item 3).** On duty only, the nearest open customer in a card right after the alerts, with Collect and Navigate. The grid and the order of Home stay as the owner set them (ADR-M59).
+- Tests: `test/features/home_work_test.dart` (done split, lenses, next customer), `test/flows/home_done_test.dart` (visit, collection and voided, promise in Bangla dark 1.3 with TalkBack expanded state, day line and ERP split, next customer on and off duty, 48 dp buttons).
+
 ### Added (GPS audit plan C: precise location for duty; FR-M-144, ADR-M67; contract 1.96.0 `precise`; no schema change)
 - **Precise-location step in the duty gate.** With only "approximate" location allowed (Android 12+), points and pins can be off by kilometres. On duty the gate now shows "সঠিক লোকেশন (Precise) চালু করুন" / "Turn on precise location" with a plain guide (what is wrong, which button, and in settings: Permissions → Location → "Use precise location"). The button asks Android again (it offers "Precise"); when Android does not ask, it opens the app's settings. The gate opens by itself when the user comes back. Steps 1–3 keep their numbers; the precise step shows only while it is missing. Off duty nothing changes (never blocked, CLAUDE.md §2.6).
 - **The office learns about approximate location.** The native service writes `precise` (contract 1.96.0) on every `LocationStateEvent`, and a switch between precise and approximate is reported as `permission_changed` (it was invisible before). A value stored by an older build compares equal for precise location, so updating the app reports nothing by itself.

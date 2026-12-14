@@ -39,6 +39,48 @@ void main() {
 
   List<String> ids(List<Customer> l) => [for (final x in l) x.id];
 
+  test('FR-M-145: customers handled today leave the groups for "done"; counts are what is left; lenses stay whole', () async {
+    final all = [
+      await c('p1', promised: true, dist: 100),
+      await c('d1', due: true, dist: 300),
+      await c('d2', due: true, dist: 50, tag: 'tagged', severity: 'bad', code: 'refused_to_pay'),
+      await c('o1', days: 5, dist: 700),
+      await c('ok', dist: 10), // nothing due: a visit here changes nothing on Home
+    ];
+    final w = homeWorkOf(all, today, scopeUserId: me, doneIds: {'p1', 'd2', 'ok'});
+    expect(ids(w.listOf(HomeFilter.promised)), isEmpty);
+    expect(ids(w.listOf(HomeFilter.due)), ['d1']);
+    expect(ids(w.listOf(HomeFilter.all)), ['d1', 'o1']);
+    expect(w.count(HomeFilter.all), 2);
+    expect(w.count(HomeFilter.due), 1);
+    // Folded away by the group they came from; All folds every one, in the work list's order.
+    expect(ids(w.doneOf(HomeFilter.all)), ['p1', 'd2']);
+    expect(ids(w.doneOf(HomeFilter.promised)), ['p1']);
+    expect(ids(w.doneOf(HomeFilter.due)), ['d2']);
+    expect(ids(w.doneOf(HomeFilter.overdue)), isEmpty);
+    // A lens is not the to-do list: the bad-tag customer stays in it, and a lens folds nothing.
+    expect(ids(w.listOf(HomeFilter.badTag)), ['d2']);
+    expect(w.doneOf(HomeFilter.badTag), isEmpty);
+    // Nothing handled: exactly as before.
+    final before = homeWorkOf(all, today, scopeUserId: me);
+    expect(ids(before.listOf(HomeFilter.all)), ['p1', 'd2', 'd1', 'o1']);
+    expect(before.doneOf(HomeFilter.all), isEmpty);
+  });
+
+  test('FR-M-147: the next customer is the nearest open one with a distance; none off duty or without distances', () async {
+    final all = [
+      await c('p1', promised: true, dist: 900),
+      await c('o1', days: 5, dist: 120),
+      await c('d1', due: true), // no distance: never "next"
+      await c('o2', days: 9, dist: 40),
+    ];
+    final w = homeWorkOf(all, today, scopeUserId: me, doneIds: {'o2'});
+    expect(nextCustomerOf(w, onDuty: true)?.id, 'o1', reason: 'o2 is nearer but already handled today');
+    expect(nextCustomerOf(w, onDuty: false), isNull, reason: 'off duty no location is read (CLAUDE.md §2.6)');
+    final noDistances = homeWorkOf([await c('x', due: true)], today, scopeUserId: me);
+    expect(nextCustomerOf(noDistances, onDuty: true), isNull);
+  });
+
   test('the first four filters are the work list: three disjoint groups, All is their sum, counts are the rows', () async {
     final all = [
       await c('p1', promised: true, days: 40, dist: 900), // promised wins over overdue

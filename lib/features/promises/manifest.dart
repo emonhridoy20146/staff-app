@@ -68,7 +68,7 @@ final promisesManifest = FeatureManifest(
   ],
   // FR-M-072's broken list left Home (owner request 2026-12-09): the Promise screen's ভাঙা tab has it, with the
   // follow-up action; Home keeps the counts (the grid badge and the broken-promise count).
-  workLogSources: const [WorkLogSourceDef(id: 'promises', watch: watchPromiseWorkLog)],
+  workLogSources: const [WorkLogSourceDef(id: 'promises', watch: watchPromiseWorkLog, handledCustomers: watchPromiseHandledCustomers)],
   timelineSources: [
     TimelineSourceDef(
       id: 'promises',

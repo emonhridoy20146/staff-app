@@ -15198,6 +15198,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on precise location'**
   String get locationGateAllowPrecise;
+
+  /// No description provided for @todayDoneSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today ({n})'**
+  String todayDoneSection(String n);
+
+  /// No description provided for @todayDoneShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to show'**
+  String get todayDoneShow;
+
+  /// No description provided for @todayDoneHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to hide'**
+  String get todayDoneHide;
+
+  /// No description provided for @homeDayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {done} of {total} customers done'**
+  String homeDayProgress(String done, String total);
+
+  /// No description provided for @homeNextCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Next customer (nearest)'**
+  String get homeNextCustomer;
 }
 
 class _AppLocalizationsDelegate

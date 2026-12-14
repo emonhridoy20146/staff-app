@@ -85,7 +85,7 @@ final collectionsManifest = FeatureManifest(
       onTap: (c, ref, x) => c.push('/collect/${x.customerId}'),
     ),
   ],
-  workLogSources: const [WorkLogSourceDef(id: 'collections', watch: watchCollectionWorkLog)],
+  workLogSources: const [WorkLogSourceDef(id: 'collections', watch: watchCollectionWorkLog, handledCustomers: watchCollectionHandledCustomers)],
   timelineSources: [
     TimelineSourceDef(
       id: 'collections',

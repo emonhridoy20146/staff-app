@@ -33,7 +33,7 @@ final visitsManifest = FeatureManifest(
       onTap: (c, ref, x) => c.push('/visit/${x.customerId}'),
     ),
   ],
-  workLogSources: const [WorkLogSourceDef(id: 'visits', watch: watchVisitWorkLog)],
+  workLogSources: const [WorkLogSourceDef(id: 'visits', watch: watchVisitWorkLog, handledCustomers: watchVisitHandledCustomers)],
   timelineSources: [
     TimelineSourceDef(
       id: 'visits',
