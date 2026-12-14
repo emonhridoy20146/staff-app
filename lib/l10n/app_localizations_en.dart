@@ -8869,4 +8869,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationGateAllowPrecise => 'Turn on precise location';
+
+  @override
+  String todayDoneSection(String n) {
+    return 'Done today ($n)';
+  }
+
+  @override
+  String get todayDoneShow => 'Tap to show';
+
+  @override
+  String get todayDoneHide => 'Tap to hide';
+
+  @override
+  String homeDayProgress(String done, String total) {
+    return 'Today $done of $total customers done';
+  }
+
+  @override
+  String get homeNextCustomer => 'Next customer (nearest)';
+
+  @override
+  String trackBufStatesSetAside(String n) {
+    return 'Today the server refused $n status reports (GPS, permission) — they are kept aside on the phone';
+  }
 }

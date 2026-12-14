@@ -180,9 +180,14 @@ class WorkLogEntry {
 /// business day. The Today's Work screen merges every source; it never
 /// reads another feature's tables itself.
 class WorkLogSourceDef {
-  const WorkLogSourceDef({required this.id, required this.watch});
+  const WorkLogSourceDef({required this.id, required this.watch, this.handledCustomers});
   final String id;
   final Stream<List<WorkLogEntry>> Function(BuildContext context, WidgetRef ref, String businessDate) watch;
+
+  /// FR-M-145: the customers this source's work handled on one business day (a collection, a visit, a promise),
+  /// without words, so Home can fold them away from a provider (no BuildContext). Null = this kind of work does
+  /// not take a customer off Home's to-do groups (notes, pins, calls, tasks).
+  final Stream<Set<String>> Function(Ref ref, String businessDate)? handledCustomers;
 }
 
 /// What an alert is about (its icon colour).

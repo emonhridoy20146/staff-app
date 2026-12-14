@@ -192,11 +192,11 @@ class NativeTrackingService {
 /// FR-M-141 (H2): what the native service holds: points [buffered] (waiting to be sent), [setAside] today (refused
 /// by the server for good, kept on the phone) and [dropped] today (the oldest, when the phone held too many unsent).
 class TrackingBufferStats {
-  const TrackingBufferStats({this.buffered = 0, this.setAside = 0, this.dropped = 0});
+  const TrackingBufferStats({this.buffered = 0, this.setAside = 0, this.dropped = 0, this.statesSetAside = 0});
 
   factory TrackingBufferStats.fromMap(Map<Object?, Object?> m) {
     int n(String k) => (m[k] as num?)?.toInt() ?? 0;
-    return TrackingBufferStats(buffered: n('buffered'), setAside: n('setAside'), dropped: n('dropped'));
+    return TrackingBufferStats(buffered: n('buffered'), setAside: n('setAside'), dropped: n('dropped'), statesSetAside: n('statesSetAside'));
   }
 
   static const none = TrackingBufferStats();
@@ -205,5 +205,8 @@ class TrackingBufferStats {
   final int setAside;
   final int dropped;
 
-  bool get isEmpty => buffered == 0 && setAside == 0 && dropped == 0;
+  /// FR-M-090: state events (GPS, permission, service) the server refused with 400 today, kept aside on the phone.
+  final int statesSetAside;
+
+  bool get isEmpty => buffered == 0 && setAside == 0 && dropped == 0 && statesSetAside == 0;
 }

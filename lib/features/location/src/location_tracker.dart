@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import '../../../core/location/tracking/sampling.dart';
 import '../../../core/location/tracking/tracking_provider.dart';
 import '../../../core/location/tracking/tracking_token.dart';
 import '../../../core/permissions/permission_service.dart';
+import '../../../core/api/field_api.dart' show ApiException;
 import '../../../core/providers.dart';
 import '../../../core/format/digits.dart' show DigitStyle;
 import '../../../core/settings/duty_settings.dart';
@@ -275,7 +277,15 @@ class LocationTracker {
       final deviceId = _ref.read(deviceIdentityProvider).deviceId;
       while (_pendingStates.isNotEmpty) {
         final batch = _pendingStates.take(100).toList();
-        await api.reportLocationState(deviceId: deviceId, events: batch);
+        try {
+          await api.reportLocationState(deviceId: deviceId, events: batch);
+        } on ApiException catch (e) {
+          // A 400 means the server cannot take this batch as it is: sending it again would fail for ever and hold
+          // back every later event. Only this batch is set aside on the phone with the reason and counted (never
+          // deleted, as the native service does); later batches go on. Location points never take this path.
+          if (e.statusCode != 400) rethrow;
+          await setAsideStateEvents(_db, batch, why: e.problem?.code ?? 'HTTP_400', businessDate: _clock.businessDate());
+        }
         _pendingStates.removeRange(0, batch.length);
       }
     } catch (_) {
@@ -656,6 +666,37 @@ final pendingPointsProvider = StreamProvider<int>((ref) {
   final db = ref.watch(databaseProvider);
   final c = db.locationQueue.id.count();
   return (db.selectOnly(db.locationQueue)..addColumns([c])).map((r) => r.read(c) ?? 0).watchSingle();
+});
+
+/// Where the app keeps state events the server refused with 400 (FR-M-090): `{date, today, events[]}`; each event
+/// carries `_why`. Never sent again, never deleted without a trace; the newest [maxSetAsideStates] are kept.
+const setAsideStatesKey = 'location_states_set_aside';
+const maxSetAsideStates = 2000;
+
+/// Sets [batch] aside under [setAsideStatesKey] with the reason, adding to today's count.
+Future<void> setAsideStateEvents(AppDatabase db, List<Json> batch, {required String why, required String businessDate}) async {
+  final raw = await db.kvGet(setAsideStatesKey);
+  final old = raw == null ? const <String, dynamic>{} : jsonDecode(raw) as Map<String, dynamic>;
+  final events = [...((old['events'] as List?) ?? const []), for (final e in batch) {...e, '_why': why}];
+  final today = old['date'] == businessDate ? (old['today'] as num? ?? 0).toInt() : 0;
+  await db.kvSet(
+    setAsideStatesKey,
+    jsonEncode({
+      'date': businessDate,
+      'today': today + batch.length,
+      'events': events.length > maxSetAsideStates ? events.sublist(events.length - maxSetAsideStates) : events,
+    }),
+  );
+}
+
+/// How many state events were set aside today: by the app ([setAsideStatesKey]) and by the native service.
+final setAsideStatesTodayProvider = StreamProvider<int>((ref) {
+  final today = ref.watch(businessDateProvider);
+  return ref.watch(databaseProvider).kvWatch(setAsideStatesKey).map((raw) {
+    if (raw == null) return 0;
+    final m = jsonDecode(raw) as Map<String, dynamic>;
+    return m['date'] == today ? (m['today'] as num? ?? 0).toInt() : 0;
+  });
 });
 
 /// FR-M-141 (H2): the native buffer's counts for the Me card (waiting, set aside today, dropped today). Read again

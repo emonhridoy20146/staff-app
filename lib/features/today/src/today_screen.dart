@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_models.dart' show MyTarget;
+import '../../../core/db/app_database.dart' show CollectionRow;
 import '../../../core/feature/feature_manifest.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/providers.dart';
@@ -54,6 +55,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   /// Where the work list (its pinned filter bar) starts in the page, from the last layout: the tail space under the
   /// list is sized from it so any section can be brought up under the filter bar, however short the list is.
   double _listTop = 0;
+
+  /// The folded section is open (kept while Home stays open).
+  bool _doneOpen = false;
 
   /// A count on Home, "N more" and "show all" pick a filter and bring its section up (owner report 2026-12-09):
   /// the section's own header lands right under the pinned filter bar, measured after the frame that built it.
@@ -125,6 +129,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   _Gap(
                     child: _WorkCounts(
                       priorities: w.priorities,
+                      doneCount: w.doneOf(HomeFilter.all).length,
                       // FR-M-086: the broken-promise count, while promises are on for this user (its filter is offered).
                       broken: filters.contains(HomeFilter.brokenPromise) ? w.brokenPromise.length : null,
                       onKpi: _show,
@@ -136,6 +141,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 for (final c in cards)
                   if (c.alert) _Gap(child: c.builder(context)),
                 const _CashWarning(),
+                // FR-M-147 (UX audit item 3, ADR-M68): on duty, the nearest customer still to do, right after what is
+                // wrong or waiting (alerts stay right under the shortcuts, ADR-M59).
+                if (work.value case final w?)
+                  if (nextCustomerOf(w, onDuty: ref.watch(attendanceShownProvider) && ref.watch(locationAllowedNowProvider)) case final next?)
+                    _Gap(child: _NextCustomer(customer: next, canCollect: canCollect)),
                 for (final c in cards)
                   if (!c.alert) _Gap(child: c.builder(context)),
               ]),
@@ -190,7 +200,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     if (filter == HomeFilter.all) {
       final p = w.priorities;
       if (p.isEmpty) {
-        return [SliverToBoxAdapter(child: _CalmCard(child: EmptyState(icon: Icons.task_alt_rounded, title: l.todayAllDone, body: l.todayAllDoneBody)))];
+        return [
+          SliverToBoxAdapter(child: _CalmCard(child: EmptyState(icon: Icons.task_alt_rounded, title: l.todayAllDone, body: l.todayAllDoneBody))),
+          ..._doneSection(context, w.doneOf(filter), canCollect),
+        ];
       }
       return [
         ..._section(context, HomeFilter.promised, p.promised, canCollect),
@@ -208,9 +221,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ),
             ),
           ),
+        ..._doneSection(context, w.doneOf(filter), canCollect),
       ];
     }
     final list = w.listOf(filter);
+    final done = w.doneOf(filter);
+    if (list.isEmpty && done.isNotEmpty) {
+      return [
+        SliverToBoxAdapter(child: _CalmCard(child: EmptyState(icon: Icons.task_alt_rounded, title: l.todayAllDone, body: l.todayAllDoneBody))),
+        ..._doneSection(context, done, canCollect),
+      ];
+    }
     if (list.isEmpty) {
       return [
         SliverToBoxAdapter(
@@ -225,7 +246,58 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         ),
       ];
     }
-    return _section(context, filter, list, canCollect);
+    return [..._section(context, filter, list, canCollect), ..._doneSection(context, done, canCollect)];
+  }
+
+  /// FR-M-145 (UX audit item 1, ADR-M68): the customers already handled today, folded under one 48 dp row
+  /// "হয়ে গেছে (N)"; one tap opens the same rows as the work list, with every action (Collect, call, open).
+  List<Widget> _doneSection(BuildContext context, List<Customer> done, bool canCollect) {
+    if (done.isEmpty) return const [];
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final sem = context.semanticColors;
+    final n = ref.read(fmtProvider).num(done.length);
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.screen, Space.s16, Space.screen, Space.s8),
+          child: Semantics(
+            button: true,
+            expanded: _doneOpen,
+            label: l.todayDoneSection(n),
+            hint: _doneOpen ? l.todayDoneHide : l.todayDoneShow,
+            excludeSemantics: true,
+            child: Material(
+              color: cs.surfaceContainer,
+              borderRadius: Radii.brLg,
+              child: InkWell(
+                key: const Key('today-done-toggle'),
+                borderRadius: Radii.brLg,
+                onTap: () => setState(() => _doneOpen = !_doneOpen),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.s16, vertical: Space.s8),
+                    child: Row(children: [
+                      Icon(Icons.check_circle_rounded, color: sem.success.fg),
+                      const SizedBox(width: Space.s12),
+                      Expanded(child: Text(l.todayDoneSection(n), style: t.titleMedium)),
+                      Icon(_doneOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: cs.onSurfaceVariant),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      if (_doneOpen)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+          sliver: _RowsCard(key: const Key('today-done-rows'), customers: done, canCollect: canCollect),
+        ),
+    ];
   }
 
   List<Widget> _section(BuildContext context, HomeFilter group, List<Customer> list, bool canCollect, {int? total}) {
@@ -385,7 +457,7 @@ class _FilterBarDelegate extends SliverPersistentHeaderDelegate {
 /// The rows of one list in the Home card style, built lazily: a filter can hold hundreds of customers and
 /// only the rows on screen exist.
 class _RowsCard extends StatelessWidget {
-  const _RowsCard({required this.customers, required this.canCollect});
+  const _RowsCard({super.key, required this.customers, required this.canCollect});
   final List<Customer> customers;
   final bool canCollect;
 
@@ -637,6 +709,70 @@ class _RenderGap extends RenderShiftedBox {
     final shown = c.size.height > 0;
     (c.parentData! as BoxParentData).offset = Offset(0, shown ? gap : 0);
     size = constraints.constrain(Size(c.size.width, shown ? c.size.height + gap : 0));
+  }
+}
+
+/// "পরের গ্রাহক" (FR-M-147): the open customer nearest to the phone, with Collect and Navigate. Only on duty (a
+/// distance needs a location, read only on duty: CLAUDE.md §2.6); a tap on the card opens the customer.
+class _NextCustomer extends ConsumerWidget {
+  const _NextCustomer({required this.customer, required this.canCollect});
+  final Customer customer;
+  final bool canCollect;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final f = ref.watch(fmtProvider);
+    final lang = Localizations.localeOf(context).languageCode;
+    final c = customer;
+    return _SurfaceCard(
+      key: const Key('home-next-customer'),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: Radii.brLg,
+          onTap: () => context.push('/customers/${c.id}'),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.s16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Semantics(header: true, child: Text(l.homeNextCustomer, style: t.labelLarge!.copyWith(color: cs.primary))),
+              const SizedBox(height: Space.s4),
+              Row(children: [
+                Expanded(child: Text(c.nameOf(lang), style: t.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                const SizedBox(width: Space.s8),
+                MoneyText(c.outstanding, style: AppTheme.tabular(t.titleMedium!)),
+              ]),
+              Text(
+                [f.distance(c.distanceM!), ?c.address].join(' · '),
+                style: t.bodyMedium!.copyWith(color: cs.onSurfaceVariant),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: Space.s12),
+              Row(children: [
+                if (canCollect) Expanded(child: _QuickCollect(customerId: c.id)),
+                if (canCollect && c.hasPin) const SizedBox(width: Space.s8),
+                if (c.hasPin)
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('home-next-navigate'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, Sizes.minTarget)),
+                      onPressed: () async {
+                        final opened = await launchNavigate(c.row.lat!, c.row.lng!, c.row.nameBn);
+                        if (!opened && context.mounted) showAppSnack(context, l.navigateFailed, icon: Icons.error_outline_rounded);
+                      },
+                      icon: const Icon(Icons.directions_rounded),
+                      label: Text(l.actionNavigate),
+                    ),
+                  ),
+              ]),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -1013,6 +1149,10 @@ class _CollectedDetails extends ConsumerWidget {
         deposited: showCash ? ref.watch(todayDepositedProvider).value ?? 0 : null,
         inHand: showCash ? ref.watch(cashOnHandProvider).value?.onHand ?? 0 : null,
       ),
+      const SizedBox(height: Space.s8),
+      // FR-M-146 (UX audit item 2, ADR-M68): what the ERP has posted and what still waits, as two numbers that are
+      // never added together (CLAUDE.md §2.4).
+      _ErpSplit(rows: ref.watch(todayCollectionsProvider).value ?? const []),
       const SizedBox(height: Space.s12),
       Row(children: [
         Icon(Icons.where_to_vote_outlined, size: 18, color: cs.onSurfaceVariant),
@@ -1078,8 +1218,12 @@ class _AttendanceDetails extends StatelessWidget {
 /// promise, in their status colours. A tap picks that filter of the work list and brings its section up; a zero
 /// is quiet and does nothing. Without promises for this user, three.
 class _WorkCounts extends StatelessWidget {
-  const _WorkCounts({required this.priorities, required this.onKpi, this.broken});
+  const _WorkCounts({required this.priorities, required this.onKpi, this.broken, this.doneCount = 0});
   final TodayPriorities priorities;
+
+  /// FR-M-146 (UX audit item 2, ADR-M68): customers of today's three groups already handled; with the counts left,
+  /// one line "আজ X/Y জন হয়ে গেছে" and a thin bar over the tiles. Shown once something is handled.
+  final int doneCount;
   final ValueChanged<HomeFilter> onKpi;
 
   /// How many customers are in the broken list (FR-M-086); null when promises are off for this user.
@@ -1100,15 +1244,55 @@ class _WorkCounts extends StatelessWidget {
       if (broken != null)
         _Kpi(kpiKey: const Key('home-kpi-broken'), label: l.homeKpiBroken, count: broken!, style: context.semanticColors.danger, labelWidth: labelWidth, onTap: () => onKpi(HomeFilter.brokenPromise)),
     ];
+    final row = IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < tiles.length; i++) ...[if (i > 0) const SizedBox(width: Space.s8), Expanded(child: tiles[i])],
+      ]),
+    );
     return _SurfaceCard(
       key: const Key('home-work-counts'),
       child: Padding(
         padding: const EdgeInsets.all(Space.s8),
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < tiles.length; i++) ...[if (i > 0) const SizedBox(width: Space.s8), Expanded(child: tiles[i])],
+        child: doneCount == 0 ? row : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_DayProgress(done: doneCount, left: p.promised.length + p.due.length + p.overdue.length), const SizedBox(height: Space.s8), row]),
+      ),
+    );
+  }
+}
+
+/// "আজ X/Y জন হয়ে গেছে" over a thin bar (FR-M-146): customers handled today out of today's groups. A local count
+/// of this phone's own work; it says nothing about money in the ERP.
+class _DayProgress extends ConsumerWidget {
+  const _DayProgress({required this.done, required this.left});
+  final int done;
+  final int left;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final f = ref.watch(fmtProvider);
+    final total = done + left;
+    final ratio = total == 0 ? 0.0 : done / total;
+    final text = l.homeDayProgress(f.num(done), f.num(total));
+    return Semantics(
+      key: const Key('home-day-progress'),
+      label: text,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.s4, Space.s4, Space.s4, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Icon(Icons.check_circle_outline_rounded, size: 18, color: context.semanticColors.success.fg),
+            const SizedBox(width: Space.s8),
+            Expanded(child: Text(text, style: AppTheme.tabular(t.bodyMedium!), maxLines: 2)),
           ]),
-        ),
+          const SizedBox(height: Space.s4),
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(Radii.full)),
+            child: LinearProgressIndicator(value: ratio, minHeight: 6, color: context.semanticColors.success.fg, backgroundColor: cs.surfaceContainerHighest),
+          ),
+        ]),
       ),
     );
   }
@@ -1228,6 +1412,34 @@ class CollectedTiles extends ConsumerWidget {
           ]),
         ),
       ],
+    ]);
+  }
+}
+
+/// Today's collections by ERP state: "ইআরপিতে উঠেছে ৳X" and "ইআরপির অপেক্ষায় ৳Y", side by side, never summed.
+class _ErpSplit extends ConsumerWidget {
+  const _ErpSplit({required this.rows});
+  final List<CollectionRow> rows;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final f = ref.watch(fmtProvider);
+    var posted = 0, pending = 0;
+    for (final r in rows) {
+      if (r.status == 'posted' || r.status == 'resolved_posted') {
+        posted += r.amountPoisha;
+      } else {
+        pending += r.amountPoisha;
+      }
+    }
+    final style = AppTheme.tabular(t.bodyMedium!).copyWith(color: cs.onSurfaceVariant);
+    return Wrap(key: const Key('collected-erp-split'), spacing: Space.s16, runSpacing: Space.s4, children: [
+      Text('${l.perfPosted}: ${f.money(posted)}', key: const Key('collected-erp-posted'), style: style),
+      Text('${l.perfPendingErp}: ${f.money(pending)}', key: const Key('collected-erp-pending'), style: style.copyWith(color: pending > 0 ? context.statusColors.of(AppStatus.pending).fg : null)),
     ]);
   }
 }

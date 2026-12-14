@@ -2755,5 +2755,14 @@
   "distanceOffDutyHint": "ডিউটি শুরু করলে দূরত্ব দেখাবে",
   "locationGateStepPrecise": "সঠিক লোকেশন (Precise) চালু করুন",
   "locationGateStepPreciseHint": "এখন ফোন শুধু আনুমানিক লোকেশন দিচ্ছে, তাই আপনার অবস্থান কয়েক কিলোমিটার ভুল হতে পারে। বোতাম চাপুন এবং \"সঠিক\" (Precise) বেছে নিন। সেটিংস খুললে: অনুমতি → লোকেশন → \"সঠিক লোকেশন ব্যবহার করুন\" চালু করুন, তারপর অ্যাপে ফিরে আসুন।",
-  "locationGateAllowPrecise": "সঠিক লোকেশন চালু করুন"
+  "locationGateAllowPrecise": "সঠিক লোকেশন চালু করুন",
+  "todayDoneSection": "হয়ে গেছে ({n})",
+  "@todayDoneSection": {"placeholders": {"n": {"type": "String"}}},
+  "todayDoneShow": "দেখতে চাপুন",
+  "todayDoneHide": "লুকাতে চাপুন",
+  "homeDayProgress": "আজ {done}/{total} জন গ্রাহক হয়ে গেছে",
+  "@homeDayProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "homeNextCustomer": "পরের গ্রাহক (সবচেয়ে কাছে)",
+  "trackBufStatesSetAside": "আজ সার্ভার {n}টি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে",
+  "@trackBufStatesSetAside": {"placeholders": {"n": {"type": "String"}}}
 }

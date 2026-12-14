@@ -1709,10 +1709,10 @@ class FakeFieldApi implements HttpClientAdapter {
           if (st != null) 'states': {'accepted': st.length, 'rejected': const <Json>[]},
         });
       case ('POST', '/location/state'):
-        // 1.58.0: unknown fields → 400, like field-api.
+        // 1.58.0: unknown fields → 400, like field-api; `precise` since 1.96.0.
         final b = body as Json;
         final events = (b['events'] as List).cast<Json>();
-        const fields = {'at', 'kind', 'permission', 'gpsOn', 'batteryOptimized', 'reason'};
+        const fields = {'at', 'kind', 'permission', 'precise', 'gpsOn', 'batteryOptimized', 'reason'};
         if (b.keys.any((k) => k != 'deviceId' && k != 'events') || events.any((e) => e.keys.any((k) => !fields.contains(k)))) {
           return _json(400, _problem(400, 'VALIDATION_FAILED', 'Unknown field'));
         }

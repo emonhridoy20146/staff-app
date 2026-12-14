@@ -8748,4 +8748,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get locationGateAllowPrecise => 'সঠিক লোকেশন চালু করুন';
+
+  @override
+  String todayDoneSection(String n) {
+    return 'হয়ে গেছে ($n)';
+  }
+
+  @override
+  String get todayDoneShow => 'দেখতে চাপুন';
+
+  @override
+  String get todayDoneHide => 'লুকাতে চাপুন';
+
+  @override
+  String homeDayProgress(String done, String total) {
+    return 'আজ $done/$total জন গ্রাহক হয়ে গেছে';
+  }
+
+  @override
+  String get homeNextCustomer => 'পরের গ্রাহক (সবচেয়ে কাছে)';
+
+  @override
+  String trackBufStatesSetAside(String n) {
+    return 'আজ সার্ভার $nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে';
+  }
 }
