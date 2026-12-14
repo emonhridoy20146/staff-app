@@ -1,11 +1,19 @@
 openapi: 3.1.0
 info:
   title: Howlader Field Operations API
-  version: 1.101.0
+  version: 1.105.0
   description: |
     Contract owned by field-api. Consumers (admin-web, staff-app) generate types from this file.
     Conventions (auth, pagination, idempotency, errors) are described in docs/05-api-contract.md.
     Money is integer poisha. Times are UTC ISO-8601; business dates are YYYY-MM-DD in Asia/Dhaka.
+    1.105.0 (additive; FR-COL-019): `GET /collections/contacts` gives a staff member the manager(s) of their own branch to call
+    about a collection problem; setting `collections.shareManagerPhone` (default false until the owner decides) shows the phone.
+    1.104.0 (additive; owner approval 2026-12-14): `GET /mf/maps/config` for Ashar Alo, same answer as GET /maps/config.
+    1.103.0 (additive; FR-COL-018): GET /collections `status` takes a comma list; new `stage=posted|waiting|problem` opens exactly
+    the rows a `totalsByStage` figure counts.
+    1.102.0 (additive; audit 2026-12-13): GET /assignments, /devices and /handovers take `limit` / `cursor` and say a page is
+    cut with `X-Truncated` / `X-Next-Cursor`; GET /devices with a branchId out of scope is an empty list; GET /customers/map
+    adds `truncated`; `precise` on the tracking-day `states` and on `Device` rows.
     1.101.0 (additive; FR-SET-005, FR-LOC-020): `MapConfig.offline` adds `downloadUrl`, `maxTiles`, `maxRequestsPerSecond`, `refreshDays`, `termsNote`;
     new `GET /staff/{id}/day` (one person's day as one ordered list).
     1.100.0 (additive; FR-SYNC-007, FR-ATT-020): sync push `conflict` and `Collection.conflict` add `resolutionHint` and `notifiedAt`;
@@ -694,9 +702,9 @@ paths:
     get:
       tags: [users]
       operationId: listDevices
-      parameters: [ { $ref: '#/components/parameters/BranchId' }, { name: userId, in: query, schema: { type: string } } ]
+      parameters: [ { $ref: '#/components/parameters/BranchId' }, { name: userId, in: query, schema: { type: string } }, { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500 }, description: 'Added in 1.102.0: page size (default and maximum 500)' }, { name: cursor, in: query, schema: { type: string }, description: 'Added in 1.102.0: the X-Next-Cursor header of the previous page' } ]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Device' } } } } }
+        '200': { description: 'OK. Since 1.102.0 (audit 2026-12-13) a page that is not the last carries `X-Truncated: true` and `X-Next-Cursor` (send it as `cursor`); newest first, no row twice', headers: { X-Next-Cursor: { schema: { type: string } }, X-Truncated: { schema: { type: string, enum: ['true'] } } }, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Device' } } } } }
   /devices/{id}/unbind:
     post:
       tags: [users]
@@ -998,6 +1006,8 @@ paths:
               schema:
                 type: object
                 properties:
+                  truncated: { type: boolean, description: 'Added in 1.102.0 (audit 2026-12-13): true when the box holds more than 5000 matching customers; only 5000 are drawn (pins or clusters). Zoom in or filter.' }
+                  totalInBox: { type: integer, description: 'Added in 1.102.0: how many customers match in the box (all of them, also when truncated)' }
                   pins: { type: array, items: { $ref: '#/components/schemas/MapPin' } }
                   clusters:
                     type: array
@@ -1423,7 +1433,8 @@ paths:
         - { name: to, in: query, schema: { type: string, format: date } }
         - { name: method, in: query, schema: { type: string }, description: 'One PaymentMethod, or since 1.84.0 several separated by commas (`bkash,nagad,rocket`). An unknown method is 400.' }
         - { name: nonCash, in: query, schema: { type: string, enum: ['true', 'false'] }, description: 'Added in 1.84.0. `true` = every method but cash (ignored when `method` is given). `totals` follow the same filter.' }
-        - { name: status, in: query, schema: { $ref: '#/components/schemas/CollectionStatus' } }
+        - { name: status, in: query, schema: { type: string }, description: 'A CollectionStatus, or since 1.103.0 several comma separated (e.g. `conflict,posting_failed`)' }
+        - { name: stage, in: query, schema: { type: string, enum: [posted, waiting, problem] }, description: 'Added in 1.103.0: exactly the rows a `totalsByStage` figure counts (counted collections of that stage); combines with the other filters' }
         - { name: flag, in: query, schema: { type: string } }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
@@ -1455,6 +1466,40 @@ paths:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Collection' } } } }
         '200': { description: Idempotent replay, content: { application/json: { schema: { $ref: '#/components/schemas/Collection' } } } }
         '409': { $ref: '#/components/responses/Problem' }
+  /collections/contacts:
+    get:
+      tags: [collections]
+      operationId: collectionContacts
+      summary: Who to call about a collection problem (1.105.0)
+      description: |
+        collection.record (FR-COL-019). The managers responsible for the caller's own branch (from the token, never the
+        client): active users of that branch who hold `collection.resolve` (who decide conflicts), branch-only holders
+        first (`tier: branch`); only when there are none, the holders with an every-branch scope who are assigned to the
+        branch (`tier: area`). System administrators (holders of settings.manage) and the caller are never listed. `phone` is the manager's login phone only when the owner turned
+        `collections.shareManagerPhone` on; it is off by default (OD-45), so `phone` is null and the app offers an in-app
+        request instead of a call.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [branchId, items]
+                properties:
+                  branchId: { type: [string, 'null'] }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [userId, name, phone, tier]
+                      properties:
+                        userId: { type: string }
+                        name: { $ref: '#/components/schemas/I18nText' }
+                        phone: { type: [string, 'null'] }
+                        tier: { type: string, enum: [branch, area], description: 'branch = manages only this branch; area = covers several, listed only when no branch tier exists' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
   /collections/conflicts:
     get:
       tags: [collections]
@@ -1664,9 +1709,9 @@ paths:
     get:
       tags: [assignments]
       operationId: listAssignments
-      parameters: [ { $ref: '#/components/parameters/BranchId' }, { name: userId, in: query, schema: { type: string } }, { name: active, in: query, schema: { type: boolean, default: true } } ]
+      parameters: [ { $ref: '#/components/parameters/BranchId' }, { name: userId, in: query, schema: { type: string } }, { name: active, in: query, schema: { type: boolean, default: true } }, { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 2000 }, description: 'Added in 1.102.0: page size (default and maximum 2000)' }, { name: cursor, in: query, schema: { type: string }, description: 'Added in 1.102.0: the X-Next-Cursor header of the previous page' } ]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Assignment' } } } } }
+        '200': { description: 'OK. Since 1.102.0 (audit 2026-12-13) a page that is not the last carries `X-Truncated: true` and `X-Next-Cursor` (send it as `cursor`); newest first, no row twice', headers: { X-Next-Cursor: { schema: { type: string } }, X-Truncated: { schema: { type: string, enum: ['true'] } } }, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Assignment' } } } } }
     post:
       tags: [assignments]
       operationId: createAssignment
@@ -2059,9 +2104,9 @@ paths:
     get:
       tags: [handovers]
       operationId: listHandovers
-      parameters: [ { $ref: '#/components/parameters/BranchId' }, { name: status, in: query, schema: { $ref: '#/components/schemas/HandoverStatus' } }, { name: mine, in: query, schema: { type: boolean } } ]
+      parameters: [ { $ref: '#/components/parameters/BranchId' }, { name: status, in: query, schema: { $ref: '#/components/schemas/HandoverStatus' } }, { name: mine, in: query, schema: { type: boolean } }, { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500 }, description: 'Added in 1.102.0: page size (default and maximum 500)' }, { name: cursor, in: query, schema: { type: string }, description: 'Added in 1.102.0: the X-Next-Cursor header of the previous page' } ]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Handover' } } } } }
+        '200': { description: 'OK. Since 1.102.0 (audit 2026-12-13) a page that is not the last carries `X-Truncated: true` and `X-Next-Cursor` (send it as `cursor`); newest first, no row twice', headers: { X-Next-Cursor: { schema: { type: string } }, X-Truncated: { schema: { type: string, enum: ['true'] } } }, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Handover' } } } } }
     post:
       tags: [handovers]
       operationId: createHandover
@@ -4960,6 +5005,17 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /mf/maps/config:
+    get:
+      tags: [mf-admin]
+      operationId: mfMapConfig
+      summary: The map one Ashar Alo client should draw (1.104.0)
+      description: 'Any signed-in Ashar Alo user (MF token, `aud: mf`). The same answer as GET /maps/config, from the same owner setting (`map.providers`, `map.keys`, `map.offline`), resolved by `core/maps` (ADR-085). Owner approval 2026-12-14. A Howlader token is 401.'
+      parameters: [ { name: client, in: query, required: true, schema: { type: string, enum: [web, app] } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MapConfig' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
   /mf/settings:
     get:
       tags:
@@ -9134,7 +9190,7 @@ components:
       properties: { id: { type: string }, client: { type: string }, deviceId: { type: string }, userAgent: { type: string }, ip: { type: string }, createdAt: { type: string }, lastUsedAt: { type: string }, current: { type: boolean } }
     Device:
       type: object
-      properties: { id: { type: string }, deviceId: { type: string }, userId: { type: string }, model: { type: string }, androidVersion: { type: string }, appVersion: { type: string }, boundAt: { type: string }, lastSeenAt: { type: string }, rooted: { type: boolean }, emulator: { type: boolean }, status: { type: string, enum: [active, pending_approval, unbound] }, likelyReinstall: { type: boolean, description: 'Added in 1.47.0. Only on pending_approval rows: same model and Android version as the user''s only active device, which was not seen for devices.reinstallHintIdleDays days (0 = off, then always false). A hint for the admin; the device still needs approval' } }
+      properties: { id: { type: string }, deviceId: { type: string }, userId: { type: string }, model: { type: string }, androidVersion: { type: string }, appVersion: { type: string }, boundAt: { type: string }, lastSeenAt: { type: string }, rooted: { type: boolean }, emulator: { type: boolean }, status: { type: string, enum: [active, pending_approval, unbound] }, likelyReinstall: { type: boolean, description: 'Added in 1.47.0. Only on pending_approval rows: same model and Android version as the user''s only active device, which was not seen for devices.reinstallHintIdleDays days (0 = off, then always false). A hint for the admin; the device still needs approval' }, precise: { type: [boolean, 'null'], description: 'Added in 1.102.0: false = this phone last reported approximate location only (location state events); null = never reported' } }
     PermissionDef:
       type: object
       properties:
@@ -10733,7 +10789,7 @@ components:
         gpsOffMin: { type: integer }
         silentMin: { type: integer }
         intervals: { type: array, items: { $ref: '#/components/schemas/TrackingInterval' } }
-        states: { type: array, items: { type: object, required: [at, kind], properties: { at: { type: string, format: date-time }, kind: { $ref: '#/components/schemas/LocationStateKind' }, permission: { type: [string, 'null'] }, gpsOn: { type: [boolean, 'null'] }, reason: { type: [string, 'null'] } } } }
+        states: { type: array, items: { type: object, required: [at, kind], properties: { at: { type: string, format: date-time }, kind: { $ref: '#/components/schemas/LocationStateKind' }, permission: { type: [string, 'null'] }, precise: { type: [boolean, 'null'], description: 'Added in 1.102.0: false = approximate location only' }, gpsOn: { type: [boolean, 'null'] }, reason: { type: [string, 'null'] } } } }
         incidents: { type: array, items: { $ref: '#/components/schemas/TrackingIncident' } }
     AttendanceDay:
       type: object

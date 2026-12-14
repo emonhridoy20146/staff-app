@@ -12,7 +12,8 @@ import 'package:staff_app/core/providers.dart';
 import 'package:staff_app/core/settings/ui_prefs.dart';
 import 'package:staff_app/features/collections/collections.dart';
 import 'package:staff_app/features/collections/src/application/record_collection.dart';
-import 'package:staff_app/features/sync/src/sync_centre.dart' show conflictHintText;
+import 'package:staff_app/features/requests/requests.dart' show RequestFormScreen;
+import 'package:staff_app/features/sync/src/sync_centre.dart' show conflictHintText, collectionContactsProvider;
 import 'package:staff_app/l10n/app_localizations_bn.dart';
 import 'package:staff_app/l10n/app_localizations_en.dart';
 
@@ -53,11 +54,12 @@ void main() {
     }
   }
 
-  Future<(Harness, String)> conflictOnPhone(WidgetTester t, {required String lang, bool dark = false, double scale = 1.0}) async {
+  Future<(Harness, String)> conflictOnPhone(WidgetTester t, {required String lang, bool dark = false, double scale = 1.0, void Function(Harness h)? setUpApi}) async {
     final h = Harness();
     late String id;
     await t.runAsync(() async {
       await h.signIn();
+      setUpApi?.call(h);
       await h.read(uiPrefsProvider.notifier).update(UiPrefs(language: lang, themeMode: dark ? ThemeMode.dark : ThemeMode.light));
       // c-1008: the fake office already took this installment (ALREADY_PAID_OFFICE, manager_review).
       final r = await h.read(recordCollectionProvider).call(const CollectionInput(customerId: 'c-1008', customerName: 'Test', customerCode: 'T-1', amountPoisha: 120000, method: PaymentMethod.cash));
@@ -113,5 +115,48 @@ void main() {
     expect(find.text('a_future_hint'), findsOneWidget, reason: 'an unknown hint is shown as its raw key (contract)');
     expect(t.takeException(), isNull);
     await close(t, h);
+  });
+
+  group('FR-M-153: who to call (contract 1.105.0 GET /collections/contacts)', () {
+    testWidgets('the phone is not shared (the default): ask the manager in the app, about this customer', (t) async {
+      final (h, id) = await conflictOnPhone(t, lang: 'en');
+      expect(find.byKey(const Key('conflict-call-manager')), findsNothing);
+      final ask = find.byKey(const Key('conflict-ask-manager'));
+      expect(ask, findsOneWidget);
+      expect(find.text('Ask your manager (Karim Uddin)'), findsOneWidget);
+      expect(t.getSize(ask).height, greaterThanOrEqualTo(48));
+      await t.tap(ask);
+      await settle(t);
+      expect(h.read(routerProvider).routerDelegate.currentConfiguration.last.matchedLocation, '/requests/new');
+      final form = t.widget<RequestFormScreen>(find.byType(RequestFormScreen));
+      expect(form.customerId, 'c-1008', reason: 'the request is about this customer');
+      expect(id, isNotEmpty);
+      await close(t, h);
+    });
+
+    testWidgets('the owner shares the phone: a call button with the manager\'s name', (t) async {
+      final (h, _) = await conflictOnPhone(t, lang: 'bn', setUpApi: (h) => h.api.managerPhoneShared = '01711000003');
+      expect(find.byKey(const Key('conflict-call-manager')), findsOneWidget);
+      expect(find.text('ম্যানেজারকে কল করুন (করিম উদ্দিন)'), findsOneWidget);
+      expect(find.byKey(const Key('conflict-ask-manager')), findsNothing);
+      await close(t, h);
+    });
+
+    testWidgets('an older server (404) or offline: no button, the hint and "keep the receipt" stay', (t) async {
+      final (h, _) = await conflictOnPhone(t, lang: 'en', setUpApi: (h) => h.api.contactsStatus = 404);
+      expect(find.byKey(const Key('conflict-call-manager')), findsNothing);
+      expect(find.byKey(const Key('conflict-ask-manager')), findsNothing);
+      expect(find.text(en.syncConflictHintManagerReview), findsOneWidget);
+      expect(find.text(en.syncConflictKeepReceipt), findsOneWidget);
+      await close(t, h);
+      final (h2, _) = await conflictOnPhone(t, lang: 'en', setUpApi: (h) => h.api.offline = false);
+      h2.api.offline = true;
+      h2.container.invalidate(collectionContactsProvider);
+      await settle(t);
+      expect(find.byKey(const Key('conflict-ask-manager')), findsNothing);
+      expect(find.text(en.syncConflictKeepReceipt), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t, h2);
+    });
   });
 }

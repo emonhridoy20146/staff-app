@@ -8915,4 +8915,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncOnPhone(String count) {
     return '$count on this phone';
   }
+
+  @override
+  String syncConflictCallManager(String name) {
+    return 'Call your manager ($name)';
+  }
+
+  @override
+  String syncConflictAskManager(String name) {
+    return 'Ask your manager ($name)';
+  }
 }

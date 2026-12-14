@@ -226,6 +226,24 @@ class SyncMutation {
   };
 }
 
+/// One manager to call about a collection problem (contract 1.105.0 `GET /collections/contacts`). [phone] is null
+/// while the owner keeps `collections.shareManagerPhone` off: the app then offers an in-app request instead.
+class CollectionContact {
+  const CollectionContact({required this.userId, required this.name, required this.phone, required this.tier});
+  factory CollectionContact.fromJson(Json j) => CollectionContact(
+        userId: j['userId'] as String,
+        name: I18nText.fromJson(j['name'] ?? ''),
+        phone: ((j['phone'] as String?)?.trim().isEmpty ?? true) ? null : (j['phone'] as String).trim(),
+        tier: (j['tier'] as String?) ?? 'branch',
+      );
+  final String userId;
+  final I18nText name;
+  final String? phone;
+
+  /// branch | area (an unknown value is kept as it came).
+  final String tier;
+}
+
 class SyncPushResult {
   const SyncPushResult({
     required this.mutationId,

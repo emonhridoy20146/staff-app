@@ -4084,5 +4084,9 @@
   "syncConflictNotifiedAt": "Office alerted: {time}",
   "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}},
   "syncOnPhone": "{count} on this phone",
-  "@syncOnPhone": {"placeholders": {"count": {"type": "String"}}}
+  "@syncOnPhone": {"placeholders": {"count": {"type": "String"}}},
+  "syncConflictCallManager": "Call your manager ({name})",
+  "@syncConflictCallManager": {"placeholders": {"name": {"type": "String"}}},
+  "syncConflictAskManager": "Ask your manager ({name})",
+  "@syncConflictAskManager": {"placeholders": {"name": {"type": "String"}}}
 }

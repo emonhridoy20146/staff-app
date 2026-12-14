@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (UX audit item 7, part 2: call or ask the manager from a problem card; FR-M-153; contract 1.105.0 pinned)
+- Under a collection conflict, the branch manager from `GET /collections/contacts` (contract 1.105.0): "ম্যানেজারকে কল করুন (করিম উদ্দিন)" when the owner lets the server share the phone (`collections.shareManagerPhone`, off by default); otherwise "ম্যানেজারকে জানান (…)" opens the in-app request about that customer (only while requests are on for the user). Offline, on an older server or on any error there is no button; the hint and "keep the receipt" stay. An online lookup only; nothing is stored. Fake server: the contacts route with test hooks. Tests: `conflict_card_test.dart` (shared phone, default, 404, offline).
+
 ### Added (UX audit item 8: a glossary for the Bangla UI; FR-M-152)
 - `docs/10-glossary.md` and `tool/l10n_glossary.dart`: which Bangla word to use per idea, which English names stay, and the owner's own words (Promise, "ফেরত পণ্যের customer", and the HR words that wait for the owner: unchanged). `dart run tool/check_l10n.dart` (CI) and `test/tool/l10n_glossary_test.dart` now fail on any other English word in a Bangla string. One stray word fixed: "সার্ভারে এই customer…" → "সার্ভারে এই গ্রাহক…". Two open questions for the owner are written there (promise / প্রতিশ্রুতি; হাজিরা / উপস্থিতি).
 

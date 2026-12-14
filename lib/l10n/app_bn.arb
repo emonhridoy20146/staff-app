@@ -2772,5 +2772,9 @@
   "syncConflictNotifiedAt": "অফিসকে জানানো হয়েছে: {time}",
   "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}},
   "syncOnPhone": "ফোনে {count}টি",
-  "@syncOnPhone": {"placeholders": {"count": {"type": "String"}}}
+  "@syncOnPhone": {"placeholders": {"count": {"type": "String"}}},
+  "syncConflictCallManager": "ম্যানেজারকে কল করুন ({name})",
+  "@syncConflictCallManager": {"placeholders": {"name": {"type": "String"}}},
+  "syncConflictAskManager": "ম্যানেজারকে জানান ({name})",
+  "@syncConflictAskManager": {"placeholders": {"name": {"type": "String"}}}
 }

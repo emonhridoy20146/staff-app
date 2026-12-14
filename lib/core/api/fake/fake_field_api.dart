@@ -46,6 +46,11 @@ class FakeFieldApi implements HttpClientAdapter {
   bool promiseHistoryV164 = true;
   int promiseHistoryCalls = 0;
 
+  /// `GET /collections/contacts` (1.105.0, FR-M-153): the branch manager's phone to give (null = the owner keeps
+  /// `collections.shareManagerPhone` off, the default) and the status to answer with (404 = older server).
+  String? managerPhoneShared;
+  int contactsStatus = 200;
+
   /// `GET /maps/config` (1.95.0, FR-M-142): the answer to give instead of the demo's OpenStreetMap one (another
   /// provider, a `problem`, something the phone cannot read), or the status to answer with (404 = older server).
   Json? mapConfigAnswer;
@@ -1601,6 +1606,14 @@ class FakeFieldApi implements HttpClientAdapter {
             'attribution': '© OpenStreetMap contributors',
             'maxZoom': 19,
           },
+        });
+      case ('GET', '/collections/contacts'):
+        if (contactsStatus != 200) return _json(contactsStatus, _problem(contactsStatus, contactsStatus == 404 ? 'NOT_FOUND' : 'INTERNAL', 'contacts'));
+        return _json(200, {
+          'branchId': 'br-01',
+          'items': [
+            {'userId': 'u-bm-003', 'name': {'bn': 'করিম উদ্দিন', 'en': 'Karim Uddin'}, 'phone': managerPhoneShared, 'tier': 'branch'},
+          ],
         });
       case ('GET', '/maps/config'):
         mapConfigCalls++;
