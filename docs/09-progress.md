@@ -56,6 +56,11 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Fix accuracy shown everywhere (good / weak / poor / unknown with ±m, never ±1 000 m), best fix within the same timeout, accuracy-aware near the pin, server `pinCheck` stored and shown, `deviceGeo.fixAt`, distances only on duty (FR-M-143, schema 30, contract 1.96.0, ADR-M66) | ✅ 2026-12-13 unit, migration and flow tests; ☐ indoor / outdoor device checks in 07-test-plan §3 |
 | Precise location step in the duty gate; native `precise` on state events, precise/approximate switch reported (FR-M-144) | ✅ 2026-12-14 unit + widget tests, Kotlin unit tests; ☐ Android 12+ phone: choose "Approximate", work in, see the step, fix it from the dialog and from settings |
 | Home v3.1: done today folded "হয়ে গেছে (N)", day line, posted/pending apart, next customer on duty (FR-M-145..147) | ✅ 2026-12-14 unit + flow tests; ☐ phone: a real day (collect, visit, promise) and the next card while walking |
+| Problem cards: what happens next (`resolutionHint`), office alerted at (`notifiedAt`), keep the receipt (FR-M-148, schema 31) | ✅ 2026-12-14 unit + flow + migration tests |
+| Cash in hand: own customer names and whole receipt numbers (FR-M-149) | ✅ 2026-12-14 flow test |
+| Bangla times without AM/PM (সকাল/দুপুর/বিকেল/সন্ধ্যা/রাত); server phones in the chosen digits (FR-M-150) | ✅ 2026-12-14 unit + flow tests; ☐ screenshot goldens regenerate in CI |
+| One sync chip: offline with "ফোনে N", problems with an offline icon, 48 dp target (FR-M-151) | ✅ 2026-12-14 flow test |
+| Bangla UI glossary + check (no new English in Bangla strings); HR words untouched (FR-M-152) | ✅ 2026-12-14 tool + unit test; ☐ owner: promise / প্রতিশ্রুতি and হাজিরা / উপস্থিতি |
 | Refused promise marked and undone on the phone, its reminder cancelled (FR-M-125) | ✅ 2026-12-12 flow tests; ☐ re-schedule the reminder of the promise that is open again |
 | Sync answers read item by item; customers that left are removed once their unsent work is sent (FR-M-124) | ✅ 2026-12-12 unit + flow tests |
 | Admin collections: server total + "first page only" note (FR-M-123) | ✅ 2026-12-12 flow test; ☐ same note on the other admin lists |

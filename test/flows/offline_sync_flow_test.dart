@@ -93,6 +93,9 @@ void main() {
     expect(row.status, 'conflict');
     expect(row.conflictCode, 'ALREADY_PAID_OFFICE');
     expect((jsonDecode(row.conflictMessage!) as Map<String, dynamic>)['bn'], isNotEmpty);
+    // FR-M-148 (contract 1.100.0): what happens next and when the office was alerted are kept for the card.
+    expect(row.conflictHint, 'manager_review');
+    expect(row.conflictNotifiedAt, isNotNull);
     expect(await (db.select(db.collections)..where((t) => t.status.equals('conflict'))).get(), hasLength(1));
   });
 

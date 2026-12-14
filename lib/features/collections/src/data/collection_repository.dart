@@ -81,6 +81,8 @@ class CollectionPushHandler implements PushResultHandler {
           status: const Value('conflict'),
           conflictCode: Value(r.conflictCode),
           conflictMessage: Value(r.conflictMessage == null ? null : jsonEncode(r.conflictMessage!.toJson())),
+          conflictHint: Value(r.conflictHint),
+          conflictNotifiedAt: Value(r.conflictNotifiedAt),
           syncState: const Value('synced'),
         ),
       _ => CollectionsCompanion(
@@ -159,6 +161,9 @@ class CollectionPullHandler implements PullHandler {
         voidedReason: Value((d['voided'] as Json?)?['reason'] as String?),
         conflictCode: Value(conflict?['code'] as String?),
         conflictMessage: Value(conflict == null ? null : jsonEncode(conflict['message'])),
+        // FR-M-148 (contract 1.100.0): what happens next and when the office was alerted; an older server sends none.
+        conflictHint: Value(conflict?['resolutionHint'] as String?),
+        conflictNotifiedAt: Value(DateTime.tryParse((conflict?['notifiedAt'] as String?) ?? '')?.toUtc()),
         resolutionText: Value(resolution == null ? null : '${resolution['action']}: ${resolution['reason'] ?? ''}'),
         flagsJson: Value(jsonEncode(d['flags'] ?? const [])),
         // FR-M-143 (contract 1.96.0): the server's accuracy-aware answer; an older server sends none.

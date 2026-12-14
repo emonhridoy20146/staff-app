@@ -89,19 +89,19 @@ void main() {
 
     test('locked: the unlock time in Dhaka time; a date when it is not today', () {
       final today = LoginFailure(LoginError.locked, until: DateTime.utc(2026, 11, 15, 4, 30));
-      expect(text(today, bn, bnFmt), 'অনেকবার ভুল পাসওয়ার্ড। ১০:৩০ AM এর পর আবার চেষ্টা করুন।');
+      expect(text(today, bn, bnFmt), 'অনেকবার ভুল পাসওয়ার্ড। সকাল ১০:৩০ এর পর আবার চেষ্টা করুন।');
       expect(text(today, en, enFmt), 'Too many wrong passwords. Try again after 10:30 AM.');
       // 19:00 UTC on the 15th is 01:00 on the 16th in Dhaka (midnight boundary).
       final tomorrow = LoginFailure(LoginError.locked, until: DateTime.utc(2026, 11, 15, 19));
       expect(text(tomorrow, en, enFmt), 'Too many wrong passwords. Try again after 16 Nov, 1:00 AM.');
-      expect(text(tomorrow, bn, bnFmt), contains('১৬ নভেম্বর, ১:০০ AM'));
+      expect(text(tomorrow, bn, bnFmt), contains('১৬ নভেম্বর, রাত ১:০০'));
       expect(text(const LoginFailure(LoginError.locked), bn, bnFmt), 'অনেকবার ভুল পাসওয়ার্ড। কিছুক্ষণ পর আবার চেষ্টা করুন।');
       expect(text(const LoginFailure(LoginError.locked), en, enFmt), 'Too many wrong passwords. Try again a little later.');
     });
 
     test('network lock (scope ip) names the network, not the account', () {
       final f = LoginFailure(LoginError.locked, until: DateTime.utc(2026, 11, 15, 4, 30), networkLock: true);
-      expect(text(f, bn, bnFmt), 'এই নেটওয়ার্ক থেকে অনেকবার ভুল চেষ্টা হয়েছে। ১০:৩০ AM এর পর আবার চেষ্টা করুন।');
+      expect(text(f, bn, bnFmt), 'এই নেটওয়ার্ক থেকে অনেকবার ভুল চেষ্টা হয়েছে। সকাল ১০:৩০ এর পর আবার চেষ্টা করুন।');
       expect(text(f, en, enFmt), 'Too many wrong attempts from this network. Try again after 10:30 AM.');
       const noTime = LoginFailure(LoginError.locked, networkLock: true);
       expect(text(noTime, bn, bnFmt), contains('এই নেটওয়ার্ক থেকে'));

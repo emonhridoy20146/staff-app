@@ -94,7 +94,7 @@ void main() {
     expect(find.textContaining('অফিসিয়াল হিসাব নয়'), findsOneWidget);
     expect(find.text('স্টাফের হাতে ক্যাশ'), findsOneWidget);
     expect(find.byKey(const Key('admin-erp-line')), findsOneWidget);
-    expect(find.text('10:00 AM পর্যন্ত'), findsOneWidget);
+    expect(find.text('সকাল 10:00 পর্যন্ত'), findsOneWidget);
     expect(t.takeException(), isNull);
     await close(t, h);
   });

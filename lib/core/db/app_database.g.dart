@@ -7367,6 +7367,28 @@ class $CollectionsTable extends Collections
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _conflictHintMeta = const VerificationMeta(
+    'conflictHint',
+  );
+  @override
+  late final GeneratedColumn<String> conflictHint = GeneratedColumn<String>(
+    'conflict_hint',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictNotifiedAtMeta =
+      const VerificationMeta('conflictNotifiedAt');
+  @override
+  late final GeneratedColumn<DateTime> conflictNotifiedAt =
+      GeneratedColumn<DateTime>(
+        'conflict_notified_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _resolutionTextMeta = const VerificationMeta(
     'resolutionText',
   );
@@ -7471,6 +7493,8 @@ class $CollectionsTable extends Collections
     depositedAt,
     conflictCode,
     conflictMessage,
+    conflictHint,
+    conflictNotifiedAt,
     resolutionText,
     flagsJson,
     syncState,
@@ -7771,6 +7795,24 @@ class $CollectionsTable extends Collections
         ),
       );
     }
+    if (data.containsKey('conflict_hint')) {
+      context.handle(
+        _conflictHintMeta,
+        conflictHint.isAcceptableOrUnknown(
+          data['conflict_hint']!,
+          _conflictHintMeta,
+        ),
+      );
+    }
+    if (data.containsKey('conflict_notified_at')) {
+      context.handle(
+        _conflictNotifiedAtMeta,
+        conflictNotifiedAt.isAcceptableOrUnknown(
+          data['conflict_notified_at']!,
+          _conflictNotifiedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('resolution_text')) {
       context.handle(
         _resolutionTextMeta,
@@ -7968,6 +8010,14 @@ class $CollectionsTable extends Collections
         DriftSqlType.string,
         data['${effectivePrefix}conflict_message'],
       ),
+      conflictHint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_hint'],
+      ),
+      conflictNotifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}conflict_notified_at'],
+      ),
       resolutionText: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}resolution_text'],
@@ -8058,6 +8108,13 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
   final DateTime? depositedAt;
   final String? conflictCode;
   final String? conflictMessage;
+
+  /// FR-M-148 (contract 1.100.0 `conflict.resolutionHint`): what happens next: manager_review | office_fix |
+  /// sent_for_approval; null from an older server (the card says what it said before). Shown, never acted on.
+  final String? conflictHint;
+
+  /// FR-M-148 (contract 1.100.0 `conflict.notifiedAt`): when the office was alerted; null when not known.
+  final DateTime? conflictNotifiedAt;
   final String? resolutionText;
   final String flagsJson;
   final String syncState;
@@ -8106,6 +8163,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     this.depositedAt,
     this.conflictCode,
     this.conflictMessage,
+    this.conflictHint,
+    this.conflictNotifiedAt,
     this.resolutionText,
     required this.flagsJson,
     required this.syncState,
@@ -8196,6 +8255,12 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     }
     if (!nullToAbsent || conflictMessage != null) {
       map['conflict_message'] = Variable<String>(conflictMessage);
+    }
+    if (!nullToAbsent || conflictHint != null) {
+      map['conflict_hint'] = Variable<String>(conflictHint);
+    }
+    if (!nullToAbsent || conflictNotifiedAt != null) {
+      map['conflict_notified_at'] = Variable<DateTime>(conflictNotifiedAt);
     }
     if (!nullToAbsent || resolutionText != null) {
       map['resolution_text'] = Variable<String>(resolutionText);
@@ -8291,6 +8356,12 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       conflictMessage: conflictMessage == null && nullToAbsent
           ? const Value.absent()
           : Value(conflictMessage),
+      conflictHint: conflictHint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictHint),
+      conflictNotifiedAt: conflictNotifiedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictNotifiedAt),
       resolutionText: resolutionText == null && nullToAbsent
           ? const Value.absent()
           : Value(resolutionText),
@@ -8355,6 +8426,10 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       depositedAt: serializer.fromJson<DateTime?>(json['depositedAt']),
       conflictCode: serializer.fromJson<String?>(json['conflictCode']),
       conflictMessage: serializer.fromJson<String?>(json['conflictMessage']),
+      conflictHint: serializer.fromJson<String?>(json['conflictHint']),
+      conflictNotifiedAt: serializer.fromJson<DateTime?>(
+        json['conflictNotifiedAt'],
+      ),
       resolutionText: serializer.fromJson<String?>(json['resolutionText']),
       flagsJson: serializer.fromJson<String>(json['flagsJson']),
       syncState: serializer.fromJson<String>(json['syncState']),
@@ -8404,6 +8479,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       'depositedAt': serializer.toJson<DateTime?>(depositedAt),
       'conflictCode': serializer.toJson<String?>(conflictCode),
       'conflictMessage': serializer.toJson<String?>(conflictMessage),
+      'conflictHint': serializer.toJson<String?>(conflictHint),
+      'conflictNotifiedAt': serializer.toJson<DateTime?>(conflictNotifiedAt),
       'resolutionText': serializer.toJson<String?>(resolutionText),
       'flagsJson': serializer.toJson<String>(flagsJson),
       'syncState': serializer.toJson<String>(syncState),
@@ -8449,6 +8526,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     Value<DateTime?> depositedAt = const Value.absent(),
     Value<String?> conflictCode = const Value.absent(),
     Value<String?> conflictMessage = const Value.absent(),
+    Value<String?> conflictHint = const Value.absent(),
+    Value<DateTime?> conflictNotifiedAt = const Value.absent(),
     Value<String?> resolutionText = const Value.absent(),
     String? flagsJson,
     String? syncState,
@@ -8507,6 +8586,10 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     conflictMessage: conflictMessage.present
         ? conflictMessage.value
         : this.conflictMessage,
+    conflictHint: conflictHint.present ? conflictHint.value : this.conflictHint,
+    conflictNotifiedAt: conflictNotifiedAt.present
+        ? conflictNotifiedAt.value
+        : this.conflictNotifiedAt,
     resolutionText: resolutionText.present
         ? resolutionText.value
         : this.resolutionText,
@@ -8601,6 +8684,12 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
       conflictMessage: data.conflictMessage.present
           ? data.conflictMessage.value
           : this.conflictMessage,
+      conflictHint: data.conflictHint.present
+          ? data.conflictHint.value
+          : this.conflictHint,
+      conflictNotifiedAt: data.conflictNotifiedAt.present
+          ? data.conflictNotifiedAt.value
+          : this.conflictNotifiedAt,
       resolutionText: data.resolutionText.present
           ? data.resolutionText.value
           : this.resolutionText,
@@ -8656,6 +8745,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           ..write('depositedAt: $depositedAt, ')
           ..write('conflictCode: $conflictCode, ')
           ..write('conflictMessage: $conflictMessage, ')
+          ..write('conflictHint: $conflictHint, ')
+          ..write('conflictNotifiedAt: $conflictNotifiedAt, ')
           ..write('resolutionText: $resolutionText, ')
           ..write('flagsJson: $flagsJson, ')
           ..write('syncState: $syncState, ')
@@ -8703,6 +8794,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
     depositedAt,
     conflictCode,
     conflictMessage,
+    conflictHint,
+    conflictNotifiedAt,
     resolutionText,
     flagsJson,
     syncState,
@@ -8749,6 +8842,8 @@ class CollectionRow extends DataClass implements Insertable<CollectionRow> {
           other.depositedAt == this.depositedAt &&
           other.conflictCode == this.conflictCode &&
           other.conflictMessage == this.conflictMessage &&
+          other.conflictHint == this.conflictHint &&
+          other.conflictNotifiedAt == this.conflictNotifiedAt &&
           other.resolutionText == this.resolutionText &&
           other.flagsJson == this.flagsJson &&
           other.syncState == this.syncState &&
@@ -8793,6 +8888,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
   final Value<DateTime?> depositedAt;
   final Value<String?> conflictCode;
   final Value<String?> conflictMessage;
+  final Value<String?> conflictHint;
+  final Value<DateTime?> conflictNotifiedAt;
   final Value<String?> resolutionText;
   final Value<String> flagsJson;
   final Value<String> syncState;
@@ -8836,6 +8933,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.depositedAt = const Value.absent(),
     this.conflictCode = const Value.absent(),
     this.conflictMessage = const Value.absent(),
+    this.conflictHint = const Value.absent(),
+    this.conflictNotifiedAt = const Value.absent(),
     this.resolutionText = const Value.absent(),
     this.flagsJson = const Value.absent(),
     this.syncState = const Value.absent(),
@@ -8880,6 +8979,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     this.depositedAt = const Value.absent(),
     this.conflictCode = const Value.absent(),
     this.conflictMessage = const Value.absent(),
+    this.conflictHint = const Value.absent(),
+    this.conflictNotifiedAt = const Value.absent(),
     this.resolutionText = const Value.absent(),
     this.flagsJson = const Value.absent(),
     this.syncState = const Value.absent(),
@@ -8933,6 +9034,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Expression<DateTime>? depositedAt,
     Expression<String>? conflictCode,
     Expression<String>? conflictMessage,
+    Expression<String>? conflictHint,
+    Expression<DateTime>? conflictNotifiedAt,
     Expression<String>? resolutionText,
     Expression<String>? flagsJson,
     Expression<String>? syncState,
@@ -8979,6 +9082,9 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
       if (depositedAt != null) 'deposited_at': depositedAt,
       if (conflictCode != null) 'conflict_code': conflictCode,
       if (conflictMessage != null) 'conflict_message': conflictMessage,
+      if (conflictHint != null) 'conflict_hint': conflictHint,
+      if (conflictNotifiedAt != null)
+        'conflict_notified_at': conflictNotifiedAt,
       if (resolutionText != null) 'resolution_text': resolutionText,
       if (flagsJson != null) 'flags_json': flagsJson,
       if (syncState != null) 'sync_state': syncState,
@@ -9026,6 +9132,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     Value<DateTime?>? depositedAt,
     Value<String?>? conflictCode,
     Value<String?>? conflictMessage,
+    Value<String?>? conflictHint,
+    Value<DateTime?>? conflictNotifiedAt,
     Value<String?>? resolutionText,
     Value<String>? flagsJson,
     Value<String>? syncState,
@@ -9070,6 +9178,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
       depositedAt: depositedAt ?? this.depositedAt,
       conflictCode: conflictCode ?? this.conflictCode,
       conflictMessage: conflictMessage ?? this.conflictMessage,
+      conflictHint: conflictHint ?? this.conflictHint,
+      conflictNotifiedAt: conflictNotifiedAt ?? this.conflictNotifiedAt,
       resolutionText: resolutionText ?? this.resolutionText,
       flagsJson: flagsJson ?? this.flagsJson,
       syncState: syncState ?? this.syncState,
@@ -9188,6 +9298,14 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
     if (conflictMessage.present) {
       map['conflict_message'] = Variable<String>(conflictMessage.value);
     }
+    if (conflictHint.present) {
+      map['conflict_hint'] = Variable<String>(conflictHint.value);
+    }
+    if (conflictNotifiedAt.present) {
+      map['conflict_notified_at'] = Variable<DateTime>(
+        conflictNotifiedAt.value,
+      );
+    }
     if (resolutionText.present) {
       map['resolution_text'] = Variable<String>(resolutionText.value);
     }
@@ -9250,6 +9368,8 @@ class CollectionsCompanion extends UpdateCompanion<CollectionRow> {
           ..write('depositedAt: $depositedAt, ')
           ..write('conflictCode: $conflictCode, ')
           ..write('conflictMessage: $conflictMessage, ')
+          ..write('conflictHint: $conflictHint, ')
+          ..write('conflictNotifiedAt: $conflictNotifiedAt, ')
           ..write('resolutionText: $resolutionText, ')
           ..write('flagsJson: $flagsJson, ')
           ..write('syncState: $syncState, ')
@@ -31613,6 +31733,8 @@ typedef $$CollectionsTableCreateCompanionBuilder =
       Value<DateTime?> depositedAt,
       Value<String?> conflictCode,
       Value<String?> conflictMessage,
+      Value<String?> conflictHint,
+      Value<DateTime?> conflictNotifiedAt,
       Value<String?> resolutionText,
       Value<String> flagsJson,
       Value<String> syncState,
@@ -31658,6 +31780,8 @@ typedef $$CollectionsTableUpdateCompanionBuilder =
       Value<DateTime?> depositedAt,
       Value<String?> conflictCode,
       Value<String?> conflictMessage,
+      Value<String?> conflictHint,
+      Value<DateTime?> conflictNotifiedAt,
       Value<String?> resolutionText,
       Value<String> flagsJson,
       Value<String> syncState,
@@ -31848,6 +31972,16 @@ class $$CollectionsTableFilterComposer
 
   ColumnFilters<String> get conflictMessage => $composableBuilder(
     column: $table.conflictMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictHint => $composableBuilder(
+    column: $table.conflictHint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get conflictNotifiedAt => $composableBuilder(
+    column: $table.conflictNotifiedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -32066,6 +32200,16 @@ class $$CollectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get conflictHint => $composableBuilder(
+    column: $table.conflictHint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get conflictNotifiedAt => $composableBuilder(
+    column: $table.conflictNotifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get resolutionText => $composableBuilder(
     column: $table.resolutionText,
     builder: (column) => ColumnOrderings(column),
@@ -32253,6 +32397,16 @@ class $$CollectionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get conflictHint => $composableBuilder(
+    column: $table.conflictHint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get conflictNotifiedAt => $composableBuilder(
+    column: $table.conflictNotifiedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get resolutionText => $composableBuilder(
     column: $table.resolutionText,
     builder: (column) => column,
@@ -32346,6 +32500,8 @@ class $$CollectionsTableTableManager
                 Value<DateTime?> depositedAt = const Value.absent(),
                 Value<String?> conflictCode = const Value.absent(),
                 Value<String?> conflictMessage = const Value.absent(),
+                Value<String?> conflictHint = const Value.absent(),
+                Value<DateTime?> conflictNotifiedAt = const Value.absent(),
                 Value<String?> resolutionText = const Value.absent(),
                 Value<String> flagsJson = const Value.absent(),
                 Value<String> syncState = const Value.absent(),
@@ -32389,6 +32545,8 @@ class $$CollectionsTableTableManager
                 depositedAt: depositedAt,
                 conflictCode: conflictCode,
                 conflictMessage: conflictMessage,
+                conflictHint: conflictHint,
+                conflictNotifiedAt: conflictNotifiedAt,
                 resolutionText: resolutionText,
                 flagsJson: flagsJson,
                 syncState: syncState,
@@ -32434,6 +32592,8 @@ class $$CollectionsTableTableManager
                 Value<DateTime?> depositedAt = const Value.absent(),
                 Value<String?> conflictCode = const Value.absent(),
                 Value<String?> conflictMessage = const Value.absent(),
+                Value<String?> conflictHint = const Value.absent(),
+                Value<DateTime?> conflictNotifiedAt = const Value.absent(),
                 Value<String?> resolutionText = const Value.absent(),
                 Value<String> flagsJson = const Value.absent(),
                 Value<String> syncState = const Value.absent(),
@@ -32477,6 +32637,8 @@ class $$CollectionsTableTableManager
                 depositedAt: depositedAt,
                 conflictCode: conflictCode,
                 conflictMessage: conflictMessage,
+                conflictHint: conflictHint,
+                conflictNotifiedAt: conflictNotifiedAt,
                 resolutionText: resolutionText,
                 flagsJson: flagsJson,
                 syncState: syncState,

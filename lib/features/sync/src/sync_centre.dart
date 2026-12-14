@@ -217,19 +217,65 @@ class _ConflictCard extends ConsumerWidget {
           StatusBadge(AppStatus.overdue, dense: true, label: l.statusConflict),
         ]),
         const SizedBox(height: Space.s8),
-        Row(children: [
+        // The receipt number wraps under the amount on a narrow phone or large text; it is never cut.
+        Wrap(spacing: Space.s12, runSpacing: Space.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
           MoneyText(row.amountPoisha, style: t.titleLarge),
-          const SizedBox(width: Space.s12),
-          Text(row.receiptNo, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+          Text(row.receiptNo, key: const Key('conflict-receipt'), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
         ]),
         const SizedBox(height: Space.s8),
         Text(l.syncProblemConflict(msg), style: t.bodyMedium),
-        const SizedBox(height: Space.s4),
-        Text(l.syncProblemManager, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant)),
+        const SizedBox(height: Space.s8),
+        // FR-M-148 (UX audit item 7, contract 1.100.0): what happens next and what to do now. An older server sends
+        // no hint: the card says what it said before.
+        _ConflictNext(row: row),
       ]),
     );
   }
 }
+
+/// What happens next with a collection in conflict (`resolutionHint`), when the office was alerted (`notifiedAt`)
+/// and, whatever the hint, what to do now: keep the receipt and do not collect again (contract 1.100.0).
+class _ConflictNext extends ConsumerWidget {
+  const _ConflictNext({required this.row});
+  final CollectionRow row;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final hint = row.conflictHint;
+    final next = conflictHintText(l, hint);
+    final muted = t.bodyMedium!.copyWith(color: cs.onSurfaceVariant);
+    Widget line(IconData icon, String text, {Key? key, TextStyle? style}) => Padding(
+          padding: const EdgeInsets.only(top: Space.s4),
+          child: Row(key: key, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 18, color: cs.onSurfaceVariant),
+            const SizedBox(width: Space.s8),
+            Expanded(child: Text(text, style: style ?? muted)),
+          ]),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (hint == null)
+        line(Icons.support_agent_rounded, l.syncProblemManager, key: const Key('conflict-next'))
+      else
+        line(Icons.support_agent_rounded, next, key: const Key('conflict-next'), style: t.bodyMedium),
+      if (row.conflictNotifiedAt case final at?) line(Icons.notifications_active_outlined, l.syncConflictNotifiedAt(f.dateTime(at)), key: const Key('conflict-notified')),
+      line(Icons.receipt_long_rounded, l.syncConflictKeepReceipt, key: const Key('conflict-keep-receipt'), style: t.bodyMedium!.copyWith(fontWeight: FontWeight.w600)),
+    ]);
+  }
+}
+
+/// The words for a conflict's `resolutionHint` (contract 1.100.0); an unknown value is shown as its raw key, as the
+/// contract asks; null (an older server) gives today's line.
+String conflictHintText(AppLocalizations l, String? hint) => switch (hint) {
+      null => l.syncProblemManager,
+      'manager_review' => l.syncConflictHintManagerReview,
+      'office_fix' => l.syncConflictHintOfficeFix,
+      'sent_for_approval' => l.syncConflictHintSentForApproval,
+      final other => other,
+    };
 
 class _FailedCard extends ConsumerWidget {
   const _FailedCard({required this.row});

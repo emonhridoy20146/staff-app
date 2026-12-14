@@ -4873,7 +4873,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get promiseHistoryNotFound =>
-      'সার্ভারে এই customer আপনার তালিকায় নেই। এই ফোনে যা আছে তা দেখানো হচ্ছে।';
+      'সার্ভারে এই গ্রাহক আপনার তালিকায় নেই। এই ফোনে যা আছে তা দেখানো হচ্ছে।';
 
   @override
   String get promiseHistoryFailed =>
@@ -8769,7 +8769,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeNextCustomer => 'পরের গ্রাহক (সবচেয়ে কাছে)';
 
   @override
+  String get syncConflictHintManagerReview => 'ম্যানেজার গ্রাহকের সাথে যাচাই করে সিদ্ধান্ত নেবেন।';
+
+  @override
+  String get syncConflictHintOfficeFix => 'ইআরপির দিকে একটি সমস্যা আছে; অফিস ঠিক করবে।';
+
+  @override
+  String get syncConflictHintSentForApproval => 'আপনার পরিবর্তন ম্যানেজারের অনুমোদনের অপেক্ষায়।';
+
+  @override
+  String get syncConflictKeepReceipt => 'রসিদ রেখে দিন। আবার টাকা নেবেন না।';
+
+  @override
+  String syncConflictNotifiedAt(String time) {
+    return 'অফিসকে জানানো হয়েছে: $time';
+  }
+
+  @override
   String trackBufStatesSetAside(String n) {
     return 'আজ সার্ভার $nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে';
+  }
+
+  @override
+  String syncOnPhone(String count) {
+    return 'ফোনে $countটি';
   }
 }

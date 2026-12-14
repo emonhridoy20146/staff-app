@@ -3,6 +3,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'l10n_glossary.dart';
+
 void main() {
   // A key written twice in one file silently replaces the first text (jsonDecode keeps the last one).
   for (final f in ['lib/l10n/app_bn.arb', 'lib/l10n/app_en.arb']) {
@@ -22,7 +24,14 @@ void main() {
   final bn = keys('lib/l10n/app_bn.arb');
   final missingBn = en.difference(bn);
   final missingEn = bn.difference(en);
+  // FR-M-152 (UX audit item 8): no English word in the Bangla UI unless the glossary allows it.
+  final latin = latinOutsideGlossary(jsonDecode(File('lib/l10n/app_bn.arb').readAsStringSync()) as Map<String, dynamic>);
+  if (latin.isNotEmpty) {
+    stderr.writeln('English in Bangla strings, not in tool/l10n_glossary.dart (docs/10-glossary.md): ${latin.join('; ')}');
+    exitCode = 1;
+  }
   if (missingBn.isEmpty && missingEn.isEmpty) {
+    if (exitCode != 0) return;
     stdout.writeln('l10n OK: ${en.length} keys in bn and en');
     return;
   }

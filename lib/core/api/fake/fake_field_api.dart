@@ -2238,6 +2238,10 @@ class FakeFieldApi implements HttpClientAdapter {
           'conflict': {
             'code': 'ALREADY_PAID_OFFICE',
             'message': {'bn': 'এই কিস্তি অফিসে আগেই জমা হয়েছে', 'en': 'This installment was already paid at the office'},
+            // 1.100.0 (FR-SYNC-007): what happens next and when the office was alerted. (PLAN_CLOSED above stays
+            // without them, as from an older server.)
+            'resolutionHint': 'manager_review',
+            'notifiedAt': clock.nowUtc().toIso8601String(),
           },
         };
       } else if (entity == 'broadcast_ack' && !_notices.containsKey(payload['broadcastId'])) {

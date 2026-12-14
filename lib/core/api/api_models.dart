@@ -234,6 +234,8 @@ class SyncPushResult {
     this.status,
     this.conflictCode,
     this.conflictMessage,
+    this.conflictHint,
+    this.conflictNotifiedAt,
     this.error,
     this.retryable = false,
     this.outcome,
@@ -248,6 +250,8 @@ class SyncPushResult {
       status: j['status'] as String?,
       conflictCode: c?['code'] as String?,
       conflictMessage: c == null ? null : I18nText.fromJson(c['message']),
+      conflictHint: c?['resolutionHint'] as String?,
+      conflictNotifiedAt: DateTime.tryParse((c?['notifiedAt'] as String?) ?? '')?.toUtc(),
       error: j['error'] == null ? null : Problem.fromJson(j['error'] as Json),
       retryable: j['retryable'] == true,
       outcome: j['outcome'] as String?,
@@ -268,6 +272,13 @@ class SyncPushResult {
   final String? status;
   final String? conflictCode;
   final I18nText? conflictMessage;
+
+  /// Contract 1.100.0 (FR-M-148): manager_review | office_fix | sent_for_approval; an unknown value is kept as it
+  /// came (shown as its raw key); null from an older server.
+  final String? conflictHint;
+
+  /// Contract 1.100.0: when the office was alerted about the conflict.
+  final DateTime? conflictNotifiedAt;
   final Problem? error;
 
   /// Only on `rejected`: a transient server failure; keep it queued (1.5.0).

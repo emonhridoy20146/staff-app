@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+### Added (UX audit item 8: a glossary for the Bangla UI; FR-M-152)
+- `docs/10-glossary.md` and `tool/l10n_glossary.dart`: which Bangla word to use per idea, which English names stay, and the owner's own words (Promise, "ফেরত পণ্যের customer", and the HR words that wait for the owner: unchanged). `dart run tool/check_l10n.dart` (CI) and `test/tool/l10n_glossary_test.dart` now fail on any other English word in a Bangla string. One stray word fixed: "সার্ভারে এই customer…" → "সার্ভারে এই গ্রাহক…". Two open questions for the owner are written there (promise / প্রতিশ্রুতি; হাজিরা / উপস্থিতি).
+
+### Changed (UX audit item 6: one clear sync chip; FR-M-151)
+- Offline, the chip says what waits on this phone ("অফলাইন · ফোনে ৩টি"). A problem while offline still shows the problem count, with a small offline icon; TalkBack reads both. A tappable chip is now a 48 dp target (it was 36 dp) and keeps its look. The Today problems banner is kept, so nothing that worked before goes away. Test: `test/flows/sync_chip_test.dart` (360 dp at text 1.3).
+
+### Changed (UX audit item 9: Bangla times without AM/PM; FR-M-150)
+- In Bangla every time now reads as people say it: "সকাল ৯:০৮", "দুপুর ১:১৫", "বিকেল ৪:৩০", "সন্ধ্যা ৬:৪৫", "রাত ১০:০০" (also on the receipt and in "date, time"). English keeps "9:08 AM". A staff member's phone in the office people screen follows the chosen digits.
+- Test expectations that held the old Bangla "AM" wording were updated to the new words (`login_errors_test`, `attendance_month_view_test`, `admin_flow_test`); the English ones are unchanged. New `test/core/time_format_test.dart` (every boundary, Dhaka midnight).
+
+### Fixed (UX audit item 13: cash in hand names and receipts; FR-M-149; display only)
+- Cash in hand showed the server's placeholder ("গ্রাহক c-1001") and receipt numbers cut with "…". A line now shows the customer's name as this phone holds it (the server's only for a customer not on the phone) and the whole receipt number, on two lines if it must. Test: `cash_in_hand_offline_test.dart` (360 dp at text 1.3).
+
+### Changed (UX audit item 7: problem cards say what to do; FR-M-148; schema 31; contract 1.100.0 fields wired)
+- A collection in conflict now says what happens next (`resolutionHint`: "ম্যানেজার গ্রাহকের সাথে যাচাই করে সিদ্ধান্ত নেবেন।", "ইআরপির দিকে একটি সমস্যা আছে; অফিস ঠিক করবে।", "আপনার পরিবর্তন ম্যানেজারের অনুমোদনের অপেক্ষায়।"), when the office was alerted (`notifiedAt`), and always "রসিদ রেখে দিন। আবার টাকা নেবেন না।". An older server's conflict reads exactly as before; an unknown hint shows its raw key.
+- Schema 31: `collections.conflict_hint` and `collections.conflict_notified_at` (nullable, added only when missing; nothing unsynced is touched), filled from the push answer and from pull.
+- The amount and receipt number on the card wrap on a narrow phone or large text instead of overflowing.
+- Tests: `test/flows/conflict_card_test.dart`, `offline_sync_flow_test.dart` (hint kept), migration test from schema 30.
+
 ### Fixed (tracking state events: a refused batch is set aside and counted, never blocks the rest; FR-M-090)
 - When the server answers 400 to a batch of location state events, only that batch is set aside on the phone with the reason and counted, instead of being sent again for ever and holding back every later event. The app keeps it under `location_states_set_aside` (the newest 2,000 events, with a count for the day); the native service keeps its own in `native_location_states_rejected.jsonl` (counted, logged). Before, the native service dropped such a batch. The Me card says "আজ সার্ভার Nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে". Location points never take this path, and duty never depends on state events. The fake server accepts `precise` (contract 1.96.0). Tests: `tracking_watchdog_flow_test.dart`, `tracking_reliability_flow_test.dart`.
 

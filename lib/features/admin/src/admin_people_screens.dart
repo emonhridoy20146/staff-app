@@ -462,7 +462,7 @@ class AdminStaffDetailScreen extends ConsumerWidget {
                   const SizedBox(height: Space.s8),
                   KeyValueRow(label: l.adminRole, value: Text(roleLabel(l, u.role))),
                   if (u.employeeCode != null) KeyValueRow(label: l.adminEmployeeCode, value: Text(u.employeeCode!)),
-                  if (u.phone != null) KeyValueRow(label: l.adminPhone, value: Text(u.phone!)),
+                  if (u.phone != null) KeyValueRow(label: l.adminPhone, value: Text(f.num(u.phone!))),
                   KeyValueRow(label: l.adminDayStatus, value: Text(u.active ? l.adminActive : l.adminInactive)),
                   if (u.cashLimitPoisha != null) KeyValueRow(label: l.adminCashLimitLabel, value: Text(f.money(u.cashLimitPoisha!))),
                   if (u.lastLoginAt != null) KeyValueRow(label: l.adminLastLogin, value: Text(f.dateTime(u.lastLoginAt!))),
