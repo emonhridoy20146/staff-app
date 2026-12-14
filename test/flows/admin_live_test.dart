@@ -91,6 +91,31 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('FR-M-155 (UX audit item 19): one row per person, problems first; a call button only for someone on duty', (t) async {
+    final h = await open(t, '/admin/live', before: (h) => h.api.admin.extraLatest.add({
+          'userId': 'u-fs-023', 'name': 'নাঈম ইসলাম', 'branchCode': 'BRL01', 'lat': 22.16, 'lng': 90.42, 'accuracyM': 10, //
+          'recordedAt': '2026-11-15T03:00:00Z', 'freshness': 'stale', 'todayVisits': 0, 'todayCollectedPoisha': 0,
+        }));
+    for (final id in ['u-fs-021', 'u-fs-022', 'u-fs-024']) {
+      final row = find.byKey(Key('admin-track-$id'));
+      expect(row, findsOneWidget, reason: '$id once');
+      expect(find.descendant(of: row, matching: find.byKey(Key('admin-loc-$id'))), findsOneWidget, reason: 'their location is in the same row');
+      expect(find.descendant(of: row, matching: find.byKey(Key('admin-live-call-$id'))), findsOneWidget, reason: 'on duty: call');
+    }
+    for (final id in ['u-fs-021', 'u-fs-022', 'u-fs-024', 'u-fs-023']) {
+      final rows = find.byWidgetPredicate((w) => w is ListTile && (w.key == Key('admin-track-$id') || w.key == Key('admin-loc-$id')));
+      expect(rows, findsOneWidget, reason: '$id has exactly one row (no second list naming them again)');
+    }
+    // Located by the server but with no tracking row (not on duty): their row, no call button.
+    expect(find.byKey(const Key('admin-loc-u-fs-023')), findsOneWidget);
+    expect(find.byKey(const Key('admin-live-call-u-fs-023')), findsNothing);
+    final ok = t.getTopLeft(find.byKey(const Key('admin-track-u-fs-021'))).dy;
+    expect(t.getTopLeft(find.byKey(const Key('admin-track-u-fs-022'))).dy, lessThan(ok), reason: 'problems first');
+    expect(t.getTopLeft(find.byKey(const Key('admin-loc-u-fs-023'))).dy, greaterThan(ok), reason: 'those without a tracking row last');
+    expect(t.takeException(), isNull);
+    await close(t, h);
+  });
+
   testWidgets('a row opens the staff sheet: today\'s work, call, staff, attendance and route', (t) async {
     final h = await open(t, '/admin/live');
     await t.ensureVisible(find.byKey(const Key('admin-loc-u-fs-021')));

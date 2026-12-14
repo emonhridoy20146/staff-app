@@ -5,6 +5,8 @@ import 'package:staff_app/core/settings/ui_prefs.dart' show fmtProvider;
 import 'package:staff_app/app/app.dart';
 import 'package:staff_app/app/router.dart';
 
+import 'package:staff_app/l10n/app_localizations_bn.dart';
+
 import 'helpers.dart';
 
 /// Admin phase 2, operations (FR-M-099): inbox, collections review with void and conflict decisions (amount and
@@ -77,6 +79,27 @@ void main() {
     expect(find.byKey(const Key('admin-col-more')), findsOneWidget);
     final total = t.widget<Text>(find.byKey(const Key('admin-col-total'))).data!;
     expect(total, contains(h.read(fmtProvider).money(all.fold(0, (a, b) => a + b))), reason: 'not the sum of the 50 rows on the phone');
+    await close(t, h);
+  });
+
+  testWidgets('FR-M-154 (UX audit item 21): stage figures apart, rows by collector with their own posted and waiting, the wait\'s age', (t) async {
+    final h = await open(t, '/admin/collections');
+    final f = h.read(fmtProvider);
+    // Today's rows: col-a1 (সজীব, ৳2,500 received) and col-a2 (মিতু, ৳1,800 posted).
+    final posted = t.widget<Text>(find.byKey(const Key('admin-col-stage-posted'))).data!;
+    final waiting = t.widget<Text>(find.byKey(const Key('admin-col-stage-waiting'))).data!;
+    expect(posted, contains(f.money(180000)));
+    expect(waiting, contains(f.money(250000)));
+    expect([posted, waiting].any((x) => x.contains(f.money(430000))), isFalse, reason: 'never one sum (CLAUDE.md §2.4)');
+    final sajib = find.byKey(const Key('admin-col-group-u-fs-021'));
+    final mitu = find.byKey(const Key('admin-col-group-u-fs-022'));
+    expect(sajib, findsOneWidget);
+    expect(mitu, findsOneWidget);
+    expect(t.getTopLeft(sajib).dy, lessThan(t.getTopLeft(mitu).dy), reason: 'the collector with more money first');
+    expect(find.descendant(of: sajib, matching: find.textContaining(f.money(250000))), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('admin-col-col-a1')), matching: find.textContaining('ধরে অপেক্ষায়')), findsOneWidget, reason: 'how long it waits for the ERP');
+    expect(find.descendant(of: find.byKey(const Key('admin-col-col-a2')), matching: find.textContaining('ধরে অপেক্ষায়')), findsNothing, reason: 'posted money waits for nothing');
+    expect(t.takeException(), isNull);
     await close(t, h);
   });
 
@@ -221,6 +244,23 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('FR-M-156 (UX audit item 20): a leave request says the days taken this year and who else is away then', (t) async {
+    final h = await open(t, '/admin/approvals');
+    expect(t.widget<Text>(find.byKey(const Key('admin-leave-taken-lv-1'))).data, contains('6'));
+    final overlap = find.byWidgetPredicate((w) => w is Text && (w.key as ValueKey<String>?)?.value.startsWith('admin-leave-overlap-lv-1-') == true);
+    expect(overlap, findsOneWidget);
+    expect(t.widget<Text>(overlap).data, contains('মঞ্জুর'));
+    await close(t, h);
+  });
+
+  testWidgets('FR-M-156: a part with nothing waiting is not shown; the others stay', (t) async {
+    final h = await open(t, '/admin/approvals', before: (h) => h.api.admin.leave.clear());
+    expect(find.text(AppLocalizationsBn().adminLeaveTitle), findsNothing, reason: 'no leave is waiting');
+    expect(find.byKey(const Key('admin-approve-lp-1')), findsOneWidget, reason: 'pin corrections still wait');
+    expect(find.byKey(const Key('admin-approvals-all-done')), findsNothing);
+    await close(t, h);
+  });
+
   testWidgets('approvals: leave reject needs a reason; pin and tag approve; a phone is approved', (t) async {
     final h = await open(t, '/admin/approvals');
     await t.tap(find.byKey(const Key('admin-reject-lv-1')));
@@ -250,7 +290,14 @@ void main() {
     await t.tap(find.byKey(const Key('admin-decision-confirm')));
     await settle(t);
     expect(h.api.admin.decisions, ['leave-requests lv-1 reject', 'location-proposals lp-1 approve', 'tags tg-1 approve', 'devices dv-1 approve']);
-    expect(find.text('কিছু অপেক্ষায় নেই।'), findsNWidgets(4), reason: 'the second pin correction (lp-2) still waits; no address request is waiting (1.65.0)');
+    // FR-M-156 (UX audit item 20): parts with nothing left are not shown; the second pin correction (lp-2) still waits,
+    // so its part stays and there is no "nothing waiting" line yet. No address request was waiting (1.65.0).
+    expect(find.text('কিছু অপেক্ষায় নেই।'), findsNothing);
+    expect(find.byKey(const Key('admin-approvals-all-done')), findsNothing);
+    await t.scrollUntilVisible(find.byKey(const Key('admin-approve-lp-2')), -200, scrollable: find.byType(Scrollable).last);
+    expect(find.byKey(const Key('admin-approve-lp-2')), findsOneWidget);
+    expect(find.byKey(const Key('admin-approve-lv-1')), findsNothing);
+    expect(find.byKey(const Key('admin-approve-tg-1')), findsNothing);
     await close(t, h);
   });
 

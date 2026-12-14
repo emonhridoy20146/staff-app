@@ -481,7 +481,7 @@ class PinProposal {
 
 /// A leave request (`LeaveRequest`, attendance.manage).
 class LeaveRow {
-  const LeaveRow({required this.id, this.userId, required this.userName, required this.type, required this.from, required this.to, required this.days, this.reason});
+  const LeaveRow({required this.id, this.userId, required this.userName, required this.type, required this.from, required this.to, required this.days, this.reason, this.overlaps = const [], this.takenDaysThisYear});
   factory LeaveRow.fromJson(Json j) => LeaveRow(
         id: _str(j['id']),
         userId: j['userId'] as String?,
@@ -491,7 +491,19 @@ class LeaveRow {
         to: _str(j['to']),
         days: _int(j['days']),
         reason: j['reason'] as String?,
+        overlaps: [
+          for (final o in (j['overlapsWith'] as List?) ?? const [])
+            if (o is Map) (userId: o['userId'] as String?, userName: _str(o['userName']), from: _str(o['from']), to: _str(o['to']), status: _str(o['status'])),
+        ],
+        takenDaysThisYear: (j['takenDaysThisYear'] as num?)?.toInt(),
       );
+
+  /// Contract 1.100.0 (FR-M-156): other pending or approved leave in the same branch on overlapping dates.
+  final List<({String? userId, String userName, String from, String to, String status})> overlaps;
+
+  /// Contract 1.100.0: calendar days of the person's other approved leave this year; a count, not a balance (FOS has
+  /// no allowance). Null from an older server.
+  final int? takenDaysThisYear;
   final String id;
   final String? userId;
   final String userName;
@@ -745,4 +757,52 @@ class AdminVisit {
     if (flags.contains('far_from_pin') || (d != null && d > farM)) return VisitPlaceKind.far;
     return VisitPlaceKind.near;
   }
+}
+
+/// One ERP stage of the whole filter (contract 1.98.0 `totalsByStage`): field figures, never an ERP balance.
+typedef StageTotal = ({int poisha, int count});
+
+/// The server's `totalsByStage` (posted = in the ERP, waiting = on the way, problem = stopped); null from an older
+/// server. The three are shown apart and never added together (FR-M-154, CLAUDE.md §2.4).
+typedef StageTotals = ({StageTotal posted, StageTotal waiting, StageTotal problem});
+
+StageTotals? stageTotalsOf(Object? raw) {
+  if (raw is! Map) return null;
+  StageTotal one(Object? v) => v is Map ? (poisha: (v['poisha'] as num?)?.toInt() ?? 0, count: (v['count'] as num?)?.toInt() ?? 0) : (poisha: 0, count: 0);
+  return (posted: one(raw['posted']), waiting: one(raw['waiting']), problem: one(raw['problem']));
+}
+
+/// The ERP stage of one collection, as the contract counts `totalsByStage`; null = counted in none (voided, refunded…).
+String? collectionStage(String status) => switch (status) {
+      'posted' || 'resolved_posted' => 'posted',
+      'received' || 'posting' => 'waiting',
+      'conflict' || 'posting_failed' => 'problem',
+      _ => null,
+    };
+
+/// One collector's rows on this page with their own figures, posted and waiting apart (FR-M-154, UX audit item 21).
+class CollectorGroup {
+  const CollectorGroup({required this.collectorId, required this.collectorName, required this.rows});
+  final String? collectorId;
+  final String collectorName;
+  final List<AdminCollection> rows;
+
+  int _sum(String stage) => rows.where((r) => collectionStage(r.status) == stage).fold(0, (s, r) => s + r.amountPoisha);
+  int get postedPoisha => _sum('posted');
+  int get waitingPoisha => _sum('waiting');
+  int get problemCount => rows.where((r) => collectionStage(r.status) == 'problem').length;
+}
+
+/// The page's rows by collector, the collector with most money on the page first; rows keep their order.
+List<CollectorGroup> groupByCollector(List<AdminCollection> rows) {
+  final by = <String, List<AdminCollection>>{};
+  final names = <String, String>{};
+  for (final r in rows) {
+    final key = r.collectorId ?? 'name:${r.collectorName}';
+    (by[key] ??= []).add(r);
+    names[key] = r.collectorName;
+  }
+  int money(List<AdminCollection> l) => l.fold(0, (s, r) => s + r.amountPoisha);
+  final keys = by.keys.toList()..sort((a, b) => money(by[b]!).compareTo(money(by[a]!)));
+  return [for (final k in keys) CollectorGroup(collectorId: k.startsWith('name:') ? null : k, collectorName: names[k]!, rows: by[k]!)];
 }

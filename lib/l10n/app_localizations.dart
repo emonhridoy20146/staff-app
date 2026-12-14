@@ -15281,6 +15281,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask your manager ({name})'**
   String syncConflictAskManager(String name);
+
+  /// No description provided for @adminStageFigure.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {money} ({count})'**
+  String adminStageFigure(String label, String money, String count);
+
+  /// No description provided for @adminStageFigureShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {money}'**
+  String adminStageFigureShort(String label, String money);
+
+  /// No description provided for @adminGroupProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} problems'**
+  String adminGroupProblems(String n);
+
+  /// No description provided for @adminWaitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting {time}'**
+  String adminWaitingFor(String time);
+
+  /// No description provided for @adminLeaveTakenThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {n} days of leave earlier this year'**
+  String adminLeaveTakenThisYear(String n);
+
+  /// No description provided for @adminLeaveOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Also on leave then: {name} ({from}–{to}, {state})'**
+  String adminLeaveOverlap(String name, String from, String to, String state);
+
+  /// No description provided for @adminLeaveOverlapApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'approved'**
+  String get adminLeaveOverlapApproved;
+
+  /// No description provided for @adminLeaveOverlapPending.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting'**
+  String get adminLeaveOverlapPending;
 }
 
 class _AppLocalizationsDelegate

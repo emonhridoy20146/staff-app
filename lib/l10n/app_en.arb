@@ -4088,5 +4088,19 @@
   "syncConflictCallManager": "Call your manager ({name})",
   "@syncConflictCallManager": {"placeholders": {"name": {"type": "String"}}},
   "syncConflictAskManager": "Ask your manager ({name})",
-  "@syncConflictAskManager": {"placeholders": {"name": {"type": "String"}}}
+  "@syncConflictAskManager": {"placeholders": {"name": {"type": "String"}}},
+  "adminStageFigure": "{label}: {money} ({count})",
+  "@adminStageFigure": {"placeholders": {"label": {"type": "String"}, "money": {"type": "String"}, "count": {"type": "String"}}},
+  "adminStageFigureShort": "{label} {money}",
+  "@adminStageFigureShort": {"placeholders": {"label": {"type": "String"}, "money": {"type": "String"}}},
+  "adminGroupProblems": "{n} problems",
+  "@adminGroupProblems": {"placeholders": {"n": {"type": "String"}}},
+  "adminWaitingFor": "waiting {time}",
+  "@adminWaitingFor": {"placeholders": {"time": {"type": "String"}}},
+  "adminLeaveTakenThisYear": "Took {n} days of leave earlier this year",
+  "@adminLeaveTakenThisYear": {"placeholders": {"n": {"type": "String"}}},
+  "adminLeaveOverlap": "Also on leave then: {name} ({from}–{to}, {state})",
+  "@adminLeaveOverlap": {"placeholders": {"name": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "state": {"type": "String"}}},
+  "adminLeaveOverlapApproved": "approved",
+  "adminLeaveOverlapPending": "waiting"
 }
