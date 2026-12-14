@@ -21,8 +21,6 @@
 - The amount and receipt number on the card wrap on a narrow phone or large text instead of overflowing.
 - Tests: `test/flows/conflict_card_test.dart`, `offline_sync_flow_test.dart` (hint kept), migration test from schema 30.
 
-### Fixed (tracking state events: a refused batch no longer blocks the rest; FR-M-090)
-- When the server answers 400 to a batch of location state events (`POST /location/state`), the app lets that batch go instead of trying it again for ever and holding back every later event; the native service already did the same. Duty and points never depend on state events. The fake server accepts `precise` (contract 1.96.0). Test: `tracking_watchdog_flow_test.dart`.
 ### Fixed (tracking state events: a refused batch is set aside and counted, never blocks the rest; FR-M-090)
 - When the server answers 400 to a batch of location state events, only that batch is set aside on the phone with the reason and counted, instead of being sent again for ever and holding back every later event. The app keeps it under `location_states_set_aside` (the newest 2,000 events, with a count for the day); the native service keeps its own in `native_location_states_rejected.jsonl` (counted, logged). Before, the native service dropped such a batch. The Me card says "আজ সার্ভার Nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে". Location points never take this path, and duty never depends on state events. The fake server accepts `precise` (contract 1.96.0). Tests: `tracking_watchdog_flow_test.dart`, `tracking_reliability_flow_test.dart`.
 

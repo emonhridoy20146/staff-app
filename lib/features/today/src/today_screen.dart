@@ -526,7 +526,8 @@ class _HomeHeader extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: Space.s8),
-          SyncChip(onTap: () => context.push('/sync')),
+          // FR-M-151: the chip takes at most half the row; the greeting keeps the rest.
+          Flexible(child: SyncChip(onTap: () => context.push('/sync'))),
         ]),
         const SizedBox(height: Space.s2),
         Padding(

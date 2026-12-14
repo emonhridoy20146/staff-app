@@ -51,7 +51,8 @@ class _Pill extends StatelessWidget {
                   else
                     Icon(icon, size: 16, color: fg),
                   if (dot == null) const SizedBox(width: Space.s4 + 2),
-                  Text(text ?? label, style: t),
+                  // Never wider than the room it is given (the full words are in the semantics label).
+                  Flexible(child: Text(text ?? label, style: t, maxLines: 1, overflow: TextOverflow.ellipsis)),
                   if (trailing != null) ...[const SizedBox(width: Space.s4), Icon(trailing, size: 16, color: fg)],
                 ],
               ),
