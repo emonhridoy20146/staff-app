@@ -61,6 +61,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Office collections: stage figures apart, rows by collector with posted/waiting, waiting age (FR-M-154) | ✅ 2026-12-14 unit + flow tests |
 | Live staff: one row per person, problems first, call only on duty (FR-M-155) | ✅ 2026-12-14 flow tests |
 | Approvals: empty parts hidden; leave with days taken this year and overlaps (FR-M-156) | ✅ 2026-12-14 flow tests |
+| Invoice payments: next installment marked, ERP payments with their installments, pending apart (FR-M-157) | ✅ 2026-12-14 unit tests; ☐ phone: a real invoice with part payments |
 | Cash in hand: own customer names and whole receipt numbers (FR-M-149) | ✅ 2026-12-14 flow test |
 | Bangla times without AM/PM (সকাল/দুপুর/বিকেল/সন্ধ্যা/রাত); server phones in the chosen digits (FR-M-150) | ✅ 2026-12-14 unit + flow tests; ☐ screenshot goldens regenerate in CI |
 | One sync chip: offline with "ফোনে N", problems with an offline icon, 48 dp target (FR-M-151) | ✅ 2026-12-14 flow test |

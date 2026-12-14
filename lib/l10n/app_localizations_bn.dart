@@ -8840,4 +8840,35 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminLeaveOverlapPending => 'অপেক্ষায়';
+
+  @override
+  String get invoicePaymentsTitle => 'এই চালানের টাকা';
+
+  @override
+  String get invoicePaymentsErp => 'ERP তে জমা';
+
+  @override
+  String get invoicePaymentsPending => 'ERP তে বাকি (মাঠে নেওয়া)';
+
+  @override
+  String get invoicePaymentReversed => 'ERP তে বাতিল';
+
+  @override
+  String get invoicePaymentNoAllocation => 'কোন কিস্তিতে গেছে ERP জানায়নি';
+
+  @override
+  String invoicePaymentWentTo(String lines) {
+    return 'কিস্তিতে গেছে: $lines';
+  }
+
+  @override
+  String invoiceInstallmentShare(String seq, String money) {
+    return '$seq নং ($money)';
+  }
+
+  @override
+  String get invoicePendingAllocation => 'কোন কিস্তিতে যাবে, ERP তে উঠলে জানা যাবে';
+
+  @override
+  String get scheduleNextDue => 'পরের কিস্তি';
 }
