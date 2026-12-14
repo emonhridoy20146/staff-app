@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 30;
+  int get schemaVersion => 31;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -299,6 +299,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 30) {
             await _ensureColumn(m, visits, visits.pinCheck);
             await _ensureColumn(m, collections, collections.pinCheck);
+          }
+          // v31 (contract 1.100.0, FR-M-148): what happens next with a collection in conflict and when the office
+          // was alerted. Two nullable columns; the next answer or pull fills them. Nothing unsynced is touched.
+          if (from < 31) {
+            await _ensureColumn(m, collections, collections.conflictHint);
+            await _ensureColumn(m, collections, collections.conflictNotifiedAt);
           }
         },
         beforeOpen: (details) async {

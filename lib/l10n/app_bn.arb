@@ -2764,5 +2764,11 @@
   "@homeDayProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
   "homeNextCustomer": "পরের গ্রাহক (সবচেয়ে কাছে)",
   "trackBufStatesSetAside": "আজ সার্ভার {n}টি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে",
-  "@trackBufStatesSetAside": {"placeholders": {"n": {"type": "String"}}}
+  "@trackBufStatesSetAside": {"placeholders": {"n": {"type": "String"}}},
+  "syncConflictHintManagerReview": "ম্যানেজার গ্রাহকের সাথে যাচাই করে সিদ্ধান্ত নেবেন।",
+  "syncConflictHintOfficeFix": "ইআরপির দিকে একটি সমস্যা আছে; অফিস ঠিক করবে।",
+  "syncConflictHintSentForApproval": "আপনার পরিবর্তন ম্যানেজারের অনুমোদনের অপেক্ষায়।",
+  "syncConflictKeepReceipt": "রসিদ রেখে দিন। আবার টাকা নেবেন না।",
+  "syncConflictNotifiedAt": "অফিসকে জানানো হয়েছে: {time}",
+  "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}}
 }

@@ -4076,5 +4076,11 @@
   "@homeDayProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
   "homeNextCustomer": "Next customer (nearest)",
   "trackBufStatesSetAside": "Today the server refused {n} status reports (GPS, permission) — they are kept aside on the phone",
-  "@trackBufStatesSetAside": {"placeholders": {"n": {"type": "String"}}}
+  "@trackBufStatesSetAside": {"placeholders": {"n": {"type": "String"}}},
+  "syncConflictHintManagerReview": "Your manager will decide after checking with the customer.",
+  "syncConflictHintOfficeFix": "There is a problem on the ERP side; the office will fix it.",
+  "syncConflictHintSentForApproval": "Your change is waiting for a manager to approve it.",
+  "syncConflictKeepReceipt": "Keep the receipt. Do not collect this money again.",
+  "syncConflictNotifiedAt": "Office alerted: {time}",
+  "@syncConflictNotifiedAt": {"placeholders": {"time": {"type": "String"}}}
 }

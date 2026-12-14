@@ -8890,6 +8890,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNextCustomer => 'Next customer (nearest)';
 
   @override
+  String get syncConflictHintManagerReview => 'Your manager will decide after checking with the customer.';
+
+  @override
+  String get syncConflictHintOfficeFix => 'There is a problem on the ERP side; the office will fix it.';
+
+  @override
+  String get syncConflictHintSentForApproval => 'Your change is waiting for a manager to approve it.';
+
+  @override
+  String get syncConflictKeepReceipt => 'Keep the receipt. Do not collect this money again.';
+
+  @override
+  String syncConflictNotifiedAt(String time) {
+    return 'Office alerted: $time';
   String trackBufStatesSetAside(String n) {
     return 'Today the server refused $n status reports (GPS, permission) — they are kept aside on the phone';
   }

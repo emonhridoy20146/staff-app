@@ -268,6 +268,13 @@ class Collections extends Table {
   DateTimeColumn get depositedAt => dateTime().nullable()();
   TextColumn get conflictCode => text().nullable()();
   TextColumn get conflictMessage => text().nullable()();
+
+  /// FR-M-148 (contract 1.100.0 `conflict.resolutionHint`): what happens next: manager_review | office_fix |
+  /// sent_for_approval; null from an older server (the card says what it said before). Shown, never acted on.
+  TextColumn get conflictHint => text().nullable()();
+
+  /// FR-M-148 (contract 1.100.0 `conflict.notifiedAt`): when the office was alerted; null when not known.
+  DateTimeColumn get conflictNotifiedAt => dateTime().nullable()();
   TextColumn get resolutionText => text().nullable()();
   TextColumn get flagsJson => text().withDefault(const Constant('[]'))();
   TextColumn get syncState => text().withDefault(const Constant('queued'))();
