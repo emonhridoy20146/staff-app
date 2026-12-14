@@ -15281,6 +15281,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask your manager ({name})'**
   String syncConflictAskManager(String name);
+
+  /// No description provided for @adminStageFigure.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {money} ({count})'**
+  String adminStageFigure(String label, String money, String count);
+
+  /// No description provided for @adminStageFigureShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {money}'**
+  String adminStageFigureShort(String label, String money);
+
+  /// No description provided for @adminGroupProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} problems'**
+  String adminGroupProblems(String n);
+
+  /// No description provided for @adminWaitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting {time}'**
+  String adminWaitingFor(String time);
 }
 
 class _AppLocalizationsDelegate

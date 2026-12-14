@@ -8925,4 +8925,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncConflictAskManager(String name) {
     return 'Ask your manager ($name)';
   }
+
+  @override
+  String adminStageFigure(String label, String money, String count) {
+    return '$label: $money ($count)';
+  }
+
+  @override
+  String adminStageFigureShort(String label, String money) {
+    return '$label $money';
+  }
+
+  @override
+  String adminGroupProblems(String n) {
+    return '$n problems';
+  }
+
+  @override
+  String adminWaitingFor(String time) {
+    return 'waiting $time';
+  }
 }

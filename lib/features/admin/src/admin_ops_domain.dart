@@ -746,3 +746,51 @@ class AdminVisit {
     return VisitPlaceKind.near;
   }
 }
+
+/// One ERP stage of the whole filter (contract 1.98.0 `totalsByStage`): field figures, never an ERP balance.
+typedef StageTotal = ({int poisha, int count});
+
+/// The server's `totalsByStage` (posted = in the ERP, waiting = on the way, problem = stopped); null from an older
+/// server. The three are shown apart and never added together (FR-M-154, CLAUDE.md §2.4).
+typedef StageTotals = ({StageTotal posted, StageTotal waiting, StageTotal problem});
+
+StageTotals? stageTotalsOf(Object? raw) {
+  if (raw is! Map) return null;
+  StageTotal one(Object? v) => v is Map ? (poisha: (v['poisha'] as num?)?.toInt() ?? 0, count: (v['count'] as num?)?.toInt() ?? 0) : (poisha: 0, count: 0);
+  return (posted: one(raw['posted']), waiting: one(raw['waiting']), problem: one(raw['problem']));
+}
+
+/// The ERP stage of one collection, as the contract counts `totalsByStage`; null = counted in none (voided, refunded…).
+String? collectionStage(String status) => switch (status) {
+      'posted' || 'resolved_posted' => 'posted',
+      'received' || 'posting' => 'waiting',
+      'conflict' || 'posting_failed' => 'problem',
+      _ => null,
+    };
+
+/// One collector's rows on this page with their own figures, posted and waiting apart (FR-M-154, UX audit item 21).
+class CollectorGroup {
+  const CollectorGroup({required this.collectorId, required this.collectorName, required this.rows});
+  final String? collectorId;
+  final String collectorName;
+  final List<AdminCollection> rows;
+
+  int _sum(String stage) => rows.where((r) => collectionStage(r.status) == stage).fold(0, (s, r) => s + r.amountPoisha);
+  int get postedPoisha => _sum('posted');
+  int get waitingPoisha => _sum('waiting');
+  int get problemCount => rows.where((r) => collectionStage(r.status) == 'problem').length;
+}
+
+/// The page's rows by collector, the collector with most money on the page first; rows keep their order.
+List<CollectorGroup> groupByCollector(List<AdminCollection> rows) {
+  final by = <String, List<AdminCollection>>{};
+  final names = <String, String>{};
+  for (final r in rows) {
+    final key = r.collectorId ?? 'name:${r.collectorName}';
+    (by[key] ??= []).add(r);
+    names[key] = r.collectorName;
+  }
+  int money(List<AdminCollection> l) => l.fold(0, (s, r) => s + r.amountPoisha);
+  final keys = by.keys.toList()..sort((a, b) => money(by[b]!).compareTo(money(by[a]!)));
+  return [for (final k in keys) CollectorGroup(collectorId: k.startsWith('name:') ? null : k, collectorName: names[k]!, rows: by[k]!)];
+}

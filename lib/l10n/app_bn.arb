@@ -2776,5 +2776,13 @@
   "syncConflictCallManager": "ম্যানেজারকে কল করুন ({name})",
   "@syncConflictCallManager": {"placeholders": {"name": {"type": "String"}}},
   "syncConflictAskManager": "ম্যানেজারকে জানান ({name})",
-  "@syncConflictAskManager": {"placeholders": {"name": {"type": "String"}}}
+  "@syncConflictAskManager": {"placeholders": {"name": {"type": "String"}}},
+  "adminStageFigure": "{label}: {money} ({count}টি)",
+  "@adminStageFigure": {"placeholders": {"label": {"type": "String"}, "money": {"type": "String"}, "count": {"type": "String"}}},
+  "adminStageFigureShort": "{label} {money}",
+  "@adminStageFigureShort": {"placeholders": {"label": {"type": "String"}, "money": {"type": "String"}}},
+  "adminGroupProblems": "{n}টি সমস্যা",
+  "@adminGroupProblems": {"placeholders": {"n": {"type": "String"}}},
+  "adminWaitingFor": "{time} ধরে অপেক্ষায়",
+  "@adminWaitingFor": {"placeholders": {"time": {"type": "String"}}}
 }

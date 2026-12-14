@@ -8804,4 +8804,24 @@ class AppLocalizationsBn extends AppLocalizations {
   String syncConflictAskManager(String name) {
     return 'ম্যানেজারকে জানান ($name)';
   }
+
+  @override
+  String adminStageFigure(String label, String money, String count) {
+    return '$label: $money ($countটি)';
+  }
+
+  @override
+  String adminStageFigureShort(String label, String money) {
+    return '$label $money';
+  }
+
+  @override
+  String adminGroupProblems(String n) {
+    return '$nটি সমস্যা';
+  }
+
+  @override
+  String adminWaitingFor(String time) {
+    return '$time ধরে অপেক্ষায়';
+  }
 }

@@ -46,7 +46,7 @@ enum CollectionFilter { today, pendingInErp, conflicts }
 
 /// One page of collections (FR-M-123): the rows, whether the server has more than this page, and the server's total
 /// of the whole query (`totals`, poisha by method; null from a list without totals, e.g. conflicts).
-typedef CollectionsPage = ({Rows<AdminCollection> rows, bool more, int? totalPoisha});
+typedef CollectionsPage = ({Rows<AdminCollection> rows, bool more, int? totalPoisha, StageTotals? stages});
 
 /// The server's `totals` (poisha by method) summed; null when it sent none.
 int? totalOfTotals(Object? totals) {
@@ -74,6 +74,8 @@ final adminCollectionsProvider = StreamProvider.autoDispose.family<AdminResult<C
       rows: [for (final j in _items(raw)) AdminCollection.fromJson(j, lang)],
       more: (raw as Map?)?['nextCursor'] != null,
       totalPoisha: totalOfTotals((raw)?['totals']),
+      // 1.98.0 (FR-M-154): the whole filter by ERP stage; null from an older server or a list without it.
+      stages: stageTotalsOf((raw)?['totalsByStage']),
     ),
   );
 });

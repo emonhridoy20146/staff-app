@@ -591,7 +591,17 @@ class FakeAdmin {
           if ('${c['status']}'.contains('void')) continue;
           totals.update('${c['method']}', (v) => v + (c['amountPoisha'] as int), ifAbsent: () => c['amountPoisha'] as int);
         }
-        return (200, {'items': all.take(limit).toList(), 'nextCursor': all.length > limit ? 'p2' : null, 'totals': totals});
+        // 1.98.0 (FR-COL-018): the whole filter by ERP stage, as field-api counts it.
+        Json stage(Set<String> statuses) {
+          final rows = [for (final c in all) if (statuses.contains(c['status'])) c];
+          return {'poisha': rows.fold<int>(0, (s, c) => s + (c['amountPoisha'] as int)), 'count': rows.length};
+        }
+        return (200, {
+          'items': all.take(limit).toList(),
+          'nextCursor': all.length > limit ? 'p2' : null,
+          'totals': totals,
+          'totalsByStage': {'posted': stage({'posted', 'resolved_posted'}), 'waiting': stage({'received', 'posting'}), 'problem': stage({'conflict', 'posting_failed'})},
+        });
       case ('GET', '/collections/conflicts'):
         return (200, {'items': [for (final c in collections) if (c['status'] == 'conflict' || c['status'] == 'posting_failed') c], 'nextCursor': null});
       case ('GET', '/cash/positions'):

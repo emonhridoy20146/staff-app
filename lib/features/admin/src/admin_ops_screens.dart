@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/settings/ui_prefs.dart';
+import '../../../core/providers.dart' show clockProvider;
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/status_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/common.dart';
@@ -149,15 +151,81 @@ class _AdminCollectionsScreenState extends ConsumerState<AdminCollectionsScreen>
                         const SizedBox(height: Space.s4),
                         Text(l.adminFirstPageOnly(f.num(rows.length)), key: const Key('admin-col-more'), style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       ],
-                      const SizedBox(height: Space.s8),
-                      RowsCard(
-                        children: [for (final r in rows) _CollectionTile(c: r, filter: _filter)],
-                      ),
+                      // FR-M-154 (UX audit item 21): the whole filter by ERP stage, three figures side by side, never one sum.
+                      if (page.stages case final st?) ...[
+                        const SizedBox(height: Space.s8),
+                        _StageLine(stages: st),
+                      ],
+                      // By collector, each with its own posted and waiting money (this page's rows).
+                      for (final g in groupByCollector(rows)) ...[
+                        const SizedBox(height: Space.s12),
+                        _CollectorHeader(group: g),
+                        const SizedBox(height: Space.s4),
+                        RowsCard(children: [for (final r in g.rows) _CollectionTile(c: r, filter: _filter)]),
+                      ],
                     ],
                   ];
                 },
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "ERP-তে উঠেছে ৳X (n) · ERP-তে বাকি ৳Y (n) · সমস্যা n": the server's three stage figures, each on its own.
+class _StageLine extends ConsumerWidget {
+  const _StageLine({required this.stages});
+  final StageTotals stages;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final st = context.statusColors;
+    Widget fig(String key, String label, StageTotal v, Color color) => Text(
+          l.adminStageFigure(label, f.money(v.poisha), f.num(v.count)),
+          key: Key('admin-col-stage-$key'),
+          style: AppTheme.tabular(t.bodyMedium!).copyWith(color: color),
+        );
+    return Wrap(spacing: Space.s16, runSpacing: Space.s4, children: [
+      fig('posted', l.adminErpPosted, stages.posted, context.semanticColors.success.fg),
+      fig('waiting', l.adminPendingInErp, stages.waiting, st.of(AppStatus.pending).fg),
+      if (stages.problem.count > 0) fig('problem', l.adminStatusConflict, stages.problem, cs.error),
+    ]);
+  }
+}
+
+/// One collector's name with their own posted and waiting money on this page, side by side.
+class _CollectorHeader extends ConsumerWidget {
+  const _CollectorHeader({required this.group});
+  final CollectorGroup group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final g = group;
+    return Semantics(
+      header: true,
+      child: Column(
+        key: Key('admin-col-group-${g.collectorId ?? g.collectorName}'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(ref.watch(adminStaffLabelProvider)(g.collectorId, g.collectorName), style: t.titleSmall),
+          Text(
+            [
+              l.adminStageFigureShort(l.adminErpPosted, f.money(g.postedPoisha)),
+              l.adminStageFigureShort(l.adminPendingInErp, f.money(g.waitingPoisha)),
+              if (g.problemCount > 0) l.adminGroupProblems(f.num(g.problemCount)),
+            ].join(' · '),
+            style: AppTheme.tabular(t.bodySmall!).copyWith(color: cs.onSurfaceVariant),
           ),
         ],
       ),
@@ -177,7 +245,11 @@ class _CollectionTile extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final lines = [
       [ref.watch(adminStaffLabelProvider)(c.collectorId, c.collectorName), methodLabel(l, c.method), if (c.recordedAt != null) f.time(c.recordedAt!)].where((s) => s.isNotEmpty).join(' · '),
-      collectionStatusLabel(l, c.status),
+      // FR-M-154: how long money has waited for the ERP.
+      if (collectionStage(c.status) == 'waiting' && c.recordedAt != null)
+        '${collectionStatusLabel(l, c.status)} · ${l.adminWaitingFor(f.duration(ref.watch(clockProvider).nowUtc().difference(c.recordedAt!)))}'
+      else
+        collectionStatusLabel(l, c.status),
       if (c.conflictMessage != null && c.conflictMessage!.isNotEmpty) c.conflictMessage!,
     ];
     return ListTile(

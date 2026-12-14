@@ -80,6 +80,27 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('FR-M-154 (UX audit item 21): stage figures apart, rows by collector with their own posted and waiting, the wait\'s age', (t) async {
+    final h = await open(t, '/admin/collections');
+    final f = h.read(fmtProvider);
+    // Today's rows: col-a1 (সজীব, ৳2,500 received) and col-a2 (মিতু, ৳1,800 posted).
+    final posted = t.widget<Text>(find.byKey(const Key('admin-col-stage-posted'))).data!;
+    final waiting = t.widget<Text>(find.byKey(const Key('admin-col-stage-waiting'))).data!;
+    expect(posted, contains(f.money(180000)));
+    expect(waiting, contains(f.money(250000)));
+    expect([posted, waiting].any((x) => x.contains(f.money(430000))), isFalse, reason: 'never one sum (CLAUDE.md §2.4)');
+    final sajib = find.byKey(const Key('admin-col-group-u-fs-021'));
+    final mitu = find.byKey(const Key('admin-col-group-u-fs-022'));
+    expect(sajib, findsOneWidget);
+    expect(mitu, findsOneWidget);
+    expect(t.getTopLeft(sajib).dy, lessThan(t.getTopLeft(mitu).dy), reason: 'the collector with more money first');
+    expect(find.descendant(of: sajib, matching: find.textContaining(f.money(250000))), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('admin-col-col-a1')), matching: find.textContaining('ধরে অপেক্ষায়')), findsOneWidget, reason: 'how long it waits for the ERP');
+    expect(find.descendant(of: find.byKey(const Key('admin-col-col-a2')), matching: find.textContaining('ধরে অপেক্ষায়')), findsNothing, reason: 'posted money waits for nothing');
+    expect(t.takeException(), isNull);
+    await close(t, h);
+  });
+
   testWidgets('collections: void names the amount and customer, needs a reason, and the list follows the server', (t) async {
     final h = await open(t, '/admin/collections');
     expect(find.byKey(const Key('admin-col-col-a1')), findsOneWidget);
