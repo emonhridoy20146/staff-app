@@ -249,7 +249,10 @@ class AdminTileGroup extends StatelessWidget {
 
 /// One figure: label, value, an optional second line, and a tone for figures that need attention.
 class KpiCell extends StatelessWidget {
-  const KpiCell({super.key, required this.label, required this.value, this.sub, this.color, this.icon});
+  const KpiCell({super.key, required this.label, required this.value, this.sub, this.color, this.icon, this.route});
+
+  /// FR-M-158 (UX audit item 17): the list behind the figure; a tap opens it (the screen checks its own permission).
+  final String? route;
   final String label;
   final String value;
   final String? sub;
@@ -260,22 +263,30 @@ class KpiCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    return Semantics(
-      container: true,
-      label: [label, value, ?sub].join(', '),
-      excludeSemantics: true,
-      child: Container(
+    final to = route;
+    final body = Container(
+        constraints: const BoxConstraints(minHeight: Sizes.minTarget),
         padding: const EdgeInsets.all(Space.s12),
-        decoration: BoxDecoration(color: cs.surfaceContainer, borderRadius: Radii.brMd),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             if (icon != null) ...[Icon(icon, size: 16, color: color ?? cs.onSurfaceVariant), const SizedBox(width: Space.s4)],
             Expanded(child: Text(label, style: t.labelMedium!.copyWith(color: cs.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis)),
+            if (to != null) Icon(Icons.chevron_right_rounded, size: 18, color: cs.onSurfaceVariant),
           ]),
           const SizedBox(height: Space.s4),
           Text(value, style: t.titleMedium!.copyWith(color: color, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
           if (sub != null) Text(sub!, style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis),
         ]),
+      );
+    return Semantics(
+      container: true,
+      button: to != null,
+      label: [label, value, ?sub].join(', '),
+      excludeSemantics: true,
+      child: Material(
+        color: cs.surfaceContainer,
+        borderRadius: Radii.brMd,
+        child: to == null ? body : InkWell(borderRadius: Radii.brMd, onTap: () => context.push(to), child: body),
       ),
     );
   }
