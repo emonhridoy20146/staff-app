@@ -9021,4 +9021,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminNowChip(String name, String n) {
     return '$name · $n';
   }
+
+  @override
+  String pinAddressSuggestion(String line) {
+    return 'Address here (suggested): $line';
+  }
 }

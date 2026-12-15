@@ -15424,6 +15424,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} · {n}'**
   String adminNowChip(String name, String n);
+
+  /// No description provided for @pinAddressSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Address here (suggested): {line}'**
+  String pinAddressSuggestion(String line);
 }
 
 class _AppLocalizationsDelegate

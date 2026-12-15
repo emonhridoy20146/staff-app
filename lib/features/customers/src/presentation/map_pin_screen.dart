@@ -24,6 +24,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../customer_providers.dart';
 import '../domain/customer.dart';
 import '../domain/map_pin.dart';
+import '../pin_address.dart';
 import '../pin_correction.dart';
 
 /// Set or move a customer's pin (FR-CUS-008, FR-CUS-011), ride-app style:
@@ -54,16 +55,34 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
   Uint8List? _photo;
   bool _busy = false;
 
+  /// FR-M-161: the point whose address is asked for, once the pin has stood still for a moment (the server allows 30
+  /// lookups a minute, so a drag never asks for every frame).
+  final _addressAt = ValueNotifier<({double lat, double lng})?>(null);
+  Timer? _addressWait;
+
+  void _pinMoved() {
+    _addressWait?.cancel();
+    final p = _point.value ?? _start;
+    if (p == null) return;
+    _addressWait = Timer(const Duration(milliseconds: 800), () {
+      if (mounted) _addressAt.value = roundedPoint(p.latitude, p.longitude);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    _point.addListener(_pinMoved);
     unawaited(_locate());
   }
 
   @override
   void dispose() {
+    _addressWait?.cancel();
+    _point.removeListener(_pinMoved);
     _note.dispose();
     _point.dispose();
+    _addressAt.dispose();
     super.dispose();
   }
 
@@ -138,6 +157,8 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
 
     final old = c.hasPin ? LatLng(c.row.lat!, c.row.lng!) : null;
     final start = _start ??= old ?? (_phone != null ? LatLng(_phone!.lat, _phone!.lng) : null) ?? defaultMapCenter;
+    // FR-M-161: the starting point gets its address too, without waiting for the pin to move.
+    if (_addressAt.value == null && _addressWait == null) WidgetsBinding.instance.addPostFrameCallback((_) => _pinMoved());
     MapPinCheck checkAt(LatLng p) => checkMapPin(lat: p.latitude, lng: p.longitude, phone: _phone, customerHasUsablePin: c.pinUsable, policy: policy, canApprove: approver);
 
     return Scaffold(
@@ -239,6 +260,23 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                               // FR-M-143: with the phone fix's grade and ±m (never "±1 000 m" for an unknown accuracy).
                               : '${check.farFromPhone ? l.pinPhoneFar(f.distance(check.phoneDistanceM!)) : l.pinPhoneDistance(f.distance(check.phoneDistanceM!))} · ${fixQualityText(l, f, _phone!)}',
                           style: t.bodySmall!.copyWith(color: check.farFromPhone ? context.semanticColors.warning.fg : cs.onSurfaceVariant),
+                        ),
+                        // FR-M-161: the address the server suggests for this point (a suggestion; nothing is stored).
+                        ValueListenableBuilder(
+                          valueListenable: _addressAt,
+                          builder: (context, at, _) {
+                            if (at == null) return const SizedBox.shrink();
+                            final line = ref.watch(pinAddressProvider((lat: at.lat, lng: at.lng, lang: lang))).value;
+                            if (line == null) return const SizedBox.shrink();
+                            return Padding(
+                              padding: const EdgeInsets.only(top: Space.s4),
+                              child: Row(key: const Key('pin-address'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Icon(Icons.place_outlined, size: 18, color: cs.onSurfaceVariant),
+                                const SizedBox(width: Space.s4),
+                                Expanded(child: Text(l.pinAddressSuggestion(line), style: t.bodySmall!.copyWith(color: cs.onSurfaceVariant))),
+                              ]),
+                            );
+                          },
                         ),
                         const SizedBox(height: Space.s8),
                         if (check.outside)

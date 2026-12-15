@@ -124,6 +124,11 @@ class FieldApi {
         (d) => [for (final x in (((d as Json)['items'] as List?) ?? const [])) CollectionContact.fromJson(x as Json)],
       );
 
+  /// Contract 1.97.0 (FR-SET-006, FR-M-161): the address at a point, a suggestion only (customer.location.propose).
+  /// Online only; 404 on an older server.
+  Future<Json> reverseGeocode({required double lat, required double lng}) =>
+      _call(() => _dio.get<dynamic>('/geocode/reverse', queryParameters: {'lat': lat, 'lng': lng}), (d) => d as Json);
+
   Future<Json> mapsConfig() =>
       _call(() => _dio.get<dynamic>('/maps/config', queryParameters: {'client': 'app'}), (d) => d as Json);
 
