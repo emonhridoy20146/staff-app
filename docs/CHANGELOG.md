@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (UX audit item 17: dashboard figures open their list; FR-M-158)
+- On the office dashboard and hub, a figure with a list behind it is now a 48 dp button (with a chevron) that opens that list: on duty → live staff, present/late/absent/on leave → attendance, visits, promises due, pin approvals, the cash figures → cash, collected today → collections. Overdue has no list yet and stays as it was. Test: `admin_flow_test.dart`.
+
 ### Added (owner request 2026-12-14: an invoice's payments, date by date; FR-M-157; no contract or schema change)
 - On a customer's invoice the next installment to pay is marked "পরের কিস্তি", and under the installments a new part "এই চালানের টাকা" lists the ERP payments of that invoice (date, amount, receipt, who collected) with the installments the ERP put each on, then the field collections the ERP has not posted yet, apart and never added together. Where the ERP did not say which installments a payment went to, the row says so; the app never works it out. Tests: `test/features/invoice_payments_test.dart`.
 
