@@ -315,8 +315,8 @@ class _Headline extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       AdminStateLine(result: r!),
       KpiGrid(cells: [
-        KpiCell(label: l.adminCollectedToday, value: f.money(k.collectedToday.poisha), sub: l.adminPendingInErpAmount(f.money(k.pendingInField.poisha)), icon: Icons.payments_rounded),
-        KpiCell(label: l.adminOnDutyNow, value: f.num(k.onDutyNow), sub: l.adminAbsentLate(f.num(k.absent), f.num(k.late)), icon: Icons.badge_rounded),
+        KpiCell(route: '/admin/collections', label: l.adminCollectedToday, value: f.money(k.collectedToday.poisha), sub: l.adminPendingInErpAmount(f.money(k.pendingInField.poisha)), icon: Icons.payments_rounded),
+        KpiCell(route: '/admin/live', label: l.adminOnDutyNow, value: f.num(k.onDutyNow), sub: l.adminAbsentLate(f.num(k.absent), f.num(k.late)), icon: Icons.badge_rounded),
       ]),
     ]);
   }

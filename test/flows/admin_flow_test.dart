@@ -85,6 +85,16 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('FR-M-158 (UX audit item 17): a dashboard figure opens its list', (t) async {
+    final h = await open(t, '/admin/dashboard');
+    final tile = find.text('উপস্থিত');
+    await t.ensureVisible(tile);
+    await t.tap(tile);
+    await settle(t);
+    expect(h.read(routerProvider).routerDelegate.currentConfiguration.last.matchedLocation, '/admin/attendance');
+    await close(t, h);
+  });
+
   testWidgets('dashboard: money with pending in ERP, attendance, cash and the ERP line, as of the fetch', (t) async {
     final h = await open(t, '/admin/dashboard');
     expect(find.byKey(const Key('admin-money-card')), findsOneWidget);
