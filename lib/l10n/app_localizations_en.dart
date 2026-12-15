@@ -8992,4 +8992,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleNextDue => 'Next installment';
+
+  @override
+  String get adminNowTitle => 'Look at now';
+
+  @override
+  String adminNowChip(String name, String n) {
+    return '$name · $n';
+  }
 }

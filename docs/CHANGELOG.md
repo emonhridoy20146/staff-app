@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (UX audit item 18: "এখনই দেখুন" on the office hub; FR-M-159)
+- At the top of the office hub, the entries that have something waiting now (from the summary counts) are chips with their count, one tap to open; the tiles below are unchanged. No strip when nothing waits or an older server sends no summary. Test: `admin_summary_test.dart`.
+
 ### Added (owner request 2026-12-14: an invoice's payments, date by date; FR-M-157; no contract or schema change)
 - On a customer's invoice the next installment to pay is marked "পরের কিস্তি", and under the installments a new part "এই চালানের টাকা" lists the ERP payments of that invoice (date, amount, receipt, who collected) with the installments the ERP put each on, then the field collections the ERP has not posted yet, apart and never added together. Where the ERP did not say which installments a payment went to, the row says so; the app never works it out. Tests: `test/features/invoice_payments_test.dart`.
 

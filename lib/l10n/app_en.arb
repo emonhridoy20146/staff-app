@@ -4113,5 +4113,8 @@
   "invoiceInstallmentShare": "no. {seq} ({money})",
   "@invoiceInstallmentShare": {"placeholders": {"seq": {"type": "String"}, "money": {"type": "String"}}},
   "invoicePendingAllocation": "Which installments: known once posted in ERP",
-  "scheduleNextDue": "Next installment"
+  "scheduleNextDue": "Next installment",
+  "adminNowTitle": "Look at now",
+  "adminNowChip": "{name} · {n}",
+  "@adminNowChip": {"placeholders": {"name": {"type": "String"}, "n": {"type": "String"}}}
 }

@@ -127,6 +127,26 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('FR-M-159 (UX audit item 18): "এখনই দেখুন" lists what waits with its count and opens it', (t) async {
+    final h = await open(t, '/admin');
+    final strip = find.byKey(const Key('admin-now-strip'));
+    expect(strip, findsOneWidget);
+    expect(find.descendant(of: strip, matching: find.byKey(const Key('admin-now-approvals'))), findsOneWidget);
+    expect(find.descendant(of: strip, matching: find.textContaining('4')), findsWidgets);
+    expect(find.byKey(const Key('admin-now-staff')), findsNothing, reason: 'no count, no chip');
+    expect(find.byKey(const Key('admin-entry-approvals')), findsOneWidget, reason: 'the tiles below stay');
+    await t.tap(find.byKey(const Key('admin-now-approvals')));
+    await settle(t);
+    expect(h.read(routerProvider).routerDelegate.currentConfiguration.last.matchedLocation, '/admin/approvals');
+    await close(t, h);
+  });
+
+  testWidgets('FR-M-159: an older server (no summary): no strip', (t) async {
+    final h = await open(t, '/admin', before: (h) => h.api.admin.before163 = true);
+    expect(find.byKey(const Key('admin-now-strip')), findsNothing);
+    await close(t, h);
+  });
+
   testWidgets('an older server (no summary, no override log, no ETags): no counts, the log from the days', (t) async {
     final h = await open(t, '/admin', before: (h) {
       h.api.admin.before163 = true;

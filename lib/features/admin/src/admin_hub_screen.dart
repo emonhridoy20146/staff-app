@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/permissions/permission_service.dart';
@@ -271,6 +272,8 @@ class AdminHubScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: Space.cardGap),
                   child: InfoBanner(key: const Key('admin-offline'), icon: Icons.cloud_off_rounded, tone: BannerTone.warning, text: l.adminNoInternetBanner),
                 ),
+              // FR-M-159 (UX audit item 18): what waits now, with its count, one tap from the top.
+              if (summary != null) _NowStrip(entries: [for (final e in visible) if ((summary.countFor(e.id) ?? 0) > 0) e], count: summary.countFor),
               if (access.can(Perm.reportView)) const _Headline(),
               for (final s in AdminSection.values)
                 if (visible.any((e) => e.section == s)) ...[
@@ -316,5 +319,39 @@ class _Headline extends ConsumerWidget {
         KpiCell(label: l.adminOnDutyNow, value: f.num(k.onDutyNow), sub: l.adminAbsentLate(f.num(k.absent), f.num(k.late)), icon: Icons.badge_rounded),
       ]),
     ]);
+  }
+}
+
+/// "এখনই দেখুন": the hub entries that have something waiting, each a 48 dp chip with its count; nothing when nothing
+/// waits. The same entries and counts as the tiles below (which stay as they were).
+class _NowStrip extends ConsumerWidget {
+  const _NowStrip({required this.entries, required this.count});
+  final List<AdminEntry> entries;
+  final int? Function(String id) count;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (entries.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final f = ref.watch(fmtProvider);
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      key: const Key('admin-now-strip'),
+      padding: const EdgeInsets.only(bottom: Space.cardGap),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(header: true, child: Text(l.adminNowTitle, style: t.titleSmall)),
+        const SizedBox(height: Space.s8),
+        Wrap(spacing: Space.s8, runSpacing: Space.s8, children: [
+          for (final e in entries)
+            ActionChip(
+              key: Key('admin-now-${e.id}'),
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              avatar: Icon(e.icon, size: 18),
+              label: Text(l.adminNowChip(e.title(l), f.num(count(e.id) ?? 0))),
+              onPressed: () => context.push(e.route),
+            ),
+        ]),
+      ]),
+    );
   }
 }
