@@ -4116,5 +4116,13 @@
   "scheduleNextDue": "Next installment",
   "adminNowTitle": "Look at now",
   "adminNowChip": "{name} · {n}",
-  "@adminNowChip": {"placeholders": {"name": {"type": "String"}, "n": {"type": "String"}}}
+  "@adminNowChip": {"placeholders": {"name": {"type": "String"}, "n": {"type": "String"}}},
+  "teamTodayTitle": "Team today",
+  "teamTodayAll": "Everyone",
+  "teamTodayVisits": "{n} visits",
+  "@teamTodayVisits": {"placeholders": {"n": {"type": "String"}}},
+  "teamTodayPosted": "Posted {money}",
+  "@teamTodayPosted": {"placeholders": {"money": {"type": "String"}}},
+  "teamTodayPending": "Pending {money}",
+  "@teamTodayPending": {"placeholders": {"money": {"type": "String"}}}
 }

@@ -8994,6 +8994,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleNextDue => 'Next installment';
 
   @override
+  String get teamTodayTitle => 'Team today';
+
+  @override
+  String get teamTodayAll => 'Everyone';
+
+  @override
+  String teamTodayVisits(String n) {
+    return '$n visits';
+  }
+
+  @override
+  String teamTodayPosted(String money) {
+    return 'Posted $money';
+  }
+
+  @override
+  String teamTodayPending(String money) {
+    return 'Pending $money';
+  }
+
+  @override
   String get adminNowTitle => 'Look at now';
 
   @override

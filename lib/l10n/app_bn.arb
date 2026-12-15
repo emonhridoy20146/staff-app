@@ -2804,5 +2804,13 @@
   "scheduleNextDue": "পরের কিস্তি",
   "adminNowTitle": "এখনই দেখুন",
   "adminNowChip": "{name} · {n}",
-  "@adminNowChip": {"placeholders": {"name": {"type": "String"}, "n": {"type": "String"}}}
+  "@adminNowChip": {"placeholders": {"name": {"type": "String"}, "n": {"type": "String"}}},
+  "teamTodayTitle": "দল আজ",
+  "teamTodayAll": "সবাই",
+  "teamTodayVisits": "{n}টি ভিজিট",
+  "@teamTodayVisits": {"placeholders": {"n": {"type": "String"}}},
+  "teamTodayPosted": "ERP তে জমা {money}",
+  "@teamTodayPosted": {"placeholders": {"money": {"type": "String"}}},
+  "teamTodayPending": "ERP তে বাকি {money}",
+  "@teamTodayPending": {"placeholders": {"money": {"type": "String"}}}
 }
