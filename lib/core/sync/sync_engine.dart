@@ -226,15 +226,33 @@ class SyncEngine {
           // "waiting to upload" while the phone only said "syncing"). Nothing in the outbox → no request.
           if (await _hasDuePending()) {
             _emit(_current.copyWith(phase: SyncPhase.pushing));
-            await pushAll();
+            try {
+              await pushAll();
+            } on ApiException catch (e) {
+              // FR-M-163: kept with its backoff; a refused queue never holds back the download.
+              if (e.isOffline) rethrow;
+            }
           }
           await bootstrap();
         }
         _emit(_current.copyWith(phase: SyncPhase.pushing));
-        await pushAll();
+        // FR-M-163 (production bug 2026-12-16): a push error used to end the run before the pull, so a phone whose
+        // queue the server kept refusing as a whole never pulled again (Home refresh stayed old; the customer page,
+        // its own request, was fresh). The queue keeps its items with their backoff; the pull runs anyway and the
+        // push error is reported after it. No connection at all ends the run as before.
+        ApiException? pushError;
+        try {
+          await pushAll();
+        } on ApiException catch (e) {
+          if (e.isOffline) rethrow;
+          pushError = e;
+        }
         _emit(_current.copyWith(phase: SyncPhase.pulling));
         await pullAll();
         if (_disposed) return;
+        await _retrySkipped();
+        if (_disposed) return;
+        if (pushError != null) throw pushError;
         final now = _clock.nowUtc();
         await _updateMeta(SyncMetaCompanion(lastSuccessAt: Value(now), lastError: const Value(null)));
         _emit(_current.copyWith(phase: SyncPhase.idle, online: true, lastSuccessAt: now, clearError: true));
@@ -737,10 +755,13 @@ class SyncEngine {
   /// held only customers that changed later (an assignment, a pin). A phone without this mark takes one fresh
   /// snapshot; bootstrap only upserts, so the outbox and everything unsynced stay as they are.
   static const _snapshotKey = 'sync.snapshotFormat';
-  static const _snapshotFormat = '"2"';
+  // "3" (FR-M-163, 2026-12-16): one full snapshot after this update, so phones whose pull stalled behind a refused
+  // push or skipped a row get every customer as the server has it now. Upserts only: the outbox stays.
+  static const _snapshotFormat = '"3"';
 
   Future<void> _applyPage(SyncPullResponse page, {bool bootstrap = false}) async {
     if (page.serverTime != null) _clock.syncWithServer(page.serverTime!);
+    final skipped = <String>[];
     await _db.transaction(() async {
       for (final c in page.changes) {
         final h = _handlers.pullFor(c.entity);
@@ -755,9 +776,14 @@ class SyncEngine {
           }
         } catch (e) {
           skippedRecords++;
+          skipped.add('${c.entity}:${c.id}');
           debugPrint('sync: skipped ${c.entity} ${c.id}: $e');
         }
       }
+      // FR-M-163: the cursor moves past a record the phone could not store, so it was never sent again and stayed
+      // old until someone opened it. It is remembered (with the cursor, in the same transaction) and fetched again
+      // on its own after the pull ([_retrySkipped]).
+      if (skipped.isNotEmpty) await _rememberSkipped(skipped);
       await _updateMeta(
         SyncMetaCompanion(
           pullCursor: Value(page.nextCursor.isEmpty ? null : page.nextCursor),
@@ -790,6 +816,52 @@ class SyncEngine {
 
   /// Server records skipped because the phone could not store them (see [_applyPage]).
   int skippedRecords = 0;
+
+  static const skippedKey = 'sync.skippedRecords';
+
+  /// FR-M-163: records the pull could not store, `entity:id`, oldest first (at most 500 kept).
+  Future<List<String>> skippedNow() async {
+    final v = await _db.kvGet(skippedKey);
+    return v == null ? <String>[] : (jsonDecode(v) as List).cast<String>();
+  }
+
+  Stream<int> watchSkippedCount() => _db.kvWatch(skippedKey).map((v) => v == null ? 0 : (jsonDecode(v) as List).length);
+
+  Future<void> _rememberSkipped(List<String> keys) async {
+    final all = {...await skippedNow(), ...keys}.toList();
+    await _db.kvSet(skippedKey, jsonEncode(all.length > 500 ? all.sublist(all.length - 500) : all));
+  }
+
+  /// FR-M-163: a customer the pull skipped is read on its own (`GET /customers/{id}`, the customer page's request)
+  /// and stored through the same handler; stored or gone (404) it leaves the list. Other entities stay listed (the
+  /// sync centre shows the count) until a later change of theirs is stored. At most 50 a run; a failure keeps it.
+  Future<void> _retrySkipped() async {
+    final keys = await skippedNow();
+    if (keys.isEmpty) return;
+    final done = <String>{};
+    final h = _handlers.pullFor('customer');
+    var tried = 0;
+    for (final k in keys) {
+      if (_disposed || tried >= 50) break;
+      final i = k.indexOf(':');
+      if (i < 0 || h == null || k.substring(0, i) != 'customer') continue;
+      final id = k.substring(i + 1);
+      tried++;
+      try {
+        final d = await _api.customer(id);
+        await _db.transaction(() => h.upsert(_db, id, d));
+        done.add(k);
+      } on ApiException catch (e) {
+        if (e.statusCode == 404 || e.statusCode == 403) done.add(k);
+        if (e.isOffline) break;
+      } catch (e) {
+        debugPrint('sync: still cannot store $k: $e');
+      }
+    }
+    if (done.isEmpty) return;
+    final left = [for (final k in await skippedNow()) if (!done.contains(k)) k];
+    await _db.kvSet(skippedKey, jsonEncode(left));
+  }
 
   /// [SyncStatus.lastErrorCode] of a run that failed on the phone itself, not on the API.
   static const clientErrorCode = 'APP_ERROR';

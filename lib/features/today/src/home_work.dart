@@ -68,7 +68,7 @@ HomeWork homeWorkOf(List<Customer> inView, String today, {required String? scope
   int nearest(Customer a, Customer b) {
     final d = (a.distanceM ?? 1 << 30).compareTo(b.distanceM ?? 1 << 30);
     if (d != 0) return d;
-    final o = b.row.daysOverdue.compareTo(a.row.daysOverdue);
+    final o = b.daysOverdueOn(today).compareTo(a.daysOverdueOn(today));
     return o != 0 ? o : a.row.nameBn.compareTo(b.row.nameBn);
   }
 

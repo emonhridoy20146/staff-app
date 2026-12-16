@@ -88,6 +88,26 @@ void main() {
     await h.dispose();
   });
 
+  test('FR-M-163: a phone on snapshot format "2" takes one full snapshot after the update, even with a refused queue', () async {
+    final h = Harness();
+    await h.signIn();
+    final db = h.read(databaseProvider);
+    final good = await (db.select(db.customers)..where((t) => t.serverId.equals('c-1005'))).getSingle();
+    // Left by a stalled pull: an old figure the change feed will not send again, and a queue the server refuses.
+    await (db.update(db.customers)..where((t) => t.serverId.equals('c-1005'))).write(const CustomersCompanion(totalOutstandingPoisha: Value(1), dueToday: Value(false)));
+    await db.kvSet('sync.snapshotFormat', '"2"');
+    await db.into(db.outbox).insert(OutboxCompanion.insert(mutationId: 'm-held', entity: 'note', op: 'create', payloadJson: '{}', createdAt: DateTime.utc(2026, 11, 19)));
+    h.api.pushFailsWith = 500;
+    await h.read(syncEngineProvider).kick();
+    final now = await (db.select(db.customers)..where((t) => t.serverId.equals('c-1005'))).getSingle();
+    expect(now.totalOutstandingPoisha, good.totalOutstandingPoisha, reason: 'as the server has it now');
+    expect(now.dueToday, good.dueToday);
+    expect(await db.kvGet('sync.snapshotFormat'), '"3"');
+    final held = await (db.select(db.outbox)..where((t) => t.mutationId.equals('m-held'))).getSingle();
+    expect(held.state, 'pending', reason: 'the unsent item stays');
+    await h.dispose();
+  });
+
   test('the outbox goes up even when a fresh snapshot fails on its first page (owner report 2026-12-03)', () async {
     final h = Harness(extra: [snapshotRetryDelaysProvider.overrideWithValue(const [Duration.zero, Duration.zero, Duration.zero])]);
     await h.signIn();
