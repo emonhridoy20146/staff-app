@@ -48,7 +48,7 @@ class CustomerWorkRow extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final sc = context.statusColors;
     final where = [?customer.branchName(lang), ...customer.invoiceNos];
-    final days = customer.row.daysOverdue;
+    final days = customer.daysOverdueOn(ref.watch(todayProvider));
     final cycle = customer.promiseCycle;
     final promisedBy = customer.row.openPromiseDate == null && cycle.latest == null
         ? null
