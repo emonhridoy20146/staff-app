@@ -8871,4 +8871,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get scheduleNextDue => 'পরের কিস্তি';
+
+  @override
+  String get adminNowTitle => 'এখনই দেখুন';
+
+  @override
+  String adminNowChip(String name, String n) {
+    return '$name · $n';
+  }
 }

@@ -15383,6 +15383,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next installment'**
   String get scheduleNextDue;
+
+  /// No description provided for @adminNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at now'**
+  String get adminNowTitle;
+
+  /// No description provided for @adminNowChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {n}'**
+  String adminNowChip(String name, String n);
 }
 
 class _AppLocalizationsDelegate
