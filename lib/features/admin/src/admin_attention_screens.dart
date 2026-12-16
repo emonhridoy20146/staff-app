@@ -78,7 +78,11 @@ class _AdminInboxScreenState extends ConsumerState<AdminInboxScreen> {
 
 /// "Karim · BRL01 — Rahim (C-1042), ৳2,000 due 20 Nov, broke 3 times": the context of an item in one line.
 String inboxContextLine(AppLocalizations l, Fmt f, StaffLabeler who, InboxRow r) => [
-      if (r.staffId != null || r.staffName != null) who(r.staffId, r.staffName, code: r.staffBranchCode),
+      // FR-M-164 (contract 1.106.0): a promise item says who recorded it, and who follows it up when that is someone
+      // else; older items have only the staff member.
+      if (r.hasMaker) l.adminPromiseMadeBy(who(r.makerId, r.makerName, code: r.makerBranchCode)),
+      if (r.followUpByOther) l.adminPromiseFollowUpBy(who(r.staffId, r.staffName, code: r.staffBranchCode))
+      else if (!r.hasMaker && (r.staffId != null || r.staffName != null)) who(r.staffId, r.staffName, code: r.staffBranchCode),
       ?r.customer,
       if (r.amountPoisha != null && r.date != null)
         l.adminInboxDue(f.money(r.amountPoisha!), f.date(r.date!))
@@ -171,7 +175,9 @@ class InboxSheet extends ConsumerWidget {
           AppCard(
             child: Column(children: [
               KeyValueRow(label: l.adminSeverity, value: Text(severityLabel(l, r.severity), style: TextStyle(color: inboxColor(context, r)))),
-              if (r.staffId != null || r.staffName != null) KeyValueRow(label: l.adminStaffTitle, value: Text(who(r.staffId, r.staffName, code: r.staffBranchCode))),
+              if (r.hasMaker) KeyValueRow(key: const Key('admin-inbox-maker'), label: l.adminPromiseMakerLabel, value: Text(who(r.makerId, r.makerName, code: r.makerBranchCode))),
+              if (r.staffId != null || r.staffName != null)
+                KeyValueRow(label: r.hasMaker ? l.adminPromiseFollowUpLabel : l.adminStaffTitle, value: Text(who(r.staffId, r.staffName, code: r.staffBranchCode))),
               if (r.customer != null) KeyValueRow(label: l.adminCustomer, value: Text(r.customer!)),
               if (r.amountPoisha != null) KeyValueRow(label: l.adminPromisedAmount, value: Text(f.money(r.amountPoisha!))),
               if (r.date != null) KeyValueRow(label: l.adminPromisedDate, value: Text(f.date(r.date!, withYear: true))),
@@ -300,7 +306,9 @@ class _TodayPromises extends ConsumerWidget {
       title: Text(p.customerName),
       subtitle: Text(
         [
-          who(p.ownerId, p.byName, code: p.ownerBranchCode),
+          // FR-M-164 (owner report 2026-12-16): who made it. It used to label the assignee's id with the maker's name,
+          // and the staff directory's name for that id won, so an office promise read as the assignee's.
+          if (p.makerId != null || p.byName.isNotEmpty) l.adminPromiseMadeBy(p.makerId != null ? who(p.makerId, p.byName, code: p.makerBranchCode) : p.byName),
           f.date(p.promisedDate),
           if (p.paidPoisha > 0) l.adminPaidTowards(f.money(p.paidPoisha)),
           if (p.attempt > 1) l.adminAttempt(f.num(p.attempt)),

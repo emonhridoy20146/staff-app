@@ -303,7 +303,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get primerNotificationsBody =>
-      'promise-এর রিমাইন্ডার ও ম্যানেজারের বার্তার জন্য।';
+      'Promise-এর রিমাইন্ডার ও ম্যানেজারের বার্তার জন্য।';
 
   @override
   String get primerBattery => 'ব্যাটারি অপটিমাইজেশন';
@@ -2313,8 +2313,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get leaderNotRanked => 'র‍্যাঙ্কে নেই (হাজিরা কম)';
 
   @override
-  String get leaderNotRankedMe =>
-      'এই সময়ে আপনার হাজিরা কম, তাই র‍্যাঙ্ক নেই';
+  String get leaderNotRankedMe => 'এই সময়ে আপনার হাজিরা কম, তাই র‍্যাঙ্ক নেই';
 
   @override
   String get leaderFootnote =>
@@ -8744,7 +8743,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get locationGateStepPrecise => 'সঠিক লোকেশন (Precise) চালু করুন';
 
   @override
-  String get locationGateStepPreciseHint => 'এখন ফোন শুধু আনুমানিক লোকেশন দিচ্ছে, তাই আপনার অবস্থান কয়েক কিলোমিটার ভুল হতে পারে। বোতাম চাপুন এবং "সঠিক" (Precise) বেছে নিন। সেটিংস খুললে: অনুমতি → লোকেশন → "সঠিক লোকেশন ব্যবহার করুন" চালু করুন, তারপর অ্যাপে ফিরে আসুন।';
+  String get locationGateStepPreciseHint =>
+      'এখন ফোন শুধু আনুমানিক লোকেশন দিচ্ছে, তাই আপনার অবস্থান কয়েক কিলোমিটার ভুল হতে পারে। বোতাম চাপুন এবং \"সঠিক\" (Precise) বেছে নিন। সেটিংস খুললে: অনুমতি → লোকেশন → \"সঠিক লোকেশন ব্যবহার করুন\" চালু করুন, তারপর অ্যাপে ফিরে আসুন।';
 
   @override
   String get locationGateAllowPrecise => 'সঠিক লোকেশন চালু করুন';
@@ -8769,13 +8769,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeNextCustomer => 'পরের গ্রাহক (সবচেয়ে কাছে)';
 
   @override
-  String get syncConflictHintManagerReview => 'ম্যানেজার গ্রাহকের সাথে যাচাই করে সিদ্ধান্ত নেবেন।';
+  String trackBufStatesSetAside(String n) {
+    return 'আজ সার্ভার $nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে';
+  }
 
   @override
-  String get syncConflictHintOfficeFix => 'ইআরপির দিকে একটি সমস্যা আছে; অফিস ঠিক করবে।';
+  String get syncConflictHintManagerReview =>
+      'ম্যানেজার গ্রাহকের সাথে যাচাই করে সিদ্ধান্ত নেবেন।';
 
   @override
-  String get syncConflictHintSentForApproval => 'আপনার পরিবর্তন ম্যানেজারের অনুমোদনের অপেক্ষায়।';
+  String get syncConflictHintOfficeFix =>
+      'ইআরপির দিকে একটি সমস্যা আছে; অফিস ঠিক করবে।';
+
+  @override
+  String get syncConflictHintSentForApproval =>
+      'আপনার পরিবর্তন ম্যানেজারের অনুমোদনের অপেক্ষায়।';
 
   @override
   String get syncConflictKeepReceipt => 'রসিদ রেখে দিন। আবার টাকা নেবেন না।';
@@ -8783,11 +8791,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String syncConflictNotifiedAt(String time) {
     return 'অফিসকে জানানো হয়েছে: $time';
-  }
-
-  @override
-  String trackBufStatesSetAside(String n) {
-    return 'আজ সার্ভার $nটি অবস্থার খবর (GPS, অনুমতি) নেয়নি — সেগুলো ফোনে আলাদা করে রাখা আছে';
   }
 
   @override
@@ -8867,10 +8870,19 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get invoicePendingAllocation => 'কোন কিস্তিতে যাবে, ERP তে উঠলে জানা যাবে';
+  String get invoicePendingAllocation =>
+      'কোন কিস্তিতে যাবে, ERP তে উঠলে জানা যাবে';
 
   @override
   String get scheduleNextDue => 'পরের কিস্তি';
+
+  @override
+  String get adminNowTitle => 'এখনই দেখুন';
+
+  @override
+  String adminNowChip(String name, String n) {
+    return '$name · $n';
+  }
 
   @override
   String get teamTodayTitle => 'দল আজ';
@@ -8894,15 +8906,23 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get adminNowTitle => 'এখনই দেখুন';
-
-  @override
-  String adminNowChip(String name, String n) {
-    return '$name · $n';
-  }
-
-  @override
   String pinAddressSuggestion(String line) {
     return 'এখানকার ঠিকানা (প্রস্তাব): $line';
   }
+
+  @override
+  String adminPromiseMadeBy(String name) {
+    return 'Promise করেছেন $name';
+  }
+
+  @override
+  String adminPromiseFollowUpBy(String name) {
+    return 'দেখবেন $name';
+  }
+
+  @override
+  String get adminPromiseMakerLabel => 'Promise করেছেন';
+
+  @override
+  String get adminPromiseFollowUpLabel => 'যিনি দেখবেন';
 }

@@ -8865,7 +8865,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationGateStepPrecise => 'Turn on precise location';
 
   @override
-  String get locationGateStepPreciseHint => 'The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose "Precise". If settings open: Permissions → Location → turn on "Use precise location", then come back to the app.';
+  String get locationGateStepPreciseHint =>
+      'The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose \"Precise\". If settings open: Permissions → Location → turn on \"Use precise location\", then come back to the app.';
 
   @override
   String get locationGateAllowPrecise => 'Turn on precise location';
@@ -8890,25 +8891,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNextCustomer => 'Next customer (nearest)';
 
   @override
-  String get syncConflictHintManagerReview => 'Your manager will decide after checking with the customer.';
+  String trackBufStatesSetAside(String n) {
+    return 'Today the server refused $n status reports (GPS, permission) — they are kept aside on the phone';
+  }
 
   @override
-  String get syncConflictHintOfficeFix => 'There is a problem on the ERP side; the office will fix it.';
+  String get syncConflictHintManagerReview =>
+      'Your manager will decide after checking with the customer.';
 
   @override
-  String get syncConflictHintSentForApproval => 'Your change is waiting for a manager to approve it.';
+  String get syncConflictHintOfficeFix =>
+      'There is a problem on the ERP side; the office will fix it.';
 
   @override
-  String get syncConflictKeepReceipt => 'Keep the receipt. Do not collect this money again.';
+  String get syncConflictHintSentForApproval =>
+      'Your change is waiting for a manager to approve it.';
+
+  @override
+  String get syncConflictKeepReceipt =>
+      'Keep the receipt. Do not collect this money again.';
 
   @override
   String syncConflictNotifiedAt(String time) {
     return 'Office alerted: $time';
-  }
-
-  @override
-  String trackBufStatesSetAside(String n) {
-    return 'Today the server refused $n status reports (GPS, permission) — they are kept aside on the phone';
   }
 
   @override
@@ -8975,7 +8980,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoicePaymentReversed => 'reversed in ERP';
 
   @override
-  String get invoicePaymentNoAllocation => 'The ERP did not say which installments';
+  String get invoicePaymentNoAllocation =>
+      'The ERP did not say which installments';
 
   @override
   String invoicePaymentWentTo(String lines) {
@@ -8988,10 +8994,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get invoicePendingAllocation => 'Which installments: known once posted in ERP';
+  String get invoicePendingAllocation =>
+      'Which installments: known once posted in ERP';
 
   @override
   String get scheduleNextDue => 'Next installment';
+
+  @override
+  String get adminNowTitle => 'Look at now';
+
+  @override
+  String adminNowChip(String name, String n) {
+    return '$name · $n';
+  }
 
   @override
   String get teamTodayTitle => 'Team today';
@@ -9015,15 +9030,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminNowTitle => 'Look at now';
-
-  @override
-  String adminNowChip(String name, String n) {
-    return '$name · $n';
-  }
-
-  @override
   String pinAddressSuggestion(String line) {
     return 'Address here (suggested): $line';
   }
+
+  @override
+  String adminPromiseMadeBy(String name) {
+    return 'Promised by $name';
+  }
+
+  @override
+  String adminPromiseFollowUpBy(String name) {
+    return 'Follow-up: $name';
+  }
+
+  @override
+  String get adminPromiseMakerLabel => 'Promised by';
+
+  @override
+  String get adminPromiseFollowUpLabel => 'Follows up';
 }

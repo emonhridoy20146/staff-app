@@ -26,6 +26,16 @@ void main() {
       expect((bare.title, bare.hasContext), ('x.y', false));
     });
 
+    test('FR-M-164: the maker (1.106.0) and whether someone else follows up', () {
+      Map<String, dynamic> item(Map<String, dynamic> ctx) => {'id': '1', 'type': 'promise.broken', 'severity': 'high', 'context': ctx};
+      final other = InboxRow.fromJson(item({'staff': {'id': 'u1', 'name': {'en': 'Karim'}}, 'maker': {'id': 'o1', 'name': {'en': 'Rina'}, 'branchCode': 'B-01'}}), 'en');
+      expect((other.makerId, other.makerName, other.makerBranchCode, other.hasMaker, other.followUpByOther), ('o1', 'Rina', 'B-01', true, true));
+      final same = InboxRow.fromJson(item({'staff': {'id': 'u1', 'name': {'en': 'Karim'}}, 'maker': {'id': 'u1', 'name': {'en': 'Karim'}}}), 'en');
+      expect((same.hasMaker, same.followUpByOther), (true, false), reason: 'one person: shown once, as the maker');
+      final old = InboxRow.fromJson(item({'staff': {'id': 'u1', 'name': {'en': 'Karim'}}}), 'en');
+      expect((old.hasMaker, old.followUpByOther), (false, false), reason: 'raised before 1.106.0: the staff member as before');
+    });
+
     test('snooze: an hour on; tomorrow or in three days at 09:00 Dhaka (03:00 UTC), month ends included', () {
       final now = DateTime.utc(2026, 11, 30, 17, 30); // 23:30 Dhaka on 30 Nov
       expect(snoozeUntil(SnoozeFor.hour, now, '2026-11-30'), DateTime.utc(2026, 11, 30, 18, 30));
@@ -78,7 +88,9 @@ void main() {
     expect(find.text('কথা রাখেননি'), findsOneWidget);
     expect(find.text('collection.conflict'), findsNothing);
     final line = t.widget<Text>(find.byKey(const Key('admin-inbox-context-ib-3'))).data!;
-    expect(line, 'সজীব আহমেদ · BRL01 · হাসান আলী (C-1006) · ৳3,000, 12 নভেম্বর এ দেওয়ার কথা · 3 বার কথা রাখেননি');
+    // FR-M-164 (contract 1.106.0): who recorded the promise, then who follows it up (the assignee, someone else).
+    expect(line, 'Promise করেছেন রিনা অফিস · BRL01 · দেখবেন সজীব আহমেদ · BRL01 · হাসান আলী (C-1006) · ৳3,000, 12 নভেম্বর এ দেওয়ার কথা · 3 বার কথা রাখেননি');
+    // An item without a maker (raised before 1.106.0, or not a promise) shows the staff member as before.
     expect(t.widget<Text>(find.byKey(const Key('admin-inbox-context-ib-2'))).data, 'মিতু আক্তার · BRL01');
     await close(t, h);
   });
@@ -89,6 +101,8 @@ void main() {
     await settle(t, rounds: 4);
     expect(find.byKey(const Key('admin-inbox-sheet-ib-3')), findsOneWidget);
     expect(find.text('3 বার কথা রাখেননি'), findsWidgets);
+    expect(find.descendant(of: find.byKey(const Key('admin-inbox-maker')), matching: find.text('রিনা অফিস · BRL01')), findsOneWidget);
+    expect(find.text('যিনি দেখবেন'), findsOneWidget);
     await t.tap(find.byKey(const Key('admin-inbox-open-staff')));
     await settle(t);
     expect(h.read(routerProvider).state.uri.path, '/admin/staff/u-fs-021');

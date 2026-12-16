@@ -205,6 +205,19 @@ void main() {
     await close(t, h);
   });
 
+  testWidgets('FR-M-164: a promise says who made it (office or staff), not whose customer it is', (t) async {
+    final h = await open(t, '/admin/promises');
+    final tile = find.byKey(const Key('admin-promise-pr-d2'));
+    await t.ensureVisible(tile);
+    expect(find.descendant(of: tile, matching: find.textContaining('Promise করেছেন রিনা অফিস')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.textContaining('সজীব')), findsNothing, reason: 'the assignee did not make it');
+    expect(find.descendant(of: tile, matching: find.text('রহিম উদ্দিন')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('৳1,500')), findsOneWidget);
+    // A staff-made one (no maker object, an older server): the name sent still says who.
+    expect(find.descendant(of: find.byKey(const Key('admin-promise-pr-d1')), matching: find.textContaining('Promise করেছেন মিতু আক্তার')), findsOneWidget);
+    await close(t, h);
+  });
+
   testWidgets('lookup: two letters, then customers and staff; a staff hit opens the staff page', (t) async {
     final h = await open(t, '/admin/lookup');
     await t.enterText(find.byKey(const Key('admin-lookup-field')), 'স');

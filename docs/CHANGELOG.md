@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-16: the office could not see who made a promise; FR-M-164)
+- **Contract 1.106.0 pinned.** On the needs-attention inbox a broken promise now says who recorded it ("Promise করেছেন …", the new `context.maker`) and, when that is someone else, who follows it up ("দেখবেন …", the assignee in `context.staff`); the item's sheet has both rows. Items raised before 1.106.0 show the staff member as before.
+- The office promise list now says "Promise করেছেন …" with the name (and branch) of whoever made it, staff or office. Before, a promise made by the office or a colleague showed the customer's assignee.
 ### Fixed (production bug 2026-12-16: Home refresh could stay old on some phones; FR-M-163)
 - A sync run sent the queue first and stopped at the first push error, so a phone whose queue the server kept refusing never pulled again: Home pull-to-refresh "ran" and nothing changed, while the customer page (its own request) was fresh. The pull now runs anyway; the queue keeps its items and the error still shows.
 - A record the phone could not store was skipped and the pull moved on, so it stayed old until opened. It is now remembered, and a customer among them is fetched on its own after the pull.

@@ -149,14 +149,22 @@ class DepositRow {
 
 /// A promise in the office list (`PromiseListItem`, promise.view).
 class PromiseRow {
-  const PromiseRow({required this.id, required this.customerId, required this.customerName, required this.byName, this.ownerId, this.ownerBranchCode, this.breakCount, required this.promisedDate, required this.amountPoisha, required this.paidPoisha, required this.status, this.attempt = 1});
+  const PromiseRow({required this.id, required this.customerId, required this.customerName, required this.byName, this.ownerId, this.ownerBranchCode, this.makerId, this.makerBranchCode, this.breakCount, required this.promisedDate, required this.amountPoisha, required this.paidPoisha, required this.status, this.attempt = 1});
   factory PromiseRow.fromJson(Json j, String lang) {
     final c = _obj(j['customer']);
     return PromiseRow(
       id: _str(j['id']),
       customerId: _str(c['id']).isNotEmpty ? _str(c['id']) : _str(j['customerId']),
       customerName: i18n(c['name'], lang),
-      byName: _str(j['createdByName']).isNotEmpty ? _str(j['createdByName']) : i18n(_obj(j['owner'])['name'], lang),
+      // FR-M-164: who made the promise (contract 1.64.0 `maker`, else `createdBy` / `createdByName`), staff or office;
+      // the owner (the customer's assignee) only when the server says nothing about the maker.
+      byName: _str(_obj(j['maker'])['name']).isNotEmpty
+          ? _str(_obj(j['maker'])['name'])
+          : _str(j['createdByName']).isNotEmpty
+              ? _str(j['createdByName'])
+              : i18n(_obj(j['owner'])['name'], lang),
+      makerId: (_obj(j['maker'])['id'] as String?) ?? j['createdBy'] as String?,
+      makerBranchCode: _obj(j['maker'])['branchCode'] as String?,
       ownerId: (_obj(j['owner'])['id'] as String?) ?? j['createdBy'] as String?,
       ownerBranchCode: _obj(j['owner'])['branchCode'] as String?,
       breakCount: _intOrNull(c['breakCount']),
@@ -173,6 +181,10 @@ class PromiseRow {
   final String byName;
   final String? ownerId;
   final String? ownerBranchCode;
+
+  /// FR-M-164: who made the promise; null from a server that does not say (then [byName] is all there is).
+  final String? makerId;
+  final String? makerBranchCode;
 
   /// The customer's broken or partly kept promises so far (1.62.0).
   final int? breakCount;
@@ -197,6 +209,9 @@ class InboxRow {
     this.staffId,
     this.staffName,
     this.staffBranchCode,
+    this.makerId,
+    this.makerName,
+    this.makerBranchCode,
     this.customerId,
     this.customerName,
     this.customerCode,
@@ -209,6 +224,7 @@ class InboxRow {
   factory InboxRow.fromJson(Json j, String lang) {
     final c = _obj(j['context']);
     final staff = _obj(c['staff']);
+    final maker = _obj(c['maker']);
     final customer = _obj(c['customer']);
     String? opt(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
     return InboxRow(
@@ -223,6 +239,9 @@ class InboxRow {
       staffId: opt(staff['id']),
       staffName: opt(i18n(staff['name'], lang)),
       staffBranchCode: opt(staff['branchCode']),
+      makerId: opt(maker['id']),
+      makerName: opt(i18n(maker['name'], lang)),
+      makerBranchCode: opt(maker['branchCode']),
       customerId: opt(customer['id']),
       customerName: opt(i18n(customer['name'], lang)),
       customerCode: opt(customer['code']),
@@ -252,6 +271,16 @@ class InboxRow {
   final String? staffId;
   final String? staffName;
   final String? staffBranchCode;
+
+  /// 1.106.0 (FR-M-164): promise.broken: who recorded the promise; [staffId] is who follows it up (the assignee).
+  /// Items raised before 1.106.0 have none.
+  final String? makerId;
+  final String? makerName;
+  final String? makerBranchCode;
+  bool get hasMaker => makerId != null || makerName != null;
+
+  /// The assignee is someone else than the maker (then both are shown).
+  bool get followUpByOther => hasMaker && (staffId != null || staffName != null) && (makerId == null || staffId == null || makerId != staffId);
   final String? customerId;
   final String? customerName;
   final String? customerCode;
