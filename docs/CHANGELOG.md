@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (production bug 2026-12-16: Home refresh could stay old on some phones; FR-M-163)
+- A sync run sent the queue first and stopped at the first push error, so a phone whose queue the server kept refusing never pulled again: Home pull-to-refresh "ran" and nothing changed, while the customer page (its own request) was fresh. The pull now runs anyway; the queue keeps its items and the error still shows.
+- A record the phone could not store was skipped and the pull moved on, so it stayed old until opened. It is now remembered, and a customer among them is fetched on its own after the pull.
+- After this update each phone takes one full snapshot (upserts only; nothing unsynced is touched), so phones that fell behind catch up without signing in again.
+
 ### Fixed (production bug 2026-12-16: due-today customers missing until opened; FR-M-162)
 - Different phones showed different "due today" counts, and pull-to-refresh did not bring the missing customers; opening the customer did. The phone took "due today" from the server's badge as it was when the customer row was last pulled, and the delta pull only re-sends rows that changed, so a customer whose installment became due because the date moved on kept yesterday's badge (and one due yesterday stayed "due today"). Due today and overdue now follow the row's next due date and today's Dhaka date on Home, the customer list filters, badges, map pins and the overdue days shown. No data is removed; no schema or contract change.
 

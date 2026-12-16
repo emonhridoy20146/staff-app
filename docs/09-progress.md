@@ -66,6 +66,7 @@ Phases match `field-api/docs/09-progress.md`. Start each phase against the Prism
 | Office hub "এখনই দেখুন" strip with counts (FR-M-159) | ✅ 2026-12-15 flow tests |
 | Pin screen: suggested address line (FR-M-161) | ✅ 2026-12-15 flow tests |
 | Due today / overdue by next due date and today, not a stale pull badge (FR-M-162) | ✅ 2026-12-16 unit + Home flow test (pull-to-refresh next morning); ☐ field-api: re-send rows whose due status changes at midnight |
+| Pull runs despite a refused push; skipped records fetched again; one fresh snapshot after the update (FR-M-163) | ✅ 2026-12-16 flow + bootstrap tests |
 | Dashboard figures open their list (FR-M-158) | ✅ 2026-12-15 flow test |
 | Cash in hand: own customer names and whole receipt numbers (FR-M-149) | ✅ 2026-12-14 flow test |
 | Bangla times without AM/PM (সকাল/দুপুর/বিকেল/সন্ধ্যা/রাত); server phones in the chosen digits (FR-M-150) | ✅ 2026-12-14 unit + flow tests; ☐ screenshot goldens regenerate in CI |
