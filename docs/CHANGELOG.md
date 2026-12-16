@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (owner report 2026-12-16: the office could not see who made a promise; FR-M-164)
+- The office promise list now says "Promise করেছেন …" with the name (and branch) of whoever made it, staff or office. Before, a promise made by the office or a colleague showed the customer's assignee.
+
 ### Added (UX audit item 16: "দল আজ" on a manager's Home; FR-M-160)
 - A holder of report.view sees a "দল আজ" card on Home: each staff member's visits today and their field money, ERP-posted and pending apart. A row opens that person's figures; "সবাই" opens the staff page. It is a Today card of the admin feature, so Home and its branch work list are unchanged. Field staff never see it; offline, on a 403 or a failure it is simply not shown. Test: `test/flows/team_today_test.dart`. Manager screenshot goldens are generated in CI.
 ### Added (UX audit item 18: "এখনই দেখুন" on the office hub; FR-M-159)

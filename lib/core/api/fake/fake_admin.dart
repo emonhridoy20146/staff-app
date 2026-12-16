@@ -627,6 +627,8 @@ class FakeAdmin {
           'items': [
             if (broken) {'id': 'pr-b1', 'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006', 'breakCount': 3}, 'createdByName': 'সজীব আহমেদ', 'owner': {'id': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'branchCode': 'BRL01'}, 'promisedDate': '2026-11-12', 'promisedAmountPoisha': 300000, 'paidTowardsPoisha': 100000, 'status': 'partially_kept', 'attempt': 2},
             if (!broken) {'id': 'pr-d1', 'customer': {'id': 'c-1002', 'name': {'bn': 'ফাতেমা বেগম', 'en': 'Fatema Begum'}, 'code': 'C-1002'}, 'createdByName': 'মিতু আক্তার', 'promisedDate': clock.businessDate(), 'promisedAmountPoisha': 200000, 'paidTowardsPoisha': 0, 'status': 'open', 'attempt': 1},
+            // FR-M-164: made by the office for a customer assigned to a field staff member (owner ≠ maker, 1.64.0).
+            if (!broken) {'id': 'pr-d2', 'customer': {'id': 'c-1003', 'name': {'bn': 'রহিম উদ্দিন', 'en': 'Rahim Uddin'}, 'code': 'C-1003'}, 'createdBy': 'u-of-001', 'createdByName': 'রিনা অফিস', 'maker': {'id': 'u-of-001', 'name': 'রিনা অফিস', 'branchCode': 'BRL01'}, 'owner': {'id': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'branchCode': 'BRL01'}, 'promisedDate': clock.businessDate(), 'promisedAmountPoisha': 150000, 'paidTowardsPoisha': 0, 'status': 'open', 'attempt': 1},
           ],
           'nextCursor': null,
         });

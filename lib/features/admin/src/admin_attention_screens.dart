@@ -300,7 +300,9 @@ class _TodayPromises extends ConsumerWidget {
       title: Text(p.customerName),
       subtitle: Text(
         [
-          who(p.ownerId, p.byName, code: p.ownerBranchCode),
+          // FR-M-164 (owner report 2026-12-16): who made it. It used to label the assignee's id with the maker's name,
+          // and the staff directory's name for that id won, so an office promise read as the assignee's.
+          if (p.makerId != null || p.byName.isNotEmpty) l.adminPromiseMadeBy(p.makerId != null ? who(p.makerId, p.byName, code: p.makerBranchCode) : p.byName),
           f.date(p.promisedDate),
           if (p.paidPoisha > 0) l.adminPaidTowards(f.money(p.paidPoisha)),
           if (p.attempt > 1) l.adminAttempt(f.num(p.attempt)),

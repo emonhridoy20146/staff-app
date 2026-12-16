@@ -15154,19 +15154,19 @@ abstract class AppLocalizations {
   /// No description provided for @pinUncertainNear.
   ///
   /// In en, this message translates to:
-  /// **'Can't tell if at the pin (about {distance} from it)'**
+  /// **'Can\'t tell if at the pin (about {distance} from it)'**
   String pinUncertainNear(String distance);
 
   /// No description provided for @farBodyRough.
   ///
   /// In en, this message translates to:
-  /// **'You are about {distance} from the customer's pin (location ±{accuracy}). You can still record it; the office will see the distance.'**
+  /// **'You are about {distance} from the customer\'s pin (location ±{accuracy}). You can still record it; the office will see the distance.'**
   String farBodyRough(String distance, String accuracy);
 
   /// No description provided for @farBodyUnknown.
   ///
   /// In en, this message translates to:
-  /// **'You are about {distance} from the customer's pin (accuracy unknown). You can still record it; the office will see the distance.'**
+  /// **'You are about {distance} from the customer\'s pin (accuracy unknown). You can still record it; the office will see the distance.'**
   String farBodyUnknown(String distance);
 
   /// No description provided for @adminVisitUncertain.
@@ -15190,7 +15190,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationGateStepPreciseHint.
   ///
   /// In en, this message translates to:
-  /// **'The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose "Precise". If settings open: Permissions → Location → turn on "Use precise location", then come back to the app.'**
+  /// **'The phone now gives only an approximate location, which can be off by a few kilometres. Press the button and choose \"Precise\". If settings open: Permissions → Location → turn on \"Use precise location\", then come back to the app.'**
   String get locationGateStepPreciseHint;
 
   /// No description provided for @locationGateAllowPrecise.
@@ -15229,6 +15229,12 @@ abstract class AppLocalizations {
   /// **'Next customer (nearest)'**
   String get homeNextCustomer;
 
+  /// No description provided for @trackBufStatesSetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Today the server refused {n} status reports (GPS, permission) — they are kept aside on the phone'**
+  String trackBufStatesSetAside(String n);
+
   /// No description provided for @syncConflictHintManagerReview.
   ///
   /// In en, this message translates to:
@@ -15264,11 +15270,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} on this phone'**
   String syncOnPhone(String count);
-  /// No description provided for @trackBufStatesSetAside.
-  ///
-  /// In en, this message translates to:
-  /// **'Today the server refused {n} status reports (GPS, permission) — they are kept aside on the phone'**
-  String trackBufStatesSetAside(String n);
 
   /// No description provided for @syncConflictCallManager.
   ///
@@ -15384,6 +15385,18 @@ abstract class AppLocalizations {
   /// **'Next installment'**
   String get scheduleNextDue;
 
+  /// No description provided for @adminNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at now'**
+  String get adminNowTitle;
+
+  /// No description provided for @adminNowChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {n}'**
+  String adminNowChip(String name, String n);
+
   /// No description provided for @teamTodayTitle.
   ///
   /// In en, this message translates to:
@@ -15413,23 +15426,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pending {money}'**
   String teamTodayPending(String money);
-  /// No description provided for @adminNowTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Look at now'**
-  String get adminNowTitle;
-
-  /// No description provided for @adminNowChip.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} · {n}'**
-  String adminNowChip(String name, String n);
 
   /// No description provided for @pinAddressSuggestion.
   ///
   /// In en, this message translates to:
   /// **'Address here (suggested): {line}'**
   String pinAddressSuggestion(String line);
+
+  /// No description provided for @adminPromiseMadeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised by {name}'**
+  String adminPromiseMadeBy(String name);
 }
 
 class _AppLocalizationsDelegate
