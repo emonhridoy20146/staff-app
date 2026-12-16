@@ -8900,4 +8900,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminNowChip(String name, String n) {
     return '$name · $n';
   }
+
+  @override
+  String pinAddressSuggestion(String line) {
+    return 'এখানকার ঠিকানা (প্রস্তাব): $line';
+  }
 }

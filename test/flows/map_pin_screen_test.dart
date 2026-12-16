@@ -124,6 +124,26 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
   }
 
+  testWidgets('FR-M-161: the server\'s address for the pin point shows once the pin rests; off = nothing', (t) async {
+    final h = Harness();
+    await openPinOfPinnedCustomer(t, h);
+    await settle(t, rounds: 12);
+    expect(find.byKey(const Key('pin-address')), findsOneWidget);
+    expect(find.textContaining('সদর রোড, বরিশাল'), findsOneWidget);
+    expect(h.api.requestLog.where((r) => r.startsWith('GET /geocode/reverse')).length, lessThanOrEqualTo(2), reason: 'asked when the pin rests, not every frame');
+    await close(t, h);
+  });
+
+  testWidgets('FR-M-161: suggestions turned off: no address line, the screen as before', (t) async {
+    final h = Harness();
+    h.api.geocodeAvailable = false;
+    await openPinOfPinnedCustomer(t, h);
+    await settle(t, rounds: 12);
+    expect(find.byKey(const Key('pin-address')), findsNothing);
+    expect(t.takeException(), isNull);
+    await close(t, h);
+  });
+
   testWidgets('a user who can approve pins sees "Set pin" and no manager step, even for a customer with a pin', (t) async {
     final h = Harness();
     h.api.staffPinApproval = 'always';

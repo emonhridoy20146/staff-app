@@ -2812,5 +2812,7 @@
   "teamTodayPosted": "ERP তে জমা {money}",
   "@teamTodayPosted": {"placeholders": {"money": {"type": "String"}}},
   "teamTodayPending": "ERP তে বাকি {money}",
-  "@teamTodayPending": {"placeholders": {"money": {"type": "String"}}}
+  "@teamTodayPending": {"placeholders": {"money": {"type": "String"}}},
+  "pinAddressSuggestion": "এখানকার ঠিকানা (প্রস্তাব): {line}",
+  "@pinAddressSuggestion": {"placeholders": {"line": {"type": "String"}}}
 }

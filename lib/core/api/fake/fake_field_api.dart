@@ -49,6 +49,9 @@ class FakeFieldApi implements HttpClientAdapter {
   /// `GET /collections/contacts` (1.105.0, FR-M-153): the branch manager's phone to give (null = the owner keeps
   /// `collections.shareManagerPhone` off, the default) and the status to answer with (404 = older server).
   String? managerPhoneShared;
+
+  /// `GET /geocode/reverse` (1.97.0): false = address suggestions are off.
+  bool geocodeAvailable = true;
   int contactsStatus = 200;
 
   /// `GET /maps/config` (1.95.0, FR-M-142): the answer to give instead of the demo's OpenStreetMap one (another
@@ -1606,6 +1609,13 @@ class FakeFieldApi implements HttpClientAdapter {
             'attribution': '© OpenStreetMap contributors',
             'maxZoom': 19,
           },
+        });
+      case ('GET', '/geocode/reverse'):
+        // 1.97.0: Barikoi through the server; `geocodeAvailable` false = no key or turned off.
+        if (!geocodeAvailable) return _json(200, {'available': false, 'provider': null, 'address': null, 'cached': false, 'problem': 'TURNED_OFF'});
+        return _json(200, {
+          'available': true, 'provider': 'barikoi', 'cached': false, 'problem': null, //
+          'address': {'line': 'Sadar Road, Barishal', 'lineBn': 'সদর রোড, বরিশাল', 'area': 'Sadar Road', 'city': 'Barishal', 'district': 'Barishal', 'postCode': '8200'},
         });
       case ('GET', '/collections/contacts'):
         if (contactsStatus != 200) return _json(contactsStatus, _problem(contactsStatus, contactsStatus == 404 ? 'NOT_FOUND' : 'INTERNAL', 'contacts'));
