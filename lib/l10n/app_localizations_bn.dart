@@ -8914,4 +8914,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String adminPromiseMadeBy(String name) {
     return 'Promise করেছেন $name';
   }
+
+  @override
+  String adminPromiseFollowUpBy(String name) {
+    return 'দেখবেন $name';
+  }
+
+  @override
+  String get adminPromiseMakerLabel => 'Promise করেছেন';
+
+  @override
+  String get adminPromiseFollowUpLabel => 'যিনি দেখবেন';
 }

@@ -4128,5 +4128,9 @@
   "pinAddressSuggestion": "Address here (suggested): {line}",
   "@pinAddressSuggestion": {"placeholders": {"line": {"type": "String"}}},
   "adminPromiseMadeBy": "Promised by {name}",
-  "@adminPromiseMadeBy": {"placeholders": {"name": {"type": "String"}}}
+  "@adminPromiseMadeBy": {"placeholders": {"name": {"type": "String"}}},
+  "adminPromiseFollowUpBy": "Follow-up: {name}",
+  "@adminPromiseFollowUpBy": {"placeholders": {"name": {"type": "String"}}},
+  "adminPromiseMakerLabel": "Promised by",
+  "adminPromiseFollowUpLabel": "Follows up"
 }

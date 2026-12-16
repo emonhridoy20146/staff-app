@@ -9038,4 +9038,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminPromiseMadeBy(String name) {
     return 'Promised by $name';
   }
+
+  @override
+  String adminPromiseFollowUpBy(String name) {
+    return 'Follow-up: $name';
+  }
+
+  @override
+  String get adminPromiseMakerLabel => 'Promised by';
+
+  @override
+  String get adminPromiseFollowUpLabel => 'Follows up';
 }

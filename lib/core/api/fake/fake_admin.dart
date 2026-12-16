@@ -524,6 +524,7 @@ class FakeAdmin {
       'status': 'open', 'createdAt': '2026-11-15T02:00:00Z', 'link': '/promises/pr-b1', 'typeLabel': {'bn': 'কথা রাখেননি', 'en': 'Promise broken'},
       'context': {
         'staff': {'id': 'u-fs-021', 'name': {'bn': 'সজীব আহমেদ', 'en': 'Sajib Ahmed'}, 'branchCode': 'BRL01'},
+        'maker': {'id': 'u-of-001', 'name': {'bn': 'রিনা অফিস', 'en': 'Rina Office'}, 'branchCode': 'BRL01'},
         'customer': {'id': 'c-1006', 'name': {'bn': 'হাসান আলী', 'en': 'Hasan Ali'}, 'code': 'C-1006'},
         'amountPoisha': 300000, 'date': '2026-11-12', 'breakCount': 3, 'promiseId': 'pr-b1',
       },

@@ -15438,6 +15438,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Promised by {name}'**
   String adminPromiseMadeBy(String name);
+
+  /// No description provided for @adminPromiseFollowUpBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up: {name}'**
+  String adminPromiseFollowUpBy(String name);
+
+  /// No description provided for @adminPromiseMakerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised by'**
+  String get adminPromiseMakerLabel;
+
+  /// No description provided for @adminPromiseFollowUpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows up'**
+  String get adminPromiseFollowUpLabel;
 }
 
 class _AppLocalizationsDelegate

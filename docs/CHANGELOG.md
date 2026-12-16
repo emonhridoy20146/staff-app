@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed (owner report 2026-12-16: the office could not see who made a promise; FR-M-164)
+- **Contract 1.106.0 pinned.** On the needs-attention inbox a broken promise now says who recorded it ("Promise করেছেন …", the new `context.maker`) and, when that is someone else, who follows it up ("দেখবেন …", the assignee in `context.staff`); the item's sheet has both rows. Items raised before 1.106.0 show the staff member as before.
 - The office promise list now says "Promise করেছেন …" with the name (and branch) of whoever made it, staff or office. Before, a promise made by the office or a colleague showed the customer's assignee.
 
 ### Added (UX audit item 16: "দল আজ" on a manager's Home; FR-M-160)

@@ -2816,5 +2816,9 @@
   "pinAddressSuggestion": "এখানকার ঠিকানা (প্রস্তাব): {line}",
   "@pinAddressSuggestion": {"placeholders": {"line": {"type": "String"}}},
   "adminPromiseMadeBy": "Promise করেছেন {name}",
-  "@adminPromiseMadeBy": {"placeholders": {"name": {"type": "String"}}}
+  "@adminPromiseMadeBy": {"placeholders": {"name": {"type": "String"}}},
+  "adminPromiseFollowUpBy": "দেখবেন {name}",
+  "@adminPromiseFollowUpBy": {"placeholders": {"name": {"type": "String"}}},
+  "adminPromiseMakerLabel": "Promise করেছেন",
+  "adminPromiseFollowUpLabel": "যিনি দেখবেন"
 }

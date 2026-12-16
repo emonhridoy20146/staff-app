@@ -209,6 +209,9 @@ class InboxRow {
     this.staffId,
     this.staffName,
     this.staffBranchCode,
+    this.makerId,
+    this.makerName,
+    this.makerBranchCode,
     this.customerId,
     this.customerName,
     this.customerCode,
@@ -221,6 +224,7 @@ class InboxRow {
   factory InboxRow.fromJson(Json j, String lang) {
     final c = _obj(j['context']);
     final staff = _obj(c['staff']);
+    final maker = _obj(c['maker']);
     final customer = _obj(c['customer']);
     String? opt(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
     return InboxRow(
@@ -235,6 +239,9 @@ class InboxRow {
       staffId: opt(staff['id']),
       staffName: opt(i18n(staff['name'], lang)),
       staffBranchCode: opt(staff['branchCode']),
+      makerId: opt(maker['id']),
+      makerName: opt(i18n(maker['name'], lang)),
+      makerBranchCode: opt(maker['branchCode']),
       customerId: opt(customer['id']),
       customerName: opt(i18n(customer['name'], lang)),
       customerCode: opt(customer['code']),
@@ -264,6 +271,16 @@ class InboxRow {
   final String? staffId;
   final String? staffName;
   final String? staffBranchCode;
+
+  /// 1.106.0 (FR-M-164): promise.broken: who recorded the promise; [staffId] is who follows it up (the assignee).
+  /// Items raised before 1.106.0 have none.
+  final String? makerId;
+  final String? makerName;
+  final String? makerBranchCode;
+  bool get hasMaker => makerId != null || makerName != null;
+
+  /// The assignee is someone else than the maker (then both are shown).
+  bool get followUpByOther => hasMaker && (staffId != null || staffName != null) && (makerId == null || staffId == null || makerId != staffId);
   final String? customerId;
   final String? customerName;
   final String? customerCode;
