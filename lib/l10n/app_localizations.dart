@@ -15384,6 +15384,35 @@ abstract class AppLocalizations {
   /// **'Next installment'**
   String get scheduleNextDue;
 
+  /// No description provided for @teamTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team today'**
+  String get teamTodayTitle;
+
+  /// No description provided for @teamTodayAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get teamTodayAll;
+
+  /// No description provided for @teamTodayVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} visits'**
+  String teamTodayVisits(String n);
+
+  /// No description provided for @teamTodayPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted {money}'**
+  String teamTodayPosted(String money);
+
+  /// No description provided for @teamTodayPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending {money}'**
+  String teamTodayPending(String money);
   /// No description provided for @adminNowTitle.
   ///
   /// In en, this message translates to:

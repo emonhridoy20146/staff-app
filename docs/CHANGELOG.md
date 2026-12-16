@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+### Added (UX audit item 16: "দল আজ" on a manager's Home; FR-M-160)
+- A holder of report.view sees a "দল আজ" card on Home: each staff member's visits today and their field money, ERP-posted and pending apart. A row opens that person's figures; "সবাই" opens the staff page. It is a Today card of the admin feature, so Home and its branch work list are unchanged. Field staff never see it; offline, on a 403 or a failure it is simply not shown. Test: `test/flows/team_today_test.dart`. Manager screenshot goldens are generated in CI.
 ### Added (UX audit item 18: "এখনই দেখুন" on the office hub; FR-M-159)
 - At the top of the office hub, the entries that have something waiting now (from the summary counts) are chips with their count, one tap to open; the tiles below are unchanged. No strip when nothing waits or an older server sends no summary. Test: `admin_summary_test.dart`.
 ### Changed (UX audit item 17: dashboard figures open their list; FR-M-158)

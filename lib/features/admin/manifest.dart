@@ -18,6 +18,7 @@ import 'src/admin_requests_screens.dart';
 import 'src/admin_stats_domain.dart' show StatsKind, StatsPeriod, statsKindOf;
 import 'src/admin_stats_screens.dart';
 import 'src/admin_targets_screens.dart';
+import 'src/admin_team_card.dart';
 import 'src/admin_tasks_screens.dart';
 import 'src/admin_user_target_screen.dart';
 import 'src/admin_visits_screen.dart';
@@ -38,6 +39,8 @@ import 'src/admin_visits_screen.dart';
 /// server snapshot, never by a role name, and a 403 is shown as "no permission". Staff without an office key never
 /// see the tab.
 final adminManifest = FeatureManifest(
+  // FR-M-160 (UX audit item 16): the team's day on Home for a holder of report.view.
+  todayCards: [TodayCardDef(id: 'team-today', order: 15, permission: 'report.view', builder: (_) => const TeamTodayCard())],
   name: 'admin',
   permissions: adminKeys,
   routes: [

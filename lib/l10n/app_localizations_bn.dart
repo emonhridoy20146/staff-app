@@ -8873,6 +8873,27 @@ class AppLocalizationsBn extends AppLocalizations {
   String get scheduleNextDue => 'পরের কিস্তি';
 
   @override
+  String get teamTodayTitle => 'দল আজ';
+
+  @override
+  String get teamTodayAll => 'সবাই';
+
+  @override
+  String teamTodayVisits(String n) {
+    return '$nটি ভিজিট';
+  }
+
+  @override
+  String teamTodayPosted(String money) {
+    return 'ERP তে জমা $money';
+  }
+
+  @override
+  String teamTodayPending(String money) {
+    return 'ERP তে বাকি $money';
+  }
+
+  @override
   String get adminNowTitle => 'এখনই দেখুন';
 
   @override
