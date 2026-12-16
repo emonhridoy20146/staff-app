@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (CI 2026-12-16: the APK job failed on main twice)
+- "Build live APK" failed on main (334fb6f, b95ebd1): Maven Central answered 429 "Too Many Requests" while Gradle fetched the Kotlin build plugins (kotlin-gradle-plugins-bom 2.2.20). No app code was involved. The apk job now keeps a Gradle cache (setup-java `cache: gradle`), and a build refused for a download is tried again after 1 and 3 minutes; any other failure stops at once.
+
 ### Fixed (owner report 2026-12-16: the office could not see who made a promise; FR-M-164)
 - **Contract 1.106.0 pinned.** On the needs-attention inbox a broken promise now says who recorded it ("Promise করেছেন …", the new `context.maker`) and, when that is someone else, who follows it up ("দেখবেন …", the assignee in `context.staff`); the item's sheet has both rows. Items raised before 1.106.0 show the staff member as before.
 - The office promise list now says "Promise করেছেন …" with the name (and branch) of whoever made it, staff or office. Before, a promise made by the office or a colleague showed the customer's assignee.
