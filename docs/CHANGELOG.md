@@ -5,6 +5,16 @@
 ### Fixed (owner report 2026-12-16: the office could not see who made a promise; FR-M-164)
 - **Contract 1.106.0 pinned.** On the needs-attention inbox a broken promise now says who recorded it ("Promise করেছেন …", the new `context.maker`) and, when that is someone else, who follows it up ("দেখবেন …", the assignee in `context.staff`); the item's sheet has both rows. Items raised before 1.106.0 show the staff member as before.
 - The office promise list now says "Promise করেছেন …" with the name (and branch) of whoever made it, staff or office. Before, a promise made by the office or a colleague showed the customer's assignee.
+### Fixed (production bug 2026-12-16: Home refresh could stay old on some phones; FR-M-163)
+- A sync run sent the queue first and stopped at the first push error, so a phone whose queue the server kept refusing never pulled again: Home pull-to-refresh "ran" and nothing changed, while the customer page (its own request) was fresh. The pull now runs anyway; the queue keeps its items and the error still shows.
+- A record the phone could not store was skipped and the pull moved on, so it stayed old until opened. It is now remembered, and a customer among them is fetched on its own after the pull.
+- After this update each phone takes one full snapshot (upserts only; nothing unsynced is touched), so phones that fell behind catch up without signing in again.
+
+### Fixed (production bug 2026-12-16: due-today customers missing until opened; FR-M-162)
+- Different phones showed different "due today" counts, and pull-to-refresh did not bring the missing customers; opening the customer did. The phone took "due today" from the server's badge as it was when the customer row was last pulled, and the delta pull only re-sends rows that changed, so a customer whose installment became due because the date moved on kept yesterday's badge (and one due yesterday stayed "due today"). Due today and overdue now follow the row's next due date and today's Dhaka date on Home, the customer list filters, badges, map pins and the overdue days shown. No data is removed; no schema or contract change.
+
+### Added (pin screen: the server's suggested address for the pin point; FR-M-161)
+- Under the distance line the pin screen shows "এখানকার ঠিকানা (প্রস্তাব): …" from `GET /geocode/reverse` (contract 1.97.0) once the pin rests; a suggestion only, nothing stored. (Docs entry was missing from #161.)
 
 ### Added (UX audit item 16: "দল আজ" on a manager's Home; FR-M-160)
 - A holder of report.view sees a "দল আজ" card on Home: each staff member's visits today and their field money, ERP-posted and pending apart. A row opens that person's figures; "সবাই" opens the staff page. It is a Today card of the admin feature, so Home and its branch work list are unchanged. Field staff never see it; offline, on a 403 or a failure it is simply not shown. Test: `test/flows/team_today_test.dart`. Manager screenshot goldens are generated in CI.

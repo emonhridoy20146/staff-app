@@ -123,6 +123,9 @@ class FakeFieldApi implements HttpClientAdapter {
   /// 1.83.0: POST /sync/push answers with the caller's cash position too; off = an older server.
   bool pushSendsCash = true;
 
+  /// Tests: every `POST /sync/push` answers this status for the whole batch (a server error or a refused request).
+  int? pushFailsWith;
+
   Json _cashPosition() => {
         'userId': user['id'],
         'onHandPoisha': _cashOnHand,
@@ -977,6 +980,16 @@ class FakeFieldApi implements HttpClientAdapter {
     _collectionChanged(c);
   }
 
+  /// Tests (FR-M-163): `GET /customers/{id}` answers 503.
+  bool customerFails = false;
+
+  /// Tests (FR-M-163): the change feed carries a customer row the phone cannot store (a number sent as text);
+  /// the customer's own request still answers the stored copy.
+  void sendUnreadableCustomer(String id) {
+    final c = _customer(id)!;
+    _log.add(_Change('customer', id, 'upsert', {...c, 'totalOutstandingPoisha': 'not a number', '_fakeUnreadable': true}));
+  }
+
   /// Simulates an office-side change (e.g. a new handover) for demos/tests.
   void serverChange(String entity, String id, Json data, {String op = 'upsert'}) =>
       _log.add(_Change(entity, id, op, data));
@@ -1709,6 +1722,7 @@ class FakeFieldApi implements HttpClientAdapter {
         return _json(200, pulled);
       case ('POST', '/sync/push'):
         pushCalls++;
+        if (pushFailsWith case final status?) return _json(status, _problem(status, status >= 500 ? 'INTERNAL' : 'VALIDATION_FAILED', 'Push refused (fake)'));
         pushDeviceStates.add((body as Json)['deviceState'] as Json?);
         syncClientHeaders.add(o.headers['X-Client'] as String?);
         return _json(200, _push(body));
@@ -1923,7 +1937,8 @@ class FakeFieldApi implements HttpClientAdapter {
         }
         final cg = RegExp(r'^/customers/([^/]+)$').firstMatch(path);
         if (o.method == 'GET' && cg != null) {
-          final last = _log.lastWhere((c) => c.entity == 'customer' && c.id == cg.group(1), orElse: () => _Change('customer', '', 'delete', null));
+          if (customerFails) return _json(503, _problem(503, 'UNAVAILABLE', 'Unavailable (fake)'));
+          final last = _log.lastWhere((c) => c.entity == 'customer' && c.id == cg.group(1) && c.data?['_fakeUnreadable'] != true, orElse: () => _Change('customer', '', 'delete', null));
           if (last.data == null) return _json(404, _problem(404, 'NOT_FOUND', 'Customer not found'));
           if ('${o.queryParameters['fresh']}' != 'true') return _json(200, last.data);
           customerFreshCalls++;

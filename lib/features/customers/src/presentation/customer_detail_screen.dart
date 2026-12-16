@@ -443,7 +443,7 @@ class _Header extends ConsumerWidget {
             runSpacing: Space.s8,
             children: [
               for (final b in badges)
-                StatusBadge(b, label: b == AppStatus.overdue ? l.statusOverdueDays(f.daySpan(customer.row.daysOverdue)) : null),
+                StatusBadge(b, label: b == AppStatus.overdue ? l.statusOverdueDays(f.daySpan(customer.daysOverdueOn(today))) : null),
               // FR-M-085: an invoice of this customer was returned in the ERP.
               if (customer.hasReturned) const ReturnedCustomerMark(dense: false),
               if (customer.erpRisk != null) _ErpRiskChip(risk: customer.erpRisk!),

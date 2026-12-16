@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/location/location_engine.dart';
 import '../../../../core/text/search_text.dart';
+import '../../../../core/time/clock.dart' show daysBetween;
 import '../../../../core/theme/status_colors.dart';
 import 'bad_tag.dart';
 import 'phones.dart';
@@ -126,23 +127,43 @@ class Customer {
 
   Customer withDistance(int? d) => Customer(row, distanceM: d, kinds: kinds, invoiceNos: invoiceNos, lastVisit: lastVisit);
 
+  /// FR-M-162: due today by the row's next due date and [today] (Dhaka). The server's `due_today` badge is its view
+  /// on the day the row was pulled, and the delta pull never re-sends a row just because the date moved on, so the
+  /// badge alone went stale after midnight. Rows without `nextDueDate` (older servers) keep the badge.
+  bool dueOn(String today) {
+    final next = row.nextDueDate;
+    if (next == null) return row.dueToday;
+    return next == today && outstanding > 0;
+  }
+
+  /// FR-M-162: days overdue as of [today]: the server's figure, or more when the next due date has passed unpaid
+  /// since the row was pulled.
+  int daysOverdueOn(String today) {
+    final next = row.nextDueDate;
+    if (next == null || outstanding <= 0 || next.compareTo(today) >= 0) return row.daysOverdue;
+    final late = daysBetween(next, today);
+    return late > row.daysOverdue ? late : row.daysOverdue;
+  }
+
+  bool overdueOn(String today) => daysOverdueOn(today) > 0;
+
   /// Badges in display order (max 2 shown in a tile).
   List<AppStatus> badges(String today) => [
         if (tagged) AppStatus.tagged,
         if (promisedOn(today)) AppStatus.promised,
-        if (row.dueToday) AppStatus.dueToday,
-        if (row.daysOverdue > 0) AppStatus.overdue,
+        if (dueOn(today)) AppStatus.dueToday,
+        if (overdueOn(today)) AppStatus.overdue,
         if (row.badSuggested && !tagged) AppStatus.badSuggested,
         if (outstanding <= 0) AppStatus.paid,
-        if (outstanding > 0 && row.daysOverdue == 0 && !row.dueToday && !promisedOn(today)) AppStatus.current,
+        if (outstanding > 0 && !overdueOn(today) && !dueOn(today) && !promisedOn(today)) AppStatus.current,
       ];
 
   /// Single status used to tint avatar / map pin.
   AppStatus primaryStatus(String today) {
     if (tagged) return AppStatus.tagged;
     if (promisedOn(today)) return AppStatus.promised;
-    if (row.dueToday) return AppStatus.dueToday;
-    if (row.daysOverdue > 0) return AppStatus.overdue;
+    if (dueOn(today)) return AppStatus.dueToday;
+    if (overdueOn(today)) return AppStatus.overdue;
     if (outstanding <= 0) return AppStatus.paid;
     return AppStatus.current;
   }
@@ -293,8 +314,8 @@ bool matchesFilter(Customer c, CustomerFilter f, {required String today, String?
       // someone who owes nothing is not "still to pay"
       CustomerFilter.notPaidThisMonth => c.outstanding > 0 && !gaveMoneyThisMonth(c, paidThisMonth),
       CustomerFilter.all => true,
-      CustomerFilter.dueToday => c.row.dueToday,
-      CustomerFilter.overdue => c.row.daysOverdue > 0,
+      CustomerFilter.dueToday => c.dueOn(today),
+      CustomerFilter.overdue => c.overdueOn(today),
       CustomerFilter.promisedToday => c.promisedOn(today),
       CustomerFilter.mine => c.isMine(myUserId),
       CustomerFilter.badSuggested => c.row.badSuggested && !c.tagged,
@@ -327,7 +348,7 @@ List<Customer> applyQuery(
         return da != db ? da.compareTo(db) : byName(a, b);
       });
     case CustomerSort.daysOverdue:
-      out.sort((a, b) => b.row.daysOverdue != a.row.daysOverdue ? b.row.daysOverdue.compareTo(a.row.daysOverdue) : b.outstanding.compareTo(a.outstanding));
+      out.sort((a, b) => b.daysOverdueOn(today) != a.daysOverdueOn(today) ? b.daysOverdueOn(today).compareTo(a.daysOverdueOn(today)) : b.outstanding.compareTo(a.outstanding));
     case CustomerSort.amount:
       out.sort((a, b) => b.outstanding.compareTo(a.outstanding));
     case CustomerSort.name:
@@ -360,12 +381,12 @@ TodayPriorities prioritize(List<Customer> everyone, String today, {String? myUse
   int dist(Customer c) => c.distanceM ?? 1 << 30;
   final promised = all.where((c) => c.promisedOn(today)).toList()..sort((a, b) => dist(a).compareTo(dist(b)));
   final seen = promised.map((c) => c.id).toSet();
-  final due = all.where((c) => !seen.contains(c.id) && c.row.dueToday).toList()..sort((a, b) => dist(a).compareTo(dist(b)));
+  final due = all.where((c) => !seen.contains(c.id) && c.dueOn(today)).toList()..sort((a, b) => dist(a).compareTo(dist(b)));
   seen.addAll(due.map((c) => c.id));
-  final overdue = all.where((c) => !seen.contains(c.id) && c.row.daysOverdue > 0).toList()
+  final overdue = all.where((c) => !seen.contains(c.id) && c.overdueOn(today)).toList()
     ..sort((a, b) {
       final d = dist(a).compareTo(dist(b));
-      return d != 0 ? d : b.row.daysOverdue.compareTo(a.row.daysOverdue);
+      return d != 0 ? d : b.daysOverdueOn(today).compareTo(a.daysOverdueOn(today));
     });
   return TodayPriorities(promised: promised, due: due, overdue: overdue);
 }
