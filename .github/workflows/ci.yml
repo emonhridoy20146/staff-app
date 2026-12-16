@@ -59,6 +59,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # 2026-12-16: without a Gradle cache every build fetched all plugins and libraries from Maven Central, and
+          # two main builds failed on its 429 "Too Many Requests". The cache (keyed on the *.gradle* files and the
+          # wrapper version) keeps them between runs.
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -103,7 +107,18 @@ jobs:
         run: |
           NAME=$(grep '^version:' pubspec.yaml | sed -E 's/version: *([0-9.]+).*/\1/')
           echo "APP_VERSION=$NAME+${{ github.run_number }}" >> "$GITHUB_ENV"
-          flutter build apk --release --dart-define-from-file=config/live.env --build-name="$NAME" --build-number=${{ github.run_number }}
+          # A download refused by Maven Central (429) or the network is tried again after a pause (1 and 3 minutes);
+          # flutter's own retry waits only 100 ms. Any other failure (compile, signing) stops at once.
+          for wait in 60 180 0; do
+            if flutter build apk --release --dart-define-from-file=config/live.env --build-name="$NAME" --build-number=${{ github.run_number }} 2>&1 | tee "$RUNNER_TEMP/apk-build.log"; then
+              break
+            fi
+            if [ "$wait" = 0 ] || ! grep -qE 'status code 429|Too Many Requests|downloading artifacts from the network|Could not GET|Connection reset|timed out' "$RUNNER_TEMP/apk-build.log"; then
+              exit 1
+            fi
+            echo "::warning title=Download refused::Gradle could not download a dependency (network or 429); trying again in ${wait}s."
+            sleep "$wait"
+          done
           cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/staff-app-$NAME-${{ github.run_number }}.apk"
       # FR-M-090: JVM unit tests of the native tracking rules (android/app/src/test, TrackingStates.kt).
       # The APK build above wrote android/gradlew. Debug variant: the plugin makes unit-test tasks for it only.
